@@ -33,7 +33,7 @@ function withResearch(research: Partial<Empire['research']>, quadrants = 100): E
 }
 
 function aiGame(credits: number, titanium: number, referencePrice: number, research: Partial<Empire['research']> = {}): GameState {
-  let s = testGame({ seed: 3, players: ['terran:ai', 'terran:ai'] });
+  let s = testGame({ seed: 3, players: ['terran:ai', 'terran:ai'], protectionOver: true });
   s = updateEmpire(s, A, (e) => ({ ...e, resources: { credits, titanium, nexium: 0 }, research: { ...e.research, ...research } }));
   return { ...s, markets: { ...s.markets, titanium: { ...s.markets.titanium, referencePrice } } };
 }
@@ -190,8 +190,8 @@ describe('Langzeitsimulation nur mit KIs (Phase 41)', () => {
       s = advanceTick(runAiTurns(s));
       prices.push(s.markets.titanium.referencePrice);
     }
-    // alter fester Mindestpreis: 3,60
-    expect(prices.at(-1)!).toBeLessThan(3.6);
+    // alter fester Mindestpreis: 3,60 (nach dem Anfängerschutz, Phase 143: dort kauft die KI Titanium für ihre Flotte)
+    expect(Math.min(...prices)).toBeLessThan(3.6);
     for (const p of prices) {
       expect(p).toBeGreaterThan(1);
       expect(p).toBeLessThan(MARKET_BASE_PRICE * 2);

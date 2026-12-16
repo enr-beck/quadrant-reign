@@ -9,12 +9,9 @@ import {
   AI_ANNEX_FREE_SHARE,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_ANNEX_MIN_FLEET_SHARE,
-  AI_BUILDUP_ANNEX_BUDGET_SHARE,
-  AI_BUILDUP_ANNEX_FREE_SHARE,
-  AI_BUILDUP_ANNEX_MAX_GROWTH_PER_TURN,
-  AI_BUILDUP_ARMAMENT_SHIP_BUDGET_SHARE,
-  AI_BUILDUP_ARMAMENT_EXTRA_TICKS,
-  AI_BUILDUP_MAX_MINE_SHARE,
+  AI_PROTECTION_FLEET_SHARE,
+  AI_PROTECTION_HALL_MIN_GAIN,
+  AI_PROTECTION_MAX_PENDING_SHARE,
   AI_RUSH_ANNEX_FREE_SHARE,
   AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN,
   AI_RUSH_ANNEX_MIN_FLEET_SHARE,
@@ -68,9 +65,7 @@ import {
   RESEARCH,
   SHIP_TYPE_IDS,
   SHIPS,
-  ANNEX_TICKS,
   SPACEPORT_CREDITS_PER_TICK,
-  STANDARD_BUILD_TICKS,
 } from './constants';
 import { getSpyShipType } from './espionage';
 import { getAiDefenseFloor } from './aiDefenseFloor';
@@ -82,21 +77,22 @@ import { ceilSafe, floorSafe } from './math';
 import { getMaxCount, type CountedAction } from './maxCount';
 import {
   getAnnexCost,
+  getAnnexTicks,
   getBuildingCost,
   getBuildingTicks,
-  getShipBuildTicks,
   getBuildingEffectCap,
   getCreditsPerTick,
   getFreeQuadrants,
   getTitaniumPerTick,
   getPendingQuadrants,
+  getShipBuildTicks,
   getShipCapacity,
   getShipCost,
   getTitaniumBreakEvenPrice,
   getUsedCapacity,
   isBuildingUnlocked,
 } from './modifiers';
-import { checkCanAttack, checkCanSpy, getEmpireScore, hasRevengeRight } from './protection';
+import { checkCanAttack, checkCanSpy, getEmpireScore, hasRevengeRight, isNewbieProtected } from './protection';
 import { getPriceBand, getSystemTradeQuote, planOrder, sortOrders } from './market';
 import { REASONS } from './reasons';
 import { getResearchCost, getResearchDuration, getResearchNexiumCost, isResearchAvailable } from './research';
@@ -156,57 +152,12 @@ export function aiReserve(empire: Empire, profile: AiProfile): Resources {
   };
 }
 
-/** Stufe der KI im Anfängerschutz (Phase 143, siehe AI_BUILDUP_ARMAMENT_EXTRA_TICKS); 'normal' ohne Schutz. */
-export type AiProtectionStage = 'buildup' | 'prepare' | 'armament' | 'normal';
-
-/**
- * Schutz-Ticks, ab denen die KI aufrüstet (Phase 143): längste Bauzeit ihres stärksten Angriffs- und
- * Verteidigungsschiffs (Rasse und Forschung eingerechnet, ohne Spezialschiffe) + AI_BUILDUP_ARMAMENT_EXTRA_TICKS.
- */
-export function aiArmamentTicks(empire: Empire): number {
-  const types = [combatShipsByStrength(empire, 'attack')[0], combatShipsByStrength(empire, 'defense')[0]].filter((t) => t !== undefined);
-  const ship = types.length > 0 ? Math.max(...types.map((t) => getShipBuildTicks(empire, t))) : STANDARD_BUILD_TICKS;
-  return ship + AI_BUILDUP_ARMAMENT_EXTRA_TICKS;
+/** Ticks bis zum Bestellen der Schutzflotte im aktuellen Zustand (aiTicksToShipOrder); null ohne Anfängerschutz. */
+function aiTicksToOrderNow(state: GameState, id: EmpireId, profile: AiProfile): number | null {
+  const e = empireOf(state, id);
+  if (!isNewbieProtected(state, e)) return null;
+  return aiTicksToShipOrder(state, e, aiProtectionPlan(e, profile, state.markets.titanium.referencePrice));
 }
-
-/** Schutz-Ticks, ab denen die KI Gebäude für die Flotte baut: Aufrüsten + Bauzeit einer Konstruktionshalle (Phase 143). */
-export function aiPrepareTicks(empire: Empire): number {
-  return aiArmamentTicks(empire) + getBuildingTicks(empire, 'constructionHall');
-}
-
-/**
- * Stufe nach den verbleibenden Schutz-Ticks: Aufbau, Vorbereitung (Gebäude für die Flotte), Aufrüsten, normal. Wer den
- * Schutz vorzeitig aufgibt (protectedUntilTick = Tick), spielt normal.
- */
-export function aiProtectionStage(state: { tick: number }, empire: Empire): AiProtectionStage {
-  const left = empire.protectedUntilTick - state.tick;
-  if (left <= 0) return 'normal';
-  if (left > aiPrepareTicks(empire)) return 'buildup';
-  return left > aiArmamentTicks(empire) ? 'prepare' : 'armament';
-}
-
-/** Aufbau oder Vorbereitung (Phase 143): noch keine Schiffe. */
-export function aiInBuildup(state: { tick: number }, empire: Empire): boolean {
-  const stage = aiProtectionStage(state, empire);
-  return stage === 'buildup' || stage === 'prepare';
-}
-
-/**
- * Annexion wie im Aufbau (ohne Flottenbedingung, AI_BUILDUP_ANNEX_*-Werte), solange neue Quadranten (ANNEX_TICKS) noch vor
- * dem Aufrüsten ankommen (Phase 143); spätere Käufe nähmen den Schiffen die Credits.
- */
-export function aiBuildupAnnex(state: { tick: number }, empire: Empire): boolean {
-  return empire.protectedUntilTick - state.tick > aiArmamentTicks(empire) + ANNEX_TICKS;
-}
-
-/** Reihenfolge der Gebäude in der Vorbereitung (Phase 143): erst was die Flotte braucht, Raumhäfen zuletzt. */
-const AI_PREPARE_BUILD_ORDER: readonly BuildingId[] = [
-  'dock',
-  'constructionHall',
-  'titaniumMine',
-  ...BUILDING_IDS.filter((b) => b !== 'dock' && b !== 'constructionHall' && b !== 'titaniumMine' && b !== 'spaceport'),
-  'spaceport',
-];
 
 function spendable(empire: Empire, profile: AiProfile): number {
   return Math.max(0, empire.resources.credits - aiReserve(empire, profile).credits);
@@ -223,6 +174,8 @@ function spendableTitanium(empire: Empire, profile: AiProfile): number {
  * bezahlbar ist – sie ist durch ihre Dauer begrenzt, jeder Tick ohne laufende Forschung ist verloren (Phase 50).
  */
 function spendableAfterResearch(state: GameState, empire: Empire, profile: AiProfile): number {
+  // Im Anfängerschutz keine Forschung, also auch kein Sparen darauf (Phase 143)
+  if (isNewbieProtected(state, empire)) return spendable(empire, profile);
   const price = state.markets.titanium.referencePrice;
   const next = isSavingForResearch(empire, profile, price) ? chooseResearch(empire, profile, price) : null;
   return Math.max(0, spendable(empire, profile) - (next ? getResearchCost(empire, next) : 0));
@@ -459,8 +412,9 @@ export function aiUpdateDemand(state: GameState, id: EmpireId, profile: AiProfil
  */
 export function aiDemolish(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
-  if (!e.aiDemand) return state;
-  const targets = aiBuildingTargets(e, profile, state.markets.titanium.referencePrice, aiProtectionStage(state, e), e.protectedUntilTick - state.tick);
+  // Phase 143: im Anfängerschutz baut die KI nach ihrem Plan, nicht nach dem Mix
+  if (!e.aiDemand || isNewbieProtected(state, e)) return state;
+  const targets = aiBuildingTargets(e, profile, state.markets.titanium.referencePrice);
   const mines = e.buildings.titaniumMine + queuedBuildings(e, 'titaniumMine');
   const pair = mines + e.buildings.spaceport + queuedBuildings(e, 'spaceport');
   const targetPair = targets.titaniumMine + targets.spaceport;
@@ -530,12 +484,8 @@ export function aiBuildingTargets(
   empire: Empire,
   profile: AiProfile,
   referencePrice: number = getTitaniumBreakEvenPrice(empire),
-  stage: AiProtectionStage = 'normal',
-  protectionTicksLeft: number = 0,
 ): Record<BuildingId, number> {
   const mix = aiPriceAdjustedMix(empire, profile, referencePrice);
-  if (stage === 'buildup') return aiBuildupTargets(empire, mix);
-  if (stage === 'prepare') return aiPrepareTargets(empire, profile, referencePrice, protectionTicksLeft);
   const docksHave = empire.buildings.dock + queuedBuildings(empire, 'dock');
   const dockTarget = Math.min(mix.dock * empire.quadrants, docksHave + aiDocksNeeded(empire));
   const targets = { dock: dockTarget } as Record<BuildingId, number>;
@@ -579,86 +529,22 @@ export function aiBuildingTargets(
 }
 
 /**
- * Ziele in der Aufbauphase (Phase 143): Andere Einrichtungen bleiben bei dem, was steht oder im Bau ist; alle übrigen
- * Quadranten gehen an Raumhäfen und Minen, Minen nach dem Anteil aus aiPriceAdjustedMix, höchstens
- * AI_BUILDUP_MAX_MINE_SHARE.
- */
-function aiBuildupTargets(empire: Empire, mix: Record<BuildingId, number>): Record<BuildingId, number> {
-  const targets = {} as Record<BuildingId, number>;
-  let others = 0;
-  for (const b of BUILDING_IDS) {
-    if (b === 'spaceport' || b === 'titaniumMine') continue;
-    targets[b] = empire.buildings[b] + queuedBuildings(empire, b);
-    others += targets[b];
-  }
-  const pairMix = mix.spaceport + mix.titaniumMine;
-  const mineShare = pairMix > 0 ? Math.min(AI_BUILDUP_MAX_MINE_SHARE, mix.titaniumMine / pairMix) : 0;
-  const pair = Math.max(0, empire.quadrants - others);
-  targets.titaniumMine = pair * mineShare;
-  targets.spaceport = pair - targets.titaniumMine;
-  return targets;
-}
-
-/**
- * Minen, die bis Schutzende zusätzlich nötig sind, damit das Titanium für die Flotte reicht (Phase 143). Bedarf: Titanium
- * der Schiffe bis zum Flottenziel (aiShipDemand), aber nur für den Teil der Flotte, den die Credits bis Schutzende
- * bezahlen (verfügbare Credits + Einnahmen bis Schutzende ÷ Credit-Bedarf, höchstens 1). Fehlbetrag = Bedarf − Vorrat über
- * der Rücklage − Förderung bis Schutzende, geteilt durch die Förderung einer neuen Mine ab ihrer Fertigstellung
- * (getBuildingTicks).
- */
-export function aiPrepareExtraMines(empire: Empire, profile: AiProfile, protectionTicksLeft: number): number {
-  const demand = aiShipDemand(empire, profile, empire.quadrants);
-  const credits = spendable(empire, profile) + getCreditsPerTick(empire) * protectionTicksLeft;
-  const affordable = demand.credits > 0 ? Math.min(1, credits / demand.credits) : 1;
-  const need = demand.titanium * affordable;
-  const perTick = getTitaniumPerTick(empire);
-  const have = Math.max(0, empire.resources.titanium - aiReserve(empire, profile).titanium) + perTick * protectionTicksLeft;
-  const shortfall = need - have;
-  if (shortfall <= 0) return 0;
-  const mines = empire.buildings.titaniumMine;
-  const perMine = mines > 0 && perTick > 0 ? perTick / mines : MINE_TITANIUM_PER_TICK;
-  const ticks = Math.max(1, protectionTicksLeft - getBuildingTicks(empire, 'titaniumMine'));
-  return ceilSafe(shortfall / (perMine * ticks));
-}
-
-/**
- * Ziele in der Vorbereitung (Phase 143): Was steht oder im Bau ist, bleibt; dazu Docks nach Bedarf (aiDocksNeeded),
- * Konstruktionshallen bis zur Wirkungsgrenze, wenn sie sich lohnen (aiHallsWorthIt), und fehlende Minen
- * (aiPrepareExtraMines, höchstens AI_MINE_SHARE_MAX der Minen und Raumhäfen); alle übrigen Quadranten Raumhäfen.
- */
-function aiPrepareTargets(empire: Empire, profile: AiProfile, referencePrice: number, protectionTicksLeft: number): Record<BuildingId, number> {
-  const targets = {} as Record<BuildingId, number>;
-  for (const b of BUILDING_IDS) targets[b] = empire.buildings[b] + queuedBuildings(empire, b);
-  targets.dock += aiDocksNeeded(empire);
-  const hallCap = getBuildingEffectCap(empire, 'constructionHall') ?? 0;
-  if (aiHallsWorthIt(empire, profile, referencePrice)) targets.constructionHall = Math.max(hallCap, targets.constructionHall);
-  const others = BUILDING_IDS.reduce((sum, b) => (b === 'spaceport' || b === 'titaniumMine' ? sum : sum + targets[b]), 0);
-  const pair = Math.max(0, empire.quadrants - others);
-  targets.titaniumMine = Math.min(pair * AI_MINE_SHARE_MAX, targets.titaniumMine + aiPrepareExtraMines(empire, profile, protectionTicksLeft));
-  targets.titaniumMine = Math.max(targets.titaniumMine, empire.buildings.titaniumMine + queuedBuildings(empire, 'titaniumMine'));
-  targets.spaceport = Math.max(0, pair - targets.titaniumMine);
-  return targets;
-}
-
-/**
  * Baut Gebäude nach dem Ziel-Mix des Profils (aiBuildingTargets): je Auftrag den Typ mit dem größten
  * Defizit, so viele wie Defizit, freie Quadranten und Budget erlauben. Fehlende Docks kommen zuerst,
  * weil ohne sie der Schiffsbau an der Kapazität hängt.
  */
 export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const toOrder = aiTicksToOrderNow(state, id, profile);
+  if (toOrder !== null && toOrder > 0) return aiProtectionBuild(state, id, profile, toOrder);
   let s = state;
   for (let i = 0; i < AI_MAX_BUILD_ORDERS_PER_TURN; i++) {
     const e = empireOf(s, id);
     if (getFreeQuadrants(e) <= 0) break;
 
-    const stage = aiProtectionStage(s, e);
-    const targets = aiBuildingTargets(e, profile, s.markets.titanium.referencePrice, stage, e.protectedUntilTick - s.tick);
+    const targets = aiBuildingTargets(e, profile, s.markets.titanium.referencePrice);
     let best: BuildingId | null = null;
     let bestDeficit = 0;
-    // Vorbereitung (Phase 143): feste Reihenfolge (AI_PREPARE_BUILD_ORDER), der erste Typ mit Defizit
-    const prepare = stage === 'prepare';
-    for (const b of prepare ? AI_PREPARE_BUILD_ORDER : BUILDING_IDS) {
-      if (prepare && best) break;
+    for (const b of BUILDING_IDS) {
       const deficit = targets[b] - e.buildings[b] - queuedBuildings(e, b);
       if (b === 'dock' && deficit > 0) {
         best = b;
@@ -706,21 +592,20 @@ export function aiExpansionRush(state: GameState, id: EmpireId): boolean {
  * Ausgegeben wird höchstens annexBudgetShare der verfügbaren Credits, und pro Zug wächst das
  * Imperium um höchstens AI_ANNEX_MAX_GROWTH_PER_TURN. Spart die KI gerade auf eine Forschung,
  * bleiben deren Kosten unangetastet (spendableAfterResearch). Im Expansionsschub (aiExpansionRush) gelten die
- * großzügigeren AI_RUSH_ANNEX_*-Werte. Im Aufbau und Anfang der Vorbereitung (aiBuildupAnnex, Phase 143) entfällt die Flottenbedingung und es gelten
- * die AI_BUILDUP_ANNEX_*-Werte.
+ * großzügigeren AI_RUSH_ANNEX_*-Werte.
  */
 export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile, rush: boolean = aiExpansionRush(state, id)): GameState {
+  const toOrder = aiTicksToOrderNow(state, id, profile);
+  if (toOrder !== null && toOrder > 0) return aiProtectionAnnex(state, id, profile, toOrder);
   const e = empireOf(state, id);
-  const buildup = aiBuildupAnnex(state, e);
   const pending = getPendingQuadrants(e);
-  const freeShare = buildup ? AI_BUILDUP_ANNEX_FREE_SHARE : rush ? AI_RUSH_ANNEX_FREE_SHARE : AI_ANNEX_FREE_SHARE;
+  const freeShare = rush ? AI_RUSH_ANNEX_FREE_SHARE : AI_ANNEX_FREE_SHARE;
   if (getFreeQuadrants(e) + pending >= (e.quadrants + pending) * freeShare) return state;
-  if (!buildup && !aiFleetReadyForAnnex(e, profile, rush ? AI_RUSH_ANNEX_MIN_FLEET_SHARE : AI_ANNEX_MIN_FLEET_SHARE)) return state;
+  if (!aiFleetReadyForAnnex(e, profile, rush ? AI_RUSH_ANNEX_MIN_FLEET_SHARE : AI_ANNEX_MIN_FLEET_SHARE)) return state;
   const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
-  const growth = buildup ? AI_BUILDUP_ANNEX_MAX_GROWTH_PER_TURN : rush ? AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN : AI_ANNEX_MAX_GROWTH_PER_TURN;
+  const growth = rush ? AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN : AI_ANNEX_MAX_GROWTH_PER_TURN;
   const limit = Math.max(1, floorSafe(e.quadrants * growth));
-  const share = buildup ? AI_BUILDUP_ANNEX_BUDGET_SHARE : profile.annexBudgetShare;
-  const budget = { credits: spendableAfterResearch(state, e, profile) * share, titanium: 0, nexium: 0 };
+  const budget = { credits: spendableAfterResearch(state, e, profile) * profile.annexBudgetShare, titanium: 0, nexium: 0 };
   const count = affordableCount(state, action, limit, budget, (n) => ({ credits: getAnnexCost(e, n), titanium: 0, nexium: 0 }));
   return count > 0 ? applyAction(state, { ...action, count }) : state;
 }
@@ -841,7 +726,11 @@ export function aiSellDiscount(profile: AiProfile, titanium: number, target: num
  */
 export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const ref = state.markets.titanium.referencePrice;
-  const target = aiTitaniumTarget(empireOf(state, id), ref);
+  // Phase 143: im Anfängerschutz mindestens das Titanium der geplanten Flotte halten
+  const e0 = empireOf(state, id);
+  const target = isNewbieProtected(state, e0)
+    ? Math.max(aiTitaniumTarget(e0, ref), aiProtectionPlan(e0, profile, ref).cost.titanium)
+    : aiTitaniumTarget(e0, ref);
   const s = aiRequoteTitanium(aiCancelOrders(state, id, target), id, profile, target);
   const e = empireOf(s, id);
   const titanium = e.resources.titanium;
@@ -850,6 +739,20 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
   const hasOrder = (side: TradeSide) => s.markets.titanium.orders.some((o) => o.empireId === id && o.side === side);
   const budgetCount = (priceCents: number) =>
     floorSafe((spendable(e, profile) * AI_MARKET_BUDGET_SHARE) / ((priceCents / 100) * (1 + MARKET_FEE)));
+
+  // Phase 143: was Minen der Schutzflotte nicht rechtzeitig liefern, mit den Credits für Wachstum kaufen
+  const toOrder = aiTicksToOrderNow(s, id, profile);
+  if (toOrder !== null && toOrder > 0) {
+    const plan = aiProtectionPlan(e, profile, ref);
+    const shortfall = floorSafe(aiProtectionTitaniumShortfall(e, profile, plan, toOrder));
+    if (shortfall < MARKET_MIN_ORDER.titanium || hasOrder('buy')) return s;
+    const priceCents = Math.min(floorSafe(Math.min(ref * (1 + profile.marketMargin), breakEven * AI_MARKET_MAX_BUY_FACTOR) * 100), band.maxCents);
+    if (priceCents < band.minCents) return s;
+    const affordable = floorSafe(aiProtectionGrowthCredits(e, profile, plan, toOrder) / ((priceCents / 100) * (1 + MARKET_FEE)));
+    const count = Math.min(shortfall, affordable);
+    if (count < MARKET_MIN_ORDER.titanium) return s;
+    return tryApply(s, { type: 'PLACE_ORDER', empireId: id, good: 'titanium', side: 'buy', count, priceCents, keepRest: true });
+  }
 
   if (titanium < target / 2) {
     if (hasOrder('buy')) return s;
@@ -1047,7 +950,8 @@ export function chooseResearch(
 
 export function aiResearch(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
-  if (e.activeResearch) return state;
+  // Phase 143: im Anfängerschutz keine Forschung starten
+  if (e.activeResearch || isNewbieProtected(state, e)) return state;
   const research = chooseResearch(e, profile, state.markets.titanium.referencePrice);
   if (!research || spendable(e, profile) < getResearchCost(e, research)) return state;
   if (e.resources.nexium < getResearchNexiumCost(e, research)) return state;
@@ -1069,21 +973,20 @@ function buyShips(state: GameState, id: EmpireId, profile: AiProfile, shipType: 
 /**
  * Rüstet auf, solange Spionageschiffe, Angriffskraft oder Verteidigungskraft der Schiffe unter dem Profilziel liegen.
  * Zuerst Angriff (stärkstes bezahlbares Angriffsschiff), dann Abwehr (stärkstes bezahlbares Verteidigungsschiff).
- * Im Aufbau und in der Vorbereitung (Phase 143) keine Schiffe, beim Aufrüsten mit AI_BUILDUP_ARMAMENT_SHIP_BUDGET_SHARE.
  */
 export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  // Phase 143: im Anfängerschutz erst zum Bestellzeitpunkt, dann die geplante Flotte
+  const toOrder = aiTicksToOrderNow(state, id, profile);
+  if (toOrder !== null) return toOrder > 0 ? state : aiProtectionShips(state, id, profile);
   let s = state;
   let e = empireOf(s, id);
-  const stage = aiProtectionStage(s, e);
-  if (stage === 'buildup' || stage === 'prepare') return s;
-  const shipShare = stage === 'armament' ? AI_BUILDUP_ARMAMENT_SHIP_BUDGET_SHARE : profile.shipBudgetShare;
 
   const spyType = getSpyShipType(e.race);
   const spiesQueued = e.shipQueue.filter((o) => o.shipType === spyType).reduce((sum, o) => sum + o.count, 0);
   const spyTarget = floorSafe(e.quadrants * profile.spiesPerQuadrant);
   const spyDeficit = spyTarget - (e.ships[spyType] ?? 0) - spiesQueued;
   if (spyDeficit > 0) {
-    s = buyShips(s, id, profile, spyType, spendableAfterResearch(s, e, profile) * shipShare, spyDeficit);
+    s = buyShips(s, id, profile, spyType, spendableAfterResearch(s, e, profile) * profile.shipBudgetShare, spyDeficit);
     e = empireOf(s, id);
   }
 
@@ -1093,7 +996,7 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
   else if (shipDefensePower(e) < targetPower) stat = 'defense';
   else return s;
 
-  const budget = spendableAfterResearch(s, e, profile) * shipShare;
+  const budget = spendableAfterResearch(s, e, profile) * profile.shipBudgetShare;
   for (const shipType of combatShipsByStrength(e, stat)) {
     const unit = getShipCost(e, shipType, 1);
     if (unit.credits <= budget && unit.titanium <= spendableTitanium(e, profile)) {
@@ -1368,6 +1271,261 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
   const bestTarget = best.revenge ?? best.other;
   if (!bestTarget) return s;
   return tryApply(s, { type: 'LAUNCH_ATTACK', empireId: id, targetId: bestTarget, ships: fleet });
+}
+
+// ---------------------------------------------------------------------------
+// Anfängerschutz (Phase 143)
+// ---------------------------------------------------------------------------
+
+/** Flotte, die die KI zum Schutzende noch bestellen will, mit Kosten und Zeitplan (aiProtectionPlan). */
+export interface AiProtectionPlan {
+  /** Schiffe, die noch zu bestellen sind (vorhandene und im Bau befindliche sind abgezogen) */
+  ships: ShipCounts;
+  /** Kosten dieser Schiffe mit dem Rabatt der geplanten Konstruktionshallen */
+  cost: Resources;
+  /** Kosten dieser Schiffe mit den Konstruktionshallen, die schon stehen (beim Bestellen) */
+  costNow: Resources;
+  /** Konstruktionshallen, die beim Bestellen stehen sollen (vorhandene, wenn sich weitere nicht lohnen) */
+  halls: number;
+  /** Docks, die für die Kapazität der Flotte nötig sind */
+  docks: number;
+  /** Ticks vor Schutzende, an denen bestellt wird: längste Bauzeit der geplanten Schiffe (0 ohne Schiffe) */
+  orderTicks: number;
+}
+
+const NO_COST: Resources = { credits: 0, titanium: 0, nexium: 0 };
+const costValue = (cost: Resources, price: number) => cost.credits + cost.titanium * price;
+
+/** Günstigstes Kampfschiff für den Wert stat: größte Kraft je Kosten (Titanium zum Kurs bewertet), ohne Spezialschiffe. */
+function cheapestShip(empire: Empire, stat: 'attack' | 'defense', price: number): ShipTypeId | undefined {
+  let best: ShipTypeId | undefined;
+  let bestRatio = 0;
+  for (const t of combatShipsByStrength(empire, stat)) {
+    const ratio = shipPower(empire, t, stat) / Math.max(1, costValue(getShipCost(empire, t, 1), price));
+    if (ratio > bestRatio) {
+      best = t;
+      bestRatio = ratio;
+    }
+  }
+  return best;
+}
+
+function queuedShips(empire: Empire, shipType: ShipTypeId): number {
+  return empire.shipQueue.filter((o) => o.shipType === shipType).reduce((sum, o) => sum + o.count, 0);
+}
+
+/**
+ * Plan der Schutzflotte (Phase 143) für die Quadranten samt laufender Käufe: Angriffs- und Verteidigungskraft je
+ * AI_PROTECTION_FLEET_SHARE × fleetPowerPerQuadrant × Quadranten – zuerst das günstigste Angriffsschiff, seine
+ * Verteidigung zählt mit, den Rest das günstigste Verteidigungsschiff –, Spionageschiffe nach spiesPerQuadrant.
+ * Konstruktionshallen bis zur Wirkungsgrenze, wenn ihr Rabatt auf diese Flotte mindestens AI_PROTECTION_HALL_MIN_GAIN ×
+ * ihre Baukosten spart; Docks, bis die Kapazität reicht.
+ */
+export function aiProtectionPlan(empire: Empire, profile: AiProfile, price: number): AiProtectionPlan {
+  const quadrants = empire.quadrants + getPendingQuadrants(empire);
+  const target = quadrants * profile.fleetPowerPerQuadrant * AI_PROTECTION_FLEET_SHARE;
+  const ships: ShipCounts = {};
+  const add = (t: ShipTypeId, n: number) => {
+    if (n > 0) ships[t] = (ships[t] ?? 0) + n;
+  };
+  const spyType = getSpyShipType(empire.race);
+  add(spyType, floorSafe(quadrants * profile.spiesPerQuadrant) - (empire.ships[spyType] ?? 0) - queuedShips(empire, spyType));
+  let defenseMissing = target - shipDefensePower(empire);
+  const attackMissing = target - getFleetAttackPower(empire, allCombatShips(empire));
+  const attacker = cheapestShip(empire, 'attack', price);
+  if (attacker && attackMissing > 0) {
+    const n = ceilSafe(attackMissing / shipPower(empire, attacker, 'attack'));
+    add(attacker, n);
+    defenseMissing -= n * shipPower(empire, attacker, 'defense');
+  }
+  const defender = cheapestShip(empire, 'defense', price);
+  if (defender && defenseMissing > 0) add(defender, ceilSafe(defenseMissing / shipPower(empire, defender, 'defense')));
+
+  const types = SHIP_TYPE_IDS.filter((t) => (ships[t] ?? 0) > 0);
+  const atSize = { ...empire, quadrants };
+  const withHalls = (halls: number): Empire => ({ ...atSize, buildings: { ...empire.buildings, constructionHall: halls } });
+  const costWith = (halls: number) => types.reduce((sum, t) => addCost(sum, getShipCost(withHalls(halls), t, 1), ships[t]!), NO_COST);
+  const hallsHave = empire.buildings.constructionHall + queuedBuildings(empire, 'constructionHall');
+  const hallCap = Math.max(hallsHave, getBuildingEffectCap(atSize, 'constructionHall') ?? 0);
+  const saving = costValue(costWith(hallsHave), price) - costValue(costWith(hallCap), price);
+  const hallsCost = hallCap > hallsHave ? getBuildingCost(empire, 'constructionHall', hallCap - hallsHave).credits : 0;
+  const halls = hallCap > hallsHave && saving >= hallsCost * AI_PROTECTION_HALL_MIN_GAIN ? hallCap : hallsHave;
+
+  const docksHave = empire.buildings.dock + queuedBuildings(empire, 'dock');
+  const capacityWith = (docks: number) => getShipCapacity({ ...atSize, buildings: { ...empire.buildings, dock: docks } });
+  const needed = getUsedCapacity(empire) + types.reduce((sum, t) => sum + ships[t]! * SHIPS[t].capacity, 0);
+  const perDock = capacityWith(docksHave + 1) - capacityWith(docksHave);
+  const docks = docksHave + (perDock > 0 ? Math.max(0, ceilSafe((needed - capacityWith(docksHave)) / perDock)) : 0);
+
+  const orderTicks = types.length > 0 ? Math.max(...types.map((t) => getShipBuildTicks(empire, t))) : 0;
+  return { ships, cost: costWith(halls), costNow: costWith(empire.buildings.constructionHall), halls, docks, orderTicks };
+}
+
+/** Ticks bis zum Bestellen der Schutzflotte (≤ 0: bestellen); null ohne Anfängerschutz (Phase 143). */
+export function aiTicksToShipOrder(state: { tick: number }, empire: Empire, plan: AiProtectionPlan): number | null {
+  const left = empire.protectedUntilTick - state.tick;
+  return left > 0 ? left - plan.orderTicks : null;
+}
+
+/** Ticks Vorlauf für Hallen und Docks: Bauzeit plus Quadrantenkauf, damit Platz für sie rechtzeitig ankommt. */
+function aiPrepLeadTicks(empire: Empire): number {
+  return Math.max(getBuildingTicks(empire, 'constructionHall'), getBuildingTicks(empire, 'dock')) + getAnnexTicks(empire);
+}
+
+/** Hallen und Docks, die laut Plan noch fehlen – erst im Vorlauf (aiPrepLeadTicks), Hallen nur, solange sie noch rechtzeitig fertig werden. */
+function aiPrepMissing(empire: Empire, plan: AiProtectionPlan, toOrder: number): { halls: number; docks: number } {
+  if (toOrder > aiPrepLeadTicks(empire)) return { halls: 0, docks: 0 };
+  const hallsHave = empire.buildings.constructionHall + queuedBuildings(empire, 'constructionHall');
+  const halls = toOrder >= getBuildingTicks(empire, 'constructionHall') ? Math.max(0, plan.halls - hallsHave) : 0;
+  return { halls, docks: Math.max(0, plan.docks - empire.buildings.dock - queuedBuildings(empire, 'dock')) };
+}
+
+/**
+ * Minen, die bis zum Bestellen zusätzlich nötig sind, damit das Titanium der Schutzflotte reicht (Phase 143):
+ * Fehlbetrag = Titanium des Plans − Vorrat über der Rücklage − Förderung bis zum Bestellen (auch der Minen im Bau),
+ * geteilt durch die Förderung einer neuen Mine ab ihrer Fertigstellung. 0, wenn eine neue Mine nicht mehr rechtzeitig
+ * fördert (dann kauft die KI am Markt, aiTrade).
+ */
+export function aiProtectionMinesNeeded(empire: Empire, profile: AiProfile, plan: AiProtectionPlan, toOrder: number): number {
+  const productive = toOrder - getBuildingTicks(empire, 'titaniumMine');
+  if (productive <= 0) return 0;
+  const shortfall = aiProtectionTitaniumShortfall(empire, profile, plan, toOrder);
+  return shortfall > 0 ? ceilSafe(shortfall / (titaniumPerMine(empire) * productive)) : 0;
+}
+
+/** Förderung einer Mine je Tick mit allen Boni (ohne Minen der Grundwert). */
+function titaniumPerMine(empire: Empire): number {
+  const perTick = getTitaniumPerTick(empire);
+  const mines = empire.buildings.titaniumMine;
+  return mines > 0 && perTick > 0 ? perTick / mines : MINE_TITANIUM_PER_TICK;
+}
+
+/**
+ * Titanium, das der Schutzflotte beim Bestellen fehlt (Phase 143): Titanium des Plans − Vorrat über der Rücklage −
+ * Förderung bis zum Bestellen, auch der Minen im Bau ab ihrer Fertigstellung. Was Minen nicht mehr rechtzeitig decken,
+ * kauft die KI mit Credits (aiTrade, aiProtectionShips).
+ */
+export function aiProtectionTitaniumShortfall(empire: Empire, profile: AiProfile, plan: AiProtectionPlan, toOrder: number): number {
+  const ticks = Math.max(0, toOrder);
+  const productive = Math.max(0, ticks - getBuildingTicks(empire, 'titaniumMine'));
+  // Vorrat über der Rücklage, auch negativ: liegt er darunter, fehlt auch das
+  const stock = empire.resources.titanium - aiReserve(empire, profile).titanium;
+  const have = stock + getTitaniumPerTick(empire) * ticks + queuedBuildings(empire, 'titaniumMine') * titaniumPerMine(empire) * productive;
+  // beim Bestellen zählen die tatsächlichen Kosten (Hallen, die noch nicht stehen, geben keinen Rabatt)
+  const need = toOrder <= 0 ? plan.costNow.titanium : plan.cost.titanium;
+  return Math.max(0, need - have);
+}
+
+/**
+ * Credits für Wachstum (Raumhäfen, Quadranten) vor dem Bestellen (Phase 143): verfügbare Credits, aber höchstens so viel,
+ * dass mit den Einnahmen bis zum Bestellen die Kosten der Flotte sowie fehlender Hallen, Docks und Minen bezahlt sind.
+ */
+export function aiProtectionGrowthCredits(empire: Empire, profile: AiProfile, plan: AiProtectionPlan, toOrder: number): number {
+  const now = spendable(empire, profile);
+  const missing = aiPrepMissing(empire, plan, 0);
+  const halls = Math.max(0, plan.halls - empire.buildings.constructionHall - queuedBuildings(empire, 'constructionHall'));
+  const mines = aiProtectionMinesNeeded(empire, profile, plan, toOrder);
+  const prep =
+    (halls > 0 ? getBuildingCost(empire, 'constructionHall', halls).credits : 0) +
+    (missing.docks > 0 ? getBuildingCost(empire, 'dock', missing.docks).credits : 0) +
+    (mines > 0 ? getBuildingCost(empire, 'titaniumMine', mines).credits : 0);
+  return Math.max(0, Math.min(now, now + getCreditsPerTick(empire) * toOrder - plan.cost.credits - prep));
+}
+
+/**
+ * Bauen vor dem Bestellen (Phase 143): zuerst fehlende Docks, Konstruktionshallen (aiPrepMissing) und Minen
+ * (aiProtectionMinesNeeded) mit allen verfügbaren Credits, dann Raumhäfen auf alle übrigen freien Quadranten mit den
+ * Credits für Wachstum (aiProtectionGrowthCredits).
+ */
+function aiProtectionBuild(state: GameState, id: EmpireId, profile: AiProfile, toOrder: number): GameState {
+  let s = state;
+  const price = s.markets.titanium.referencePrice;
+  for (let i = 0; i < AI_MAX_BUILD_ORDERS_PER_TURN; i++) {
+    const e = empireOf(s, id);
+    const free = getFreeQuadrants(e);
+    if (free <= 0) break;
+    const plan = aiProtectionPlan(e, profile, price);
+    const prep = aiPrepMissing(e, plan, toOrder);
+    const mines = aiProtectionMinesNeeded(e, profile, plan, toOrder);
+    const [building, missing, credits]: [BuildingId, number, number] =
+      prep.docks > 0
+        ? ['dock', prep.docks, spendable(e, profile)]
+        : prep.halls > 0
+          ? ['constructionHall', prep.halls, spendable(e, profile)]
+          : mines > 0
+            ? ['titaniumMine', mines, spendable(e, profile)]
+            : ['spaceport', free, aiProtectionGrowthCredits(e, profile, plan, toOrder)];
+    const action = { type: 'BUILD', empireId: id, building, count: 1 } as const;
+    const budget = { credits, titanium: spendableTitanium(e, profile), nexium: 0 };
+    const count = affordableCount(s, action, Math.min(missing, free), budget, (n) => getBuildingCost(e, building, n));
+    if (count <= 0) break;
+    s = applyAction(s, { ...action, count });
+  }
+  return s;
+}
+
+/**
+ * Quadranten kaufen vor dem Bestellen (Phase 143): Platz für fehlende Hallen und Docks im Vorlauf mit allen verfügbaren
+ * Credits; sonst nur ohne freien Quadranten, mit den Credits für Wachstum und höchstens bis AI_PROTECTION_MAX_PENDING_SHARE
+ * laufender Käufe. Ohne Flottenbedingung.
+ */
+function aiProtectionAnnex(state: GameState, id: EmpireId, profile: AiProfile, toOrder: number): GameState {
+  const e = empireOf(state, id);
+  const plan = aiProtectionPlan(e, profile, state.markets.titanium.referencePrice);
+  const free = getFreeQuadrants(e);
+  const pending = getPendingQuadrants(e);
+  const prep = aiPrepMissing(e, plan, toOrder);
+  const prepLand = prep.halls + prep.docks - free - pending;
+  const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
+  const costOf = (n: number) => ({ credits: getAnnexCost(e, n), titanium: 0, nexium: 0 });
+  if (prepLand > 0) {
+    const count = affordableCount(state, action, prepLand, { credits: spendable(e, profile), titanium: 0, nexium: 0 }, costOf);
+    return count > 0 ? applyAction(state, { ...action, count }) : state;
+  }
+  if (free > 0) return state;
+  const limit = floorSafe(e.quadrants * AI_PROTECTION_MAX_PENDING_SHARE) - pending;
+  const budget = { credits: aiProtectionGrowthCredits(e, profile, plan, toOrder), titanium: 0, nexium: 0 };
+  const count = affordableCount(state, action, limit, budget, costOf);
+  return count > 0 ? applyAction(state, { ...action, count }) : state;
+}
+
+/**
+ * Kauft beim Bestellen fehlendes Titanium für die Schutzflotte (Phase 143) mit den Credits, die die Flotte selbst nicht
+ * braucht: erst aus dem Orderbuch bis zum oberen Rand des Preisbands, den Rest beim System-Händler.
+ */
+function aiProtectionBuyTitanium(state: GameState, id: EmpireId, profile: AiProfile, plan: AiProtectionPlan): GameState {
+  let s = state;
+  const e = empireOf(s, id);
+  let missing = floorSafe(aiProtectionTitaniumShortfall(e, profile, plan, 0));
+  let budget = spendable(e, profile) - plan.costNow.credits;
+  if (missing < MARKET_MIN_ORDER.titanium || budget <= 0) return s;
+  const ref = s.markets.titanium.referencePrice;
+  const band = getPriceBand(ref);
+  const book = sortOrders(s.markets.titanium.orders.filter((o) => o.empireId !== id));
+  const fromBook = planOrder(book, 'buy', missing, band.maxCents);
+  if (fromBook.amount >= MARKET_MIN_ORDER.titanium && fromBook.credits + fromBook.fee <= budget) {
+    const before = s;
+    s = tryApply(s, { type: 'PLACE_ORDER', empireId: id, good: 'titanium', side: 'buy', count: fromBook.amount, priceCents: band.maxCents, keepRest: false });
+    if (s !== before) {
+      missing -= fromBook.amount;
+      budget -= fromBook.credits + fromBook.fee;
+    }
+  }
+  const perUnit = getSystemTradeQuote(ref, 'buy', 1).credits;
+  const count = Math.min(missing, perUnit > 0 ? floorSafe(budget / perUnit) : 0);
+  return count > 0 ? tryApply(s, { type: 'SYSTEM_TRADE', empireId: id, good: 'titanium', side: 'buy', count }) : s;
+}
+
+/** Bestellt die Schutzflotte (Phase 143) mit allen verfügbaren Credits: Verteidigung, Angriff, dann Spionage. */
+function aiProtectionShips(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  let s = aiProtectionBuyTitanium(state, id, profile, aiProtectionPlan(empireOf(state, id), profile, state.markets.titanium.referencePrice));
+  const plan = aiProtectionPlan(empireOf(s, id), profile, s.markets.titanium.referencePrice);
+  const types = SHIP_TYPE_IDS.filter((t) => (plan.ships[t] ?? 0) > 0);
+  const rank = (t: ShipTypeId) => (SHIPS[t].kind === 'spy' ? 2 : SHIPS[t].defense >= SHIPS[t].attack ? 0 : 1);
+  for (const t of types.sort((a, b) => rank(a) - rank(b))) {
+    s = buyShips(s, id, profile, t, spendable(empireOf(s, id), profile), plan.ships[t]!);
+  }
+  return s;
 }
 
 // ---------------------------------------------------------------------------

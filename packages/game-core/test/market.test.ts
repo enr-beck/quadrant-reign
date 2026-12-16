@@ -48,7 +48,7 @@ const RICH: Resources = { credits: 1_000_000, titanium: 1_000_000, nexium: 0 };
 function game(isAI = false): GameState {
   const race = isAI ? 'terran:ai' : 'terran';
   const rich = { resources: { ...RICH } };
-  return testGame({ seed: 2, players: [race, race, race], empires: { [A]: rich, [B]: rich, [C]: rich } });
+  return testGame({ seed: 2, players: [race, race, race], protectionOver: isAI, empires: { [A]: rich, [B]: rich, [C]: rich } });
 }
 
 function order(empireId: string, side: TradeSide, count: number, priceCents: number, keepRest = true): PlayerAction {
@@ -457,10 +457,11 @@ describe('KI am Markt', () => {
 
   it('zieht alte Angebote zurück und stellt sie neu ein', () => {
     let s = aiTrade(ai(1_000_000, 0), A, profile);
-    s = { ...s, tick: AI_MARKET_ORDER_MAX_AGE_TICKS };
+    const aged = s.tick + AI_MARKET_ORDER_MAX_AGE_TICKS;
+    s = { ...s, tick: aged };
     const next = aiTrade(s, A, profile);
     expect(next.events.some((e) => e.type === 'MARKET_CANCELLED')).toBe(true);
-    expect(next.markets.titanium.orders).toEqual([expect.objectContaining({ empireId: A, side: 'buy', createdTick: AI_MARKET_ORDER_MAX_AGE_TICKS })]);
+    expect(next.markets.titanium.orders).toEqual([expect.objectContaining({ empireId: A, side: 'buy', createdTick: aged })]);
   });
 
   it('in einer reinen KI-Partie kommt Handel zustande', () => {

@@ -9,7 +9,7 @@ export const newsEntries: NewsEntries = {
       added('Quadrant Reign is now also available in French, Spanish, Polish, Portuguese (Brazil), Turkish and Russian. Pick the language in the menu; on the first start the game uses your browser language if it knows it.'),
       changed('The gameplay guide and the news stay in German and English; in the new languages they appear in English.'),
       changed('AI empires re-list their market offers when many better offers are ahead of them: they move just ahead of the best one, but never past their own price limit. Their offers sit unused less often, and more is traded on the market.'),
-      changed('AI empires use their newbie protection to grow: first they build almost only spaceports and keep buying new quadrants, without building ships first. In time before the protection ends they add construction halls and the titanium mines they need, then the fleet, which is ready when the protection ends.'),
+      changed('AI empires use their newbie protection to grow: they do not research yet, build a spaceport on every free quadrant and buy new ones as soon as none is free. Meanwhile they plan their fleet for the end of the protection, put the money for it aside, build construction halls and titanium mines in time, buy any missing titanium and order the ships so that they are ready when the protection ends.'),
     ],
   },
   '0.102.1': {

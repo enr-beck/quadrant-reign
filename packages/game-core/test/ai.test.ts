@@ -365,7 +365,7 @@ describe('KI-Einzelentscheidungen', () => {
 
   describe('Rücklage (Phase 68)', () => {
     const rich = (spaceport: number, titaniumMine: number, credits: number, titanium: number): GameState =>
-      updateEmpire(testGame({ players: ['terran:ai'] }), P, (e) => ({
+      updateEmpire(testGame({ players: ['terran:ai'], protectionOver: true }), P, (e) => ({
         ...e,
         quadrants: Math.max(e.quadrants, spaceport + titaniumMine + 20),
         resources: { credits, titanium, nexium: 0 },

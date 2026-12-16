@@ -1,159 +1,150 @@
-// Phase 143: KI im Anfängerschutz – Aufbau (nur Raumhäfen und Minen, keine Schiffe, Annexion ohne Flottenbedingung),
-// Vorbereitung (Docks, Konstruktionshallen, fehlende Minen vor Raumhäfen; noch keine Schiffe), Aufrüsten (Schiffe mit
-// vollem Budget) bis Schutzende.
+// Phase 143: KI im Anfängerschutz – keine Forschung, Raumhäfen auf jeden freien Quadranten, ohne Platz Quadranten
+// kaufen; Schutzflotte planen (günstigste Schiffe), Kosten zurücklegen, Minen/Hallen/Docks rechtzeitig bauen,
+// fehlendes Titanium zukaufen und die Flotte eine Schiffsbauzeit vor Schutzende bestellen.
 import { describe, expect, it } from 'vitest';
 import {
   aiAnnex,
-  aiArmamentTicks,
   aiBuild,
-  aiBuildingTargets,
   aiBuildShips,
-  aiBuildupAnnex,
-  aiInBuildup,
-  aiPrepareExtraMines,
-  aiPrepareTicks,
-  aiProtectionStage,
+  aiProtectionGrowthCredits,
+  aiProtectionMinesNeeded,
+  aiProtectionPlan,
+  aiProtectionTitaniumShortfall,
+  aiResearch,
+  aiReserve,
+  aiTicksToShipOrder,
   runAiTurns,
 } from '../src/ai';
-import { applyAction } from '../src/actions';
-import {
-  AI_BUILDUP_ANNEX_MAX_GROWTH_PER_TURN,
-  AI_BUILDUP_ARMAMENT_EXTRA_TICKS,
-  AI_BUILDUP_MAX_MINE_SHARE,
-  AI_PROFILES,
-  ANNEX_TICKS,
-  BUILDING_IDS,
-  NEWBIE_PROTECTION_TICKS,
-  STANDARD_BUILD_TICKS,
-} from '../src/constants';
-import { getBuildingTicks, getFreeQuadrants, getPendingQuadrants } from '../src/modifiers';
+import { getAiProfile } from '../src/aiStrategy';
+import { getFleetAttackPower } from '../src/combat';
+import { AI_PROFILES, AI_PROTECTION_FLEET_SHARE, NEWBIE_PROTECTION_TICKS, SHIPS } from '../src/constants';
+import { getBuildingTicks, getCreditsPerTick, getFreeQuadrants, getPendingQuadrants, getShipBuildTicks, getShipCost } from '../src/modifiers';
 import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
-import type { BuildingId, Empire, GameState } from '../src/types';
+import type { BuildingId, Empire, GameState, RaceId, ShipTypeId } from '../src/types';
 import { testGame } from './helpers';
 
 const P = 'empire-01';
 const profile = AI_PROFILES.terran;
-const RICH = { credits: 10_000_000, titanium: 1_000_000, nexium: 0 };
 
-/** KI (Terraner) bei `tick`, reich, ohne Schiffe. */
-function game(tick: number, patch: Partial<Empire> = {}): GameState {
-  return testGame({ players: ['terran:ai'], tick, empires: { [P]: { resources: RICH, ships: {}, ...patch } } });
+function game(tick: number, patch: Partial<Empire> = {}, race: RaceId = 'terran'): GameState {
+  return testGame({ players: [`${race}:ai`], tick, empires: { [P]: { ships: {}, ...patch } } });
 }
 
-// Terraner: Standard-Bauzeiten
-const armamentLeft = aiArmamentTicks(game(0).empires[P]!);
-const prepareLeft = aiPrepareTicks(game(0).empires[P]!);
-const prepareTick = NEWBIE_PROTECTION_TICKS - prepareLeft;
-const armamentTick = NEWBIE_PROTECTION_TICKS - armamentLeft;
+const price = (s: GameState) => s.markets.titanium.referencePrice;
+const planOf = (s: GameState, p = profile) => aiProtectionPlan(s.empires[P]!, p, price(s));
+const toOrderOf = (s: GameState, p = profile) => aiTicksToShipOrder(s, s.empires[P]!, planOf(s, p));
 const queued = (e: Empire, b: BuildingId) => e.buildQueue.filter((o) => o.building === b).reduce((sum, o) => sum + o.count, 0);
 const shipCount = (e: Empire) => Object.values(e.ships).reduce((a, b) => a + (b ?? 0), 0);
 
 describe('KI im Anfängerschutz (Phase 143)', () => {
-  it('Stufen nach verbleibendem Schutz; vorzeitiges Schutzende heißt normal', () => {
-    const e = game(0).empires[P]!;
-    const stage = (tick: number) => aiProtectionStage(game(tick), e);
-    expect([0, prepareTick - 1].map(stage)).toEqual(['buildup', 'buildup']);
-    expect([prepareTick, armamentTick - 1].map(stage)).toEqual(['prepare', 'prepare']);
-    expect([armamentTick, NEWBIE_PROTECTION_TICKS - 1].map(stage)).toEqual(['armament', 'armament']);
-    expect(stage(NEWBIE_PROTECTION_TICKS)).toBe('normal');
-    expect([0, armamentTick - 1, armamentTick].map((t) => aiInBuildup(game(t), e))).toEqual([true, true, false]);
-    const ended = applyAction(game(0), { type: 'END_PROTECTION', empireId: P });
-    expect(aiProtectionStage(ended, ended.empires[P]!)).toBe('normal');
+  it('startet im Schutz keine Forschung, danach schon', () => {
+    const rich = { resources: { credits: 10_000_000, titanium: 1_000_000, nexium: 1_000 } };
+    expect(aiResearch(game(0, rich), P, profile).empires[P]!.activeResearch).toBeNull();
+    expect(aiResearch(game(NEWBIE_PROTECTION_TICKS, rich), P, profile).empires[P]!.activeResearch).not.toBeNull();
   });
 
-  it('Zeitpunkte aus den Bauzeiten: Schiffe bis Schutzende fertig, Hallen vor dem Aufrüsten; schnellere Rassen später', () => {
-    // Terraner: stärkste Kampfschiffe brauchen höchstens die Standard-Bauzeit
-    expect(armamentLeft - AI_BUILDUP_ARMAMENT_EXTRA_TICKS).toBeGreaterThan(0);
-    expect(armamentLeft - AI_BUILDUP_ARMAMENT_EXTRA_TICKS).toBeLessThanOrEqual(STANDARD_BUILD_TICKS);
-    expect(prepareLeft - armamentLeft).toBe(getBuildingTicks(game(0).empires[P]!, 'constructionHall'));
-    // Sylph bauen Schiffe und Gebäude schneller und bleiben länger im Aufbau
-    const sylph = testGame({ players: ['sylph:ai'] }).empires[P]!;
-    expect(aiArmamentTicks(sylph)).toBeLessThan(armamentLeft);
-    expect(aiPrepareTicks(sylph) - aiArmamentTicks(sylph)).toBe(getBuildingTicks(sylph, 'constructionHall'));
-    // Forschung für schnelleren Schiffsbau verschiebt das Aufrüsten nach hinten
-    const faster = { ...game(0).empires[P]!, research: { ...game(0).empires[P]!.research, modularShipyards: 1 } };
-    expect(aiArmamentTicks(faster)).toBeLessThan(armamentLeft);
-  });
-
-  it('Aufbau: andere Einrichtungen bleiben, der Rest geht an Raumhäfen und höchstens 20 % Minen', () => {
-    const s = game(0, { quadrants: 200 });
-    const withDocks = updateEmpire(s, P, (e) => ({ ...e, buildings: { ...e.buildings, dock: 3 } }));
-    const e = withDocks.empires[P]!;
-    const targets = aiBuildingTargets(e, profile, s.markets.titanium.referencePrice, 'buildup');
-    for (const b of BUILDING_IDS) if (b !== 'spaceport' && b !== 'titaniumMine') expect(targets[b]).toBe(e.buildings[b]);
-    expect(targets.spaceport + targets.titaniumMine).toBeCloseTo(200 - 3);
-    expect(targets.titaniumMine / (targets.spaceport + targets.titaniumMine)).toBeLessThanOrEqual(AI_BUILDUP_MAX_MINE_SHARE + 1e-9);
-    const kinds = new Set(aiBuild(game(0, { quadrants: 300 }), P, profile).empires[P]!.buildQueue.map((o) => o.building));
-    expect([...kinds].every((b) => b === 'spaceport' || b === 'titaniumMine')).toBe(true);
-  });
-
-  it('Vorbereitung: Konstruktionshallen und fehlende Minen vor Raumhäfen, keine anderen Einrichtungen', () => {
-    // wenig Titanium, viele Credits: Minen fehlen für die Flotte
-    const s = game(prepareTick, { quadrants: 300, resources: { credits: 5_000_000, titanium: 0, nexium: 0 } });
+  it('Flottenplan: günstigste Schiffe je Kraft, Angriff und Verteidigung bis zum Anteil des Flottenziels, Spionage nach Profil', () => {
+    const s = game(0);
     const e = s.empires[P]!;
-    const extra = aiPrepareExtraMines(e, profile, prepareLeft);
-    expect(extra).toBeGreaterThan(0);
-    const targets = aiBuildingTargets(e, profile, s.markets.titanium.referencePrice, 'prepare', prepareLeft);
-    expect(targets.titaniumMine).toBeGreaterThan(e.buildings.titaniumMine);
-    for (const b of ['scoutStation', 'naniteFactory', 'undergroundHangar', 'intelligenceCenter', 'resourceBunker'] as const) expect(targets[b]).toBe(e.buildings[b]);
-    const after = aiBuild(s, P, profile).empires[P]!;
-    const order = after.buildQueue.map((o) => o.building);
-    const hallsMissing = targets.constructionHall > e.buildings.constructionHall;
-    expect(order[0]).toBe(hallsMissing ? 'constructionHall' : 'titaniumMine');
-    expect(order.indexOf('titaniumMine')).toBeLessThan(order.includes('spaceport') ? order.indexOf('spaceport') : Infinity);
-    expect(queued(after, 'scoutStation') + queued(after, 'naniteFactory')).toBe(0);
-    // reichlich Titanium: keine zusätzlichen Minen
-    expect(aiPrepareExtraMines(game(prepareTick, { quadrants: 300 }).empires[P]!, profile, prepareLeft)).toBe(0);
+    const plan = planOf(s);
+    const target = e.quadrants * profile.fleetPowerPerQuadrant * AI_PROTECTION_FLEET_SHARE;
+    const types = Object.keys(plan.ships) as ShipTypeId[];
+    const combat = types.filter((t) => SHIPS[t].kind === 'combat');
+    expect(getFleetAttackPower(e, Object.fromEntries(combat.map((t) => [t, plan.ships[t]])))).toBeGreaterThanOrEqual(target);
+    expect(combat.reduce((sum, t) => sum + SHIPS[t].defense * plan.ships[t]!, 0)).toBeGreaterThanOrEqual(target);
+    expect(types.some((t) => SHIPS[t].kind === 'spy')).toBe(true);
+    // jedes Schiff des Plans: beste Kraft je Kosten (Titanium zum Kurs) für seinen Zweck unter den Kampfschiffen der Rasse
+    const value = (t: ShipTypeId) => getShipCost(e, t, 1).credits + getShipCost(e, t, 1).titanium * price(s);
+    const raceCombat = (Object.keys(SHIPS) as ShipTypeId[]).filter((t) => SHIPS[t].race === 'terran' && SHIPS[t].kind === 'combat' && !SHIPS[t].ability);
+    const bestAttack = Math.max(...raceCombat.map((t) => getFleetAttackPower(e, { [t]: 1 }) / value(t)));
+    expect(combat.some((t) => getFleetAttackPower(e, { [t]: 1 }) / value(t) >= bestAttack - 1e-12)).toBe(true);
+    expect(plan.orderTicks).toBe(Math.max(...types.map((t) => getShipBuildTicks(e, t))));
+    expect(toOrderOf(s)).toBe(NEWBIE_PROTECTION_TICKS - plan.orderTicks);
+    expect(toOrderOf(game(NEWBIE_PROTECTION_TICKS))).toBeNull();
   });
 
-  it('Minen-Bedarf nur für den Teil der Flotte, den die Credits bis Schutzende bezahlen', () => {
-    const poor = game(prepareTick, { quadrants: 300, resources: { credits: 0, titanium: 0, nexium: 0 } }).empires[P]!;
-    const rich = game(prepareTick, { quadrants: 300, resources: { credits: 50_000_000, titanium: 0, nexium: 0 } }).empires[P]!;
-    expect(aiPrepareExtraMines(poor, profile, prepareLeft)).toBeLessThan(aiPrepareExtraMines(rich, profile, prepareLeft));
+  it('Konstruktionshallen nur, wenn ihr Rabatt die Baukosten aufwiegt; der Plan rechnet mit ihrem Rabatt', () => {
+    const bigFleet = { ...profile, fleetPowerPerQuadrant: 2_000 };
+    const s = game(0, { quadrants: 400 });
+    const plan = aiProtectionPlan(s.empires[P]!, bigFleet, 4);
+    expect(plan.halls).toBeGreaterThan(0);
+    const withHalls = updateEmpire(s, P, (e) => ({ ...e, buildings: { ...e.buildings, constructionHall: plan.halls } }));
+    expect(aiProtectionPlan(withHalls.empires[P]!, bigFleet, 4).cost.credits).toBe(plan.cost.credits);
+    // winzige Flotte: Hallen lohnen nicht
+    expect(aiProtectionPlan(s.empires[P]!, { ...profile, fleetPowerPerQuadrant: 1, spiesPerQuadrant: 0 }, 4).halls).toBe(0);
   });
 
-  it('aiBuildShips: im Aufbau und in der Vorbereitung keine Schiffe, beim Aufrüsten mit vollem Budget', () => {
-    expect(aiBuildShips(game(0), P, profile).empires[P]!.shipQueue).toHaveLength(0);
-    expect(aiBuildShips(game(prepareTick), P, profile).empires[P]!.shipQueue).toHaveLength(0);
-    // gleich reich: beim Aufrüsten mehr Schiffe als nach Schutzende (shipBudgetShare < 1)
-    const capped = (tick: number) => game(tick, { quadrants: 2_000, resources: { credits: 400_000, titanium: 1_000_000, nexium: 0 } });
-    const count = (s: GameState) => aiBuildShips(s, P, profile).empires[P]!.shipQueue.reduce((sum, o) => sum + o.count, 0);
-    expect(count(capped(armamentTick))).toBeGreaterThan(count(capped(NEWBIE_PROTECTION_TICKS)));
-    expect(count(capped(NEWBIE_PROTECTION_TICKS))).toBeGreaterThan(0);
+  it('vor dem Bestellen: Raumhäfen auf alle freien Quadranten, keine anderen Einrichtungen, keine Schiffe', () => {
+    const s = game(0, { resources: { credits: 5_000_000, titanium: 1_000_000, nexium: 0 } });
+    const e = aiBuild(s, P, profile).empires[P]!;
+    expect(queued(e, 'spaceport')).toBe(getFreeQuadrants(s.empires[P]!));
+    expect(e.buildQueue.every((o) => o.building === 'spaceport')).toBe(true);
+    expect(aiBuildShips(s, P, profile).empires[P]!.shipQueue).toHaveLength(0);
   });
 
-  it('aiAnnex: ohne Flotte, früher und bis zum Aufbau-Deckel, solange neue Quadranten vor dem Aufrüsten ankommen', () => {
-    const lastBuildupAnnex = NEWBIE_PROTECTION_TICKS - armamentLeft - ANNEX_TICKS - 1;
-    expect(aiBuildupAnnex(game(lastBuildupAnnex), game(0).empires[P]!)).toBe(true);
-    expect(aiBuildupAnnex(game(lastBuildupAnnex + 1), game(0).empires[P]!)).toBe(false);
-    // 30 % der Quadranten frei: normal (20 %) noch kein Kauf, im Aufbau (40 %) schon
-    const withFree = (tick: number) =>
-      updateEmpire(game(tick), P, (e) => {
-        const built = e.quadrants - Math.round(e.quadrants * 0.3);
-        return { ...e, buildings: { ...e.buildings, spaceport: built - e.buildings.titaniumMine } };
-      });
-    const s = withFree(0);
-    expect(getFreeQuadrants(s.empires[P]!)).toBe(15);
-    expect(getPendingQuadrants(aiAnnex(s, P, profile, false).empires[P]!)).toBe(Math.floor(s.empires[P]!.quadrants * AI_BUILDUP_ANNEX_MAX_GROWTH_PER_TURN));
-    const later = withFree(lastBuildupAnnex + 1);
-    expect(aiAnnex(later, P, profile, false)).toBe(later);
+  it('Credits für Wachstum: so viel, dass mit den Einnahmen bis zum Bestellen die Flotte bezahlt ist', () => {
+    const s = game(20, { resources: { credits: 150_000, titanium: 1_000_000, nexium: 0 } });
+    const e = s.empires[P]!;
+    const plan = planOf(s);
+    const toOrder = toOrderOf(s)!;
+    const spendable = e.resources.credits - aiReserve(e, profile).credits;
+    expect(aiProtectionGrowthCredits(e, profile, plan, toOrder)).toBe(Math.max(0, Math.min(spendable, spendable + getCreditsPerTick(e) * toOrder - plan.cost.credits)));
+    // kurz vor dem Bestellen mit wenig Geld bleibt nichts für Wachstum
+    const poor = game(20, { resources: { credits: 30_000, titanium: 1_000_000, nexium: 0 } }).empires[P]!;
+    expect(aiProtectionGrowthCredits(poor, profile, plan, 1)).toBe(0);
   });
 
-  it('ganze Schutzzeit: wächst ohne Schiffe, Hallen vor dem Aufrüsten fertig, Schiffe zum Schutzende', () => {
+  it('Minen nur bei Titanium-Mangel und nur, solange sie bis zum Bestellen noch fördern; vor Raumhäfen gebaut', () => {
+    const sylph = getAiProfile({ race: 'sylph' });
+    const s = game(0, { quadrants: 300, resources: { credits: 5_000_000, titanium: 0, nexium: 0 } }, 'sylph');
+    const e = s.empires[P]!;
+    const plan = planOf(s, sylph);
+    const toOrder = toOrderOf(s, sylph)!;
+    expect(aiProtectionTitaniumShortfall(e, sylph, plan, toOrder)).toBeGreaterThan(0);
+    expect(aiProtectionMinesNeeded(e, sylph, plan, toOrder)).toBeGreaterThan(0);
+    expect(aiProtectionMinesNeeded(e, sylph, plan, getBuildingTicks(e, 'titaniumMine'))).toBe(0);
+    expect(aiBuild(s, P, sylph).empires[P]!.buildQueue[0]!.building).toBe('titaniumMine');
+    // reichlich Titanium: keine Minen
+    const rich = game(0, { quadrants: 300, resources: { credits: 5_000_000, titanium: 10_000_000, nexium: 0 } }, 'sylph');
+    expect(aiProtectionMinesNeeded(rich.empires[P]!, sylph, planOf(rich, sylph), toOrder)).toBe(0);
+  });
+
+  it('Quadranten: nur ohne freien Platz und ohne Flottenbedingung', () => {
+    const rich = { resources: { credits: 5_000_000, titanium: 1_000_000, nexium: 0 } };
+    const withFree = game(0, rich);
+    expect(getFreeQuadrants(withFree.empires[P]!)).toBeGreaterThan(0);
+    expect(aiAnnex(withFree, P, profile, false)).toBe(withFree);
+    const full = updateEmpire(game(0, rich), P, (e) => ({ ...e, buildings: { ...e.buildings, spaceport: e.quadrants - e.buildings.titaniumMine } }));
+    expect(getPendingQuadrants(aiAnnex(full, P, profile, false).empires[P]!)).toBeGreaterThan(0);
+  });
+
+  it('beim Bestellen: ganze Flotte bestellt, fehlendes Titanium zugekauft', () => {
+    const orderTick = NEWBIE_PROTECTION_TICKS - planOf(game(0)).orderTicks;
+    const s = game(orderTick, { resources: { credits: 5_000_000, titanium: 0, nexium: 0 } });
+    expect(toOrderOf(s)).toBeLessThanOrEqual(0);
+    const after = aiBuildShips(s, P, profile);
+    expect(after.empires[P]!.shipQueue.length).toBeGreaterThan(0);
+    expect(Object.keys(planOf(after).ships)).toHaveLength(0);
+  });
+
+  it('ganze Schutzzeit: wächst ohne Forschung und Schiffe, bestellt eine Schiffsbauzeit vor Schutzende, Flotte zum Schutzende fertig', () => {
     let s = testGame({ players: ['terran:ai'] });
     const start = s.empires[P]!;
-    for (let t = 0; t < prepareTick; t++) s = advanceTick(runAiTurns(s));
-    const built = s.empires[P]!;
-    expect(built.quadrants + getPendingQuadrants(built)).toBeGreaterThan(start.quadrants);
-    expect(built.buildings.spaceport).toBeGreaterThan(start.buildings.spaceport * 2);
-    for (const b of BUILDING_IDS) if (b !== 'spaceport' && b !== 'titaniumMine') expect(built.buildings[b] + queued(built, b)).toBe(start.buildings[b]);
-    for (let t = prepareTick; t < armamentTick; t++) s = advanceTick(runAiTurns(s));
-    const prepared = s.empires[P]!;
-    expect(prepared.shipQueue).toHaveLength(0);
-    expect(shipCount(prepared)).toBe(0);
-    expect(prepared.buildings.constructionHall).toBeGreaterThan(0);
-    for (let t = armamentTick; t < NEWBIE_PROTECTION_TICKS; t++) s = advanceTick(runAiTurns(s));
-    expect(shipCount(s.empires[P]!)).toBeGreaterThan(0);
+    let orderedAt: number | null = null;
+    let orderTicks = 0;
+    for (let t = 0; t < NEWBIE_PROTECTION_TICKS; t++) {
+      if (orderedAt === null) orderTicks = planOf(s).orderTicks;
+      s = runAiTurns(s);
+      const e = s.empires[P]!;
+      expect(e.activeResearch).toBeNull();
+      if (orderedAt === null && e.shipQueue.length > 0) orderedAt = s.tick;
+      s = advanceTick(s);
+    }
+    const end = s.empires[P]!;
+    expect(end.quadrants).toBeGreaterThan(start.quadrants * 1.5);
+    expect(end.buildings.spaceport).toBeGreaterThan(start.buildings.spaceport * 4);
+    expect(orderedAt).toBe(NEWBIE_PROTECTION_TICKS - orderTicks);
+    expect(shipCount(end)).toBeGreaterThan(0);
   });
 });
