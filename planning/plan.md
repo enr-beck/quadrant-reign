@@ -49,7 +49,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 141 | Sechs weitere Sprachen (fr, es, pl, pt, tr, ru) ✅ (0.103.0) | [phase-141-more-languages.md](phase-141-more-languages.md) |
 | 142 | KI stellt überbotene Marktangebote neu ein ✅ (0.103.0) | [phase-142-ai-market-requote.md](phase-142-ai-market-requote.md) |
 | 143 | KI-Aufbauphase im Anfängerschutz ✅ (0.103.0) | [phase-143-ai-buildup.md](phase-143-ai-buildup.md) |
-| 144 | KI-Wiederaufbau-Plan und Aufklärung zum Angriff 🚧 | [phase-144-ai-rebuild-plan.md](phase-144-ai-rebuild-plan.md) |
+| 144 | KI-Wiederaufbau-Plan und Aufklärung zum Angriff ✅ (0.104.0) | [phase-144-ai-rebuild-plan.md](phase-144-ai-rebuild-plan.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1128) verschieben (Überschrift dort mitziehen).
 

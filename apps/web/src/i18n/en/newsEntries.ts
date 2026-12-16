@@ -3,6 +3,14 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.104.0': {
+    title: 'AI rebuilds after defeats',
+    items: [
+      added('The version of the game you are using is now shown at the bottom next to the privacy policy and the imprint.'),
+      changed('When an AI empire loses a defense, it remembers the strength of the attack and builds up its home defense against it. Until that defense stands, it buys no quadrants, starts no research and does not attack. Whoever attacks the same AI again and again soon meets much stronger resistance.'),
+      changed('AI empires now scout their targets shortly before an attack, empires they may take revenge on first. They no longer treat a report from before the target lost a defense as current.'),
+    ],
+  },
   '0.103.0': {
     title: 'Six new languages',
     items: [

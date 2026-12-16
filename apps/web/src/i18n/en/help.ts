@@ -226,7 +226,7 @@ export const help: Messages['help'] = {
         'With "Feedback" in the top bar you send bugs, ideas or balance notes straight to the developers – from single-player too. Only version, game mode, language, tick, race, tab and screen width are sent along; the dialog shows them first.',
         'Many headings have a “?” next to them: it opens the matching topic of this help directly. The search at the top finds terms in all topics.',
         'In the menu you also choose language and theme and whether extra graphics for buildings and ships appear; on automatic the game shows them only on large screens. The pattern of your race in the background can be turned off on its own under Settings → Display. There you also set the interface size, which makes text, spacing and controls of the whole interface smaller or larger.',
-        'The privacy policy and the imprint are linked at the bottom of the start screen and below every view in the game. They explain which data the game stores, what for and for how long.',
+        'The privacy policy and the imprint are linked at the bottom of the start screen and below every view in the game. They explain which data the game stores, what for and for how long. Next to them is the version of the game you are using.',
       ],
     },
     races: {

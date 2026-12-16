@@ -226,7 +226,7 @@ export const help: Messages['help'] = {
         'Com "Feedback" na barra superior você envia bugs, ideias ou notas de balanceamento direto aos desenvolvedores – também no modo um jogador. Só são enviados versão, modo de jogo, idioma, tick, raça, aba e largura da tela; o diálogo os mostra antes.',
         'Muitos títulos têm um “?” ao lado: ele abre direto o tópico correspondente desta ajuda. A busca no topo encontra termos em todos os tópicos.',
         'No menu você também escolhe idioma e tema e se aparecem gráficos extras para edifícios e naves; no automático, o jogo só os mostra em telas grandes. O padrão da sua raça no fundo pode ser desligado à parte em Ajustes → Exibição. Lá você também define o tamanho da interface, que deixa textos, espaçamentos e controles de toda a interface menores ou maiores.',
-        'A política de privacidade e o Impressum têm link no rodapé da tela inicial e abaixo de cada visão do jogo. Eles explicam quais dados o jogo guarda, para quê e por quanto tempo.',
+        'A política de privacidade e o Impressum têm link no rodapé da tela inicial e abaixo de cada visão do jogo. Eles explicam quais dados o jogo guarda, para quê e por quanto tempo. Ao lado aparece a versão do jogo que você está usando.',
       ],
     },
     races: {

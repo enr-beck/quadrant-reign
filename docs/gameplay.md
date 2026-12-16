@@ -367,7 +367,7 @@ While the game runs in a background tab, the tab title counts new attacks on you
 
 ![Help with topics and search](screenshots/en/11-help.webp)
 
-The *Help* tab explains every rule with the game's current numbers and has a full-text search. The small “?” next to many headings opens the matching help topic directly. *News* lists what changed in each version. The privacy policy and the imprint are linked at the bottom of the start screen and below every view. If a new version is published while the game is open, a notice at the top of the page offers a link to reload; your game is kept.
+The *Help* tab explains every rule with the game's current numbers and has a full-text search. The small “?” next to many headings opens the matching help topic directly. *News* lists what changed in each version. The privacy policy and the imprint are linked at the bottom of the start screen and below every view, next to the version of the game. If a new version is published while the game is open, a notice at the top of the page offers a link to reload; your game is kept.
 
 ## On a smartphone
 

@@ -5,7 +5,7 @@ Hilfe (`apps/web/src/i18n/de|en/help.ts`, Ansicht `views/Help.tsx`) und Spielanl
 **Rhythmus:** spätestens alle 3 Minor-Versionen. `apps/web/test/docs-review.test.ts` schlägt fehl, sobald die Version in `package.json` die fällige Version unten erreicht. Der Release-Skill weist darauf hin, sobald die Prüfung fällig ist. Eine Prüfung früher ansetzen, wenn eine Phase Bedienung, Ansichten oder Spielregeln deutlich umbaut.
 
 <!-- Vom Test gelesen, Format beibehalten: -->
-Fällig spätestens mit Version: 0.104.0
+Fällig spätestens mit Version: 0.107.0
 
 ## Ablauf (Checkliste)
 1. **Umfang bestimmen:** Die CHANGELOG-Abschnitte seit der letzten Prüfung (Tabelle unten) per `grep -n "^## \[" CHANGELOG.md` finden und nur diese lesen. Daraus die Liste der neuen, geänderten und entfernten Mechaniken, Ansichten, Reiter, Begriffe und Schaltflächen erstellen.
@@ -29,3 +29,4 @@ Fällig spätestens mit Version: 0.104.0
 | 2026-12-15 | – | Prüfung eingeführt |
 | 2026-12-15 | 0.98.0 | Erste vollständige Prüfung (Neuigkeiten 0.85–0.98). Hilfe: neues Thema *Allianzen* (fehlte ganz), *Online-Partien* um Seasons/Hall of Fame/Chat-Reaktionen ergänzt, Bedienung um Kommandozentrale/Benachrichtigungen, Spionage/Kampf/Schutzregeln um Flotten im Anflug, Spionagerechner, heimkehrende Flotten, Etiketten in der Galaxie, Glossar um Allianz/Season. Anleitung: falsche Auftragszahl (13/8 statt 28/11, jetzt ohne Zahl), Einrichtungstabelle unvollständig (5 von 10), Nexium/Kampfrechner/Allianzen/Seasons fehlten, Ziehgriff der Warteschlange, Nexium-Markt, „Raumquadranten“. Zahlen der Hilfe kommen aus den Konstanten und waren korrekt. |
 | 2026-12-16 | 0.101.0 | Prüfung der Neuigkeiten 0.99–0.101. Hilfe: Darstellungsgröße unter Einstellungen → Darstellung ergänzt, neuer Absatz zu Datenschutzerklärung und Impressum (Bedienung), Chat-Thema verweist für die Aufbewahrungsfristen auf die Datenschutzerklärung. Anleitung: Hinweis auf Datenschutzerklärung und Impressum unter „Hilfe und Neuigkeiten“. Wappenfarben, Aufklärungs-Code („Bericht kopieren“) und Kampfrechner stimmen; die Flotten-Rücklage der KI (0.101.0) beschreiben Hilfe und Anleitung nicht, da sie KI-Interna nicht erklären. Zahlen unverändert. |
+| 2026-12-16 | 0.104.0 | Prüfung der Neuigkeiten 0.102–0.104. Hilfe (alle 8 Sprachen) und Anleitung: Versionsanzeige neben Datenschutzerklärung und Impressum ergänzt. Schattenkurier (0.102.0) steht in der Anleitung richtig (erzeugte Rassentabelle), Hilfe erwähnt keine Bunker-Umgehung; Sprachauswahl ist allgemein beschrieben und passt zu acht Sprachen; Kontextmenü/Neuladen der App (0.102.1) brauchen keine Erklärung. KI-Verhalten (Aufbau im Schutz 0.103.0, Wiederaufbau und Aufklärung 0.104.0) beschreiben Hilfe und Anleitung wie bisher nicht. Zahlen unverändert. |

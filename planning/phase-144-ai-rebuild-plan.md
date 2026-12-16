@@ -1,6 +1,6 @@
 # Phase 144: KI-Wiederaufbau-Plan und Aufklärung zum Angriff
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (game-core und Messung fertig, Release offen) (User, 2026-12-16: Ideen im Muster der Schutzzeit-Strategie aus [Phase 143](phase-143-ai-buildup.md); setzt Idee (1) aus Backlog B „KI als Beute der Spitzenspieler“ um)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-16 (Version 0.104.0) (User, 2026-12-16: Ideen im Muster der Schutzzeit-Strategie aus [Phase 143](phase-143-ai-buildup.md); setzt Idee (1) aus Backlog B „KI als Beute der Spitzenspieler“ um)
 
 ## Ausgangslage
 - **Spitzenspieler nehmen dieselben KIs aus:** In Season 2 haben Spieler 111 Angriffe auf KIs geführt und 105 gewonnen. Sie trafen fast nur 6–8 KIs, eine Terraner-KI wurde 14-mal erobert (Backlog B „KI als Beute der Spitzenspieler“, Live-Auswertung 2026-12-15). Nach einer verlorenen Verteidigung rüstet die KI weiter nach ihrem festen Ziel `fleetPowerPerQuadrant` × Quadranten, egal wie stark der Angreifer war. Ist der Angreifer stärker als dieses Ziel, kann er beliebig oft wiederkommen.
@@ -39,7 +39,7 @@
 - [x] Spielstand: Feld optional (ältere Stände laden ohne Migration); die Spielersicht schickt nur `self` vollständig, KI-Imperien sind nie `self` → Protokoll unverändert
 - [x] `simulate`: Kennzahl `repeat` (Siege über KIs, davon Wiederholungen ≤ 100 Ticks, Spitze je Paar); `--set`-Wurzeln `aiRebuild`, `aiRecon` (auch in `docs/cli.md`)
 - [x] Hilfe/Spielanleitung geprüft: beschreibt die KI-Taktik nicht, keine Änderung
-- [ ] Version 0.104.0, CHANGELOG, Neuigkeiten (`/release`); dort auch die Version im Footer (siehe Statuslog) aufführen
+- [x] Version 0.104.0, CHANGELOG, Neuigkeiten (`/release`), inkl. Version im Footer; Prüfung von Hilfe und Anleitung (fällig mit 0.104.0) erledigt
 
 ## Statuslog
 - 2026-12-16: Phase angelegt.
@@ -53,6 +53,7 @@
   - Ursachensuche Siegquote (je 3 Seeds): Schiffe im Bau des Ziels sichtbar machen (Probe, wieder entfernt) – keine Wirkung; Aufklärung aus – Siegquote gleich, also Ursache im Wiederaufbau. Ziele im Wiederaufbau greifen nicht an, ihre Flotten bleiben daheim, die Schätzung zählte aber nur Schiffe daheim zum Berichtszeitpunkt bzw. 40 % geschätzt (`AI_GUESS_HOME_COMBAT_SHARE`). Korrektur in `aiSeenTarget`: bei verlorener Verteidigung in den letzten `memoryTicks` Angriffsflotten aus dem Bericht daheim, ohne Schiffe im Bericht die ganze Flotte daheim → Siegquote 61 % → 69 %.
   - **A/B 4 (Endstand**, 6 Seeds, 1.200 Ticks, a = neu, b = alt): Siege über KIs 3.065 → 1.261; Wiederholungssiege 1.030 → 134 (34 % → 11 %), Spitze je Paar 19 → 8; KI-Quadranten +9,5 % (Punkte ±5 %), Top 10 Quadranten +9,7 %, Schiffspunkte −18 %; Verfall 0, entlassen 116; Siegquote der KI-Angriffe 93 % → 68 %; Angriffe der KI auf aktive Spieler 15 → 88 (95 % Siege), aktive Spieler −8,5 % Quadranten. Kollektiv-KI +9,6 % Punkte (Backlog „Kollektiv-KI zieht davon“), Nyxari +16 %, Chitari −21 %, Sylphen −18 %.
   - Typecheck grün, Unit-Tests 1873/1873.
+- 2026-12-16: Release vorbereitet: Version 0.104.0, CHANGELOG, Neuigkeiten (de/en), Prüfung von Hilfe und Anleitung (`docs-review.md`, nächste fällig mit 0.107.0). Nicht getaggt.
 
 ## Offene Punkte
 - **Siegquote der KI-Angriffe** 68 % statt 93 %: Ziele im Wiederaufbau bleiben stärker als geschätzt (Bauschleife unsichtbar, Rückkehr der Flotten). Mögliche Hebel: höhere `attackMargin` gegen Ziele mit gelbem/rotem Angriffs-Status, Ziele im Wiederaufbau meiden. Vorher messen, ob verlorene Angriffe die KI insgesamt schwächen (Quadranten steigen trotzdem).

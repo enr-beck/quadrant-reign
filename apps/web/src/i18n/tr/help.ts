@@ -226,7 +226,7 @@ export const help: Messages['help'] = {
         'Üst çubuktaki "Geri bildirim" ile hataları, fikirleri veya denge notlarını doğrudan geliştiricilere gönderirsin – tek oyunculu moddan da. Yalnızca sürüm, oyun modu, dil, tur, ırk, sekme ve ekran genişliği birlikte gönderilir; pencere bunları önce gösterir.',
         'Birçok başlığın yanında bir “?” vardır: bu yardımın ilgili konusunu doğrudan açar. Üstteki arama tüm konulardaki terimleri bulur.',
         'Menüde ayrıca dili, temayı ve binalar ile gemiler için ek görsellerin görünüp görünmeyeceğini seçersin; otomatikte oyun bunları yalnızca büyük ekranlarda gösterir. Arka plandaki ırk deseni Ayarlar → Görünüm altında ayrıca kapatılabilir. Orada tüm arayüzün yazılarını, boşluklarını ve kontrollerini küçülten veya büyüten arayüz boyutunu da ayarlarsın.',
-        'Gizlilik politikası ve künye, başlangıç ekranının altında ve oyundaki her görünümün altında bağlantılıdır. Oyunun hangi verileri, ne amaçla ve ne kadar süre sakladığını açıklarlar.',
+        'Gizlilik politikası ve künye, başlangıç ekranının altında ve oyundaki her görünümün altında bağlantılıdır. Oyunun hangi verileri, ne amaçla ve ne kadar süre sakladığını açıklarlar. Yanında kullandığın oyun sürümü yer alır.',
       ],
     },
     races: {

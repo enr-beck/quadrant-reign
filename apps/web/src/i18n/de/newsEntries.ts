@@ -5,6 +5,14 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.104.0': {
+    title: 'KI rüstet nach Niederlagen gezielt auf',
+    items: [
+      added('Unten neben Datenschutz und Impressum steht jetzt die Version des Spiels, die du gerade nutzt.'),
+      changed('Verliert ein KI-Imperium eine Verteidigung, merkt es sich die Stärke des Angriffs und rüstet daheim gezielt dagegen auf. Bis die Abwehr steht, kauft es keine Quadranten, startet keine Forschung und greift selbst nicht an. Wer immer wieder dieselbe KI angreift, trifft deshalb bald auf deutlich mehr Gegenwehr.'),
+      changed('KI-Imperien klären ihre Ziele jetzt kurz vor einem Angriff gezielt auf, Imperien mit Racherecht zuerst. Einen Bericht von vor einer verlorenen Verteidigung des Ziels nehmen sie nicht mehr als aktuell.'),
+    ],
+  },
   '0.103.0': {
     title: 'Sechs neue Sprachen',
     items: [

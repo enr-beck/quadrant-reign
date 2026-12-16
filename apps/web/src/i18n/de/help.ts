@@ -257,7 +257,7 @@ export const help = {
         'Mit „Feedback“ oben in der Leiste schickst du Fehler, Ideen oder Balancing-Hinweise direkt an die Entwickler – auch aus dem Einzelspiel. Mitgeschickt werden nur Version, Spielmodus, Sprache, Tick, Rasse, Reiter und Bildschirmbreite; der Dialog zeigt sie vorher an.',
         'Neben vielen Überschriften steht ein „?“: Es öffnet direkt das passende Thema dieser Hilfe. Die Suche oben findet Begriffe in allen Themen.',
         'Im Menü wählst du außerdem Sprache und Farbschema und ob Zusatzgrafiken für Gebäude und Schiffe erscheinen; automatisch zeigt das Spiel sie nur auf großen Bildschirmen. Das Muster deiner Rasse im Hintergrund schaltest du unter Einstellungen → Darstellung einzeln ab. Dort stellst du auch die Darstellungsgröße ein: Sie macht Schrift, Abstände und Bedienelemente der ganzen Oberfläche kleiner oder größer.',
-        'Datenschutzerklärung und Impressum findest du unten auf dem Startbildschirm und unter jeder Ansicht im Spiel. Dort steht, welche Daten das Spiel speichert, wofür und wie lange.',
+        'Datenschutzerklärung und Impressum findest du unten auf dem Startbildschirm und unter jeder Ansicht im Spiel. Dort steht, welche Daten das Spiel speichert, wofür und wie lange. Daneben steht die Version des Spiels, die du gerade nutzt.',
       ],
     },
     races: {
