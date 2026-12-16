@@ -1,7 +1,19 @@
 import { useState } from 'react';
 import {
   BUILDING_IDS,
+  BUILDING_MAX_LEVEL,
+  BUILDING_UPGRADE_REQUIRES,
+  BUILDING_UPGRADE_TICKS,
+  DOCK_CAPACITY_BY_LEVEL,
+  PERCENT_BUILDING_DENSITY,
+  UPGRADABLE_BUILDING_IDS,
   getAnnexBreakdown,
+  getBuildingLevel,
+  getBuildingUpgradeCost,
+  getBuildingUpgradeSurcharge,
+  getNextBuildingLevel,
+  getRunningUpgrade,
+  isBuildingUpgradeUnlocked,
   getAnnexTicks,
   getBuildingCost,
   getBuildingTicks,
@@ -25,6 +37,7 @@ import {
   SPACEPORT_CREDITS_PER_TICK,
   type BuildingId,
   type Empire,
+  type UpgradableBuildingId,
 } from '@quadrant-reign/game-core';
 import { InProgress, workSummary } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
@@ -121,6 +134,85 @@ function RefineryPanel({ game }: { game: GameApi }) {
   );
 }
 
+/** Wirkung einer Ausbaustufe: Verdichtung (zählt ×n) bzw. Plätze je Dock (Phase 146, Werte aus game-core). */
+function levelEffect({ m, fmt, fmtDecimal }: I18n, b: UpgradableBuildingId, level: number): string {
+  const t = m.quadrants.upgrades;
+  return b === 'dock' ? t.dock(fmt(DOCK_CAPACITY_BY_LEVEL[level] ?? 0)) : t.density(fmtDecimal(PERCENT_BUILDING_DENSITY[level] ?? 1));
+}
+
+/**
+ * Ausbaustufen (Phase 146): je ausbaubarem Typ Stufe, Wirkung jetzt und auf der nächsten Stufe, Nexium-Kosten, Aufschlag je
+ * späterem Neubau und Bauzeit. Vor Nexium-Synthese nur ein Hinweis.
+ */
+function UpgradePanel({ game }: { game: GameApi }) {
+  const i18n = useI18n();
+  const { m, fmt } = i18n;
+  const t = m.quadrants.upgrades;
+  const { playerId, self: e } = game.view;
+  if (!isBuildingUpgradeUnlocked(e)) {
+    return (
+      <Panel help="buildings" title={t.title} collapseId="building-upgrades">
+        <p className="dim" data-testid="upgrades-locked">{t.locked(m.research[BUILDING_UPGRADE_REQUIRES].name)}</p>
+      </Panel>
+    );
+  }
+  return (
+    <Panel help="buildings" title={t.title} collapseId="building-upgrades">
+      <table className="data" data-testid="upgrades">
+        <thead>
+          <tr>
+            <th>{m.quadrants.building}</th>
+            <th className="num">{t.level}</th>
+            <th>{t.now}</th>
+            <th>{t.next}</th>
+            <th>{t.cost}</th>
+            <th>{t.surcharge}</th>
+            <th className="num">{m.quadrants.buildTime}</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {UPGRADABLE_BUILDING_IDS.map((b) => {
+            const level = getBuildingLevel(e, b);
+            const running = getRunningUpgrade(e, b);
+            // Läuft ein Ausbau, ist seine Zielstufe die nächste (bezahlt); sonst die Stufe danach
+            const next = running ? running.level : getNextBuildingLevel(e, b);
+            const surcharge = next === null ? 0 : getBuildingUpgradeSurcharge({ buildingLevels: { ...e.buildingLevels, [b]: next } }, b);
+            return (
+              <tr key={b}>
+                <td><IconText name={b}>{m.buildings[b]}</IconText></td>
+                <td className="num" data-label={t.level}>{t.levelValue(fmt(level), fmt(BUILDING_MAX_LEVEL))}</td>
+                <td data-label={t.now}>{levelEffect(i18n, b, level)}</td>
+                <td data-label={t.next}>{next === null ? <span className="dim">{t.maxed}</span> : levelEffect(i18n, b, next)}</td>
+                <td data-label={t.cost}>{next === null || running ? '–' : <Cost cost={{ credits: 0, titanium: 0, nexium: getBuildingUpgradeCost(e, b) }} available={e.resources} />}</td>
+                <td data-label={t.surcharge}>{next === null ? '–' : <Cost cost={{ credits: 0, titanium: 0, nexium: surcharge }} available={e.resources} />}</td>
+                <td className="num" data-label={m.quadrants.buildTime}>{m.common.ticksShort(fmt(BUILDING_UPGRADE_TICKS))}</td>
+                <td className="actions">
+                  {running ? (
+                    <span className="dim">{t.running(fmt(running.level))}</span>
+                  ) : (
+                    next !== null && (
+                      <>
+                        <ActionButton game={game} showReason action={{ type: 'UPGRADE_BUILDING', empireId: playerId, building: b }}>
+                          {t.upgrade}
+                        </ActionButton>
+                        <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'upgrade', building: b } }}>
+                          {m.queue.add}
+                        </ActionButton>
+                      </>
+                    )
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="dim small">{t.note(fmt(BUILDING_UPGRADE_TICKS))}</p>
+    </Panel>
+  );
+}
+
 /** Gruppen der Einrichtungen für den Umschalter auf dem Smartphone (0.90.1, nur Darstellung) */
 const BUILDING_GROUPS = ['economy', 'fleet', 'espionage'] as const;
 type BuildingGroup = (typeof BUILDING_GROUPS)[number];
@@ -162,6 +254,13 @@ export function Quadrants({ game }: { game: GameApi }) {
       totalTicks: getBuildingTicks(e, o.building),
       cancel: { order: { kind: 'building' as const, building: o.building, count: o.count }, index: i },
     })),
+    ...(e.upgradeQueue ?? []).map((o, i) => ({
+      key: `upgrade-${o.building}`,
+      label: t.upgrades.entry(m.buildings[o.building], fmt(o.level)),
+      ticksLeft: o.ticksLeft,
+      totalTicks: Math.max(BUILDING_UPGRADE_TICKS, o.ticksLeft),
+      cancel: { order: { kind: 'upgrade' as const, building: o.building }, index: i },
+    })),
     ...e.annexQueue.map((o, i) => ({
       key: `annex-${i}`,
       label: m.queue.annexEntry(fmt(o.count)),
@@ -179,6 +278,7 @@ export function Quadrants({ game }: { game: GameApi }) {
       {/* Warteschlangen direkt darunter, nur wenn etwas eingereiht ist */}
       <QueuePanel game={game} kind="building" hideEmpty />
       <QueuePanel game={game} kind="annex" hideEmpty />
+      <QueuePanel game={game} kind="upgrade" hideEmpty />
 
       <Panel help="quadrants" title={t.annexTitle}>
         <div className="inline">
@@ -245,6 +345,7 @@ export function Quadrants({ game }: { game: GameApi }) {
                     ) : (
                       <IconText name={b}>{m.buildings[b]}</IconText>
                     )}
+                    {getBuildingLevel(e, b) > 1 && <span className="dim small"> {t.upgrades.badge(fmt(getBuildingLevel(e, b)))}</span>}
                   </td>
                   <td className="dim" data-label={t.effect}>{effectText(i18n, b, e)}</td>
                   <td className="num" data-label={t.stock}>{fmt(e.buildings[b])}</td>
@@ -279,6 +380,7 @@ export function Quadrants({ game }: { game: GameApi }) {
         </table>
         <p className="dim small">{t.note}</p>
       </Panel>
+      <UpgradePanel game={game} />
       {e.buildings.refinery > 0 && <RefineryPanel game={game} />}
     </div>
   );

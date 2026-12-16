@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import type { Locator, Page } from '@playwright/test';
-import { hangarSession, loadSession, pioneerSession } from '../fixtures';
+import { hangarSession, loadSession, pioneerSession, upgradeSession } from '../fixtures';
 import { nextTick, openMenu, openTab } from '../nav';
 import { startGame, stat, ticks, panel, researchRow, pickMax, expectNoMax } from './helpers';
 
@@ -386,6 +386,46 @@ test('Warteschlangen leeren: Rückfrage, Abbrechen und alle Einträge auf einmal
   await page.getByRole('button', { name: 'Alle entfernen' }).click();
   await expect(page.getByText('Nichts eingereiht.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Warteschlange: Forschung leeren' })).toHaveCount(0);
+});
+
+test('Ausbaustufen: gesperrt ohne Nexium-Synthese, Ausbau mit Kosten, Laufzeit, Wirkung und Aufschlag (Phase 146)', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  await expect(page.getByTestId('upgrades-locked')).toHaveText('Ausbaustufen schaltest du mit der Forschung „Nexium-Synthese“ frei.');
+
+  await loadSession(page, upgradeSession().session);
+  await openTab(page, 'Quadranten');
+  const upgrades = panel(page, 'Ausbaustufen');
+  const scouts = upgrades.getByRole('row', { name: /^Späher-Station/ });
+  await expect(scouts.getByRole('cell').nth(1)).toHaveText('1 / 3');
+  await expect(scouts.getByRole('cell').nth(2)).toHaveText('zählt ×1');
+  await expect(scouts.getByRole('cell').nth(3)).toHaveText('zählt ×1,5');
+  // 60 Stationen × 100 Nexium; Aufschlag je späterem Neubau 100 Nexium
+  await expect(scouts.getByRole('cell').nth(4)).toContainText('6.000');
+  await expect(scouts.getByRole('cell').nth(5)).toContainText('100');
+  await expect(upgrades.getByRole('row', { name: /^Dock/ }).getByRole('cell').nth(3)).toHaveText('24 Plätze je Dock');
+  await expect(panel(page, 'Einrichtungen').getByRole('row', { name: /^Späher-Station/ }).getByRole('cell').nth(1)).toContainText(/\+20\s%/);
+
+  await scouts.getByRole('button', { name: 'Ausbauen' }).click();
+  await expect(stat(page, 'Nexium')).toHaveText('14.000');
+  await expect(scouts).toContainText('Ausbau auf Stufe 2 läuft');
+  // während des Ausbaus: Zielstufe als nächste, keine Kosten mehr
+  await expect(scouts.getByRole('cell').nth(3)).toHaveText('zählt ×1,5');
+  await expect(scouts.getByRole('cell').nth(4)).toHaveText('–');
+  await expect(panel(page, 'Im Bau')).toContainText('Ausbau Späher-Station → Stufe 2');
+  // Docks parallel über die Warteschlange
+  await upgrades.getByRole('row', { name: /^Dock/ }).getByRole('button', { name: 'Einreihen' }).click();
+  await expect(panel(page, 'Warteschlange: Ausbau')).toContainText('Ausbau Dock');
+
+  await ticks(page, 24);
+  await expect(scouts.getByRole('cell').nth(1)).toHaveText('2 / 3');
+  await expect(scouts.getByRole('cell').nth(2)).toHaveText('zählt ×1,5');
+  // Neubau kostet jetzt zusätzlich Nexium, die Stufe steht am Namen
+  const buildRow = panel(page, 'Einrichtungen').getByRole('row', { name: /^Späher-Station/ });
+  await expect(buildRow.getByRole('cell').first()).toContainText('Stufe 2');
+  await expect(buildRow.getByRole('cell').nth(5)).toContainText('100');
+  await openTab(page, 'Kommandozentrale');
+  await expect(page.getByText('Späher-Station auf Stufe 2 ausgebaut')).toBeVisible();
 });
 
 test('Pionierprogramm: Rate in den Quadranten, neuer Quadrant mit Meldung', async ({ page }) => {

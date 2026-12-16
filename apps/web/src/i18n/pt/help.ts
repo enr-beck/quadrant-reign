@@ -298,6 +298,7 @@ export const help: Messages['help'] = {
         ['Posto de batedores', `até +${v.scoutMax} de ataque e defesa`],
         ['Galpão de obras', `até −${v.hallMax} no custo de naves`],
         ['Fábrica de nanitas', `até −${v.naniteMax} de custo, até −${v.naniteTicksMax} ticks`],
+        ["Níveis de melhoria", `Níveis 2 e 3 após Síntese de Nexium, ${v.upgradeTicks} ticks cada`],
         ['Bunker de recursos', `${v.bunkerCredits} créditos, ${v.bunkerTitanium} de titânio, ${v.bunkerNexium} de nexium protegidos`],
         ['Hangar subterrâneo', `${v.hangarShips} naves de combate perdidas a menos`],
         ['Centro de inteligência', `até +${v.intelMax} de espionagem`],
@@ -315,6 +316,7 @@ export const help: Messages['help'] = {
         `Hangar subterrâneo: cada hangar salva ${v.hangarShips} naves de combate quando você defende, as mais valiosas primeiro. Não vale para frotas atacantes. Só o seu relatório mostra quantas naves foram salvas; o atacante não fica sabendo.`,
         `Toda instalação leva ${v.buildTicks} ticks para ficar pronta. O custo é pago ao encomendar, e o quadrante fica ocupado a partir daí.`,
         'Demolir libera o quadrante, mas não reembolsa nada.',
+        `Níveis de melhoria: com a pesquisa Síntese de Nexium você melhora estações de reconhecimento, centrais de inteligência, galpões de construção, fábricas de nanitas e docas para os níveis 2 e 3, por tipo. Adensamento: uma instalação de bônus conta ×${v.densify2} ou ×${v.densify3} na proporção; o limite continua igual, você o alcança com menos quadrantes e transforma o resto em portos espaciais ou minas. Docas comportam ${v.dock2} ou ${v.dock3} vagas em vez de ${v.dockCapacity}. Uma melhoria leva ${v.upgradeTicks} ticks e custa ${v.upgradeNexium2} ou ${v.upgradeNexium3} de nexium por instalação existente (docas ${v.dockNexium2} ou ${v.dockNexium3}). Cada instalação de um tipo melhorado construída depois custa esses valores a mais, em nexium.`,
       ],
     },
     nexium: {

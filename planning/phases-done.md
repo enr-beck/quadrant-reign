@@ -3,7 +3,7 @@
 > Übersicht: [plan.md](plan.md). Aus `plan.md` ausgelagert (2026-12-09), damit plan.md klein bleibt. Nur bei Bedarf gezielt lesen (grep nach `### Phase <nr>`).
 
 
-## Phasenindex 1–130
+## Phasenindex 1–131
 
 > Aus der Phasentabelle in `plan.md` ausgelagert (2026-12-15). Kurzfassungen der Phasen 1–60 folgen darunter, ab Phase 61 steht der Stand nur in der jeweiligen Phasen-Datei.
 
@@ -139,6 +139,7 @@
 | 128 | Flotten im Aufklärungsbericht, Warnung „Flotte im Anflug“ ✅ (0.97.0) | [phase-128-recon-fleets-threat-warning.md](phase-128-recon-fleets-threat-warning.md) |
 | 129 | Season-Startdatum, Archiv der Simulationsläufe ✅ (0.98.0) | [phase-129-season-start-sim-archive.md](phase-129-season-start-sim-archive.md) |
 | 130 | `simulate`: Punkte und Vorräte im Zeitverlauf ✅ (0.98.0) | [phase-130-sim-score-stock-progress.md](phase-130-sim-score-stock-progress.md) |
+| 131 | `simulate`: Zusammensetzung und Späteinsteiger ✅ (0.98.0) | [phase-131-sim-composition-late-joiners.md](phase-131-sim-composition-late-joiners.md) |
 
 ## Kurzfassungen
 
@@ -818,3 +819,9 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
 - [x] **Datenschutzerklärung und Impressum** (User, 2026-12-13) → [Phase 138](phase-138-privacy-imprint.md)
 - [x] **KI hält zu wenig Flotte zur Verteidigung zurück** (User, 2026-12-15; Live-Beleg 2026-12-15) → [Phase 139](phase-139-ai-home-fleet-reserve.md)
 - [x] **KI: Marktangebote bei Überbietung neu einstellen** (User, 2026-12-14) → [Phase 142](phase-142-ai-market-requote.md)
+- [x] **Nexium-Senken für das späte Spiel, Punkt 3: Ausbaustufen von Einrichtungen** (User, 2026-12-16) → [Phase 146](phase-146-building-upgrades.md). Ursprünglicher Text:
+  3. **Ausbaustufen von Einrichtungen** (schon im Konzept `concept-new-resource-special-ships.md` vorgesehen; User, 2026-12-16: **Verdichtung und Docks** zuerst, nach Phase 145):
+     - **Modell:** Ausbaustufe je Einrichtungstyp (eine Zahl je Typ im Spielstand). Kosten = Nexium je Einrichtung × Anzahl; jede danach neu gebaute Einrichtung kostet einen Nexium-Aufschlag (Senke wächst mit dem Reich). Eroberte Einrichtungen übernehmen die Stufe des Eroberers. Optional später: Überlastbetrieb (Nexium je Einrichtung und Tick, umschaltbar).
+     - **Verdichtung der Prozent-Einrichtungen** (Späher-Station, Geheimdienstzentrale, Konstruktionshalle, Nanitenfabrik): auf Stufe 2 zählt jede Einrichtung z. B. als 1,5 beim Anteil (`perPercent` × Faktor in `PERCENT_BUILDINGS`), **Deckel unverändert**. Gleiche Wirkung mit weniger Quadranten, frei werdende gehen an Raumhäfen/Minen; kein Risiko fürs Kampf-Balancing. Baut nebenbei die überzähligen Späher-Stationen der KI ab (42 % statt nötiger 40 %).
+     - **Docks:** 20 → 24 → 28 Kapazität je Stufe. Mit den Meisterstufen der Trägerdocks (Phase 145) abstimmen, damit sich die Kapazitätsboni nicht zu stark stapeln.
+     - Verworfen bzw. nachrangig: Ertrag von Raumhafen/Mine (verstärkt gehortete Credits/Titanium, höchstens als Überlastbetrieb), Raffinerie-Ertrag (Nexium erzeugt Nexium, keine Senke), Untergrundhangar 4 → 6 → 8 und Ressourcenbunker (möglich, als Senke schwach).

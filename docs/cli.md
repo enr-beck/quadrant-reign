@@ -97,7 +97,8 @@ Numbers are whole numbers ≥ 0; switches take `1` (on) or `0` (off).
 | `startBuildings` | `STARTING_BUILDINGS` | `combatTiers` | `COMBAT_FORCE_TIERS` |
 | `races` | `RACES` | `marketStart` | `MARKET_START_PRICE` |
 | `aiRequote` | `AI_MARKET_REQUOTE` | `aiRebuild` | `AI_REBUILD` |
-| `aiRecon` | `AI_RECON` | | |
+| `aiRecon` | `AI_RECON` | `aiUpgrade` | `AI_UPGRADE` |
+| `upgradeNexium` | `BUILDING_UPGRADE_NEXIUM` | | |
 
 ## Simulation archive
 

@@ -124,6 +124,8 @@ export const reports: Messages['reports'] = {
   resources: 'Resources',
   quadrants: 'Quadrants',
   buildings: 'Facilities',
+  /** Phase 146 */
+  buildingLevels: 'Upgrade levels',
   research: 'Research',
   researchValue: (name: string, level: N) => `${name} (level ${level})`,
   copy: 'Copy report',

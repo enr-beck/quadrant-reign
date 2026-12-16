@@ -4,6 +4,7 @@
  * Die Auswertungen kommen aus game-core; hier nur Anzeige.
  */
 import {
+  BUILDING_UPGRADE_TICKS,
   EMPIRE_NOTES_MAX_LENGTH,
   getAllianceRankingExcerpt,
   getAnnexTicks,
@@ -162,7 +163,14 @@ export function QueueOverviewPanel({ game, options }: { game: GameApi; options: 
   const online = game.online;
   const all: readonly (readonly [OverviewPanelOptions['queue']['groups'][number], QueueItem[]])[] = [
     ['quadrants', e.annexQueue.map((o) => ({ label: m.queue.annexEntry(fmt(o.count)), ticksLeft: o.ticksLeft, totalTicks: Math.max(getAnnexTicks(e), o.ticksLeft) }))],
-    ['buildings', e.buildQueue.map((o) => ({ label: m.common.countOf(fmt(o.count), m.buildings[o.building]), ticksLeft: o.ticksLeft, totalTicks: Math.max(getBuildingTicks(e, o.building), o.ticksLeft) }))],
+    [
+      'buildings',
+      [
+        ...e.buildQueue.map((o) => ({ label: m.common.countOf(fmt(o.count), m.buildings[o.building]), ticksLeft: o.ticksLeft, totalTicks: Math.max(getBuildingTicks(e, o.building), o.ticksLeft) })),
+        // Ausbauten (Phase 146) gehören zu den Einrichtungen
+        ...(e.upgradeQueue ?? []).map((o) => ({ label: m.quadrants.upgrades.entry(m.buildings[o.building], fmt(o.level)), ticksLeft: o.ticksLeft, totalTicks: Math.max(BUILDING_UPGRADE_TICKS, o.ticksLeft) })),
+      ],
+    ],
     ['ships', e.shipQueue.map((o) => ({ label: m.common.countOf(fmt(o.count), m.ships[o.shipType]), ticksLeft: o.ticksLeft, totalTicks: Math.max(getShipBuildTicks(e, o.shipType), o.ticksLeft) }))],
     ['research', e.activeResearch ? [{ label: m.research[e.activeResearch.research].name, ticksLeft: e.activeResearch.ticksLeft, totalTicks: Math.max(getResearchDuration(e, e.activeResearch.research), e.activeResearch.ticksLeft) }] : []],
   ];
@@ -279,6 +287,8 @@ function orderLabel({ m, fmt }: I18n, order: QueuedOrder): string {
       return m.queue.annexEntry(fmt(order.count));
     case 'research':
       return m.research[order.research].name;
+    case 'upgrade':
+      return m.queue.upgradeEntry(m.buildings[order.building]);
   }
 }
 

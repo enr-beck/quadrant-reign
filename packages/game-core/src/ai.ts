@@ -69,7 +69,10 @@ import {
   SHIP_TYPE_IDS,
   SHIPS,
   SPACEPORT_CREDITS_PER_TICK,
+  AI_UPGRADE,
+  UPGRADABLE_BUILDING_IDS,
 } from './constants';
+import { isBuildingUpgradeUnlocked } from './upgrades';
 import { getSpyShipType } from './espionage';
 import { getAiDefenseFloor } from './aiDefenseFloor';
 import { getAiRebuild } from './aiRebuild';
@@ -85,6 +88,10 @@ import {
   getBuildingCost,
   getBuildingTicks,
   getBuildingEffectCap,
+  getBuildingDensity,
+  getBuildingUpgradeCost,
+  getNextBuildingLevel,
+  getRunningUpgrade,
   getCreditsPerTick,
   getFleetTravelTicks,
   getFreeQuadrants,
@@ -106,6 +113,7 @@ import { addShips, sumShips } from './ships';
 import { countSpecialShips, getTheftBonusShipsNeeded, getSpecialShipLimit, getSpecialShipType, isSpecialShip } from './specialShips';
 import { getSortedEmpireIds, updateEmpire } from './state';
 import type {
+  UpgradableBuildingId,
   AiProfile,
   BuildingId,
   Empire,
@@ -471,7 +479,8 @@ export function aiHallsWorthIt(empire: Empire, profile: AiProfile, referencePric
   if (empire.quadrants <= 0) return false;
   const credits = getCreditsPerTick(empire);
   const shipSpending = profile.shipBudgetShare * (credits + getTitaniumPerTick(empire) * referencePrice);
-  const hallSaving = CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT * (100 / empire.quadrants) * shipSpending;
+  // Phase 146: eine verdichtete Halle zählt mehrfach
+  const hallSaving = CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT * (100 / empire.quadrants) * getBuildingDensity(empire, 'constructionHall') * shipSpending;
   const spaceports = empire.buildings.spaceport;
   const spaceportIncome = spaceports > 0 ? credits / spaceports : SPACEPORT_CREDITS_PER_TICK;
   return hallSaving >= spaceportIncome * AI_HALL_WORTH_FACTOR;
@@ -490,7 +499,9 @@ export function aiBuildingTargets(
   profile: AiProfile,
   referencePrice: number = getTitaniumBreakEvenPrice(empire),
 ): Record<BuildingId, number> {
-  const mix = aiPriceAdjustedMix(empire, profile, referencePrice);
+  // Phase 146: verdichtete Prozent-Einrichtungen brauchen für dieselbe Wirkung weniger Quadranten
+  const priced = aiPriceAdjustedMix(empire, profile, referencePrice);
+  const mix = Object.fromEntries(BUILDING_IDS.map((b) => [b, priced[b] / getBuildingDensity(empire, b)])) as Record<BuildingId, number>;
   const docksHave = empire.buildings.dock + queuedBuildings(empire, 'dock');
   const dockTarget = Math.min(mix.dock * empire.quadrants, docksHave + aiDocksNeeded(empire));
   const targets = { dock: dockTarget } as Record<BuildingId, number>;
@@ -796,8 +807,71 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
  * der nächsten Forschung laut Plan.
  */
 export function aiNexiumTarget(empire: Empire, profile: AiProfile, titaniumPrice: number): number {
+  const upgrade = aiChooseUpgrade(empire);
+  return aiNexiumReserve(empire, profile, titaniumPrice) + (upgrade ? getBuildingUpgradeCost(empire, upgrade) : 0);
+}
+
+/** Rücklage ohne Ausbau (Phase 146): je Quadrant, mindestens die nächste Forschung bzw. das nächste Spezialschiff. */
+function aiNexiumReserve(empire: Empire, profile: AiProfile, titaniumPrice: number): number {
   const next = empire.activeResearch ? null : chooseResearch(empire, profile, titaniumPrice);
   return Math.max(empire.quadrants * AI_NEXIUM_TARGET_PER_QUADRANT, next ? getResearchNexiumCost(empire, next) : 0, specialShipNexiumNeed(empire));
+}
+
+/**
+ * Nächster Ausbau der KI (Phase 146) oder null: ausbaubar und freigeschaltet, mindestens AI_UPGRADE.minBuildings
+ * Einrichtungen, Prozent-Einrichtungen vor Docks, sonst der Typ mit den meisten Einrichtungen.
+ */
+export function aiChooseUpgrade(empire: Empire): UpgradableBuildingId | null {
+  if (!AI_UPGRADE.enabled || !isBuildingUpgradeUnlocked(empire)) return null;
+  let best: UpgradableBuildingId | null = null;
+  const rank = (b: UpgradableBuildingId) => (b === 'dock' ? 0 : 1) * Number.MAX_SAFE_INTEGER / 2 + empire.buildings[b];
+  for (const b of UPGRADABLE_BUILDING_IDS) {
+    if (empire.buildings[b] < AI_UPGRADE.minBuildings || getRunningUpgrade(empire, b) || getNextBuildingLevel(empire, b) === null) continue;
+    if (best === null || rank(b) > rank(best)) best = b;
+  }
+  return best;
+}
+
+/** Baut aus, sobald der Vorrat über der Rücklage die Kosten deckt (Phase 146); nicht im Anfängerschutz und Wiederaufbau. */
+export function aiUpgrade(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  if (isNewbieProtected(state, e) || aiRebuilding(state, id, profile)) return state;
+  const building = aiChooseUpgrade(e);
+  if (!building) return state;
+  const reserve = aiNexiumReserve(e, profile, state.markets.titanium.referencePrice);
+  if (e.resources.nexium < reserve + getBuildingUpgradeCost(e, building)) return state;
+  return tryApply(state, { type: 'UPGRADE_BUILDING', empireId: id, building });
+}
+
+/**
+ * Überzählige Prozent-Einrichtungen abbauen (Phase 146): Einrichtungen über der Wirkungsgrenze (getBuildingEffectCap)
+ * bringen nichts, nach der Verdichtung sind das viele. Grenzen siehe AI_UPGRADE; Ersatz sind Raumhäfen oder Minen, je
+ * nachdem, welchem Typ mehr fehlt.
+ */
+export function aiDemolishSurplus(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  if (!AI_UPGRADE.enabled || isNewbieProtected(state, e) || getFreeQuadrants(e) > 0) return state;
+  const targets = aiBuildingTargets(e, profile, state.markets.titanium.referencePrice);
+  for (const b of UPGRADABLE_BUILDING_IDS) {
+    if (b === 'dock') continue;
+    const have = e.buildings[b];
+    const cap = getBuildingEffectCap(e, b) ?? have;
+    if (have <= cap * (1 + AI_UPGRADE.surplusTolerance)) continue;
+    const replacement: BuildingId =
+      targets.titaniumMine - e.buildings.titaniumMine > targets.spaceport - e.buildings.spaceport ? 'titaniumMine' : 'spaceport';
+    const unit = getBuildingCost(e, replacement, 1);
+    const byCredits = unit.credits > 0 ? floorSafe(spendableAfterResearch(state, e, profile) / unit.credits) : Number.MAX_SAFE_INTEGER;
+    const limit = Math.max(1, floorSafe(have * AI_UPGRADE.surplusMaxSharePerTurn));
+    const count = Math.min(floorSafe(have - cap), limit, byCredits);
+    if (count <= 0) continue;
+    const demolish = { type: 'DEMOLISH', empireId: id, building: b, count } as const;
+    if (!validateAction(state, demolish).ok) continue;
+    const demolished = applyAction(state, demolish);
+    const build = { type: 'BUILD', empireId: id, building: replacement, count } as const;
+    // ein Typ je Zug, damit der Umbau langsam bleibt
+    return validateAction(demolished, build).ok ? applyAction(demolished, build) : state;
+  }
+  return state;
 }
 
 /** Nexium für das nächste Spezialschiff, solange die KI noch eines bauen darf (Phase 92); sonst 0. */
@@ -1793,6 +1867,8 @@ export function runAiTurn(state: GameState, id: EmpireId, options: AiTurnOptions
   s = aiUpdateDemand(s, id, profile);
   s = aiResearch(s, id, profile);
   s = aiDemolish(s, id, profile);
+  s = aiDemolishSurplus(s, id, profile);
+  s = aiUpgrade(s, id, profile);
   s = aiBuild(s, id, profile);
   s = aiTrade(s, id, profile);
   s = aiTradeNexium(s, id, profile);

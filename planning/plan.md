@@ -33,8 +33,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 
 | Nr | Phase | Detailplan |
 |---|---|---|
-| 1–130 | abgeschlossen bzw. verworfen, Index mit Links in [phases-done.md](phases-done.md#phasenindex-1130) | |
-| 131 | `simulate`: Zusammensetzung und Späteinsteiger ✅ (0.98.0) | [phase-131-sim-composition-late-joiners.md](phase-131-sim-composition-late-joiners.md) |
+| 1–131 | abgeschlossen bzw. verworfen, Index mit Links in [phases-done.md](phases-done.md#phasenindex-1131) | |
 | 132 | `simulate`: Was-wäre-wenn mit `--set`, `--ab` ✅ (0.98.0) | [phase-132-sim-what-if-set.md](phase-132-sim-what-if-set.md) |
 | 133 | Mehrere KI-Strategien je Rasse ✅ (0.98.0) | [phase-133-ai-strategies.md](phase-133-ai-strategies.md) |
 | 134 | Allianz-Bewerbungen und Mitgliederübersicht ✅ (0.98.0) | [phase-134-alliance-applications.md](phase-134-alliance-applications.md) |
@@ -49,8 +48,9 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 143 | KI-Aufbauphase im Anfängerschutz ✅ (0.103.0) | [phase-143-ai-buildup.md](phase-143-ai-buildup.md) |
 | 144 | KI-Wiederaufbau-Plan und Aufklärung zum Angriff ✅ (0.104.0) | [phase-144-ai-rebuild-plan.md](phase-144-ai-rebuild-plan.md) |
 | 145 | Meisterstufen für Ebene-3-Forschung (Nexium-Senke), Forschungsbaum: Wirkung und fehlende Voraussetzungen ✅ (0.105.0) | [phase-145-master-levels.md](phase-145-master-levels.md) |
+| 146 | Ausbaustufen von Einrichtungen: Verdichtung und Docks ✅ (0.106.0) | [phase-146-building-upgrades.md](phase-146-building-upgrades.md) |
 
-Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1130) verschieben (Überschrift dort mitziehen).
+Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1131) verschieben (Überschrift dort mitziehen).
 
 ### Aktuelles Ziel: neue Season (Reset der Live-Runde)
 

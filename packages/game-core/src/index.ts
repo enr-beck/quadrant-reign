@@ -32,6 +32,7 @@ export * from './races';
 export * from './admin';
 export * from './hostility';
 export * from './queues';
+export * from './upgrades';
 export * from './running';
 export * from './summary';
 export * from './calculator';

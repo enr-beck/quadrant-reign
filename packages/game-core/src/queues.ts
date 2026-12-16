@@ -4,9 +4,9 @@
  * Seit Phase 126 eine gemeinsame Liste für alle Arten mit zwei Abarbeitungen (QueueMode, siehe types.ts).
  * Hier stehen die Regeln zum Einreihen, Entfernen, Verschieben und zur Reihenfolge (planQueue); das Abarbeiten steht in tick.ts.
  */
-import { BUILDINGS, QUEUE_MAX_ENTRIES, RESEARCH, SHIPS } from './constants';
+import { BUILDING_UPGRADE_TICKS, BUILDINGS, QUEUE_MAX_ENTRIES, RESEARCH, SHIPS } from './constants';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
-import { getAnnexTicks, getBuildingTicks, getShipBuildTicks } from './modifiers';
+import { getAnnexTicks, getBuildingTicks, getShipBuildTicks, isUpgradableBuilding } from './modifiers';
 import { getResearchDuration, hasFreeResearchSlot, isResearchLevelMaxed } from './research';
 import type {
   Empire,
@@ -21,7 +21,7 @@ import type {
   ValidationResult,
 } from './types';
 
-export const QUEUE_KINDS: readonly QueueKind[] = ['annex', 'building', 'ship', 'research'];
+export const QUEUE_KINDS: readonly QueueKind[] = ['annex', 'building', 'ship', 'research', 'upgrade'];
 export const QUEUE_MODES: readonly QueueMode[] = ['strict', 'firstPossible'];
 export const QUEUE_DIRECTIONS: readonly QueueDirection[] = ['up', 'down', 'top', 'to'];
 
@@ -32,6 +32,9 @@ export const QUEUE_DIRECTIONS: readonly QueueDirection[] = ['up', 'down', 'top',
 const WAITING_REASONS: ReadonlySet<string> = new Set([
   REASONS.INSUFFICIENT_CREDITS,
   REASONS.INSUFFICIENT_TITANIUM,
+  // Phase 146: Nexium wächst mit der Zeit nach wie Credits (bis dahin wurde ein Eintrag ohne genug Nexium verworfen)
+  REASONS.INSUFFICIENT_NEXIUM,
+  REASONS.UPGRADE_IN_PROGRESS,
   REASONS.NO_FREE_QUADRANTS,
   REASONS.INSUFFICIENT_CAPACITY,
   REASONS.RESEARCH_IN_PROGRESS,
@@ -41,9 +44,9 @@ export function isQueueWaitingReason(reason: string): boolean {
   return WAITING_REASONS.has(reason);
 }
 
-/** Wartet ein Eintrag auf Credits oder Titanium, hält er in der strengen Reihenfolge alle späteren auf (Phase 126). */
+/** Wartet ein Eintrag auf Credits, Titanium oder Nexium, hält er in der strengen Reihenfolge alle späteren auf (Phase 126). */
 function isResourceWaitingReason(reason: string): boolean {
-  return reason === REASONS.INSUFFICIENT_CREDITS || reason === REASONS.INSUFFICIENT_TITANIUM;
+  return reason === REASONS.INSUFFICIENT_CREDITS || reason === REASONS.INSUFFICIENT_TITANIUM || reason === REASONS.INSUFFICIENT_NEXIUM;
 }
 
 export function getQueueMode(empire: Empire): QueueMode {
@@ -115,6 +118,8 @@ export function queuedOrderAction(empireId: EmpireId, order: QueuedOrder): Playe
       return { type: 'ANNEX_QUADRANTS', empireId, count: order.count };
     case 'research':
       return { type: 'START_RESEARCH', empireId, research: order.research };
+    case 'upgrade':
+      return { type: 'UPGRADE_BUILDING', empireId, building: order.building };
   }
 }
 
@@ -129,6 +134,8 @@ export function orderOf(entry: QueueEntry): QueuedOrder {
       return { kind: 'annex', count: entry.count };
     case 'research':
       return { kind: 'research', research: entry.research };
+    case 'upgrade':
+      return { kind: 'upgrade', building: entry.building };
   }
 }
 
@@ -180,6 +187,8 @@ function queuedDuration(empire: Empire, entry: QueueEntry): number {
       return getAnnexTicks(empire);
     case 'research':
       return getResearchDuration(empire, entry.research);
+    case 'upgrade':
+      return BUILDING_UPGRADE_TICKS;
   }
 }
 
@@ -220,6 +229,10 @@ export function checkQueueAdd(empire: Empire, order: QueuedOrder): ValidationRes
       break;
     case 'research':
       if (!hasOwn(RESEARCH, order.research)) return fail(REASONS.UNKNOWN_RESEARCH);
+      break;
+    case 'upgrade':
+      if (!hasOwn(BUILDINGS, order.building)) return fail(REASONS.UNKNOWN_BUILDING);
+      if (!isUpgradableBuilding(order.building)) return fail(REASONS.BUILDING_NOT_UPGRADABLE);
       break;
     default:
       return fail(REASONS.UNKNOWN_QUEUE_ORDER);

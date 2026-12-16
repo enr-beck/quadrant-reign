@@ -35,6 +35,7 @@ import { checkCanAbandonResearch, checkCanResearch, getResearchCost, getResearch
 import { normalizeShips, subtractShips } from './ships';
 import { countSpecialShips, getSpecialShipLimit, isSpecialShip } from './specialShips';
 import { updateEmpire } from './state';
+import { checkCanUpgrade, startUpgrade } from './upgrades';
 import type { Empire, EmpireId, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
 
 /** Prüft die Schiffsauswahl einer Angriffsflotte gegen den Heimatbestand. */
@@ -126,6 +127,8 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       if (action.count > getFreeQuadrants(empire)) return fail(REASONS.NO_FREE_QUADRANTS);
       return checkAffordable(empire, getBuildingCost(empire, action.building, action.count));
     }
+    case 'UPGRADE_BUILDING':
+      return checkCanUpgrade(empire, action.building);
     case 'DEMOLISH': {
       if (!hasOwn(BUILDINGS, action.building)) return fail(REASONS.UNKNOWN_BUILDING);
       if (!isPositiveInteger(action.count)) return fail(REASONS.INVALID_COUNT);
@@ -276,6 +279,8 @@ function applyValidAction(state: GameState, action: PlayerAction): GameState {
         ),
       }));
     }
+    case 'UPGRADE_BUILDING':
+      return updateEmpire(state, action.empireId, (e) => startUpgrade(e, action.building));
     case 'DEMOLISH': {
       const next = updateEmpire(state, action.empireId, (e) => ({
         ...e,

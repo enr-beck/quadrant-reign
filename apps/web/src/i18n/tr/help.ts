@@ -298,6 +298,7 @@ export const help: Messages['help'] = {
         ['Gözcü İstasyonu', `en fazla +${v.scoutMax} saldırı ve savunma`],
         ['İnşa Salonu', `en fazla −${v.hallMax} gemi maliyeti`],
         ['Nanit Fabrikası', `en fazla −${v.naniteMax} maliyet, en fazla −${v.naniteTicksMax} tur`],
+        ["Geliştirme seviyeleri", `Neksiyum Sentezi sonrası seviye 2 ve 3, her biri ${v.upgradeTicks} tik`],
         ['Kaynak Bunkeri', `${v.bunkerCredits} kredi, ${v.bunkerTitanium} titanyum, ${v.bunkerNexium} neksiyum korunur`],
         ['Yeraltı Hangarı', `${v.hangarShips} daha az savaş gemisi kaybı`],
         ['İstihbarat Merkezi', `en fazla +${v.intelMax} casusluk`],
@@ -315,6 +316,7 @@ export const help: Messages['help'] = {
         `Yeraltı Hangarı: her hangar savunduğunda ${v.hangarShips} savaş gemisini kurtarır, en değerliler önce. Saldıran filolar için geçerli değildir. Kaç geminin kurtarıldığını yalnızca senin raporun gösterir; saldırgan bunu öğrenmez.`,
         `Her tesisin inşası ${v.buildTicks} tur sürer. Maliyet sipariş verirken ödenir ve kadran o andan itibaren dolu sayılır.`,
         'Yıkmak kadranı boşaltır ama hiçbir şey iade etmez.',
+        `Geliştirme seviyeleri: Neksiyum Sentezi araştırmasından sonra keşif istasyonlarını, istihbarat merkezlerini, inşa salonlarını, nanit fabrikalarını ve dokları tür başına seviye 2 ve 3’e geliştirebilirsin. Yoğunlaştırma: bir bonus tesisi payda ×${v.densify2} veya ×${v.densify3} sayılır; üst sınır aynı kalır, ona daha az kadranla ulaşır, kalanları uzay limanına veya madene çevirirsin. Doklar ${v.dockCapacity} yerine ${v.dock2} veya ${v.dock3} yer sağlar. Bir geliştirme ${v.upgradeTicks} tik sürer ve mevcut her tesis için ${v.upgradeNexium2} veya ${v.upgradeNexium3} neksiyum tutar (doklar ${v.dockNexium2} veya ${v.dockNexium3}). Geliştirilmiş bir türden sonradan inşa edilen her tesis bu tutarları ek olarak neksiyum cinsinden öder.`,
       ],
     },
     nexium: {

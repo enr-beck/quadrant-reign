@@ -298,6 +298,7 @@ export const help: Messages['help'] = {
         ['Poste d’éclaireurs', `jusqu’à +${v.scoutMax} d’attaque et de défense`],
         ['Hall d’assemblage', `jusqu’à −${v.hallMax} de coût des vaisseaux`],
         ['Usine à nanites', `jusqu’à −${v.naniteMax} de coût, jusqu’à −${v.naniteTicksMax} ticks`],
+        ["Niveaux d’amélioration", `Niveaux 2 et 3 après la Synthèse de nexium, ${v.upgradeTicks} ticks chacun`],
         ['Bunker à ressources', `${v.bunkerCredits} crédits, ${v.bunkerTitanium} titane, ${v.bunkerNexium} nexium protégés`],
         ['Hangar souterrain', `${v.hangarShips} vaisseaux de combat perdus en moins`],
         ['Centre de renseignement', `jusqu’à +${v.intelMax} d’espionnage`],
@@ -315,6 +316,7 @@ export const help: Messages['help'] = {
         `Hangar souterrain : chaque hangar sauve ${v.hangarShips} vaisseaux de combat quand vous défendez, les plus précieux d’abord. Il ne s’applique pas aux flottes d’attaque. Seul votre rapport indique combien de vaisseaux ont été sauvés ; l’attaquant ne l’apprend pas.`,
         `Chaque installation met ${v.buildTicks} ticks à être construite. Le coût est payé à la commande, et le quadrant est occupé dès ce moment.`,
         'Démolir libère le quadrant mais ne rembourse rien.',
+        `Niveaux d’amélioration : après la recherche Synthèse de nexium, vous pouvez améliorer stations d’éclaireurs, centres de renseignement, halls de construction, usines de nanites et docks aux niveaux 2 et 3, par type. Densification : une installation de bonus compte ×${v.densify2} ou ×${v.densify3} dans la part ; le plafond reste le même, vous l’atteignez avec moins de quadrants et transformez le reste en spatioports ou en mines. Les docks offrent ${v.dock2} ou ${v.dock3} places au lieu de ${v.dockCapacity}. Une amélioration dure ${v.upgradeTicks} ticks et coûte ${v.upgradeNexium2} ou ${v.upgradeNexium3} nexium par installation existante (docks ${v.dockNexium2} ou ${v.dockNexium3}). Chaque installation d’un type amélioré construite ensuite coûte ces montants en plus, en nexium.`,
       ],
     },
     nexium: {

@@ -3,6 +3,16 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.106.0': {
+    title: 'Upgrade levels for facilities',
+    items: [
+      added('Upgrade levels: with Nexium Synthesis you can upgrade scout stations, intelligence centers, construction halls, nanite factories and docks to level 2 and 3, per type (the Upgrade levels panel under Quadrants). Bonus facilities then count ×1.5 or ×2 towards their share – the same maximum effect with fewer quadrants, so you can turn the rest into spaceports or mines. Docks hold 24 or 28 slots instead of 20.'),
+      added('An upgrade takes 24 ticks and costs nexium for every facility of that type you own (bonus facilities 100 or 200, docks 30 or 60). Every facility of an upgraded type you build later costs these amounts on top. Upgrades can be queued and run alongside other orders.'),
+      added('Recon reports show the target’s upgrade levels, and the battle calculator takes them into account.'),
+      changed('The AI upgrades too and then gradually replaces surplus bonus facilities with spaceports and mines.'),
+      changed('A queue entry that lacks nexium now waits for it instead of being dropped.'),
+    ],
+  },
   '0.105.0': {
     title: 'Master levels for research',
     items: [

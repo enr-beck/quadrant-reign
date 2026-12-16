@@ -1,4 +1,4 @@
-import type { BuildingDef, BuildingId, PercentBuildingId, RaceId, ShipTypeId } from '../types';
+import type { BuildingDef, BuildingId, PercentBuildingId, RaceId, ResearchId, ShipTypeId, UpgradableBuildingId } from '../types';
 import { STANDARD_BUILD_TICKS } from './general';
 
 // ---------------------------------------------------------------------------
@@ -132,6 +132,42 @@ export const PERCENT_BUILDINGS = {
   constructionHall: { perPercent: CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT, max: CONSTRUCTION_HALL_DISCOUNT_MAX },
   naniteFactory: { perPercent: NANITE_FACTORY_DISCOUNT_PER_PERCENT, max: NANITE_FACTORY_DISCOUNT_MAX },
 } as const satisfies Record<PercentBuildingId, { perPercent: number; max: number }>;
+
+// ---------------------------------------------------------------------------
+// Ausbaustufen (Phase 146): Nexium-Senke, die mit der Zahl der Einrichtungen wächst
+// ---------------------------------------------------------------------------
+
+/** Einrichtungen mit Ausbaustufen: die vier Prozent-Einrichtungen (Verdichtung) und Docks. */
+export const UPGRADABLE_BUILDING_IDS = ['scoutStation', 'intelligenceCenter', 'constructionHall', 'naniteFactory', 'dock'] as const satisfies readonly BuildingId[];
+
+/** Höchste Ausbaustufe; Stufe 1 ist der Grundzustand jeder Einrichtung. */
+export const BUILDING_MAX_LEVEL = 3;
+
+/** Ausbau erst mit dieser Forschung (Stufe ≥ 1). */
+export const BUILDING_UPGRADE_REQUIRES: ResearchId = 'nexiumSynthesis';
+
+/** Dauer eines Ausbaus in Ticks (bezahlt beim Start, ein Ausbau je Typ gleichzeitig). */
+export const BUILDING_UPGRADE_TICKS = 24;
+
+/**
+ * Nexium je vorhandener Einrichtung für den Ausbau auf Stufe 2 bzw. 3 (Index = Stufe). Dieselbe Summe bis zur Stufe des
+ * Typs kostet jede später neu gebaute Einrichtung zusätzlich. Verdichtung: ein frei werdender Quadrant bringt als Raumhafen
+ * 200 Cr ≈ 2 Nexium je Tick; Stufe 2 spart ⅓ der Einrichtungen, Amortisation ≈ 150 Ticks.
+ */
+const DENSIFY_NEXIUM = [0, 0, 100, 200] as const;
+export const BUILDING_UPGRADE_NEXIUM: Readonly<Record<UpgradableBuildingId, readonly number[]>> = {
+  scoutStation: DENSIFY_NEXIUM,
+  intelligenceCenter: DENSIFY_NEXIUM,
+  constructionHall: DENSIFY_NEXIUM,
+  naniteFactory: DENSIFY_NEXIUM,
+  dock: [0, 0, 30, 60],
+};
+
+/** Verdichtung: so viele Einrichtungen zählt eine Prozent-Einrichtung beim Anteil (Index = Stufe); der Deckel bleibt. */
+export const PERCENT_BUILDING_DENSITY = [1, 1, 1.5, 2] as const;
+
+/** Plätze je Dock nach Ausbaustufe (Index = Stufe), vor Dockerweiterung, Rasse und Trägerdocks. */
+export const DOCK_CAPACITY_BY_LEVEL = [DOCK_SHIP_CAPACITY, DOCK_SHIP_CAPACITY, 24, 28] as const;
 
 /** Ressourcenbunker: so viele Credits und Titanium je Bunker sind vor Sonden und Diebstahl geschützt. */
 export const RESOURCE_BUNKER_CREDITS = 5_000;

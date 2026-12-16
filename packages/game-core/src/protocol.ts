@@ -7,10 +7,10 @@ import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import { parseEmblem } from './emblem';
 import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './hostility';
 import type { VictoryStreak } from './victory';
-import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
+import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, BuildingId, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 53;
+export const PROTOCOL_VERSION = 54;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -783,8 +783,10 @@ export function parseAction(value: unknown): PlayerAction | null {
     case 'DEMOLISH': {
       if (!isString(value.building) || !isFiniteNumber(value.count)) return null;
       const type = value.type === 'BUILD' ? 'BUILD' : 'DEMOLISH';
-      return { type, empireId, building: value.building as never, count: value.count };
+      return { type, empireId, building: value.building as BuildingId, count: value.count };
     }
+    case 'UPGRADE_BUILDING':
+      return isString(value.building) ? { type: 'UPGRADE_BUILDING', empireId, building: value.building as never } : null;
     case 'BUILD_SHIPS':
     case 'DISMISS_SHIPS': {
       if (!isString(value.shipType) || !isFiniteNumber(value.count)) return null;
@@ -894,6 +896,8 @@ function parseQueuedOrder(value: unknown): QueuedOrder | null {
       return isFiniteNumber(value.count) ? { kind: 'annex', count: value.count } : null;
     case 'research':
       return isString(value.research) ? { kind: 'research', research: value.research as never } : null;
+    case 'upgrade':
+      return isString(value.building) ? { kind: 'upgrade', building: value.building as never } : null;
     default:
       return null;
   }

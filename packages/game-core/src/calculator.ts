@@ -2,7 +2,7 @@
  * Kampfrechner (Phase 42): Vorhersage eines Kampfs aus Profilen, ohne Spielstand und ohne Zufall.
  * Nutzt dieselben Formeln wie `resolveBattle` (combat.ts).
  */
-import { BUILDING_IDS, COMBAT_RANDOM_VARIANCE, INTEL_CODE_ORDER, RACE_IDS, RACES, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, SIEGE_LOSS_FACTOR, SPY_TRAVEL_TICKS } from './constants';
+import { BUILDING_IDS, BUILDING_MAX_LEVEL, COMBAT_RANDOM_VARIANCE, INTEL_CODE_ORDER, RACE_IDS, RACES, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, SIEGE_LOSS_FACTOR, SPY_TRAVEL_TICKS, UPGRADABLE_BUILDING_IDS } from './constants';
 import {
   getAttackMultiplier,
   getBattleAftermath,
@@ -13,12 +13,13 @@ import {
   type BattleAftermath,
   type BattleSettlement,
 } from './combat';
-import { getFleetTravelTicks, getScoutStationBonus, getShipCapacity } from './modifiers';
+import { getFleetTravelTicks, getScoutStationBonus, getShipCapacity, hasBuildingLevels } from './modifiers';
 import { addShips, sumShips } from './ships';
 import { getCapacityUse, burnBuildings } from './specialShips';
 import { getEmpireScore, getSizeProtectionFactor } from './protection';
 import type {
   BuildingId,
+  UpgradableBuildingId,
   CombatProfile,
   Empire,
   EmpireId,
@@ -366,6 +367,8 @@ export function formatIntel(intel: IntelSnapshot): string {
     // Nicht aufgeklärte Teile (Phase 63) fehlen im Code
     ...(intel.ships ? [`s=${pairs(SHIP_TYPE_IDS, intel.ships)}`] : []),
     ...(intel.research ? [`r=${pairs(RESEARCH_IDS, intel.research)}`] : []),
+    // Ausbaustufen (Phase 146) nur, wenn ausgebaut
+    ...(hasBuildingLevels(intel.buildingLevels) ? [`lv=${pairs(UPGRADABLE_BUILDING_IDS, intel.buildingLevels)}`] : []),
   ];
   return `[${INTEL_CODE_TAG} ${fields.join(' ')}]`;
 }
@@ -384,6 +387,7 @@ export function formatIntel(intel: IntelSnapshot): string {
  * - Listen: je Eintrag ungleich 0 die Position in INTEL_CODE_ORDER als Großbuchstaben (A = 0, Z = 25, BA = 26, …),
  *   direkt gefolgt von der Anzahl zur Basis 36, z. B. `A5Dc` = Position 0 → 5, Position 3 → 12.
  *   Leer = keine; `x` = nicht aufgeklärt (nur Schiffe und Forschung, Phase 63).
+ * - Phase 146: optional ein elftes Feld mit den Ausbaustufen über 1 (Liste wie bei den Gebäuden); ältere Leser ignorieren es.
  */
 export const INTEL_CODE_V2_PREFIX = 'QRINTEL2';
 /** Vorsilbe ohne Version: erkennt auch Codes künftiger Versionen (dann UNSUPPORTED_VERSION) */
@@ -430,6 +434,7 @@ export function formatIntelCode(intel: IntelSnapshot): string {
     v2List(INTEL_CODE_ORDER.buildings, intel.buildings),
     intel.ships ? v2List(INTEL_CODE_ORDER.ships, intel.ships) : V2_UNSCOUTED,
     intel.research ? v2List(INTEL_CODE_ORDER.research, intel.research) : V2_UNSCOUTED,
+    ...(hasBuildingLevels(intel.buildingLevels) ? [v2List(INTEL_CODE_ORDER.buildings, intel.buildingLevels)] : []),
   ].join('_');
 }
 
@@ -458,7 +463,7 @@ function parseV2List(text: string, order: readonly string[], kind: string, unkno
 function parseIntelCode(code: string): ParseIntelResult {
   const [, ...fields] = code.split('_');
   if (fields.length < V2_FIELDS) return { ok: false, reason: 'INVALID' };
-  const [race, tick, target, q, cr, ti, nx, b, s, r] = fields as [string, string, string, string, string, string, string, string, string, string];
+  const [race, tick, target, q, cr, ti, nx, b, s, r, lv] = fields as [string, string, string, string, string, string, string, string, string, string, string?];
   if (!(RACE_IDS as readonly string[]).includes(race)) return { ok: false, reason: 'INVALID' };
   const quadrants = parseBase36(q);
   const credits = parseBase36(cr);
@@ -473,10 +478,12 @@ function parseIntelCode(code: string): ParseIntelResult {
   const buildingCounts = parseV2List(b, INTEL_CODE_ORDER.buildings, 'b', unknown);
   const shipCounts = s === V2_UNSCOUTED ? undefined : parseV2List(s, INTEL_CODE_ORDER.ships, 's', unknown);
   const researchCounts = r === V2_UNSCOUTED ? undefined : parseV2List(r, INTEL_CODE_ORDER.research, 'r', unknown);
-  if (!buildingCounts || shipCounts === null || researchCounts === null) return { ok: false, reason: 'INVALID' };
+  const levelCounts = lv === undefined || lv === '' ? undefined : parseV2List(lv, INTEL_CODE_ORDER.buildings, 'lv', unknown);
+  if (!buildingCounts || shipCounts === null || researchCounts === null || levelCounts === null) return { ok: false, reason: 'INVALID' };
 
   const buildings = Object.fromEntries(BUILDING_IDS.map((id) => [id, buildingCounts[id] ?? 0])) as Record<BuildingId, number>;
   const intel: IntelSnapshot = { race: race as RaceId, quadrants, resources: { credits, titanium, ...(nexium !== undefined ? { nexium } : {}) }, buildings };
+  if (levelCounts) intel.buildingLevels = toBuildingLevels(levelCounts);
   if (shipCounts) {
     const ships: ShipCounts = {};
     for (const id of SHIP_TYPE_IDS) if ((shipCounts[id] ?? 0) > 0) ships[id] = shipCounts[id]!;
@@ -486,6 +493,16 @@ function parseIntelCode(code: string): ParseIntelResult {
   if (tickValue !== undefined) intel.tick = tickValue;
   if (targetNumber !== undefined && targetNumber > 0) intel.targetId = `empire-${String(targetNumber).padStart(2, '0')}`;
   return { ok: true, intel, unknown };
+}
+
+/** Ausbaustufen aus einem eingelesenen Code: nur ausbaubare Typen mit gültiger Stufe über 1 (Phase 146). */
+function toBuildingLevels(values: Partial<Record<string, number>>): Partial<Record<UpgradableBuildingId, number>> {
+  const levels: Partial<Record<UpgradableBuildingId, number>> = {};
+  for (const id of UPGRADABLE_BUILDING_IDS) {
+    const level = values[id];
+    if (level !== undefined && level > 1 && level <= BUILDING_MAX_LEVEL) levels[id] = level;
+  }
+  return levels;
 }
 
 export type ParseIntelResult =
@@ -550,10 +567,13 @@ export function parseIntel(text: string): ParseIntelResult {
   const rText = fields.get('r');
   const s = sText === undefined ? undefined : parsePairs<ShipTypeId>(sText, SHIP_TYPE_IDS, unknown);
   const r = rText === undefined ? undefined : parsePairs<ResearchId>(rText, RESEARCH_IDS, unknown);
-  if (!b || s === null || r === null) return { ok: false, reason: 'INVALID' };
+  const lvText = fields.get('lv');
+  const lv = lvText === undefined ? undefined : parsePairs<BuildingId>(lvText, BUILDING_IDS, unknown);
+  if (!b || s === null || r === null || lv === null) return { ok: false, reason: 'INVALID' };
 
   const buildings = Object.fromEntries(BUILDING_IDS.map((id) => [id, b[id] ?? 0])) as Record<BuildingId, number>;
   const intel: IntelSnapshot = { race: race as RaceId, quadrants, resources: { credits, titanium, ...(nexium !== undefined ? { nexium } : {}) }, buildings };
+  if (lv) intel.buildingLevels = toBuildingLevels(lv);
   if (s) {
     const ships: ShipCounts = {};
     for (const id of SHIP_TYPE_IDS) if ((s[id] ?? 0) > 0) ships[id] = s[id]!;
@@ -581,6 +601,7 @@ export function intelToProfile(intel: IntelSnapshot): CombatProfile {
     quadrants: intel.quadrants,
     ships: { ...(intel.ships ?? {}) },
     buildings: { ...intel.buildings },
+    ...(intel.buildingLevels ? { buildingLevels: { ...intel.buildingLevels } } : {}),
     // Berichte vor Phase 51 kennen nicht alle Forschungen
     research: { ...emptyCombatProfile(intel.race).research, ...intel.research },
   };

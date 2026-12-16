@@ -19,6 +19,9 @@ export type RaceId =
 /** Einrichtungen, deren Wirkung vom Anteil an allen Quadranten abhängt (Werte in `PERCENT_BUILDINGS`). */
 export type PercentBuildingId = 'scoutStation' | 'intelligenceCenter' | 'constructionHall' | 'naniteFactory';
 
+/** Einrichtungen mit Ausbaustufen (Phase 146): Prozent-Einrichtungen (Verdichtung) und Docks. */
+export type UpgradableBuildingId = PercentBuildingId | 'dock';
+
 export type BuildingId =
   | 'spaceport'
   | 'titaniumMine'
@@ -315,6 +318,13 @@ export interface AnnexOrder {
   ticksLeft: number;
 }
 
+/** Laufender Ausbau eines Einrichtungstyps auf `level` (Phase 146): bezahlt, wirkt nach ticksLeft Ticks */
+export interface UpgradeOrder {
+  building: UpgradableBuildingId;
+  level: number;
+  ticksLeft: number;
+}
+
 export interface ResearchOrder {
   research: ResearchId;
   ticksLeft: number;
@@ -322,8 +332,8 @@ export interface ResearchOrder {
 
 export type ShipCounts = Partial<Record<ShipTypeId, number>>;
 
-/** Die vier Arten von Aufträgen in der Warteschlange */
-export type QueueKind = 'building' | 'ship' | 'annex' | 'research';
+/** Die Arten von Aufträgen in der Warteschlange (Ausbau seit Phase 146) */
+export type QueueKind = 'building' | 'ship' | 'annex' | 'research' | 'upgrade';
 
 // ---------------------------------------------------------------------------
 // Kommandozentrale (Phase 122): Anordnung und Einstellungen je Panel
@@ -355,7 +365,9 @@ export type QueuedOrder =
   | { kind: 'building'; building: BuildingId; count: number }
   | { kind: 'ship'; shipType: ShipTypeId; count: number }
   | { kind: 'annex'; count: number }
-  | { kind: 'research'; research: ResearchId };
+  | { kind: 'research'; research: ResearchId }
+  /** Ausbau eines Einrichtungstyps um eine Stufe (Phase 146) */
+  | { kind: 'upgrade'; building: UpgradableBuildingId };
 
 export type QueueEntry = QueuedOrder & { id: number };
 
@@ -403,7 +415,7 @@ export interface FleetLaunch {
 }
 
 /** Kampfrelevante Daten eines Imperiums (echter Kampf und Kampfrechner nutzen dieselben Formeln darauf). */
-export type CombatProfile = Pick<Empire, 'race' | 'quadrants' | 'ships' | 'research' | 'buildings'>;
+export type CombatProfile = Pick<Empire, 'race' | 'quadrants' | 'ships' | 'research' | 'buildings' | 'buildingLevels'>;
 
 /**
  * Imperiums-Wappen (Phase 67): nur Indizes – Bilder, Farben und Namen liegen im Web.
@@ -442,6 +454,10 @@ export interface Empire {
   /** Laufende Quadrantenkäufe (noch nicht in quadrants enthalten) */
   annexQueue: AnnexOrder[];
   activeResearch: ResearchOrder | null;
+  /** Ausbaustufe je Einrichtungstyp (Phase 146); fehlt bzw. fehlender Eintrag = Stufe 1 */
+  buildingLevels?: Partial<Record<UpgradableBuildingId, number>>;
+  /** Laufende Ausbauten (Phase 146), höchstens einer je Typ; fehlt = keine */
+  upgradeQueue?: UpgradeOrder[];
   /** Gemeinsame Warteschlange (Phase 126): geplante Aufträge aller Arten in Startreihenfolge */
   queue: QueueEntry[];
   /** Abarbeitung der Warteschlange (Phase 126); fehlt = strict */
@@ -851,6 +867,8 @@ export interface PlayerView {
 export type PlayerAction =
   | { type: 'ANNEX_QUADRANTS'; empireId: EmpireId; count: number }
   | { type: 'BUILD'; empireId: EmpireId; building: BuildingId; count: number }
+  /** Phase 146: Einrichtungstyp um eine Stufe ausbauen (Nexium je vorhandener Einrichtung) */
+  | { type: 'UPGRADE_BUILDING'; empireId: EmpireId; building: UpgradableBuildingId }
   | { type: 'DEMOLISH'; empireId: EmpireId; building: BuildingId; count: number }
   | { type: 'BUILD_SHIPS'; empireId: EmpireId; shipType: ShipTypeId; count: number }
   /** Fertige Schiffe im Heimatsektor entlassen (ohne Erstattung); Schiffe in Flotten zählen nicht */
@@ -1031,6 +1049,8 @@ export interface SpyIntel {
   resources: IntelResources;
   quadrants: number;
   buildings: Record<BuildingId, number>;
+  /** Phase 146: Ausbaustufen über 1 (fehlt in älteren Berichten und ohne Ausbau) */
+  buildingLevels?: Partial<Record<UpgradableBuildingId, number>>;
   ships?: ShipCounts;
   research?: Record<ResearchId, number>;
   /** Phase 128: Flotten unterwegs, nur in vollständigen Berichten (fehlt in älteren) */
@@ -1092,6 +1112,8 @@ export type GameEventPayload =
   | { type: 'QUADRANTS_ARRIVED'; count: number; /** von Pionieren erschlossen (Phase 53) statt annektiert */ pioneers?: boolean }
   | { type: 'BUILDINGS_DEMOLISHED'; building: BuildingId; count: number }
   | { type: 'BUILDING_COMPLETED'; building: BuildingId; count: number }
+  /** Phase 146: Ausbau fertig, der Typ steht jetzt auf `level` */
+  | { type: 'BUILDING_UPGRADED'; building: UpgradableBuildingId; level: number }
   | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number; /** durch die Schiffsbrut entstanden (Phase 83; seit Phase 84 ohne Ereignis, nur in alten Protokollen) */ brood?: boolean }
   /** refund seit Phase 73 (fehlt bei älteren Ereignissen) */
   | { type: 'SHIPS_DISMISSED'; shipType: ShipTypeId; count: number; refund?: Resources }

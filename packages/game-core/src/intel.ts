@@ -28,6 +28,7 @@ export function empireFromIntel(
     resources: { nexium: 0, ...known.intel.resources },
     quadrants: known.intel.quadrants,
     buildings: { ...base.buildings, ...known.intel.buildings },
+    ...(known.intel.buildingLevels ? { buildingLevels: { ...known.intel.buildingLevels } } : {}),
     ships: known.intel.ships ?? {},
     // Berichte vor Phase 51 kennen nicht alle Forschungen
     research: { ...base.research, ...(known.intel.research ?? assumedResearch ?? {}) },

@@ -298,6 +298,7 @@ export const help: Messages['help'] = {
         ['Stacja zwiadu', `do +${v.scoutMax} ataku i obrony`],
         ['Hala montażowa', `do −${v.hallMax} kosztu statków`],
         ['Fabryka nanitów', `do −${v.naniteMax} kosztu, do −${v.naniteTicksMax} t`],
+        ["Poziomy rozbudowy", `Poziomy 2 i 3 po Syntezie neksium, każdy ${v.upgradeTicks} ticków`],
         ['Bunkier surowców', `chroni ${v.bunkerCredits} Kr, ${v.bunkerTitanium} Ti, ${v.bunkerNexium} Nx`],
         ['Hangar podziemny', `mniej utraconych statków bojowych o ${v.hangarShips}`],
         ['Centrum wywiadu', `do +${v.intelMax} szpiegostwa`],
@@ -315,6 +316,7 @@ export const help: Messages['help'] = {
         `Hangar podziemny: każdy hangar ratuje w obronie statki bojowe (${v.hangarShips}), najcenniejsze najpierw. Nie dotyczy flot atakujących. Ile statków ocalało, pokazuje tylko twój raport; napastnik się tego nie dowiaduje.`,
         `Budowa każdej budowli trwa ${v.buildTicks} t. Koszt płacisz przy zamówieniu, a kwadrant jest od tej chwili zajęty.`,
         'Zburzenie zwalnia kwadrant, ale niczego nie zwraca.',
+        `Poziomy rozbudowy: po zbadaniu Syntezy neksium możesz rozbudować stacje zwiadowcze, centra wywiadu, hale konstrukcyjne, fabryki nanitów i doki do poziomu 2 i 3, osobno dla każdego typu. Zagęszczenie: budowla bonusowa liczy się w udziale ×${v.densify2} lub ×${v.densify3}; limit pozostaje ten sam, osiągasz go mniejszą liczbą kwadrantów, a resztę zamieniasz na porty kosmiczne lub kopalnie. Doki mieszczą ${v.dock2} lub ${v.dock3} miejsc zamiast ${v.dockCapacity}. Rozbudowa trwa ${v.upgradeTicks} ticków i kosztuje ${v.upgradeNexium2} lub ${v.upgradeNexium3} neksium za każdą istniejącą budowlę (doki ${v.dockNexium2} lub ${v.dockNexium3}). Każda później zbudowana budowla rozbudowanego typu kosztuje dodatkowo te kwoty w neksium.`,
       ],
     },
     nexium: {

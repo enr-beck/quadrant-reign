@@ -54,7 +54,7 @@ export const OVERVIEW_HISTORY_TREND_TICKS = 10;
 /** Abschnitte von „Schutz & Bedrohung“ */
 export const OVERVIEW_THREAT_SECTIONS = ['status', 'revenge', 'hostile'] as const;
 /** Warteschlangen und Rohstoffe der Prognose */
-export const OVERVIEW_FORECAST_QUEUES = ['annex', 'building', 'ship', 'research'] as const;
+export const OVERVIEW_FORECAST_QUEUES = ['annex', 'building', 'ship', 'research', 'upgrade'] as const;
 export const OVERVIEW_RESOURCES = ['credits', 'titanium', 'nexium'] as const;
 /** Waren im Markt-Panel */
 export const OVERVIEW_MARKET_GOODS = ['titanium', 'nexium'] as const;

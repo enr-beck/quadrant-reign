@@ -73,6 +73,11 @@ import {
   aiBuild,
   aiBuildShips,
   aiDemolish,
+  aiDemolishSurplus,
+  aiUpgrade,
+  getBuildingLevel,
+  UPGRADABLE_BUILDING_IDS,
+  type UpgradableBuildingId,
   aiResearch,
   aiSwapShips,
   aiUpdateDemand,
@@ -299,6 +304,8 @@ export interface EmpireSample {
   stock: Resources;
   /** Änderung des Vorrats je Tick durch Produktion, Bohrschiffe und Raffinerien (ohne Aufträge, Handel, Kämpfe) */
   income: Resources;
+  /** Phase 146: je ausbaubarem Typ Anteil an den Quadranten (0–1) und Ausbaustufe; fehlt in älteren gespeicherten Läufen */
+  facilities?: Record<UpgradableBuildingId, { share: number; level: number }>;
 }
 
 /** Momentaufnahme aller Imperien am Ende des Zeitabschnitts, der bei Tick `from` beginnt. */
@@ -344,6 +351,9 @@ function peacefulTurn(state: GameState, id: EmpireId): GameState {
   let s = aiUpdateDemand(state, id, profile);
   s = aiResearch(s, id, profile);
   s = aiDemolish(s, id, profile);
+  // Phase 146: Ausbaustufen wie die KI
+  s = aiDemolishSurplus(s, id, profile);
+  s = aiUpgrade(s, id, profile);
   s = aiBuild(s, id, profile);
   s = aiBuildShips(s, id, profile);
   s = aiSwapShips(s, id, profile);
@@ -482,7 +492,10 @@ function sampleEmpires(state: GameState, ids: readonly EmpireId[]): Record<Empir
   const out: Record<EmpireId, EmpireSample> = {};
   for (const id of ids) {
     const e = state.empires[id]!;
-    out[id] = { quadrants: e.quadrants, score: getEmpireScoreParts(e), stock: { ...e.resources }, income: getResourceDeltaPerTick(e) };
+    const facilities = Object.fromEntries(
+      UPGRADABLE_BUILDING_IDS.map((b) => [b, { share: e.quadrants > 0 ? e.buildings[b] / e.quadrants : 0, level: getBuildingLevel(e, b) }]),
+    ) as EmpireSample['facilities'];
+    out[id] = { quadrants: e.quadrants, score: getEmpireScoreParts(e), stock: { ...e.resources }, income: getResourceDeltaPerTick(e), facilities };
   }
   return out;
 }

@@ -21,6 +21,7 @@ import {
 } from './modifiers';
 import { floorSafe, tidyFraction } from './math';
 import { getNestBrood, isSpecialShip } from './specialShips';
+import { advanceUpgrades } from './upgrades';
 import { getQueueMode, newQueueProgress, orderOf, queuedOrderAction, stepQueueEntry } from './queues';
 import { addShips, countShips } from './ships';
 import { getSortedEmpireIds, updateEmpire } from './state';
@@ -100,8 +101,12 @@ function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: 
     }
   }
 
+  // 5b. Ausbaustufen (Phase 146)
+  const upgrades = advanceUpgrades(empire, events);
+
   const advanced: Empire = {
     ...empire,
+    ...upgrades,
     resources,
     quadrants,
     annexQueue,

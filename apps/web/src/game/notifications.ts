@@ -92,6 +92,7 @@ export function notifyKindOf(event: GameEvent): NotifyKind | null {
     case 'SPY_REPORT':
       return 'espionage';
     case 'BUILDING_COMPLETED':
+    case 'BUILDING_UPGRADED':
     case 'SHIPS_COMPLETED':
     case 'RESEARCH_COMPLETED':
     case 'QUADRANTS_ARRIVED':

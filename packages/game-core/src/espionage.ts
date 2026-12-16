@@ -29,7 +29,7 @@ import {
 import type { EventEntry } from './events';
 import { areAllied, findAllianceOf, getAlliances, sharesReport } from './alliances';
 import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
-import { getExposedResources, getIntelligenceCenterBonus } from './modifiers';
+import { getExposedResources, getIntelligenceCenterBonus, hasBuildingLevels } from './modifiers';
 import { nextFloat } from './rng';
 import { countShips, subtractShips, sumShips } from './ships';
 import { getInterceptChance, getTheftBonus, isSpecialShip, withoutShadowShips } from './specialShips';
@@ -249,6 +249,8 @@ export function getReconSnapshot(target: Empire, level: ReconLevel, fleets: Inte
     resources: level !== 'basic' ? { ...basic, nexium } : basic,
     quadrants: target.quadrants,
     buildings: { ...target.buildings },
+    // Ausbaustufen (Phase 146) wie die Einrichtungen schon im einfachen Bericht, nur wenn ausgebaut
+    ...(hasBuildingLevels(target.buildingLevels) ? { buildingLevels: { ...target.buildingLevels } } : {}),
     ...(level !== 'basic' ? { ships: { ...target.ships } } : {}),
     ...(level === 'full' ? { research: { ...target.research }, fleets } : {}),
   };

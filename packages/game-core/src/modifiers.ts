@@ -10,7 +10,11 @@ import {
   BASE_SHIP_CAPACITY_PER_QUADRANT,
   BUILDINGS,
   BUILDINGS_PER_QUADRANT,
-  DOCK_SHIP_CAPACITY,
+  BUILDING_MAX_LEVEL,
+  BUILDING_UPGRADE_NEXIUM,
+  DOCK_CAPACITY_BY_LEVEL,
+  PERCENT_BUILDING_DENSITY,
+  UPGRADABLE_BUILDING_IDS,
   PIONEER_HALF_EFFECT_QUADRANTS,
   MIN_BUILD_TICKS,
   MIN_SHIP_BUILD_TICKS,
@@ -36,12 +40,79 @@ import {
 import { ceilSafe, floorSafe, tidyFraction } from './math';
 import { getCapacityUse, getJumpTravelFactor, getShipProduction } from './specialShips';
 import { getResearchEffect } from './research';
-import type { BuildingId, Empire, Fleet, PercentBuildingId, Resources, ShipCounts, ShipTypeId } from './types';
+import type { BuildingId, Empire, Fleet, PercentBuildingId, Resources, ShipCounts, ShipTypeId, UpgradableBuildingId } from './types';
 
-/** Anteil eines Gebäudetyps an allen Quadranten in Prozent (0–100). */
-export function getBuildingPercent(empire: Pick<Empire, 'buildings' | 'quadrants'>, building: BuildingId): number {
+/** Stand, aus dem sich die Wirkung der Einrichtungen ergibt (Ausbaustufen seit Phase 146, fehlen = Stufe 1). */
+type BuildingProfile = Pick<Empire, 'buildings' | 'quadrants' | 'buildingLevels'>;
+
+// ---------------------------------------------------------------------------
+// Ausbaustufen (Phase 146)
+// ---------------------------------------------------------------------------
+
+/** Ist mindestens ein Typ über Stufe 1 ausgebaut? (Berichte und Codes nehmen Stufen nur dann auf.) */
+export function hasBuildingLevels(levels: Partial<Record<UpgradableBuildingId, number>> | undefined): levels is Partial<Record<UpgradableBuildingId, number>> {
+  return levels !== undefined && Object.values(levels).some((l) => (l ?? 1) > 1);
+}
+
+/** Hat dieser Einrichtungstyp Ausbaustufen? */
+export function isUpgradableBuilding(building: BuildingId): building is UpgradableBuildingId {
+  return (UPGRADABLE_BUILDING_IDS as readonly BuildingId[]).includes(building);
+}
+
+/** Erreichte Ausbaustufe eines Typs (1 ohne Ausbau und bei Typen ohne Stufen). */
+export function getBuildingLevel(empire: Pick<Empire, 'buildingLevels'>, building: BuildingId): number {
+  return isUpgradableBuilding(building) ? (empire.buildingLevels?.[building] ?? 1) : 1;
+}
+
+/** Laufender Ausbau eines Typs oder undefined. */
+export function getRunningUpgrade(empire: Pick<Empire, 'upgradeQueue'>, building: BuildingId) {
+  return empire.upgradeQueue?.find((o) => o.building === building);
+}
+
+/** Stufe einschließlich eines laufenden Ausbaus: danach richten sich der Neubau-Aufschlag und die nächste Ausbaustufe. */
+export function getPlannedBuildingLevel(empire: Pick<Empire, 'buildingLevels' | 'upgradeQueue'>, building: BuildingId): number {
+  return getRunningUpgrade(empire, building)?.level ?? getBuildingLevel(empire, building);
+}
+
+/** Nexium-Aufschlag je neu gebauter Einrichtung: Summe der Stufenkosten bis zur (geplanten) Stufe des Typs. */
+export function getBuildingUpgradeSurcharge(empire: Pick<Empire, 'buildingLevels' | 'upgradeQueue'>, building: BuildingId): number {
+  if (!isUpgradableBuilding(building)) return 0;
+  const level = getPlannedBuildingLevel(empire, building);
+  let sum = 0;
+  for (let l = 2; l <= level; l++) sum += BUILDING_UPGRADE_NEXIUM[building][l] ?? 0;
+  return sum;
+}
+
+/** Nächste Ausbaustufe eines Typs oder null, wenn er keine hat oder schon (bzw. mit dem laufenden Ausbau) ganz ausgebaut ist. */
+export function getNextBuildingLevel(empire: Pick<Empire, 'buildingLevels' | 'upgradeQueue'>, building: BuildingId): number | null {
+  if (!isUpgradableBuilding(building)) return null;
+  const level = getPlannedBuildingLevel(empire, building) + 1;
+  return level <= BUILDING_MAX_LEVEL ? level : null;
+}
+
+/**
+ * Nexium für den Ausbau eines Typs auf die nächste Stufe: Stufenkosten × Einrichtungen dieses Typs (fertige und im Bau).
+ * 0, wenn es keine nächste Stufe gibt.
+ */
+export function getBuildingUpgradeCost(empire: Pick<Empire, 'buildings' | 'buildQueue' | 'buildingLevels' | 'upgradeQueue'>, building: BuildingId): number {
+  const level = getNextBuildingLevel(empire, building);
+  if (level === null || !isUpgradableBuilding(building)) return 0;
+  return (BUILDING_UPGRADE_NEXIUM[building][level] ?? 0) * (empire.buildings[building] + getBuildingsInProgress(empire, building));
+}
+
+/** Verdichtung: so viele Einrichtungen zählt eine Prozent-Einrichtung auf der aktuellen Stufe beim Anteil. */
+export function getBuildingDensity(empire: Pick<Empire, 'buildingLevels'>, building: BuildingId): number {
+  if (!isPercentBuilding(building)) return 1;
+  return PERCENT_BUILDING_DENSITY[getBuildingLevel(empire, building)] ?? 1;
+}
+
+/**
+ * Anteil eines Gebäudetyps an allen Quadranten in Prozent; Prozent-Einrichtungen zählen mit ihrer Verdichtung
+ * (Phase 146), der Wert kann dann über 100 liegen.
+ */
+export function getBuildingPercent(empire: BuildingProfile, building: BuildingId): number {
   if (empire.quadrants <= 0) return 0;
-  return (empire.buildings[building] / empire.quadrants) * 100;
+  return ((empire.buildings[building] * getBuildingDensity(empire, building)) / empire.quadrants) * 100;
 }
 
 // ---------------------------------------------------------------------------
@@ -178,17 +249,17 @@ export function isPercentBuilding(building: BuildingId): building is PercentBuil
 }
 
 /** Wirkung einer Prozent-Einrichtung: Anteil an allen Quadranten × Faktor, gedeckelt auf das Maximum. */
-export function getPercentBuildingEffect(empire: Pick<Empire, 'buildings' | 'quadrants'>, building: PercentBuildingId): number {
+export function getPercentBuildingEffect(empire: BuildingProfile, building: PercentBuildingId): number {
   const { perPercent, max } = PERCENT_BUILDINGS[building];
   return Math.min(getBuildingPercent(empire, building) * perPercent, max);
 }
 
-export function getScoutStationBonus(empire: Pick<Empire, 'buildings' | 'quadrants'>): number {
+export function getScoutStationBonus(empire: BuildingProfile): number {
   return getPercentBuildingEffect(empire, 'scoutStation');
 }
 
 /** Bonus auf Spionageangriff und -abwehr durch Geheimdienstzentralen (0 … 0,4, Phase 63). */
-export function getIntelligenceCenterBonus(empire: Pick<Empire, 'buildings' | 'quadrants'>): number {
+export function getIntelligenceCenterBonus(empire: BuildingProfile): number {
   return getPercentBuildingEffect(empire, 'intelligenceCenter');
 }
 
@@ -242,7 +313,7 @@ export function getHangarShelter(empire: Pick<Empire, 'buildings'>): number {
 export function getBuildingEffectCap(empire: Empire, building: BuildingId): number | null {
   if (!isPercentBuilding(building)) return null;
   const { perPercent, max } = PERCENT_BUILDINGS[building];
-  return ceilSafe((max / perPercent / 100) * empire.quadrants);
+  return ceilSafe((max / perPercent / 100 / getBuildingDensity(empire, building)) * empire.quadrants);
 }
 
 /**
@@ -254,7 +325,7 @@ export function getBuildingEffectCapInfo(empire: Empire, building: BuildingId): 
   const cap = getBuildingEffectCap(empire, building);
   if (cap === null || !isPercentBuilding(building)) return null;
   const { perPercent, max } = PERCENT_BUILDINGS[building];
-  return { share: max / perPercent / 100, buildings: cap, missing: Math.max(0, cap - empire.buildings[building]) };
+  return { share: max / perPercent / 100 / getBuildingDensity(empire, building), buildings: cap, missing: Math.max(0, cap - empire.buildings[building]) };
 }
 
 // ---------------------------------------------------------------------------
@@ -345,20 +416,28 @@ export function getAnnexTicks(empire: Pick<Empire, 'race' | 'research'>): number
 // Gebäude
 // ---------------------------------------------------------------------------
 
-/** Kosten von `count` Einrichtungen: Stückpreis mit Rassen- und Nanitenrabatt (aufgerundet) × Anzahl. */
+/**
+ * Kosten von `count` Einrichtungen: Stückpreis mit Rassen- und Nanitenrabatt (aufgerundet) × Anzahl, bei ausgebauten Typen
+ * zusätzlich der Nexium-Aufschlag je Einrichtung (Phase 146, ohne Rabatte).
+ */
 export function getBuildingCost(empire: Empire, building: BuildingId, count: number): Resources {
   const def = BUILDINGS[building];
   const factor = (1 + RACES[empire.race].modifiers.buildingCost) * (1 - getNaniteFactoryDiscount(empire));
-  return { credits: ceilSafe(def.costCredits * factor) * count, titanium: ceilSafe(def.costTitanium * factor) * count, nexium: 0 };
+  return {
+    credits: ceilSafe(def.costCredits * factor) * count,
+    titanium: ceilSafe(def.costTitanium * factor) * count,
+    nexium: getBuildingUpgradeSurcharge(empire, building) * count,
+  };
 }
 
 // ---------------------------------------------------------------------------
 // Schiffe
 // ---------------------------------------------------------------------------
 
-/** Schiffskapazität je Dock: Grundwert + Dockerweiterung (vor dem Rassenbonus). */
-export function getDockShipCapacity(empire: Pick<Empire, 'research'>): number {
-  return DOCK_SHIP_CAPACITY + RESEARCH.dockExtension.effectPerLevel * empire.research.dockExtension;
+/** Schiffskapazität je Dock: Grundwert der Ausbaustufe (Phase 146) + Dockerweiterung (vor dem Rassenbonus). */
+export function getDockShipCapacity(empire: Pick<Empire, 'research' | 'buildingLevels'>): number {
+  const base = DOCK_CAPACITY_BY_LEVEL[getBuildingLevel(empire, 'dock')] ?? DOCK_CAPACITY_BY_LEVEL[1];
+  return base + RESEARCH.dockExtension.effectPerLevel * empire.research.dockExtension;
 }
 
 /** Bonus der Orbitalen Trägerdocks auf die gesamte Schiffskapazität als Anteil (Phase 58). */
@@ -367,7 +446,7 @@ export function getCarrierDocksBonus(empire: Pick<Empire, 'research'>): number {
 }
 
 /** Schiffskapazität: (Quadranten × Plätze je Quadrant + Docks × Plätze je Dock) × (1 + Rasse) × (1 + Trägerdocks). */
-export function getShipCapacity(empire: Pick<Empire, 'race' | 'quadrants' | 'research' | 'buildings'>): number {
+export function getShipCapacity(empire: Pick<Empire, 'race' | 'quadrants' | 'research' | 'buildings' | 'buildingLevels'>): number {
   const perQuadrant =
     BASE_SHIP_CAPACITY_PER_QUADRANT +
     RESEARCH.extendedCapacity.effectPerLevel * empire.research.extendedCapacity;

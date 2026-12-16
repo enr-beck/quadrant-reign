@@ -131,6 +131,22 @@ export const AI_DEMOLISH_DEVIATION = 0.2;
 export const AI_DEMOLISH_AFTER_TICKS = 50;
 export const AI_DEMOLISH_MAX_SHARE_PER_TURN = 0.02;
 /**
+ * Ausbaustufen der KI (Phase 146; Objekt, damit `simulate --set aiUpgrade.enabled=false` vergleichen kann):
+ * - enabled: KI (und simulierte aktive Spieler) bauen aus und bauen Überzähliges ab
+ * - minBuildings: einen Typ erst ab so vielen Einrichtungen ausbauen (sonst lohnt die Bauzeit kaum); Prozent-Einrichtungen
+ *   vor Docks, sonst der Typ mit den meisten Einrichtungen. Die Kosten des nächsten Ausbaus kommen zum Nexium-Ziel dazu
+ *   (Raffinerien arbeiten darauf hin); bezahlt wird nur aus dem Vorrat über der Rücklage für Forschung und Spezialschiffe.
+ * - surplusTolerance, surplusMaxSharePerTurn: überzählige Prozent-Einrichtungen (nach der Verdichtung) mehr als
+ *   surplusTolerance über der Wirkungsgrenze (getBuildingEffectCap) reißt die KI ohne freie Quadranten je Zug höchstens zu diesem Anteil (mindestens 1) bis
+ *   aufs Ziel ab und baut im selben Zug Raumhäfen bzw. Minen (nach dem größeren Defizit), nur wenn der Ersatz bezahlbar ist.
+ */
+export const AI_UPGRADE = {
+  enabled: true,
+  minBuildings: 20,
+  surplusTolerance: 0.05,
+  surplusMaxSharePerTurn: 0.02,
+};
+/**
  * Schiffstausch (Phase 79): Ist weniger als AI_SWAP_FREE_CAPACITY_SHARE der Schiffskapazität frei (mindestens 1 Platz)
  * und liegt Angriff oder Verteidigung unter dem Flottenziel, entlässt die KI schwache Schiffe daheim, wenn das stärkste
  * bezahlbare Schiff im fehlenden Wert mindestens AI_SWAP_MIN_GAIN-mal so stark ist.

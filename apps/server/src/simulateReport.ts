@@ -10,6 +10,7 @@ import {
   AI_STRATEGY_IDS,
   RACE_IDS,
   RESEARCH_IDS,
+  UPGRADABLE_BUILDING_IDS,
   type EmpireId,
   type HostileAction,
   type HostileKind,
@@ -64,6 +65,8 @@ export interface ProgressStats {
   stock: Record<ResourceKey, Spread>;
   /** Vorrat in Ticks Einkommen; nur Imperien mit positivem Einkommen dieses Rohstoffs */
   stockTicks: Record<ResourceKey, Spread>;
+  /** Phase 146: je ausbaubarem Typ Ø Anteil an den Quadranten und Ø Ausbaustufe (fehlt in älteren Läufen) */
+  facilities?: Record<string, { share: number; level: number }>;
 }
 
 /** Stand am Ende des Zeitabschnitts ab Tick `from`: je Gruppe, je KI-Rasse und Top 10 der Rangliste je Seed. */
@@ -179,7 +182,18 @@ function progressStats(samples: readonly EmpireSample[]): ProgressStats {
     score: { ...parts, total: parts.quadrants + parts.buildings + parts.ships + parts.research },
     stock: fromResources((r) => spread(samples.map((x) => x.stock[r]))),
     stockTicks: fromResources((r) => spread(samples.filter((x) => x.income[r] > 0).map((x) => x.stock[r] / x.income[r]))),
+    ...(samples.every((x) => x.facilities) ? { facilities: averageFacilities(samples) } : {}),
   };
+}
+
+/** Ø Anteil und Ø Stufe je ausbaubarem Typ (Phase 146). */
+function averageFacilities(samples: readonly EmpireSample[]): Record<string, { share: number; level: number }> {
+  const out: Record<string, { share: number; level: number }> = {};
+  for (const b of UPGRADABLE_BUILDING_IDS) {
+    const avg = (f: (x: { share: number; level: number }) => number) => samples.reduce((sum, x) => sum + f(x.facilities![b]), 0) / samples.length;
+    out[b] = { share: avg((x) => x.share), level: avg((x) => x.level) };
+  }
+  return out;
 }
 
 const totalScore = (x: EmpireSample) => x.score.quadrants + x.score.buildings + x.score.ships + x.score.research;
@@ -672,7 +686,19 @@ function formatProgress(progress: readonly ProgressEntry[], setup: SimulationSum
     out.push(`  am Ende je KI-Rasse und Top ${TOP_RANKS} (je Abschnitt mit --detail 1)`);
     out.push(...extra(last));
   }
+  out.push(...formatFacilities(progress.at(-1)!));
   return out;
+}
+
+/** Ausbaubare Einrichtungen am Ende (Phase 146): Ø Anteil an den Quadranten und Ø Ausbaustufe je Gruppe. */
+function formatFacilities(last: ProgressEntry): string[] {
+  const rows = ALL_GROUPS.flatMap((g) => {
+    const f = last.groups[g]?.facilities;
+    if (!f) return [];
+    const cells = UPGRADABLE_BUILDING_IDS.map((b) => `${b} ${(f[b]!.share * 100).toFixed(1).padStart(5)} % St. ${f[b]!.level.toFixed(2)}`);
+    return [`  ${g.padEnd(8)} ${cells.join('   ')}`];
+  });
+  return rows.length > 0 ? ['Ausbaubare Einrichtungen am Ende (Ø Anteil an den Quadranten, Ø Ausbaustufe):', ...rows] : [];
 }
 
 /** Tabelle je KI-Rasse × Strategie (Phase 133); Verlauf der Quadranten nur mit --detail 1. */

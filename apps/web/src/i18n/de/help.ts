@@ -25,6 +25,8 @@ export interface HelpValues {
   refineryCost: N; refineryTitanium: N; refineryCredits: N; refineryNexium: N; nexiumRequiresLevel: N; nexiumRequiresEconomyLevel: N; nexiumSynthesisPerLevel: N;
   researchNexiumFrom: N; researchNexiumPerLevel: N; bunkerNexium: N; theftNexium: N; nexiumMarketBase: N; nexiumMinOrder: N;
   specialCredits: N; specialTitanium: N; specialNexium: N; specialTicks: N; specialCapacity: N; specialPerQuadrants: N; specialRequiresLevel: N;
+  /** Phase 146 */
+  upgradeTicks: N; densify2: N; densify3: N; dock2: N; dock3: N; upgradeNexium2: N; upgradeNexium3: N; dockNexium2: N; dockNexium3: N;
   myBuild: N; myAnnex: N; myShips: N; myResearch1: N; myResearch2: N; myResearch3: N; myFleet: N; mySpy: N;
   scoreQuadrant: N; scoreBuilding: N; scoreShipPoint: N; scoreResearch: N;
   combatVariance: N; winnerLoss: N; loserLoss: N; loserCap: N; loserMax: N; sizeExponent: N;
@@ -329,6 +331,7 @@ export const help = {
         ['Späher-Station', `bis +${v.scoutMax} Angriff und Verteidigung`],
         ['Konstruktionshalle', `bis −${v.hallMax} Schiffskosten`],
         ['Nanitenfabrik', `bis −${v.naniteMax} Kosten, bis −${v.naniteTicksMax} Ticks`],
+        ["Ausbaustufen", `Stufe 2 und 3 ab Nexium-Synthese, je ${v.upgradeTicks} Ticks`],
         ['Ressourcenbunker', `${v.bunkerCredits} Credits, ${v.bunkerTitanium} Titanium, ${v.bunkerNexium} Nexium geschützt`],
         ['Untergrundhangar', `${v.hangarShips} Kampfschiffe weniger Verlust`],
         ['Geheimdienstzentrale', `bis +${v.intelMax} Spionage`],
@@ -346,6 +349,7 @@ export const help = {
         `Geheimdienstzentrale: +${v.intelPerPercent} Spionageangriff und Spionageabwehr je Prozent deiner Quadranten mit Geheimdienstzentralen, höchstens +${v.intelMax}.`,
         `Jede Einrichtung braucht ${v.buildTicks} Ticks Bauzeit. Kosten werden beim Auftrag abgezogen, der Quadrant ist ab dann belegt.`,
         'Abreißen gibt den Quadranten frei, erstattet aber keine Kosten.',
+        `Ausbaustufen: Ab der Forschung Nexium-Synthese baust du Späher-Stationen, Geheimdienstzentralen, Konstruktionshallen, Nanitenfabriken und Docks je Typ auf Stufe 2 und 3 aus. Verdichtung: Eine Bonus-Einrichtung zählt beim Anteil ×${v.densify2} bzw. ×${v.densify3}, die Obergrenze bleibt gleich – du erreichst sie mit weniger Quadranten und baust die übrigen zu Weltraumhäfen oder Minen um. Docks fassen ${v.dock2} bzw. ${v.dock3} statt ${v.dockCapacity} Plätze. Ein Ausbau dauert ${v.upgradeTicks} Ticks und kostet je vorhandener Einrichtung ${v.upgradeNexium2} bzw. ${v.upgradeNexium3} Nexium (Docks ${v.dockNexium2} bzw. ${v.dockNexium3}). Jede später gebaute Einrichtung eines ausgebauten Typs kostet diese Beträge zusätzlich in Nexium.`,
       ],
     },
     nexium: {

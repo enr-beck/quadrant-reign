@@ -4,6 +4,23 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.106.0] - 2026-12-17
+
+### Added
+- **Facility upgrade levels** (Phase 146): scout stations, intelligence centers, construction halls, nanite factories and docks (`UPGRADABLE_BUILDING_IDS`) can be upgraded per type to level 2 and 3 (`BUILDING_MAX_LEVEL`), unlocked by Nexium Synthesis (`BUILDING_UPGRADE_REQUIRES`). New optional save fields `Empire.buildingLevels` (missing = level 1) and `Empire.upgradeQueue` (`UpgradeOrder { building, level, ticksLeft }`, at most one per type); older saves run without migration.
+- **Densification**: percent facilities count `PERCENT_BUILDING_DENSITY` (×1.5 at level 2, ×2 at level 3) towards their share (`getBuildingPercent`, `getBuildingDensity`); the caps in `PERCENT_BUILDINGS` are unchanged, so `getBuildingEffectCap(Info)` needs fewer buildings. Docks hold `DOCK_CAPACITY_BY_LEVEL` 20 → 24 → 28 slots (`getDockShipCapacity`), Carrier Docks still multiply total capacity.
+- **Action `UPGRADE_BUILDING { building }`**: costs `BUILDING_UPGRADE_NEXIUM[building][level]` (densification 100/200, docks 30/60) × facilities of that type including those under construction (`getBuildingUpgradeCost`), paid at start, takes `BUILDING_UPGRADE_TICKS` (24); completion emits `BUILDING_UPGRADED`. New reasons `BUILDING_NOT_UPGRADABLE`, `BUILDING_UPGRADE_LOCKED`, `BUILDING_MAX_LEVEL`, `UPGRADE_IN_PROGRESS`. Running upgrades can be cancelled via `CANCEL_RUNNING` (no refund).
+- **Build surcharge**: every new facility of an upgraded type costs the sum of the level costs up to its (planned, including a running upgrade) level in nexium (`getBuildingUpgradeSurcharge`, part of `getBuildingCost`), without race or nanite discounts.
+- **Queue kind `upgrade`** (`QueuedOrder { kind: 'upgrade', building }`), also in the resource forecast (`OVERVIEW_FORECAST_QUEUES`).
+- **Recon**: `SpyIntel.buildingLevels` (only levels above 1) in every recon report; the intel code `QRINTEL2` gets an optional eleventh field and the long form `lv=`, both read by the battle calculator (`intelToProfile`, `empireFromIntel`).
+- **AI** (`AI_UPGRADE`): `aiChooseUpgrade` (percent facilities before docks, at least `minBuildings` = 20), `aiUpgrade` pays only from nexium above the reserve for research and special ships, the next upgrade cost is added to `aiNexiumTarget`; `aiBuildingTargets` divides the mix of percent facilities by their density, `aiHallsWorthIt` counts it; `aiDemolishSurplus` slowly replaces percent facilities above their effect cap with spaceports or mines.
+- **Web**: “Upgrade levels” panel in the Quadrants view (level, effect now/next, nexium cost, surcharge, build time, upgrade and queue buttons), level badge in the facilities table, running upgrades under “In progress”, upgrade levels in spy reports; texts in all eight languages, help topic and gameplay guide.
+- **`simulate`**: share and average level of the upgradable facilities at the end; `--set` roots `aiUpgrade` and `upgradeNexium`. Measurement (3 seeds × 1,940 ticks, 20 AI, 4 + 4 players, A/B with `aiUpgrade.enabled=false`): nexium stock of active players at the end median 758 → 341, P90 1,514 → 469 ticks of income; AI 126 → 96; scout stations 12 % → 8 % of quadrants; points +6 % (active) / +9 % (AI).
+
+### Changed
+- Queue entries waiting for nexium (`INSUFFICIENT_NEXIUM`) now wait like those lacking credits or titanium (and block later entries in strict order) instead of being dropped.
+- Protocol version 53 → 54.
+
 ## [0.105.0] - 2026-12-16
 
 ### Added

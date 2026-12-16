@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { broodSession, fleetAndSpiesSession, fleetSession, hangarSession, loadSession, masterLevelSession, missionSession, overCapacitySession, marketSession, refinerySession, researchSlotsSession, researchTreeSession, siegeSession, specialShipSession } from '../fixtures';
+import { upgradeSession, broodSession, fleetAndSpiesSession, fleetSession, hangarSession, loadSession, masterLevelSession, missionSession, overCapacitySession, marketSession, refinerySession, researchSlotsSession, researchTreeSession, siegeSession, specialShipSession } from '../fixtures';
 import { openMenu, openTab } from '../nav';
 import type { Locator, Page } from '@playwright/test';
 import { startGame, screenshot, expectMobileLayout, forEachWidth, MIN_TAP_PX } from './helpers';
@@ -307,6 +307,17 @@ forEachWidth((width) => {
     await expect(page.locator('.panel h2', { hasText: 'Quadranten annektieren' })).toBeVisible();
     await expectMobileLayout(page, width, 'Quadranten Spionage');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-65-quadranten-spionage.png`);
+  });
+
+  test('Ausbaustufen passen auf den Bildschirm (Phase 146)', async ({ page }) => {
+    await loadSession(page, upgradeSession().session);
+    await openTab(page, 'Quadranten', 'tap');
+    const upgrades = page.getByTestId('upgrades');
+    await upgrades.scrollIntoViewIfNeeded();
+    await upgrades.getByRole('row', { name: /^Späher-Station/ }).getByRole('button', { name: 'Ausbauen' }).tap();
+    await expect(upgrades).toContainText('Ausbau auf Stufe 2 läuft');
+    await expectMobileLayout(page, width, 'Ausbaustufen');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-146-ausbaustufen.png`);
   });
 
   test('Warteschlangen passen auf den Bildschirm', async ({ page }) => {

@@ -5,7 +5,7 @@
 import { OVERVIEW_HISTORY_TREND_TICKS, OVERVIEW_MARKET_FLAT_SHARE, TRADE_GOODS, type OverviewPanelOptions } from './constants';
 import { getBookLevels, getMarketPriceSeries } from './market';
 import { getOverviewPanelOptions } from './overviewLayout';
-import { getAnnexCost, getBuildingCost, getResourceDeltaPerTick, getShipCost } from './modifiers';
+import { getAnnexCost, getBuildingCost, getBuildingUpgradeCost, getResourceDeltaPerTick, getShipCost } from './modifiers';
 import { checkAttackRules, checkQuadrantCorridor, contextFromView, getQuadrantCorridor, getSiegeStatus, isNewbieProtected } from './protection';
 import { getAllianceRanking, getRanking, type AllianceRankingEntry, type RankingEntry } from './ranking';
 import { getResearchCost, getResearchNexiumCost } from './research';
@@ -105,7 +105,7 @@ export interface ResourceForecast {
   queues: QueueForecastEntry[];
 }
 
-const FORECAST_KINDS: readonly QueueKind[] = ['annex', 'building', 'ship', 'research'];
+const FORECAST_KINDS: readonly QueueKind[] = ['annex', 'building', 'ship', 'research', 'upgrade'];
 const RESOURCE_KEYS: readonly (keyof Resources)[] = ['credits', 'titanium', 'nexium'];
 
 /** Kosten eines geplanten Auftrags beim Start (Forschung auf der Stufe nach laufender Forschung und den `index` Einträgen davor). */
@@ -121,6 +121,8 @@ function orderCost(empire: Empire, order: QueuedOrder, index = 0): Resources {
       const planned = { ...empire, research: getPlannedResearchLevels(empire, index) };
       return { credits: getResearchCost(planned, order.research), titanium: 0, nexium: getResearchNexiumCost(planned, order.research) };
     }
+    case 'upgrade':
+      return { credits: 0, titanium: 0, nexium: getBuildingUpgradeCost(empire, order.building) };
   }
 }
 

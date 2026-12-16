@@ -298,6 +298,7 @@ export const help: Messages['help'] = {
         ['Estación de exploración', `hasta +${v.scoutMax} de ataque y defensa`],
         ['Taller de montaje', `hasta −${v.hallMax} de coste de naves`],
         ['Fábrica de nanitos', `hasta −${v.naniteMax} de coste, hasta −${v.naniteTicksMax} ticks`],
+        ["Niveles de mejora", `Niveles 2 y 3 tras Síntesis de nexio, ${v.upgradeTicks} ticks cada uno`],
         ['Búnker de recursos', `${v.bunkerCredits} créditos, ${v.bunkerTitanium} de titanio, ${v.bunkerNexium} de nexio protegidos`],
         ['Hangar subterráneo', `${v.hangarShips} naves de combate perdidas menos`],
         ['Centro de inteligencia', `hasta +${v.intelMax} de espionaje`],
@@ -315,6 +316,7 @@ export const help: Messages['help'] = {
         `Hangar subterráneo: cada hangar salva ${v.hangarShips} naves de combate cuando defiendes, primero las más valiosas. No se aplica a las flotas atacantes. Solo tu informe muestra cuántas naves se salvaron; el atacante no lo sabe.`,
         `Cada instalación tarda ${v.buildTicks} ticks en construirse. El coste se paga al encargarla y el cuadrante queda ocupado desde ese momento.`,
         'Demoler libera el cuadrante, pero no reembolsa nada.',
+        `Niveles de mejora: con la investigación Síntesis de nexio puedes mejorar estaciones exploradoras, centros de inteligencia, salas de construcción, fábricas de nanitos y muelles a los niveles 2 y 3, por tipo. Densificación: una instalación de bonificación cuenta ×${v.densify2} o ×${v.densify3} en la proporción; el tope no cambia, lo alcanzas con menos cuadrantes y conviertes el resto en puertos espaciales o minas. Los muelles tienen ${v.dock2} o ${v.dock3} plazas en vez de ${v.dockCapacity}. Una mejora dura ${v.upgradeTicks} ticks y cuesta ${v.upgradeNexium2} o ${v.upgradeNexium3} de nexio por instalación existente (muelles ${v.dockNexium2} o ${v.dockNexium3}). Cada instalación de un tipo mejorado que construyas después cuesta esas cantidades además, en nexio.`,
       ],
     },
     nexium: {

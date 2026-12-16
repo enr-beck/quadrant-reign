@@ -1,4 +1,5 @@
 import {
+  hasBuildingLevels,
   BUILDING_IDS,
   getIntelLevel,
   getReportOpponent,
@@ -15,6 +16,7 @@ import type { GameApi } from '../../game/useGame';
 import { estimateDefense, estimateSpyDefense, isLowerBound } from '../../game/intel';
 import {
   attackerLossesText,
+  buildingLevelList,
   combatExtraRows,
   combatRatioText,
   combatReportText,
@@ -198,6 +200,9 @@ export function Details({ view, event, archived = false, game }: { view: PlayerV
                 <th>{t.buildings}</th>
                 <td>{BUILDING_IDS.map((b) => m.common.countOf(fmt(r.intel!.buildings[b]), m.buildings[b])).join(', ')}</td>
               </tr>
+              {hasBuildingLevels(r.intel.buildingLevels) && (
+                <tr><th>{t.buildingLevels}</th><td>{buildingLevelList(i18n, r.intel.buildingLevels)}</td></tr>
+              )}
               {r.intel.ships ? (
                 SHIP_KINDS.map((kind) => (
                   <tr key={kind}><th>{m.common.shipKinds[kind]}</th><td>{shipList(i18n, r.intel!.ships!, kind)}</td></tr>

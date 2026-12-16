@@ -72,6 +72,8 @@ Your empire consists of **quadrants** (Q for short). Each quadrant holds at most
 
 Every facility takes 20 ticks to build. When all quadrants are built on, annex new ones. Every annexed quadrant costs a little more than the last. You pay right away and the quadrants arrive after 20 ticks, so plan ahead. *Max* fills in the largest amount you can afford. Disabled buttons always tell you why.
 
+**Upgrade levels:** Once you have researched Nexium Synthesis, you can upgrade scout stations, intelligence centers, construction halls, nanite factories and docks to level 2 and 3, per type (the *Upgrade levels* panel below the facilities). Bonus facilities then count ×1.5 or ×2 towards their share – the cap stays the same, but you reach it with fewer quadrants and can turn the rest into spaceports or mines. Docks hold 24 or 28 slots instead of 20. An upgrade takes 24 ticks and costs nexium for every facility of that type you own (bonus facilities 100 or 200, docks 30 or 60). Every facility of an upgraded type you build later costs these amounts on top, in nexium – the bigger your empire, the more nexium upgrades tie up.
+
 ## Shipyard and fleet
 
 ![Shipyard with combat ships and spy ships](screenshots/en/05-shipyard.webp)

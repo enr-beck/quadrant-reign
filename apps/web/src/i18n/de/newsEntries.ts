@@ -5,6 +5,16 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.106.0': {
+    title: 'Ausbaustufen für Einrichtungen',
+    items: [
+      added('Ausbaustufen: Mit Nexium-Synthese baust du Späher-Stationen, Geheimdienstzentralen, Konstruktionshallen, Nanitenfabriken und Docks je Typ auf Stufe 2 und 3 aus (Panel „Ausbaustufen“ unter Quadranten). Bonus-Einrichtungen zählen dann beim Anteil ×1,5 bzw. ×2 – gleiche Höchstwirkung mit weniger Quadranten, die übrigen kannst du zu Weltraumhäfen oder Minen umbauen. Docks fassen 24 bzw. 28 statt 20 Plätze.'),
+      added('Ein Ausbau dauert 24 Ticks und kostet Nexium je vorhandener Einrichtung (Bonus-Einrichtungen 100 bzw. 200, Docks 30 bzw. 60). Jede später gebaute Einrichtung eines ausgebauten Typs kostet diese Beträge zusätzlich. Ausbauten lassen sich einreihen und laufen parallel zu anderen Aufträgen.'),
+      added('Aufklärungsberichte zeigen die Ausbaustufen des Ziels, und der Kampfrechner rechnet damit.'),
+      changed('Die KI baut ebenfalls aus und ersetzt dann überzählige Bonus-Einrichtungen nach und nach durch Weltraumhäfen und Minen.'),
+      changed('Ein Eintrag in der Warteschlange, dem Nexium fehlt, wartet jetzt darauf, statt verworfen zu werden.'),
+    ],
+  },
   '0.105.0': {
     title: 'Meisterstufen für die Forschung',
     items: [

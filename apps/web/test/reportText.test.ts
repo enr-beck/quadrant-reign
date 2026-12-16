@@ -36,6 +36,8 @@ describe('parseReportText', () => {
           ships,
           research: { ...zeros(RESEARCH_IDS), defenseBelt: 4, reinforcedShields: 10, weaponTech: 1 },
           fleets: [],
+          // Phase 146: die Zeile mit den Ausbaustufen darf das Einlesen nicht stören
+          buildingLevels: { scoutStation: 3, dock: 2 },
         };
         const parsed = parseReportText(reportText(createI18n(lang), intel, 'T42 Aufklärung'));
         expect(parsed).not.toBeNull();
@@ -59,7 +61,7 @@ describe('parseReportText', () => {
       ],
     });
     const view = getPlayerView(state, 'empire-01');
-    const intel: Required<SpyIntel> = { resources: { credits: 0, titanium: 0 }, quadrants: 50, buildings: zeros(BUILDING_IDS), ships: {}, research: zeros(RESEARCH_IDS), fleets: [] };
+    const intel: Required<SpyIntel> = { resources: { credits: 0, titanium: 0 }, quadrants: 50, buildings: zeros(BUILDING_IDS), ships: {}, research: zeros(RESEARCH_IDS), fleets: [], buildingLevels: {} };
     const parsed = parseReportText(reportText(createI18n('de'), intel, 'T3 Aufklärung bei Schattenbund erfolgreich'), view);
     expect(parsed).toMatchObject({ race: 'nyxari', targetId: 'empire-02', quadrants: 50, ships: {} });
   });

@@ -3,6 +3,9 @@
  * Reine Darstellung – keine Spielregeln. Die einzelnen Texte liegen in i18n/de/ und i18n/en/ (zusammengesetzt in de.ts und en.ts).
  */
 import {
+  hasBuildingLevels,
+  UPGRADABLE_BUILDING_IDS,
+  type UpgradableBuildingId,
   areAllied,
   eventKind,
   BUILDING_IDS,
@@ -231,6 +234,8 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       return t.demolished(fmt(event.count), m.buildings[event.building]);
     case 'BUILDING_COMPLETED':
       return t.completed(fmt(event.count), m.buildings[event.building]);
+    case 'BUILDING_UPGRADED':
+      return t.buildingUpgraded(m.buildings[event.building], fmt(event.level));
     case 'SHIPS_COMPLETED':
       return (event.brood ? t.bred : t.completed)(fmt(event.count), m.ships[event.shipType]);
     case 'SHIPS_DISMISSED':
@@ -383,6 +388,13 @@ function allianceEventText(i18n: I18n, names: NameSource, event: Extract<GameEve
   }
 }
 
+/** Ausbaustufen über 1 als Liste „Späher-Station Stufe 3, Dock Stufe 2“ (Phase 146). */
+export function buildingLevelList({ m, fmt }: I18n, levels: Partial<Record<UpgradableBuildingId, number>>): string {
+  return UPGRADABLE_BUILDING_IDS.filter((b) => (levels[b] ?? 1) > 1)
+    .map((b) => `${m.buildings[b]} ${m.quadrants.upgrades.badge(fmt(levels[b]!))}`)
+    .join(', ');
+}
+
 /** Kurzbezeichnung eines Warteschlangen-Auftrags; bei Forschung mit Zielstufe, wenn bekannt. */
 export function queuedOrderText(i18n: I18n, order: QueuedOrder, researchLevel?: number): string {
   const { m, fmt } = i18n;
@@ -397,6 +409,8 @@ export function queuedOrderText(i18n: I18n, order: QueuedOrder, researchLevel?: 
       return researchLevel === undefined
         ? m.research[order.research].name
         : researchLevelText(i18n, order.research, researchLevel);
+    case 'upgrade':
+      return m.queue.upgradeEntry(m.buildings[order.building]);
   }
 }
 
@@ -549,6 +563,7 @@ export function spyReportText(i18n: I18n, view: PlayerView, event: Extract<GameE
       line(t.estimatedSpyDefense, estimate(estimateSpyDefense(target, known)));
     }
     line(t.buildings, BUILDING_IDS.map((b) => m.common.countOf(fmt(intel.buildings[b]), m.buildings[b])).join(', '));
+    if (hasBuildingLevels(intel.buildingLevels)) line(t.buildingLevels, buildingLevelList(i18n, intel.buildingLevels));
     if (intel.ships) for (const kind of SHIP_KINDS) line(m.common.shipKinds[kind], shipList(i18n, intel.ships, kind));
     else line(t.shipsRow, t.notRevealed);
     if (intel.research) {

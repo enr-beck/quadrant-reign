@@ -510,6 +510,19 @@ export function masterLevelSession() {
   return { session: { ...s, state } };
 }
 
+/** Phase 146: Nexium-Synthese, 60 Späher-Stationen und 20 Docks, genug Nexium für Ausbauten. */
+export function upgradeSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const state = updateEmpire(s.state, s.playerId, (e) => ({
+    ...e,
+    quadrants: 300,
+    buildings: { ...e.buildings, scoutStation: 60, dock: 20 },
+    resources: { ...e.resources, credits: 1_000_000, nexium: 20_000 },
+    research: { ...e.research, deepDrilling: 3, economicDevelopment: 2, nexiumSynthesis: 1 },
+  }));
+  return { session: { ...s, state } };
+}
+
 /**
  * Aufträge (Phase 56): alle Aufträge vor `mission` (in MISSIONS-Reihenfolge) sind erledigt, aktiv ist, was danach frei ist –
  * im Tutorial genau `mission`, danach auch weitere.

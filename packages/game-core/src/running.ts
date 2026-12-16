@@ -1,7 +1,7 @@
 /**
  * Laufende Aufträge abbrechen (Phase 111): eine laufende Einrichtung, Schiffe, Annexion oder Forschung.
  * Schiffe bringen die Erstattung wie beim Entlassen (SHIP_DISMISS_REFUND_SHARE vom Grundpreis, also nie Gewinn);
- * Einrichtungen, Annexionen und Forschung wie beim Abriss nichts.
+ * Einrichtungen, Annexionen, Forschung und Ausbauten (Phase 146) wie beim Abriss nichts.
  */
 import { appendEvents } from './events';
 import { getShipDismissRefund } from './modifiers';
@@ -29,6 +29,8 @@ function matchesRunning(empire: Empire, order: QueuedOrder, index: number): bool
       const o = empire.annexQueue[index];
       return o !== undefined && o.count === order.count;
     }
+    case 'upgrade':
+      return empire.upgradeQueue?.[index]?.building === order.building;
   }
 }
 
@@ -46,10 +48,13 @@ export function checkCancelRunning(empire: Empire, order: QueuedOrder, index: nu
       break;
     case 'annex':
       break;
+    case 'upgrade':
+      if (!hasOwn(BUILDINGS, order.building)) return fail(REASONS.UNKNOWN_BUILDING);
+      break;
     default:
       return fail(REASONS.UNKNOWN_QUEUE_ORDER);
   }
-  if (order.kind !== 'research' && !isPositiveInteger(order.count)) return fail(REASONS.INVALID_COUNT);
+  if (order.kind !== 'research' && order.kind !== 'upgrade' && !isPositiveInteger(order.count)) return fail(REASONS.INVALID_COUNT);
   return matchesRunning(empire, order, index) ? OK : fail(REASONS.RUNNING_ORDER_NOT_FOUND);
 }
 
@@ -74,6 +79,8 @@ export function applyCancelRunning(state: GameState, empireId: EmpireId, order: 
         return { ...e, annexQueue: e.annexQueue.filter((_, i) => i !== index) };
       case 'research':
         return { ...e, activeResearch: null };
+      case 'upgrade':
+        return { ...e, upgradeQueue: (e.upgradeQueue ?? []).filter((_, i) => i !== index) };
     }
   });
   const hasRefund = refund.credits > 0 || refund.titanium > 0;

@@ -207,6 +207,7 @@ export function eventKind(event: GameEvent): RecentEventKind {
     case 'QUADRANTS_ARRIVED':
     case 'BUILDINGS_DEMOLISHED':
     case 'BUILDING_COMPLETED':
+    case 'BUILDING_UPGRADED':
     case 'SHIPS_COMPLETED':
     case 'SHIPS_DISMISSED':
     case 'SHIPS_DECAYED':

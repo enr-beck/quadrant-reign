@@ -14,6 +14,8 @@ import {
   AI_RECON,
   AI_SPY_MISSION_THRESHOLDS,
   AI_STRATEGIES,
+  AI_UPGRADE,
+  BUILDING_UPGRADE_NEXIUM,
   BUILDINGS,
   COMBAT_FORCE_TIERS,
   MARKET_START_PRICE,
@@ -49,6 +51,9 @@ export const SET_ROOTS: Readonly<Record<string, object>> = {
   // Phase 144: z. B. aiRebuild.enabled=false, aiRecon.leadTicks=8
   aiRebuild: AI_REBUILD,
   aiRecon: AI_RECON,
+  // Phase 146: z. B. aiUpgrade.enabled=false, upgradeNexium.scoutStation.2=150
+  aiUpgrade: AI_UPGRADE,
+  upgradeNexium: BUILDING_UPGRADE_NEXIUM,
 };
 
 /** Höchstzahl Vorschläge bei unbekanntem Pfad */
