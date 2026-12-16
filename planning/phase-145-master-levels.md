@@ -1,6 +1,6 @@
 # Phase 145: Meisterstufen für Ebene-3-Forschung
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt, Version 0.105.0 (noch nicht getaggt) (Backlog „Nexium-Senken für das späte Spiel“, Variante 2)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ veröffentlicht als v0.105.0 (2026-12-16) (Backlog „Nexium-Senken für das späte Spiel“, Variante 2)
 
 ## Ausgangslage
 Nexium wird nur für Ebene-3-Forschung ab Stufe 6 und für Spezialschiffe gebraucht, beides gedeckelt. Eine Ebene-3-Forschung kostet von Stufe 6 bis 10 zusammen 7.500 Nexium (`RESEARCH_NEXIUM_PER_LEVEL` = 500 × (Stufe − 5)), alle vier Plätze (`RESEARCH_TIER_SLOTS`) zusammen 30.000. Live hortet ein Korund-Spieler 1,9 Mio. Nexium bei rund 4.000 Nexium je Tick; in der Simulation halten aktive Spieler am Ende im Median 849 Ticks Einkommen, KIs 6.000–34.000. Spät im Spiel fehlt eine Verwendung, die mit der Reichsgröße wächst und sich wiederholt lohnt.
@@ -48,6 +48,7 @@ Nexium wird nur für Ebene-3-Forschung ab Stufe 6 und für Spezialschiffe gebrau
 - 2026-12-16: Messung `simulate --ticks 1940 --seeds 3 --ai 20 --players 4`: Nexium-Vorrat am Ende aktiv Median 758 / P90 1.514 Ticks Einkommen (Referenz Phase 130: Median 849), KI 126 / 205. Wenig Wirkung in der Simulation, weil KI und simulierte Spieler ihren Ebene-3-Plan selten bis Stufe 10 bringen und die KI Raffinerien bei Erreichen des Ziels pausiert. Die Senke zielt auf echte Spieler mit großem Vorrat (live 1,9 Mio.).
 - 2026-12-16: Meisterstufe der Einsatzreserve +2 → +1 (User; vergrößert sonst nur den Spionage-Stoß, siehe Backlog „Spionage-Salven auf ein Ziel begrenzen“).
 - 2026-12-16: Einsatzreserve normale Stufe +5 → +3 (User); Meisterstufe +1 ist damit wieder ⅓ einer Stufe. E2E `game/espionage.spec.ts` (Aktionspool 3 von 5) angepasst.
+- 2026-12-16: Veröffentlicht als v0.105.0 (Tag auf b94484f; E2E 49922545796 für 02f19b7 grün mit chromium, mobile, iphone). Release, Pages, Deploy web und Deploy server grün; `/health`: version 0.105.0, protocol 53.
 - Protokollversion bleibt 53: PlayerView und Aktionen unverändert, nur Regeln.
 - 2026-12-16: Phase angelegt; Kosten/Wirkung als Vorschlag, Hyperraumantrieb und Spurenanalyse ohne Meisterstufen (User).
 
