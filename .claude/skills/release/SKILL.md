@@ -62,11 +62,11 @@ git fetch --tags --quiet; v=$(node -p "require('./package.json').version"); git 
 8. **Prüfen**: `npx vitest run apps/web/test/news.test.ts` (aus dem Wurzelverzeichnis bzw. `-w apps/web`), danach `npm run typecheck`. Bei Fehlern korrigieren, bis alles grün ist.
 
 ## Nicht tun
-- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner und ein GitHub-Release mit dem CHANGELOG-Abschnitt aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit grün ist und alle drei Projekte enthielt, also kein Teillauf mit `[e2e: …]` in der Commit-Message war (`gh run list --workflow=e2e.yml --limit 3`; sonst `gh workflow run e2e.yml`). Vorher Screenshots und Titel der Neuigkeit prüfen (Abschnitt „Vor dem Tag“).
+- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner und ein GitHub-Release mit dem CHANGELOG-Abschnitt aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit (bzw. den letzten E2E-relevanten Commit davor) grün ist und alle drei Projekte enthielt, also kein Teillauf mit `[e2e: …]` in der Commit-Message war (`gh run list --workflow=e2e.yml --limit 3`; sonst `gh workflow run e2e.yml`). Vorher Screenshots und Titel der Neuigkeit prüfen (Abschnitt „Vor dem Tag“).
 - Nicht committen, außer der User verlangt es.
 
 ## Vor dem Tag: Screenshots und Titel der Neuigkeit prüfen
-Zuerst Schritt 6 (Screenshots) auf dem zu taggenden Stand ausführen. Geänderte Bilder committen und pushen und erst taggen, wenn der E2E-Lauf für diesen Commit grün ist.
+Zuerst Schritt 6 (Screenshots) auf dem zu taggenden Stand ausführen. Geänderte Bilder committen und pushen. Screenshots lösen keinen E2E-Lauf aus: Getaggt werden darf, sobald der letzte Code-Commit davor einen vollen grünen E2E-Lauf hat (`e2e-gate.yml` prüft das, Commits danach dürfen nur Dateien außerhalb der `paths` von `e2e.yml` ändern).
 
 In eine offene Version kommen oft noch viele Änderungen nach dem ersten Eintrag; der Titel beschreibt dann nur noch den Anfang. Deshalb vor jedem Tag (bzw. wenn der User „Release“/Veröffentlichen verlangt):
 1. Den Titel der Version in `i18n/de/newsEntries.ts` und `en/newsEntries.ts` mit allen `items` des Eintrags und `git log --oneline v<letzter Tag>..HEAD` vergleichen.

@@ -1,6 +1,7 @@
 # Browser tests (Playwright): desktop Chromium plus smartphones (Chromium/Pixel 7, WebKit/iPhone 13).
 # Runs on pushes to master that touch the app, and manually (gh workflow run e2e.yml).
-# Free for public repositories. To save time it skips planning/docs-only pushes and cancels outdated runs.
+# Free for public repositories. To save time it skips pushes that touch none of the paths below (planning,
+# docs, documentation screenshots …) and cancels outdated runs. e2e-gate.yml reads the same path list.
 # The three Playwright projects run as parallel jobs, each installing only the browser it needs.
 # Each project is split into separate jobs: chromium into three groups (game, online, rest; see
 # CHROMIUM_GROUPS in apps/web/playwright.config.ts), mobile into two shards, iphone into three (iphone 1/2 was the slowest job, ~3:50).
@@ -19,7 +20,6 @@ on:
       - 'apps/**'
       - 'packages/**'
       - 'docs/gameplay*.md'
-      - 'docs/screenshots/**'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig*.json'
