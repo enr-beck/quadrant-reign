@@ -151,7 +151,8 @@ test('„?“ in den Ansichten springt zum passenden Hilfe-Thema', async ({ page
   await expect(tab(page, 'Werft & Flotte')).toHaveAttribute('aria-current', 'page');
 
   await openTab(page, 'Quadranten');
-  await page.getByRole('link', { name: 'Hilfe: Einrichtungen' }).click();
+  // Seit Phase 146 hat auch das Panel „Ausbaustufen“ einen Hilfe-Link zu den Einrichtungen
+  await page.getByRole('link', { name: 'Hilfe: Einrichtungen' }).first().click();
   await expect(page.locator('#help-buildings')).toBeInViewport();
   await openTab(page, 'Markt');
   await page.getByRole('link', { name: 'Hilfe: Markt' }).click();
