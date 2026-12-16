@@ -48,7 +48,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 139 | Flotten-Rücklage der KI ✅ (0.101.0) | [phase-139-ai-home-fleet-reserve.md](phase-139-ai-home-fleet-reserve.md) |
 | 140 | Schattenkurier: Beute je Kurier und KI-Einsatz ✅ (0.102.0) | [phase-140-shadow-courier.md](phase-140-shadow-courier.md) |
 | 141 | Sechs weitere Sprachen (fr, es, pl, pt, tr, ru) ✅ (0.103.0) | [phase-141-more-languages.md](phase-141-more-languages.md) |
-| 142 | KI stellt überbotene Marktangebote neu ein 🚧 | [phase-142-ai-market-requote.md](phase-142-ai-market-requote.md) |
+| 142 | KI stellt überbotene Marktangebote neu ein ✅ (0.103.0) | [phase-142-ai-market-requote.md](phase-142-ai-market-requote.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1127) verschieben (Überschrift dort mitziehen).
 

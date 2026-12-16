@@ -10,6 +10,7 @@ export const newsEntries = {
     items: [
       added('Quadrant Reign gibt es jetzt auch auf Französisch, Spanisch, Polnisch, Portugiesisch (Brasilien), Türkisch und Russisch. Du wählst die Sprache im Menü; beim ersten Start nimmt das Spiel die Sprache deines Browsers, wenn es sie kennt.'),
       changed('Spielanleitung und Neuigkeiten gibt es weiterhin auf Deutsch und Englisch; in den neuen Sprachen erscheinen sie auf Englisch.'),
+      changed('KI-Imperien stellen Angebote am Markt neu ein, wenn viele bessere Angebote vor ihnen liegen: Sie setzen sich knapp vor das beste, aber nie über ihre eigene Preisgrenze hinaus. Ihre Angebote bleiben so seltener ungenutzt liegen, und am Markt wird mehr gehandelt.'),
     ],
   },
   '0.102.1': {

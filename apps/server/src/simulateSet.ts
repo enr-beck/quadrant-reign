@@ -8,6 +8,7 @@
  * Einträge unberührt bleiben.
  */
 import {
+  AI_MARKET_REQUOTE,
   AI_PROFILES,
   AI_SPY_MISSION_THRESHOLDS,
   AI_STRATEGIES,
@@ -41,6 +42,8 @@ export const SET_ROOTS: Readonly<Record<string, object>> = {
   siegeLoss: SIEGE_LOSS_FACTOR,
   combatTiers: COMBAT_FORCE_TIERS,
   marketStart: MARKET_START_PRICE,
+  // Phase 142: z. B. aiRequote.minAgeTicks=40
+  aiRequote: AI_MARKET_REQUOTE,
 };
 
 /** Höchstzahl Vorschläge bei unbekanntem Pfad */

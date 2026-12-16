@@ -18,6 +18,7 @@ import {
   AI_MARKET_MAX_BUY_FACTOR,
   AI_MARKET_MIN_SELL_FACTOR,
   AI_MARKET_ORDER_MAX_AGE_TICKS,
+  AI_MARKET_REQUOTE,
   AI_DOCK_FREE_CAPACITY_SHARE,
   AI_HALL_WORTH_FACTOR,
   CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
@@ -100,12 +101,14 @@ import type {
   EmpireId,
   GameState,
   KnownIntel,
+  MarketOrder,
   PlayerAction,
   ResearchId,
   Resources,
   ShipCounts,
   ShipTypeId,
   SpyMission,
+  TradeGood,
   TradeSide,
 } from './types';
 
@@ -587,6 +590,87 @@ export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile, rush
   return count > 0 ? applyAction(state, { ...action, count }) : state;
 }
 
+/** Menge fremder Angebote derselben Seite mit besserem Preis als `order` (Phase 142). */
+export function aiOrderAheadAmount(orders: readonly MarketOrder[], order: MarketOrder): number {
+  let sum = 0;
+  for (const o of orders) {
+    if (o.empireId === order.empireId || o.side !== order.side) continue;
+    if (order.side === 'sell' ? o.priceCents < order.priceCents : o.priceCents > order.priceCents) sum += o.remaining;
+  }
+  return sum;
+}
+
+/**
+ * Überboten (Phase 142): mindestens AI_MARKET_REQUOTE.minAgeTicks alt, und vor dem Angebot liegen mehr als
+ * AI_MARKET_REQUOTE.aheadFactor × seine Restmenge in fremden Angeboten mit besserem Preis.
+ */
+export function aiOrderOutbid(state: GameState, good: TradeGood, order: MarketOrder): boolean {
+  return (
+    state.tick - order.createdTick >= AI_MARKET_REQUOTE.minAgeTicks &&
+    aiOrderAheadAmount(state.markets[good].orders, order) > AI_MARKET_REQUOTE.aheadFactor * order.remaining
+  );
+}
+
+/**
+ * Neuer Preis eines überbotenen Angebots (Phase 142): einen Cent vor dem besten fremden Angebot derselben Seite, aber nie
+ * jenseits von `limitCents` (Verkauf: Mindestpreis, Kauf: Höchstpreis). null, wenn das den eigenen Preis nicht verbessert.
+ */
+export function aiRequotePrice(orders: readonly MarketOrder[], order: MarketOrder, limitCents: number): number | null {
+  const prices = orders.filter((o) => o.empireId !== order.empireId && o.side === order.side).map((o) => o.priceCents);
+  if (prices.length === 0) return null;
+  if (order.side === 'sell') {
+    const price = Math.max(Math.min(...prices) - 1, limitCents);
+    return price < order.priceCents ? price : null;
+  }
+  const price = Math.min(Math.max(...prices) + 1, limitCents);
+  return price > order.priceCents ? price : null;
+}
+
+/**
+ * Stellt das eigene Angebot einer Seite neu ein, wenn es überboten ist (Phase 142): zurückziehen und zum Preis aus
+ * aiRequotePrice mit der Menge aus `countFor` (berechnet auf dem Stand nach dem Zurückziehen) neu einstellen. Gelingt
+ * das Neueinstellen nicht, bleibt das alte Angebot stehen.
+ */
+function aiRequote(
+  state: GameState,
+  id: EmpireId,
+  good: TradeGood,
+  side: TradeSide,
+  limitCents: number,
+  countFor: (state: GameState, priceCents: number) => number,
+): GameState {
+  const order = state.markets[good].orders.find((o) => o.empireId === id && o.side === side);
+  if (!order || !aiOrderOutbid(state, good, order)) return state;
+  const priceCents = aiRequotePrice(state.markets[good].orders, order, limitCents);
+  if (priceCents === null) return state;
+  const cancelled = tryApply(state, { type: 'CANCEL_ORDER', empireId: id, good, orderId: order.id });
+  if (cancelled === state) return state;
+  const count = countFor(cancelled, priceCents);
+  if (count < MARKET_MIN_ORDER[good]) return state;
+  const placed = tryApply(cancelled, { type: 'PLACE_ORDER', empireId: id, good, side, count, priceCents, keepRest: true });
+  return placed === cancelled ? state : placed;
+}
+
+/**
+ * Überbotene Titanium-Angebote neu einstellen (Phase 142). Grenzen wie in aiTrade: Kauf höchstens
+ * AI_MARKET_MAX_BUY_FACTOR, Verkauf mindestens AI_MARKET_MIN_SELL_FACTOR × Gleichgewichtspreis, beides im Preisband.
+ */
+function aiRequoteTitanium(state: GameState, id: EmpireId, profile: AiProfile, target: number): GameState {
+  const breakEven = getTitaniumBreakEvenPrice(empireOf(state, id));
+  const band = getPriceBand(state.markets.titanium.referencePrice);
+  const buyLimit = Math.min(floorSafe(breakEven * AI_MARKET_MAX_BUY_FACTOR * 100), band.maxCents);
+  const sellLimit = Math.max(ceilSafe(breakEven * AI_MARKET_MIN_SELL_FACTOR * 100), band.minCents);
+  const s = aiRequote(state, id, 'titanium', 'buy', buyLimit, (next, priceCents) => {
+    const e = empireOf(next, id);
+    const budget = floorSafe((spendable(e, profile) * AI_MARKET_BUDGET_SHARE) / ((priceCents / 100) * (1 + MARKET_FEE)));
+    return Math.min(floorSafe(target - e.resources.titanium), budget);
+  });
+  return aiRequote(s, id, 'titanium', 'sell', sellLimit, (next) => {
+    const e = empireOf(next, id);
+    return floorSafe(Math.min(e.resources.titanium - target * AI_TITANIUM_SELL_DOWN_TO, spendableTitanium(e, profile)));
+  });
+}
+
 /**
  * Zieht eigene Angebote zurück, die älter als AI_MARKET_ORDER_MAX_AGE_TICKS sind (sie werden bei Bedarf zum
  * aktuellen Preis neu eingestellt), und Kaufgesuche, sobald das Titanium-Ziel erreicht ist.
@@ -618,12 +702,12 @@ export function aiSellDiscount(profile: AiProfile, titanium: number, target: num
  * AI_TITANIUM_SELL_DOWN_TO × Ziel an, mit einem Rabatt, der mit dem Überschuss wächst (aiSellDiscount).
  * Alle Preise bleiben im Preisband. Passende fremde Angebote nimmt die Order sofort an. Ohne Mangel kauft sie
  * Schnäppchen (bis AI_MARKET_BARGAIN_FACTOR × min(Durchschnittspreis, Gleichgewichtspreis)).
- * Je Seite hat sie höchstens ein offenes Angebot.
+ * Je Seite hat sie höchstens ein offenes Angebot; überbotene stellt sie knapp vor das beste fremde (aiRequoteTitanium).
  */
 export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const ref = state.markets.titanium.referencePrice;
   const target = aiTitaniumTarget(empireOf(state, id), ref);
-  const s = aiCancelOrders(state, id, target);
+  const s = aiRequoteTitanium(aiCancelOrders(state, id, target), id, profile, target);
   const e = empireOf(s, id);
   const titanium = e.resources.titanium;
   const breakEven = getTitaniumBreakEvenPrice(e);
@@ -705,7 +789,8 @@ export function aiPauseRefineries(state: GameState, id: EmpireId, profile: AiPro
  * Nexium-Handel der KI (Phase 89): Fehlt Nexium für die nächste Forschung, kauft sie den Fehlbetrag sofort – erst
  * wartende Angebote bis zum Preis des System-Händlers, den Rest beim System-Händler (höchstens AI_MARKET_BUDGET_SHARE
  * der verfügbaren Credits). Über AI_NEXIUM_SELL_ABOVE × Ziel bietet sie den Überschuss bis zum Ziel zum
- * Durchschnittspreis − marketMargin an (ein offenes Angebot; veraltete zieht sie zurück).
+ * Durchschnittspreis − marketMargin an (ein offenes Angebot; veraltete zieht sie zurück, überbotene stellt sie knapp vor
+ * das beste fremde, höchstens AI_SELL_MAX_DISCOUNT unter dem Durchschnittspreis).
  */
 export function aiTradeNexium(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   let s = state;
@@ -714,6 +799,12 @@ export function aiTradeNexium(state: GameState, id: EmpireId, profile: AiProfile
       s = tryApply(s, { type: 'CANCEL_ORDER', empireId: id, good: 'nexium', orderId: order.id });
     }
   }
+  // Überbotenes Verkaufsangebot (Phase 142): höchstens AI_SELL_MAX_DISCOUNT unter dem Durchschnittspreis
+  const sellLimit = Math.max(ceilSafe(s.markets.nexium.referencePrice * (1 - AI_SELL_MAX_DISCOUNT) * 100), getPriceBand(s.markets.nexium.referencePrice).minCents);
+  s = aiRequote(s, id, 'nexium', 'sell', sellLimit, (next) => {
+    const n = empireOf(next, id);
+    return floorSafe(n.resources.nexium - aiNexiumTarget(n, profile, next.markets.titanium.referencePrice));
+  });
   const e = empireOf(s, id);
   const market = s.markets.nexium;
   const ref = market.referencePrice;

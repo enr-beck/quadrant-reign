@@ -134,6 +134,13 @@ export const AI_TARGET_FACTOR_MIN = 0.5;
 export const AI_TARGET_FACTOR_MAX = 2;
 /** Eigene Angebote, die älter sind, zieht die KI zurück und stellt sie bei Bedarf zum aktuellen Preis neu ein. */
 export const AI_MARKET_ORDER_MAX_AGE_TICKS = 120;
+/**
+ * Überbotene Angebote (Phase 142): Liegen vor einem eigenen Angebot fremde Angebote derselben Seite mit besserem Preis,
+ * zusammen mehr als aheadFactor × die eigene Restmenge, zieht die KI es zurück und stellt es einen
+ * Cent vor das beste fremde Angebot (innerhalb ihrer Preisgrenzen). Frühestens nach minAgeTicks,
+ * damit sich KIs nicht jeden Tick gegenseitig unterbieten. Als Objekt, damit `simulate --set aiRequote.<feld>=…` sie ändern kann.
+ */
+export const AI_MARKET_REQUOTE = { aheadFactor: 3, minAgeTicks: 40 };
 /** Anteil der eigenen Spionageschiffe, die die KI auf eine Mission schickt. */
 export const AI_SPY_SHARE_PER_MISSION = 0.5;
 /**
