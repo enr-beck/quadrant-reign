@@ -178,7 +178,7 @@ export const help: Messages['help'] = {
     tech: {
       title: 'Teknoloji',
       idea: () => 'Araştırma geç ama güçlü kazandırır: erken ve çok araştırırsın, sonunda neksiyuma ve ırkının özel gemisine dayanırsın.',
-      how: (v: HelpValues) => `Derin Sondaj seviye ${v.nexiumRequiresLevel} itibarıyla Neksiyum Sentezi rafinerileri açar (her biri ${v.refineryCost} kredi), ardından Özel Projeler özel gemiyi. Her rafineri bir kadran kaplar – uzay limanları ve madenlere karşı tart.`,
+      how: (v: HelpValues) => `Derin Sondaj seviye ${v.nexiumRequiresLevel} ve Ekonomik Kalkınma seviye ${v.nexiumRequiresEconomyLevel} itibarıyla Neksiyum Sentezi rafinerileri açar (her biri ${v.refineryCost} kredi), ardından Özel Projeler özel gemiyi. Her rafineri bir kadran kaplar – uzay limanları ve madenlere karşı tart.`,
       weakness: () => 'Uzun süre az filo; araştırma pahalıdır ve erken saldırıya uğrarsan araştırma kazandırmadan kadran kaybedersin.',
       counter: () => 'Araştırma etkisini göstermeden erken baskı kur; hırsızlık pahalı araştırma seviyeleri için gereken kaynakları alır.',
     },
@@ -324,13 +324,13 @@ export const help: Messages['help'] = {
         '3. kademe araştırmaların yüksek seviyeleri ve özel gemiler için ona ihtiyacın var.',
       ],
       facts: (v: HelpValues) => [
-        ['Açan', `Neksiyum Sentezi (Derin Sondaj seviye ${v.nexiumRequiresLevel} itibarıyla)`],
+        ['Açan', `Neksiyum Sentezi (Derin Sondaj seviye ${v.nexiumRequiresLevel} ve Ekonomik Kalkınma seviye ${v.nexiumRequiresEconomyLevel} itibarıyla)`],
         ['Rafineri', `${v.refineryCost} kredi`],
         ['Rafineri ve tur başına dönüşüm', `${v.refineryTitanium} titanyum + ${v.refineryCredits} kredi → ${v.refineryNexium} neksiyum`],
         ['Başlangıç pazar fiyatı', `${v.nexiumMarketBase} kredi`],
       ],
       body: (v: HelpValues) => [
-        `Neksiyum hiçbir madenin çıkarmadığı nadir bir kaynaktır. Neksiyum Sentezi araştırması (Derin Sondaj seviye ${v.nexiumRequiresLevel} itibarıyla) rafineriyi açar; ${v.refineryCost} krediye mal olur ve her tesis gibi bir kadran kaplar.`,
+        `Neksiyum hiçbir madenin çıkarmadığı nadir bir kaynaktır. Neksiyum Sentezi araştırması (Derin Sondaj seviye ${v.nexiumRequiresLevel} ve Ekonomik Kalkınma seviye ${v.nexiumRequiresEconomyLevel} itibarıyla) rafineriyi açar; ${v.refineryCost} krediye mal olur ve her tesis gibi bir kadran kaplar.`,
         `Her rafineri tur başına, üretimden sonra ${v.refineryTitanium} titanyum ve ${v.refineryCredits} krediyi ${v.refineryNexium} neksiyuma dönüştürür. Neksiyum Sentezi’nin her seviyesi ${v.nexiumSynthesisPerLevel} verim ekler, ırklar farklı miktarlar kazanır. Titanyum veya kredi yetmezse rafineriler kısmen çalışır; onları "Kadranlar" altında duraklatabilirsin.`,
         `Neksiyum 3. kademe araştırma için gerekir: seviye ${v.researchNexiumFrom} itibarıyla her seviye ayrıca neksiyuma mal olur, ${v.researchNexiumPerLevel} ile başlar ve her seviyede o kadar artar.`,
         `Her kaynak bunkeri ${v.bunkerNexium} neksiyumu korur. Hırsızlık casus başına en fazla ${v.theftNexium} neksiyum alır. Genişletilmiş keşif hedefin neksiyum stoğunu gösterir.`,

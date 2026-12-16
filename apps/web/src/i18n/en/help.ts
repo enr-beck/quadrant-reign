@@ -178,7 +178,7 @@ export const help: Messages['help'] = {
     tech: {
       title: 'Technology',
       idea: () => 'Research pays off late, but then strongly: you research early and a lot and end up relying on Nexium and your race’s special ship.',
-      how: (v: HelpValues) => `From Deep Drilling level ${v.nexiumRequiresLevel}, Nexium Synthesis unlocks refineries (${v.refineryCost} credits each), then Special Projects the special ship. Every refinery occupies a quadrant – weigh it against spaceports and mines.`,
+      how: (v: HelpValues) => `From Deep Drilling level ${v.nexiumRequiresLevel} and Economic Development level ${v.nexiumRequiresEconomyLevel}, Nexium Synthesis unlocks refineries (${v.refineryCost} credits each), then Special Projects the special ship. Every refinery occupies a quadrant – weigh it against spaceports and mines.`,
       weakness: () => 'Little fleet for a long time; research is expensive, and if you are attacked early you lose quadrants before the research pays off.',
       counter: () => 'Put pressure on early, before the research takes effect; theft takes the resources for expensive research levels.',
     },
@@ -324,13 +324,13 @@ export const help: Messages['help'] = {
         'You need it for high levels of tier 3 research and for special ships.',
       ],
       facts: (v: HelpValues) => [
-        ['Unlocked by', `Nexium synthesis (from deep drilling level ${v.nexiumRequiresLevel})`],
+        ['Unlocked by', `Nexium synthesis (from deep drilling level ${v.nexiumRequiresLevel} and economic development level ${v.nexiumRequiresEconomyLevel})`],
         ['Refinery', `${v.refineryCost} credits`],
         ['Conversion per refinery and tick', `${v.refineryTitanium} titanium + ${v.refineryCredits} credits → ${v.refineryNexium} nexium`],
         ['Starting market price', `${v.nexiumMarketBase} credits`],
       ],
       body: (v: HelpValues) => [
-        `Nexium is a rare resource that no mine extracts. The research Nexium Synthesis (from Deep Drilling level ${v.nexiumRequiresLevel}) unlocks the refinery; it costs ${v.refineryCost} credits and, like every facility, occupies a quadrant.`,
+        `Nexium is a rare resource that no mine extracts. The research Nexium Synthesis (from Deep Drilling level ${v.nexiumRequiresLevel} and Economic Development level ${v.nexiumRequiresEconomyLevel}) unlocks the refinery; it costs ${v.refineryCost} credits and, like every facility, occupies a quadrant.`,
         `Each refinery converts ${v.refineryTitanium} titanium and ${v.refineryCredits} credits into ${v.refineryNexium} Nexium per tick, after production. Each level of Nexium Synthesis adds ${v.nexiumSynthesisPerLevel} yield, and races gain different amounts. If titanium or credits run short, refineries work partially; you can pause them under "Quadrants".`,
         `Nexium is needed for tier 3 research: from level ${v.researchNexiumFrom} each level also costs Nexium, starting at ${v.researchNexiumPerLevel} and rising by that much per level.`,
         `Each resource bunker protects ${v.bunkerNexium} Nexium. Theft takes at most ${v.theftNexium} Nexium per spy. Extended recon shows the target's Nexium stock.`,

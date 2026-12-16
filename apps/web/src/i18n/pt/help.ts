@@ -178,7 +178,7 @@ export const help: Messages['help'] = {
     tech: {
       title: 'Tecnologia',
       idea: () => 'Pesquisa compensa tarde, mas forte: você pesquisa cedo e muito e acaba apostando em Nexium e na nave especial da sua raça.',
-      how: (v: HelpValues) => `A partir de Perfuração Profunda nível ${v.nexiumRequiresLevel}, Síntese de Nexium libera refinarias (${v.refineryCost} créditos cada), depois Projetos Especiais libera a nave especial. Cada refinaria ocupa um quadrante – pese isso contra espaçoportos e minas.`,
+      how: (v: HelpValues) => `A partir de Perfuração Profunda nível ${v.nexiumRequiresLevel} e Desenvolvimento Econômico nível ${v.nexiumRequiresEconomyLevel}, Síntese de Nexium libera refinarias (${v.refineryCost} créditos cada), depois Projetos Especiais libera a nave especial. Cada refinaria ocupa um quadrante – pese isso contra espaçoportos e minas.`,
       weakness: () => 'Pouca frota por muito tempo; pesquisa é cara, e se for atacado cedo você perde quadrantes antes que a pesquisa compense.',
       counter: () => 'Pressione cedo, antes que a pesquisa faça efeito; o roubo tira os recursos para níveis de pesquisa caros.',
     },
@@ -324,13 +324,13 @@ export const help: Messages['help'] = {
         'Você precisa dele para níveis altos de pesquisas do estágio 3 e para naves especiais.',
       ],
       facts: (v: HelpValues) => [
-        ['Liberado por', `Síntese de nexium (a partir de perfuração profunda nível ${v.nexiumRequiresLevel})`],
+        ['Liberado por', `Síntese de nexium (a partir de perfuração profunda nível ${v.nexiumRequiresLevel} e desenvolvimento econômico nível ${v.nexiumRequiresEconomyLevel})`],
         ['Refinaria', `${v.refineryCost} créditos`],
         ['Conversão por refinaria e tick', `${v.refineryTitanium} de titânio + ${v.refineryCredits} créditos → ${v.refineryNexium} de nexium`],
         ['Preço inicial no mercado', `${v.nexiumMarketBase} créditos`],
       ],
       body: (v: HelpValues) => [
-        `Nexium é um recurso raro que nenhuma mina extrai. A pesquisa Síntese de Nexium (a partir de Perfuração Profunda nível ${v.nexiumRequiresLevel}) libera a refinaria; ela custa ${v.refineryCost} créditos e, como toda instalação, ocupa um quadrante.`,
+        `Nexium é um recurso raro que nenhuma mina extrai. A pesquisa Síntese de Nexium (a partir de Perfuração Profunda nível ${v.nexiumRequiresLevel} e Desenvolvimento Econômico nível ${v.nexiumRequiresEconomyLevel}) libera a refinaria; ela custa ${v.refineryCost} créditos e, como toda instalação, ocupa um quadrante.`,
         `Cada refinaria converte ${v.refineryTitanium} de titânio e ${v.refineryCredits} créditos em ${v.refineryNexium} de Nexium por tick, após a produção. Cada nível de Síntese de Nexium adiciona ${v.nexiumSynthesisPerLevel} de rendimento, e as raças ganham quantidades diferentes. Se faltar titânio ou créditos, as refinarias trabalham parcialmente; você pode pausá-las em "Quadrantes".`,
         `Nexium é necessário para pesquisas do estágio 3: a partir do nível ${v.researchNexiumFrom}, cada nível também custa Nexium, começando em ${v.researchNexiumPerLevel} e subindo isso a cada nível.`,
         `Cada bunker de recursos protege ${v.bunkerNexium} de Nexium. O roubo leva no máximo ${v.theftNexium} de Nexium por espião. O reconhecimento ampliado mostra o estoque de Nexium do alvo.`,

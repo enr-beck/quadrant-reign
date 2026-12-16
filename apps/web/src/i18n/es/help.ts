@@ -178,7 +178,7 @@ export const help: Messages['help'] = {
     tech: {
       title: 'Tecnología',
       idea: () => 'La investigación rinde tarde, pero con fuerza: investigas pronto y mucho y acabas apoyándote en el nexio y en la nave especial de tu raza.',
-      how: (v: HelpValues) => `Desde Perforación profunda nivel ${v.nexiumRequiresLevel}, Síntesis de nexio desbloquea las refinerías (${v.refineryCost} créditos cada una) y luego Proyectos especiales, la nave especial. Cada refinería ocupa un cuadrante: compáralo con puertos espaciales y minas.`,
+      how: (v: HelpValues) => `Desde Perforación profunda nivel ${v.nexiumRequiresLevel} y Desarrollo económico nivel ${v.nexiumRequiresEconomyLevel}, Síntesis de nexio desbloquea las refinerías (${v.refineryCost} créditos cada una) y luego Proyectos especiales, la nave especial. Cada refinería ocupa un cuadrante: compáralo con puertos espaciales y minas.`,
       weakness: () => 'Poca flota durante mucho tiempo; la investigación es cara, y si te atacan pronto pierdes cuadrantes antes de que rinda.',
       counter: () => 'Presionar pronto, antes de que la investigación surta efecto; el robo se lleva los recursos de los niveles de investigación caros.',
     },
@@ -324,13 +324,13 @@ export const help: Messages['help'] = {
         'Lo necesitas para los niveles altos de la investigación de rango 3 y para las naves especiales.',
       ],
       facts: (v: HelpValues) => [
-        ['Se desbloquea con', `Síntesis de nexio (desde Perforación profunda nivel ${v.nexiumRequiresLevel})`],
+        ['Se desbloquea con', `Síntesis de nexio (desde Perforación profunda nivel ${v.nexiumRequiresLevel} y Desarrollo económico nivel ${v.nexiumRequiresEconomyLevel})`],
         ['Refinería', `${v.refineryCost} créditos`],
         ['Conversión por refinería y tick', `${v.refineryTitanium} de titanio + ${v.refineryCredits} créditos → ${v.refineryNexium} de nexio`],
         ['Precio inicial en el mercado', `${v.nexiumMarketBase} créditos`],
       ],
       body: (v: HelpValues) => [
-        `El nexio es un recurso escaso que ninguna mina extrae. La investigación Síntesis de nexio (desde Perforación profunda nivel ${v.nexiumRequiresLevel}) desbloquea la refinería; cuesta ${v.refineryCost} créditos y, como toda instalación, ocupa un cuadrante.`,
+        `El nexio es un recurso escaso que ninguna mina extrae. La investigación Síntesis de nexio (desde Perforación profunda nivel ${v.nexiumRequiresLevel} y Desarrollo económico nivel ${v.nexiumRequiresEconomyLevel}) desbloquea la refinería; cuesta ${v.refineryCost} créditos y, como toda instalación, ocupa un cuadrante.`,
         `Cada refinería convierte ${v.refineryTitanium} de titanio y ${v.refineryCredits} créditos en ${v.refineryNexium} de nexio por tick, tras la producción. Cada nivel de Síntesis de nexio añade ${v.nexiumSynthesisPerLevel} de rendimiento, y las razas obtienen cantidades distintas. Si faltan titanio o créditos, las refinerías trabajan parcialmente; puedes pausarlas en "Cuadrantes".`,
         `El nexio hace falta para la investigación de rango 3: desde el nivel ${v.researchNexiumFrom}, cada nivel cuesta también nexio, empezando por ${v.researchNexiumPerLevel} y subiendo esa cantidad por nivel.`,
         `Cada búnker de recursos protege ${v.bunkerNexium} de nexio. Un robo se lleva como máximo ${v.theftNexium} de nexio por espía. El reconocimiento ampliado muestra las reservas de nexio del objetivo.`,

@@ -70,7 +70,9 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
     id: 'invasionDoctrine', tier: 3, effectPerLevel: 0.005, maxLevel: 10, requires: [req('weaponTech', 3), req('reinforcedShields', 2)],
   },
   // Phase 89 (Ebene 2): Stufe 1 schaltet die Raffinerie frei; jede Stufe +5 % Nexium-Ertrag (wie Tiefenbohrer bei Minen)
-  nexiumSynthesis: { id: 'nexiumSynthesis', tier: 2, effectPerLevel: 0.05, maxLevel: 10, requires: [req('deepDrilling', 3)] },
+  nexiumSynthesis: {
+    id: 'nexiumSynthesis', tier: 2, effectPerLevel: 0.05, maxLevel: 10, requires: [req('deepDrilling', 3), req('economicDevelopment', 2)],
+  },
   // Phase 92: reine Freischaltung des Spezialschiffs der eigenen Rasse (eine Stufe, belegt einen Platz der Ebene 3)
   specialProjects: { id: 'specialProjects', tier: 3, effectPerLevel: 0, maxLevel: 1, requires: [req('nexiumSynthesis', 2)] },
 };

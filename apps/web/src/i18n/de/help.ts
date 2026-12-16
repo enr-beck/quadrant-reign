@@ -22,7 +22,7 @@ export interface HelpValues {
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
   queueMax: N;
   allianceMax: N; allianceExitProtection: N; allianceRejoin: N; allianceFounderInactive: N;
-  refineryCost: N; refineryTitanium: N; refineryCredits: N; refineryNexium: N; nexiumRequiresLevel: N; nexiumSynthesisPerLevel: N;
+  refineryCost: N; refineryTitanium: N; refineryCredits: N; refineryNexium: N; nexiumRequiresLevel: N; nexiumRequiresEconomyLevel: N; nexiumSynthesisPerLevel: N;
   researchNexiumFrom: N; researchNexiumPerLevel: N; bunkerNexium: N; theftNexium: N; nexiumMarketBase: N; nexiumMinOrder: N;
   specialCredits: N; specialTitanium: N; specialNexium: N; specialTicks: N; specialCapacity: N; specialPerQuadrants: N; specialRequiresLevel: N;
   myBuild: N; myAnnex: N; myShips: N; myResearch1: N; myResearch2: N; myResearch3: N; myFleet: N; mySpy: N;
@@ -209,7 +209,7 @@ export const help = {
     tech: {
       title: 'Technologie',
       idea: () => 'Forschung zahlt sich spät aus, dann aber stark: Du forschst früh und viel und setzt am Ende auf Nexium und das Spezialschiff deiner Rasse.',
-      how: (v: HelpValues) => `Ab Tiefenbohrer Stufe ${v.nexiumRequiresLevel} schaltet Nexium-Synthese Raffinerien frei (je ${v.refineryCost} Credits), Sonderprojekte dann das Spezialschiff. Jede Raffinerie belegt einen Quadranten – wäge sie gegen Häfen und Minen ab.`,
+      how: (v: HelpValues) => `Ab Tiefenbohrer Stufe ${v.nexiumRequiresLevel} und Wirtschaftsentwicklung Stufe ${v.nexiumRequiresEconomyLevel} schaltet Nexium-Synthese Raffinerien frei (je ${v.refineryCost} Credits), Sonderprojekte dann das Spezialschiff. Jede Raffinerie belegt einen Quadranten – wäge sie gegen Häfen und Minen ab.`,
       weakness: () => 'Lange Zeit wenig Flotte; Forschung ist teuer, und wer früh angegriffen wird, verliert Quadranten, bevor sich die Forschung lohnt.',
       counter: () => 'Früh unter Druck setzen, bevor die Forschung wirkt; Raub nimmt die Rohstoffe für teure Forschungsstufen.',
     },
@@ -355,13 +355,13 @@ export const help = {
         'Du brauchst es für hohe Stufen der Forschungen auf Ebene 3 und für Spezialschiffe.',
       ],
       facts: (v: HelpValues): [string, string][] => [
-        ['Freigeschaltet durch', `Nexium-Synthese (ab Tiefenbohrer Stufe ${v.nexiumRequiresLevel})`],
+        ['Freigeschaltet durch', `Nexium-Synthese (ab Tiefenbohrer Stufe ${v.nexiumRequiresLevel} und Wirtschaftsentwicklung Stufe ${v.nexiumRequiresEconomyLevel})`],
         ['Raffinerie', `${v.refineryCost} Credits`],
         ['Umwandlung je Raffinerie und Tick', `${v.refineryTitanium} Titanium + ${v.refineryCredits} Credits → ${v.refineryNexium} Nexium`],
         ['Startpreis am Markt', `${v.nexiumMarketBase} Credits`],
       ],
       body: (v: HelpValues) => [
-        `Nexium ist ein seltener Rohstoff, den keine Mine fördert. Die Forschung Nexium-Synthese (ab Tiefenbohrer Stufe ${v.nexiumRequiresLevel}) schaltet die Raffinerie frei; sie kostet ${v.refineryCost} Credits und belegt wie jede Einrichtung einen Quadranten.`,
+        `Nexium ist ein seltener Rohstoff, den keine Mine fördert. Die Forschung Nexium-Synthese (ab Tiefenbohrer Stufe ${v.nexiumRequiresLevel} und Wirtschaftsentwicklung Stufe ${v.nexiumRequiresEconomyLevel}) schaltet die Raffinerie frei; sie kostet ${v.refineryCost} Credits und belegt wie jede Einrichtung einen Quadranten.`,
         `Jede Raffinerie wandelt je Tick ${v.refineryTitanium} Titanium und ${v.refineryCredits} Credits in ${v.refineryNexium} Nexium um, nach der Produktion. Jede Stufe Nexium-Synthese bringt ${v.nexiumSynthesisPerLevel} mehr Ertrag, und die Rassen gewinnen unterschiedlich viel. Reichen Titanium oder Credits nicht, arbeiten die Raffinerien anteilig; in „Quadranten“ kannst du sie pausieren.`,
         `Gebraucht wird Nexium für Forschungen der Ebene 3: Ab Stufe ${v.researchNexiumFrom} kostet jede Stufe zusätzlich Nexium, beginnend mit ${v.researchNexiumPerLevel} und mit jeder Stufe um so viel mehr.`,
         `Der Rohstoffbunker schützt je Bunker ${v.bunkerNexium} Nexium. Diebstahl erbeutet höchstens ${v.theftNexium} Nexium je Spion. Erweiterte Aufklärung zeigt den Nexium-Vorrat des Ziels.`,

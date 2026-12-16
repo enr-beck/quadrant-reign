@@ -178,7 +178,7 @@ export const help: Messages['help'] = {
     tech: {
       title: 'Technologia',
       idea: () => 'Badania opłacają się późno, ale wtedy mocno: badasz wcześnie i dużo, a na końcu stawiasz na neksium i statek specjalny swojej rasy.',
-      how: (v: HelpValues) => `Od poziomu ${v.nexiumRequiresLevel} Głębokich wierceń Synteza neksium odblokowuje rafinerie (każda ${v.refineryCost} Kr), potem Projekty specjalne statek specjalny. Każda rafineria zajmuje kwadrant – porównaj to z kosmoportami i kopalniami.`,
+      how: (v: HelpValues) => `Od poziomu ${v.nexiumRequiresLevel} Głębokich wierceń i poziomu ${v.nexiumRequiresEconomyLevel} Rozwoju gospodarczego Synteza neksium odblokowuje rafinerie (każda ${v.refineryCost} Kr), potem Projekty specjalne statek specjalny. Każda rafineria zajmuje kwadrant – porównaj to z kosmoportami i kopalniami.`,
       weakness: () => 'Długo mała flota; badania są drogie, a zaatakowany wcześnie tracisz kwadranty, zanim badania się opłacą.',
       counter: () => 'Naciskaj wcześnie, zanim badania zadziałają; kradzież zabiera surowce na drogie poziomy badań.',
     },
@@ -324,13 +324,13 @@ export const help: Messages['help'] = {
         'Potrzebujesz go do wysokich poziomów badań etapu 3 i do statków specjalnych.',
       ],
       facts: (v: HelpValues) => [
-        ['Odblokowuje', `Synteza neksium (od poziomu ${v.nexiumRequiresLevel} Głębokich wierceń)`],
+        ['Odblokowuje', `Synteza neksium (od poziomu ${v.nexiumRequiresLevel} Głębokich wierceń i poziomu ${v.nexiumRequiresEconomyLevel} Rozwoju gospodarczego)`],
         ['Rafineria', `${v.refineryCost} Kr`],
         ['Przetwarzanie na rafinerię i tick', `${v.refineryTitanium} Ti + ${v.refineryCredits} Kr → ${v.refineryNexium} Nx`],
         ['Początkowa cena rynkowa', `${v.nexiumMarketBase} Kr`],
       ],
       body: (v: HelpValues) => [
-        `Neksium to rzadki surowiec, którego nie wydobywa żadna kopalnia. Badanie Synteza neksium (od poziomu ${v.nexiumRequiresLevel} Głębokich wierceń) odblokowuje rafinerię; kosztuje ona ${v.refineryCost} Kr i jak każda budowla zajmuje kwadrant.`,
+        `Neksium to rzadki surowiec, którego nie wydobywa żadna kopalnia. Badanie Synteza neksium (od poziomu ${v.nexiumRequiresLevel} Głębokich wierceń i poziomu ${v.nexiumRequiresEconomyLevel} Rozwoju gospodarczego) odblokowuje rafinerię; kosztuje ona ${v.refineryCost} Kr i jak każda budowla zajmuje kwadrant.`,
         `Każda rafineria przetwarza co tick, po produkcji, ${v.refineryTitanium} Ti i ${v.refineryCredits} Kr w ${v.refineryNexium} Nx. Każdy poziom Syntezy neksium dodaje ${v.nexiumSynthesisPerLevel} uzysku, a rasy zyskują różnie. Gdy brakuje tytanu lub kredytów, rafinerie pracują częściowo; możesz je wstrzymać w „Kwadrantach”.`,
         `Neksium jest potrzebne do badań etapu 3: od poziomu ${v.researchNexiumFrom} każdy poziom kosztuje też neksium, zaczynając od ${v.researchNexiumPerLevel} i rosnąc o tyle na poziom.`,
         `Każdy bunkier surowców chroni ${v.bunkerNexium} Nx. Kradzież zabiera najwyżej ${v.theftNexium} Nx na szpiega. Rozszerzony zwiad pokazuje zapas neksium celu.`,

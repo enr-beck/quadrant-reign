@@ -178,7 +178,7 @@ export const help: Messages['help'] = {
     tech: {
       title: 'Technologie',
       idea: () => 'La recherche paie tard, mais fort : vous recherchez tôt et beaucoup et misez finalement sur le nexium et le vaisseau spécial de votre race.',
-      how: (v: HelpValues) => `À partir du niveau ${v.nexiumRequiresLevel} de Forage profond, Synthèse de nexium débloque les raffineries (${v.refineryCost} crédits chacune), puis Projets spéciaux le vaisseau spécial. Chaque raffinerie occupe un quadrant – à mettre en balance avec astroports et mines.`,
+      how: (v: HelpValues) => `À partir du niveau ${v.nexiumRequiresLevel} de Forage profond et du niveau ${v.nexiumRequiresEconomyLevel} de Développement économique, Synthèse de nexium débloque les raffineries (${v.refineryCost} crédits chacune), puis Projets spéciaux le vaisseau spécial. Chaque raffinerie occupe un quadrant – à mettre en balance avec astroports et mines.`,
       weakness: () => 'Peu de flotte pendant longtemps ; la recherche coûte cher, et si vous êtes attaqué tôt, vous perdez des quadrants avant qu’elle ne paie.',
       counter: () => 'Mettre la pression tôt, avant que la recherche ne fasse effet ; le vol prend les ressources des niveaux de recherche coûteux.',
     },
@@ -324,13 +324,13 @@ export const help: Messages['help'] = {
         'Il est nécessaire aux niveaux élevés des recherches de palier 3 et aux vaisseaux spéciaux.',
       ],
       facts: (v: HelpValues) => [
-        ['Débloqué par', `Synthèse de nexium (à partir du niveau ${v.nexiumRequiresLevel} de Forage profond)`],
+        ['Débloqué par', `Synthèse de nexium (à partir du niveau ${v.nexiumRequiresLevel} de Forage profond et du niveau ${v.nexiumRequiresEconomyLevel} de Développement économique)`],
         ['Raffinerie', `${v.refineryCost} crédits`],
         ['Conversion par raffinerie et tick', `${v.refineryTitanium} titane + ${v.refineryCredits} crédits → ${v.refineryNexium} nexium`],
         ['Prix de départ au marché', `${v.nexiumMarketBase} crédits`],
       ],
       body: (v: HelpValues) => [
-        `Le nexium est une ressource rare qu’aucune mine n’extrait. La recherche Synthèse de nexium (à partir du niveau ${v.nexiumRequiresLevel} de Forage profond) débloque la raffinerie ; elle coûte ${v.refineryCost} crédits et, comme toute installation, occupe un quadrant.`,
+        `Le nexium est une ressource rare qu’aucune mine n’extrait. La recherche Synthèse de nexium (à partir du niveau ${v.nexiumRequiresLevel} de Forage profond et du niveau ${v.nexiumRequiresEconomyLevel} de Développement économique) débloque la raffinerie ; elle coûte ${v.refineryCost} crédits et, comme toute installation, occupe un quadrant.`,
         `Chaque raffinerie convertit ${v.refineryTitanium} titane et ${v.refineryCredits} crédits en ${v.refineryNexium} nexium par tick, après la production. Chaque niveau de Synthèse de nexium ajoute ${v.nexiumSynthesisPerLevel} de rendement, et les races en tirent des quantités différentes. Si le titane ou les crédits manquent, les raffineries tournent partiellement ; vous pouvez les mettre en pause sous « Quadrants ».`,
         `Le nexium est nécessaire aux recherches de palier 3 : à partir du niveau ${v.researchNexiumFrom}, chaque niveau coûte aussi du nexium, d’abord ${v.researchNexiumPerLevel}, puis autant de plus à chaque niveau.`,
         `Chaque bunker à ressources protège ${v.bunkerNexium} nexium. Un vol prend au plus ${v.theftNexium} nexium par espion. Une reconnaissance étendue montre le stock de nexium de la cible.`,

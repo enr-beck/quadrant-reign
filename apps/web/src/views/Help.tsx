@@ -340,6 +340,7 @@ function helpValues({ fmt, fmtDecimal, fmtPct, fmtPrice }: I18n, self: Empire | 
     refineryCredits: fmt(REFINERY_CREDITS_PER_TICK),
     refineryNexium: fmt(REFINERY_NEXIUM_PER_TICK),
     nexiumRequiresLevel: fmt(RESEARCH.nexiumSynthesis.requires.find((r) => r.research === 'deepDrilling')?.level ?? 0),
+    nexiumRequiresEconomyLevel: fmt(RESEARCH.nexiumSynthesis.requires.find((r) => r.research === 'economicDevelopment')?.level ?? 0),
     nexiumSynthesisPerLevel: fmtPct(RESEARCH.nexiumSynthesis.effectPerLevel),
     researchNexiumFrom: fmt(RESEARCH_NEXIUM_FROM_LEVEL),
     researchNexiumPerLevel: fmt(RESEARCH_NEXIUM_PER_LEVEL),

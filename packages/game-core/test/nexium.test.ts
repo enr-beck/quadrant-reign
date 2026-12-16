@@ -56,7 +56,7 @@ describe('Raffinerie freischalten (Phase 89)', () => {
 
   it('Nexium-Synthese ist Ebene 2 und braucht Tiefenbohrer 3', () => {
     expect(RESEARCH.nexiumSynthesis.tier).toBe(2);
-    expect(RESEARCH.nexiumSynthesis.requires).toEqual([{ research: 'deepDrilling', level: 3 }]);
+    expect(RESEARCH.nexiumSynthesis.requires).toEqual([{ research: 'deepDrilling', level: 3 }, { research: 'economicDevelopment', level: 2 }]);
   });
 });
 
