@@ -47,6 +47,7 @@
 - 2026-12-16: Phase angelegt (Entscheidungen des Users zu Modell, Stufen, Freischaltung und Dauer).
 - 2026-12-17: Nachtrag (User-Frage): Spionageberichte zeigen Meisterstufen als „Stufe 10 + M2“ (`researchValueText` in `game/text.ts`, neuer Text `reports.researchValueMaster` in allen 8 Sprachen), Parser `reportText.ts` liest beide Formen. Web-Typecheck 0 Fehler, Web-Vitest 457/457 grün.
 - 2026-12-17: Veröffentlicht als v0.106.0 (Tag auf 14b6c79; E2E 49932781746 voll grün, vorher Hilfe-Link-Test in app.spec.ts an den zweiten Link „Hilfe: Einrichtungen“ angepasst). Release, Deploy web und Deploy server grün; Pages nach Timeout in simulate.test.ts (langsamer Runner) per Rerun grün, Timeout des Tests auf 20 s erhöht (03791d6). /health: version 0.106.0, protocol 54.
+- 2026-12-17: Nachtrag 0.106.1: Wirkungstext der Nexium-Synthese nennt die Ausbaustufen (alle 8 Sprachen). Tag v0.106.1 auf 69af97b (E2E 49938280496 voll grün), Release, Pages und Deploy web grün.
 
 ## Offene Punkte
 - Live beobachten: Bauen Spieler aus, sinkt der Nexium-Vorrat der Spitze (1,9 Mio.)? Danach Stufenkosten justieren (`--set upgradeNexium.…`).
