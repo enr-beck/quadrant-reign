@@ -160,7 +160,7 @@ export const research: Messages['research'] = {
   salvageTeams: { name: 'Kurtarma Ekipleri', effect: (v: N) => `Seviye başına yok edilen savaş gemilerinin titanyumunun ${v} kadarı geri döner` },
   carrierDocks: { name: 'Yörünge Taşıyıcı Rıhtımları', effect: (v: N) => `Seviye başına toplam +${v} gemi kapasitesi` },
   invasionDoctrine: { name: 'İstila Doktrini', effect: (v: N) => `Seviye başına hedefin kadranlarından +${v} fethedilir` },
-  nexiumSynthesis: { name: 'Neksiyum Sentezi', effect: (v: N) => `Rafineriyi açar; seviye başına +${v} neksiyum verimi` },
+  nexiumSynthesis: { name: 'Neksiyum Sentezi', effect: (v: N) => `Rafineriyi ve tesis geliştirme seviyelerini açar; seviye başına +${v} neksiyum verimi` },
   specialProjects: { name: 'Özel Projeler', effect: () => 'Irkının özel gemisini açar' },
 };
 

@@ -160,7 +160,7 @@ export const research: Messages['research'] = {
   salvageTeams: { name: 'Ekipy odzysku', effect: (v: N) => `+${v} tytanu z twoich zniszczonych statków bojowych wraca na poziom` },
   carrierDocks: { name: 'Orbitalne doki nośne', effect: (v: N) => `+${v} łącznej pojemności statków na poziom` },
   invasionDoctrine: { name: 'Doktryna inwazji', effect: (v: N) => `+${v} zdobytych kwadrantów celu na poziom` },
-  nexiumSynthesis: { name: 'Synteza neksium', effect: (v: N) => `Odblokowuje rafinerię; +${v} uzysku neksium na poziom` },
+  nexiumSynthesis: { name: 'Synteza neksium', effect: (v: N) => `Odblokowuje rafinerię i poziomy rozbudowy obiektów; +${v} uzysku neksium na poziom` },
   specialProjects: { name: 'Projekty specjalne', effect: () => 'Odblokowuje statek specjalny twojej rasy' },
 };
 

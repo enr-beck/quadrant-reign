@@ -160,7 +160,7 @@ export const research: Messages['research'] = {
   salvageTeams: { name: 'Salvage Teams', effect: (v: N) => `+${v} of the titanium of your destroyed combat ships returned per level` },
   carrierDocks: { name: 'Orbital Carrier Docks', effect: (v: N) => `+${v} total ship capacity per level` },
   invasionDoctrine: { name: 'Invasion Doctrine', effect: (v: N) => `+${v} of the target's quadrants conquered per level` },
-  nexiumSynthesis: { name: 'Nexium Synthesis', effect: (v: N) => `Unlocks the refinery; +${v} nexium yield per level` },
+  nexiumSynthesis: { name: 'Nexium Synthesis', effect: (v: N) => `Unlocks the refinery and facility upgrade levels; +${v} nexium yield per level` },
   specialProjects: { name: 'Special Projects', effect: () => 'Unlocks the special ship of your race' },
 };
 

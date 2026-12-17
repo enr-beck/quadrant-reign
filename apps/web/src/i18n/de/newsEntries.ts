@@ -5,6 +5,10 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.106.1': {
+    title: 'Hinweis bei der Nexium-Synthese',
+    items: [changed('Die Forschung Nexium-Synthese nennt jetzt auch, dass sie die Ausbaustufen von Einrichtungen freischaltet.')],
+  },
   '0.106.0': {
     title: 'Ausbaustufen für Einrichtungen',
     items: [

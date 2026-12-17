@@ -3,6 +3,10 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.106.1': {
+    title: 'Note on Nexium Synthesis',
+    items: [changed('The Nexium Synthesis research now also mentions that it unlocks facility upgrade levels.')],
+  },
   '0.106.0': {
     title: 'Upgrade levels for facilities',
     items: [

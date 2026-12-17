@@ -163,7 +163,7 @@ export const research = {
   salvageTeams: { name: 'Bergungsteams', effect: (v: N) => `+${v} des Titaniums eigener zerstörter Kampfschiffe zurück pro Stufe` },
   carrierDocks: { name: 'Orbitale Trägerdocks', effect: (v: N) => `+${v} gesamte Schiffskapazität pro Stufe` },
   invasionDoctrine: { name: 'Invasionsdoktrin', effect: (v: N) => `+${v} der Quadranten des Ziels bei Eroberung pro Stufe` },
-  nexiumSynthesis: { name: 'Nexium-Synthese', effect: (v: N) => `Schaltet die Raffinerie frei; +${v} Nexium-Ertrag pro Stufe` },
+  nexiumSynthesis: { name: 'Nexium-Synthese', effect: (v: N) => `Schaltet die Raffinerie und die Ausbaustufen von Einrichtungen frei; +${v} Nexium-Ertrag pro Stufe` },
   specialProjects: { name: 'Sonderprojekte', effect: () => 'Schaltet das Spezialschiff deiner Rasse frei' },
 } satisfies Record<ResearchId, { name: string; effect: (v: N) => string }>;
 
