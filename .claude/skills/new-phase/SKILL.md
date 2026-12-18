@@ -9,16 +9,16 @@ argument-hint: "<kurzname> [Titel]"
 Argumente: `$ARGUMENTS` (Kurzname in Englisch, kebab-case, z. B. `spy-buildings`; optional deutscher Titel).
 
 ## Nummer bestimmen
-- Höchste vorhandene Nummer aus `ls planning/phase-*.md` und der Phasen-Tabelle in `planning/plan.md`; neue Nummer = höchste + 1. **Keine Lücken, keine Nummern für bloße Ideen** – Ideen ohne konkreten Beginn gehören unnummeriert in `planning/backlog.md`.
+- Höchste Nummer aus `ls planning/phase-*.md | tail -1`; neue Nummer = höchste + 1 (dafür `plan.md` nicht lesen). **Keine Lücken, keine Nummern für bloße Ideen** – Ideen ohne konkreten Beginn gehören unnummeriert in `planning/backlog.md`.
 - Dateiname mit dreistelliger Nummer (führende Nullen): `planning/phase-NNN-<kurzname>.md`, z. B. `phase-101-<kurzname>.md`. Der Branch heißt weiterhin `feature/claude-phase-<nr>-<kurzname>` (Nummer ohne führende Nullen).
 
 ## Version vorab prüfen
 Ist die aktuelle Version aus `package.json` noch nicht getaggt (`git fetch --tags --quiet; git tag -l "v<version>"` leer), bekommt die neue Phase **keine eigene Version**: Sie wird in die offene Version eingearbeitet (Details in `/release`). Das in der Vorlage bei „Version“ und im Arbeitspaket so eintragen und dem User kurz sagen.
 
 ## Inhalt klären
-Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entscheidungen (bei Unklarheit nachfragen statt raten). Lies dazu die betroffenen Backlog-Punkte in `planning/backlog.md` (Themenabschnitte A–E, per `grep -n` gezielt) und den relevanten Code.
+Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entscheidungen (bei Unklarheit nachfragen statt raten). Lies dazu nur die betroffenen Backlog-Punkte in `planning/backlog.md` (Themenabschnitte A–E: `grep -n`, dann `sed -n a,bp`). Code nur per `grep -n` nach Namen suchen, keine ganzen Dateien lesen – gründliches Code-Lesen gehört in die Umsetzung, nicht ins Anlegen der Phase.
 
-## Vorlage (auf Deutsch, Stil wie `phase-044-repelled-spy-details.md`)
+## Vorlage (auf Deutsch; diese Vorlage genügt, keine alte Phasendatei als Muster lesen)
 
 ```markdown
 # Phase NN: <Titel>
@@ -53,7 +53,7 @@ Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entsche
 ```
 
 ## plan.md
-In `planning/plan.md` (Abschnitt 4) eine Zeile am Ende der Phasen-Tabelle ergänzen (`plan.md` ist klein, nur diesen Abschnitt lesen):
+In `planning/plan.md` (Abschnitt 4) eine Zeile am Ende der Phasen-Tabelle ergänzen. Abschnitt per `grep -n '^## ' planning/plan.md` finden und nur ihn mit `sed -n a,bp` lesen:
 
 ```markdown
 | NN | <Kurztitel, höchstens ~60 Zeichen> 🚧 | [phase-NNN-<kurzname>.md](phase-NNN-<kurzname>.md) |
@@ -62,5 +62,5 @@ Details gehören in die Phasen-Datei, nicht in die Tabelle. Hat die Tabelle dana
 Wird ein Backlog-Punkt damit umgesetzt, ihn aus `planning/backlog.md` entfernen und mit „→ Phase NN“ unter „Erledigte und verworfene Backlog-Einträge“ in `planning/phases-done.md` anhängen (Stelle per `grep -n` finden, nicht die ganze Datei lesen). Das Backlog enthält nur offene Punkte.
 
 ## Während und nach der Umsetzung
-- Arbeitspakete abhaken, Statuslog mit Datum und Typecheck-/Testergebnis ergänzen (siehe `/verify`).
-- Bei Abschluss: Stand auf `✅ umgesetzt <Datum> (Version 0.NN.0)`, in der Tabelle in `plan.md` `🚧` durch `✅ (0.NN.0)` ersetzen (Datum steht in der Phasen-Datei) (bei offener Version deren Nummer statt 0.NN.0).
+- Arbeitspakete abhaken, Statuslog mit Datum und Test-Ergebnis (`/verify`).
+- Abschluss: Stand `✅ umgesetzt <Datum> (Version 0.NN.0)`, in `plan.md` `🚧` → `✅ (0.NN.0)` (bei offener Version deren Nummer).
