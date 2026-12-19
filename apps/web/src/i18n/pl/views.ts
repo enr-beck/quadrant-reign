@@ -223,7 +223,7 @@ export const queue: Messages['queue'] = {
   modes: { strict: 'Ścisła', firstPossible: 'Pierwsze możliwe' },
   modeHints: {
     strict:
-      'Ścisła: lista przebiega od góry do dołu. Jeśli wpisowi brakuje kredytów lub tytanu, nic poniżej nie rusza, więc surowce są dla niego zatrzymywane. Jeśli czeka tylko na miejsce, pojemność lub trwające badanie, czekają tylko wpisy tego samego rodzaju poniżej.',
+      'Ścisła: lista przebiega od góry do dołu. Jeśli wpisowi brakuje kredytów, tytanu lub nexium, nic poniżej nie rusza, więc surowce są dla niego zatrzymywane. Jeśli czeka tylko na miejsce, pojemność lub trwające badanie, czekają tylko wpisy tego samego rodzaju poniżej.',
     firstPossible:
       'Pierwsze możliwe: każdy wpis rusza, gdy tylko pozwolą surowce, pojemność i wolne kwadranty, nawet przed wcześniejszymi wpisami, które jeszcze czekają. Kolejność decyduje, kto idzie pierwszy, gdy brakuje surowców.',
   },
@@ -697,6 +697,7 @@ export const alliance: Messages['alliance'] = {
   infoMember: (name: string, points: N) => `${name} · ${points} pkt`,
   membersTitle: (n: N, max: N) => `Członkowie (${n} z ${max})`,
   empire: 'Imperium',
+  race: 'Rasa',
   role: 'Rola',
   founder: 'Założyciel',
   member: 'Członek',

@@ -220,7 +220,7 @@ export const queue: Messages['queue'] = {
   modes: { strict: 'Strict', firstPossible: 'First possible' },
   modeHints: {
     strict:
-      'Strict: the list runs from top to bottom. If an entry lacks credits or titanium, nothing below it starts, so the resources are kept for it. If it only waits for room, capacity or the running research, only entries of the same kind below it wait.',
+      'Strict: the list runs from top to bottom. If an entry lacks credits, titanium or nexium, nothing below it starts, so the resources are kept for it. If it only waits for room, capacity or the running research, only entries of the same kind below it wait.',
     firstPossible:
       'First possible: every entry starts as soon as resources, capacity and free quadrants allow, even before earlier entries that still wait. The order decides who goes first when resources are short.',
   },
@@ -694,6 +694,7 @@ export const alliance: Messages['alliance'] = {
   infoMember: (name: string, points: N) => `${name} · ${points} points`,
   membersTitle: (n: N, max: N) => `Members (${n} of ${max})`,
   empire: 'Empire',
+  race: 'Race',
   role: 'Role',
   founder: 'Founder',
   member: 'Member',

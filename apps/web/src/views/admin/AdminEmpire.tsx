@@ -46,6 +46,7 @@ export function AdminEmpire({ admin, empire: e, part, navigate }: { admin: Admin
   });
 
   const ships = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === e.race);
+  const account = admin.empireAccounts[e.id];
   const value = (field: Field) => draft[field] ?? String(currentValue(e, field));
   const draftChanges = adminChanges(e, draft);
   const changed = draftChanges !== null && !(isEmpty(draftChanges.changes) && isEmpty(draftChanges.deltas));
@@ -109,6 +110,7 @@ export function AdminEmpire({ admin, empire: e, part, navigate }: { admin: Admin
         <p className="dim">
           {t.summary(m.races[e.race].name, e.id, fmt(e.freeQuadrants), fmt(e.usedCapacity), fmt(e.shipCapacity), fmt(e.shipsAway))}
         </p>
+        {account !== undefined && <p className="dim admin-account">{t.accountValue(account)}</p>}
         <nav className="sub-tabs empire-tabs" aria-label={t.empireSectionsLabel}>
           {EMPIRE_PARTS.map((p) => (
             <button key={p} className={p === part ? 'active' : undefined} aria-current={p === part ? 'page' : undefined} onClick={() => navigate('admin', empirePartSub(e.id, p))}>

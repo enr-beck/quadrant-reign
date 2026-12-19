@@ -75,6 +75,7 @@ forEachWidth((width) => {
     await expect(page.getByRole('heading', { name: `Smartphone-Bund ${tag} [${tag}]` })).toBeVisible();
     // Kartenansicht der Mitglieder ist beschriftet
     await expect(page.locator('table.alliance-members td[data-label="Rolle"]')).toHaveText('Gründer');
+    await expect(page.locator('table.alliance-members td[data-label="Rasse"]')).not.toBeEmpty();
     await expectMobileLayout(page, width, 'Eigene Allianz');
     // Phase 134: Profil der Allianz und erweiterte Mitgliedertabelle
     await expect(page.locator('table.alliance-members td[data-label="Zuletzt aktiv"]')).toHaveText(/^(jetzt|vor \d+ Ticks?)$/);

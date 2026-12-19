@@ -49,6 +49,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 144 | KI-Wiederaufbau-Plan und Aufklärung zum Angriff ✅ (0.104.0) | [phase-144-ai-rebuild-plan.md](phase-144-ai-rebuild-plan.md) |
 | 145 | Meisterstufen für Ebene-3-Forschung (Nexium-Senke), Forschungsbaum: Wirkung und fehlende Voraussetzungen ✅ (0.105.0) | [phase-145-master-levels.md](phase-145-master-levels.md) |
 | 146 | Ausbaustufen von Einrichtungen: Verdichtung und Docks ✅ (0.106.0) | [phase-146-building-upgrades.md](phase-146-building-upgrades.md) |
+| 147 | Konto in der Admin-Ansicht, Rasse in der Mitgliederliste ✅ (0.107.0) | [phase-147-admin-accounts.md](phase-147-admin-accounts.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1131) verschieben (Überschrift dort mitziehen).
 

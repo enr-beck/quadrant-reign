@@ -186,6 +186,8 @@ export interface OnlineState {
   adminView: AdminView | null;
   /** Änderungsprotokoll der Spielleitung, älteste zuerst (nur für Admins) */
   adminLog: AdminLogEntry[];
+  /** Benutzername je Imperium mit Konto (nur für Admins, Phase 147) */
+  adminEmpireAccounts: Record<EmpireId, string>;
   /** Ergebnis der letzten Admin-Aktion */
   adminResult: { requestId: number; result: ValidationResult } | null;
   /** Ergebnis der letzten Kontoverwaltung (Passwort, Export, Löschen) */
@@ -306,6 +308,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminEmpires: [],
   adminView: null,
   adminLog: [],
+  adminEmpireAccounts: {},
   adminResult: null,
   accountResult: null,
   accountSeasons: null,
@@ -412,6 +415,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             seasonStartedAt: msg.season.startedAt ?? state.seasonStartedAt,
             adminView: msg.admin ? state.adminView : null,
             adminLog: msg.admin ? state.adminLog : [],
+            adminEmpireAccounts: msg.admin ? state.adminEmpireAccounts : {},
             adminFeedback: msg.admin ? state.adminFeedback : [],
             adminFeedbackUnread: msg.admin ? state.adminFeedbackUnread : 0,
             adminHostile: msg.admin ? state.adminHostile : null,
@@ -471,7 +475,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         case 'ADMIN_CHAT_REPORTS':
           return state.admin ? { ...state, adminChatReports: msg.reports, adminChatReportsOpen: msg.open } : state;
         case 'ADMIN_STATE':
-          return state.admin ? { ...state, adminView: msg.admin, adminLog: msg.log ?? [] } : state;
+          return state.admin ? { ...state, adminView: msg.admin, adminLog: msg.log ?? [], adminEmpireAccounts: msg.accounts ?? {} } : state;
         case 'ADMIN_RESULT':
           return { ...state, adminResult: { requestId: msg.requestId, result: msg.result } };
         case 'ACCOUNT_RESULT':

@@ -685,8 +685,8 @@ export type ServerMessage =
   | { type: 'CHAT_RESULT'; requestId: number; result: { ok: true; channel?: string } | { ok: false; code: ProtocolErrorCode } }
   /** nur an Admins: Meldungen (neueste zuerst) und die Zahl offener (nach dem Beitritt und jeder Änderung) */
   | { type: 'ADMIN_CHAT_REPORTS'; reports: ChatReport[]; open: number }
-  /** nur an Admins: alle Imperien mit ihren Werten und das Änderungsprotokoll, älteste zuerst (nach dem Beitritt, jedem Tick und jeder Änderung) */
-  | { type: 'ADMIN_STATE'; admin: AdminView; log: AdminLogEntry[] }
+  /** nur an Admins: alle Imperien mit ihren Werten und das Änderungsprotokoll, älteste zuerst (nach dem Beitritt, jedem Tick und jeder Änderung); `accounts` = Benutzername je Imperium mit Konto (Phase 147) */
+  | { type: 'ADMIN_STATE'; admin: AdminView; log: AdminLogEntry[]; accounts: Record<EmpireId, string> }
   | { type: 'ADMIN_RESULT'; requestId: number; result: ValidationResult }
   /** Antwort auf CHANGE_PASSWORD, EXPORT_DATA und DELETE_ACCOUNT; der Export nur bei Erfolg von EXPORT_DATA */
   | {

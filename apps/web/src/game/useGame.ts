@@ -106,6 +106,8 @@ export interface AdminApi {
   view: AdminView | null;
   /** Änderungsprotokoll, älteste zuerst */
   log: AdminLogEntry[];
+  /** Benutzername je Imperium mit Konto; KI-Imperien fehlen */
+  empireAccounts: Record<EmpireId, string>;
   /** Ergebnis der letzten Admin-Aktion */
   lastResult: { requestId: number; result: ValidationResult } | null;
   /** Schickt eine Aktion; liefert die Anfrage-Nummer oder null ohne Verbindung */

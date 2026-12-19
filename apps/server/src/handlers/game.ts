@@ -47,7 +47,7 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
       });
       ctx.sendChatState(socket, result.empireId, true);
       if (admin) {
-        ctx.send(socket, { type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog() });
+        ctx.send(socket, ctx.adminStateMessage());
         ctx.send(socket, ctx.adminChatReportsMessage());
         const feedbackMessage = ctx.adminFeedbackMessage();
         if (feedbackMessage) ctx.send(socket, feedbackMessage);

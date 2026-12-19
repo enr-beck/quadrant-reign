@@ -5,6 +5,14 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.107.0': {
+    title: 'Rasse in der Mitgliederliste der Allianz',
+    items: [
+      added('Die Mitgliederliste deiner Allianz zeigt jetzt die Rasse jedes Mitglieds.'),
+      added('Die Spielleitung sieht im Admin-Bereich, zu welchem Konto ein Imperium gehört.'),
+      changed('Hilfe und Spielanleitung geprüft: Bei der strengen Warteschlange steht jetzt auch, dass Einträge auf fehlendes Nexium warten.'),
+    ],
+  },
   '0.106.1': {
     title: 'Hinweis bei der Nexium-Synthese',
     items: [changed('Die Forschung Nexium-Synthese nennt jetzt auch, dass sie die Ausbaustufen von Einrichtungen freischaltet.')],

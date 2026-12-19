@@ -481,13 +481,14 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [username, state.session, accountResult, accountSeasons, sendRequest],
   );
 
-  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen, adminSeasons, adminSeason, adminSeasonArchived, adminSettings, adminPasswordReset } = state;
+  const { admin: isAdmin, adminView, adminLog, adminEmpireAccounts, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen, adminSeasons, adminSeason, adminSeasonArchived, adminSettings, adminPasswordReset } = state;
   const admin = useMemo<AdminApi | null>(
     () =>
       isAdmin
         ? {
             view: adminView,
             log: adminLog,
+            empireAccounts: adminEmpireAccounts,
             lastResult: adminResult,
             send: sendAdmin,
             feedback: { entries: adminFeedback, unread: adminFeedbackUnread, markRead: markFeedbackRead },
@@ -512,6 +513,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       isAdmin,
       adminView,
       adminLog,
+      adminEmpireAccounts,
       adminResult,
       sendAdmin,
       adminFeedback,

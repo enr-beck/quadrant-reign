@@ -3,7 +3,7 @@ import { AI_ALLIANCE_MAX_MEMBERS_MAX, AI_ALLIANCE_MAX_SHARE_PERCENT, aiAllianceM
 import { HostilityStore } from '../../src/hostility';
 import { ServerSettings, settingDefaults } from '../../src/settings';
 import { DEFAULT_CONFIG } from '../../src/config';
-import { server, room, saves, start, connect, closeAll } from './helpers';
+import { PASSWORD, server, room, saves, start, connect, closeAll } from './helpers';
 
 // Spielserver: Admin (Editor, Details eines Imperiums, Protokoll der Angriffe und Spionage, Server-Einstellungen)
 afterEach(closeAll);
@@ -39,6 +39,25 @@ describe('Admin', () => {
     server!.tickNow();
     await playerTick;
     expect((await tickState).admin.tick).toBe(1);
+    expect(player.messages.some((m) => m.type === 'ADMIN_STATE')).toBe(false);
+  });
+
+  it('Phase 147: Admin sieht den Benutzernamen je Imperium, auch nach Beitritt und Löschen eines Kontos', async () => {
+    await start(60_000, {}, { adminAccounts: ['Cap'] });
+    const admin = await connect();
+    const first = admin.next('ADMIN_STATE');
+    const own = await admin.join('Cap', 'collective');
+    // KI-Imperien haben kein Konto und fehlen
+    expect((await first).accounts).toEqual({ [own.playerId]: own.username });
+
+    const player = await connect();
+    const joined = admin.next('ADMIN_STATE');
+    const other = await player.join('Test');
+    expect((await joined).accounts).toEqual({ [own.playerId]: own.username, [other.playerId]: other.username });
+
+    const deleted = admin.next('ADMIN_STATE');
+    player.send({ type: 'DELETE_ACCOUNT', requestId: 1, password: PASSWORD });
+    expect((await deleted).accounts).toEqual({ [own.playerId]: own.username });
     expect(player.messages.some((m) => m.type === 'ADMIN_STATE')).toBe(false);
   });
 

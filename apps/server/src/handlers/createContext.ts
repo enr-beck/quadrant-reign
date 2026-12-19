@@ -35,6 +35,18 @@ export function createContext(options: ContextOptions): ServerContext {
       .map(({ empireId }) => empireId);
   }
 
+  /** Benutzername je Imperium mit Konto, nur für Admins (Phase 147). */
+  function empireAccounts(): Record<EmpireId, string> {
+    return Object.fromEntries(
+      room.accountEmpires().flatMap(({ accountId, empireId }) => {
+        const account = options.auth.account(accountId);
+        return account === null ? [] : [[empireId, account.username]];
+      }),
+    );
+  }
+
+  const adminStateMessage = (): ServerMessage => ({ type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog(), accounts: empireAccounts() });
+
   /** Neue Angriffe und Spionage ins Protokoll; ein Fehler dort darf Tick und Aktionen nicht aufhalten. */
   function recordHostility(): void {
     if (!hostility) return;
@@ -80,7 +92,7 @@ export function createContext(options: ContextOptions): ServerContext {
 
   function broadcastAdmin(): void {
     if (!allAdmins && adminAccounts.size === 0) return;
-    sendToAdmins(() => ({ type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog() }));
+    sendToAdmins(adminStateMessage);
   }
 
   /** Zuletzt an Admins verschickte Zahl ungelesener Rückmeldungen (Phase 137, Abgleich beim Tick). */
@@ -139,6 +151,7 @@ export function createContext(options: ContextOptions): ServerContext {
       broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id), adminEmpires: admins }), except);
       broadcastAdmin();
     },
+    adminStateMessage,
     broadcastAdmin,
     broadcastAdminFeedback: () => sendToAdmins(adminFeedbackMessage),
     syncAdminFeedback,

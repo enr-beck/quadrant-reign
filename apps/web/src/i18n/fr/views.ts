@@ -220,7 +220,7 @@ export const queue: Messages['queue'] = {
   modes: { strict: 'Strict', firstPossible: 'Premier possible' },
   modeHints: {
     strict:
-      'Strict : la liste s’exécute de haut en bas. S’il manque des crédits ou du titane à une entrée, rien en dessous ne démarre, afin de lui réserver les ressources. Si elle n’attend que de la place, de la capacité ou la recherche en cours, seules les entrées du même type en dessous attendent.',
+      'Strict : la liste s’exécute de haut en bas. S’il manque des crédits, du titane ou du nexium à une entrée, rien en dessous ne démarre, afin de lui réserver les ressources. Si elle n’attend que de la place, de la capacité ou la recherche en cours, seules les entrées du même type en dessous attendent.',
     firstPossible:
       'Premier possible : chaque entrée démarre dès que ressources, capacité et quadrants libres le permettent, même avant des entrées antérieures encore en attente. L’ordre décide qui passe en premier quand les ressources manquent.',
   },
@@ -694,6 +694,7 @@ export const alliance: Messages['alliance'] = {
   infoMember: (name: string, points: N) => `${name} · ${points} points`,
   membersTitle: (n: N, max: N) => `Membres (${n} sur ${max})`,
   empire: 'Empire',
+  race: 'Race',
   role: 'Rôle',
   founder: 'Fondateur',
   member: 'Membre',

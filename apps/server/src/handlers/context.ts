@@ -87,6 +87,8 @@ export interface ServerContext {
   broadcastState: (except?: WebSocket) => void;
   /** Schickt allen verbundenen Admins die aktuelle Übersicht. */
   broadcastAdmin: () => void;
+  /** Admin-Übersicht samt Änderungsprotokoll und Kontonamen; nur an Admins schicken */
+  adminStateMessage: () => ServerMessage;
   /** Schickt allen verbundenen Admins das neueste Feedback. */
   broadcastAdminFeedback: () => void;
   /** Phase 137: wie broadcastAdminFeedback, aber nur, wenn sich die Zahl ungelesener Einträge seit dem letzten Senden geändert hat. */

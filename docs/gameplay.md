@@ -316,7 +316,7 @@ The research tree has three tiers. Higher tiers cost more, take longer and need 
 
 ## Queues
 
-Facilities, ships, quadrants and research share one queue (tab *Queue*), with up to 10 entries per kind. *Queue* next to *Build*, *Annex* or *Start* adds an order at the end instead of starting it now. At the end of each tick the game goes through the list from top to bottom and starts every entry for which resources, free quadrants and ship capacity allow; only then is it paid, at the usual cost and build time. In *strict* mode (default) an entry that lacks credits or titanium holds back everything below it, an entry waiting for room, capacity or the running research only holds back later entries of its kind. In *first possible* mode every entry starts as soon as it can. Drag an entry by its handle ⠿ to a new place (with mouse or finger) or use the arrows (⤒ to the top) to reorder; ✕ removes an entry. A queued research starts as soon as the running one is done.
+Facilities, ships, quadrants and research share one queue (tab *Queue*), with up to 10 entries per kind. *Queue* next to *Build*, *Annex* or *Start* adds an order at the end instead of starting it now. At the end of each tick the game goes through the list from top to bottom and starts every entry for which resources, free quadrants and ship capacity allow; only then is it paid, at the usual cost and build time. In *strict* mode (default) an entry that lacks credits, titanium or nexium holds back everything below it, an entry waiting for room, capacity or the running research only holds back later entries of its kind. In *first possible* mode every entry starts as soon as it can. Drag an entry by its handle ⠿ to a new place (with mouse or finger) or use the arrows (⤒ to the top) to reorder; ✕ removes an entry. A queued research starts as soon as the running one is done.
 
 ## Market
 
@@ -351,7 +351,7 @@ Reports collect everything that happened to your empire. Filter by combat, espio
 
 ## Online: alliances and seasons
 
-In the *Alliance* tab you found an alliance with a name and tag for up to five players or join one: open alliances directly, others by application or invitation. Members do not attack or spy on each other, have their own chat channel, learn about attacks on members and share recon reports. The member list shows who was active last; a founder inactive for a long time is replaced. AI empires form alliances among themselves.
+In the *Alliance* tab you found an alliance with a name and tag for up to five players or join one: open alliances directly, others by application or invitation. Members do not attack or spy on each other, have their own chat channel, learn about attacks on members and share recon reports. The member list shows race, quadrants and who was active last; a founder inactive for a long time is replaced. AI empires form alliances among themselves.
 
 An online game is a **season**. The game masters announce its end; then the ranking becomes the final standings, and a new season with a new galaxy begins. If a victory condition is switched on, the season ends early once an empire holds a large share of all points long enough. Your ranks are in the *Account* tab under *My seasons*.
 

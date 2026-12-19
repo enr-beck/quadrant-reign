@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.107.0] - 2026-12-19
+
+### Added
+- **Account names in the admin area** (Phase 147): `ADMIN_STATE` carries `accounts: Record<EmpireId, string>`, the username of every empire with an account, built by the server (`empireAccounts` in `handlers/createContext.ts`, shared message `adminStateMessage`). It is sent to admins only and stays out of `AdminView`, because `game-core` knows no accounts; AI empires and empires without an account are missing. The admin table has a new “Account” column (“–” without an account), the admin page of an empire shows the account below its summary. `AdminApi.empireAccounts` in the client.
+- **Race in the alliance member list**: new column with the race emblem and name (`RaceLabel`), labelled in the card layout on phones. Texts in all eight languages.
+
+### Changed
+- Help and gameplay guide reviewed for 0.105–0.107: strict queue entries also wait for nexium (since 0.106.0; help, queue view and guide), the alliance member list mentions the race.
+- Protocol version unchanged (54): the new field is additive and only reaches admins; clients treat a missing field as empty.
+
 ## [0.106.1] - 2026-12-17
 
 ### Changed

@@ -234,7 +234,7 @@ export const queue = {
   modes: { strict: 'Streng', firstPossible: 'Erstes machbares' },
   modeHints: {
     strict:
-      'Streng: Die Liste läuft von oben nach unten. Fehlen einem Eintrag Credits oder Titanium, startet nichts darunter, damit die Ressourcen für ihn bleiben. Wartet er nur auf Platz, Kapazität oder die laufende Forschung, warten nur die Einträge derselben Art darunter.',
+      'Streng: Die Liste läuft von oben nach unten. Fehlen einem Eintrag Credits, Titanium oder Nexium, startet nichts darunter, damit die Ressourcen für ihn bleiben. Wartet er nur auf Platz, Kapazität oder die laufende Forschung, warten nur die Einträge derselben Art darunter.',
     firstPossible:
       'Erstes machbares: Jeder Eintrag startet, sobald Ressourcen, Kapazität und freie Quadranten reichen, auch vor früheren, die noch warten. Die Reihenfolge bestimmt, wer bei knappen Ressourcen zuerst dran ist.',
   },
@@ -718,6 +718,7 @@ export const alliance = {
   infoMember: (name: string, points: N) => `${name} · ${points} Punkte`,
   membersTitle: (n: N, max: N) => `Mitglieder (${n} von ${max})`,
   empire: 'Imperium',
+  race: 'Rasse',
   role: 'Rolle',
   founder: 'Gründer',
   member: 'Mitglied',

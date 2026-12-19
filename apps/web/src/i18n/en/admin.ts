@@ -90,6 +90,8 @@ export const admin: Messages['admin'] = {
   missing: 'This empire does not exist.',
   tick: (tick: N) => `Tick ${tick}`,
   empire: 'Empire',
+  account: 'Account',
+  accountValue: (name: string) => `Account: ${name}`,
   race: 'Race',
   points: 'Points',
   quadrants: 'Quadrants',

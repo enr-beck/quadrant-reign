@@ -178,6 +178,7 @@ test('Online: Allianz-Profil, Bewerbung, Aufnahme, offener Beitritt und Mitglied
   await expect(alpha.getByRole('heading', { name: 'Profil der Allianz' })).toBeVisible();
   // Mitgliederübersicht: Quadranten, Aktivität (Gründen ist eine Aktion) und Anfängerschutz
   const own = alpha.locator('table.alliance-members tbody tr').first();
+  await expect(own.locator('td[data-label="Rasse"]')).toHaveText('Terraner');
   await expect(own.locator('td[data-label="Zuletzt aktiv"]')).toHaveText(/^(jetzt|vor \d+ Ticks?)$/);
   await expect(own.locator('td[data-label="Schutz"]')).toContainText('noch');
   await expect(own.locator('td[data-label="Quadranten"]')).not.toBeEmpty();
@@ -201,6 +202,8 @@ test('Online: Allianz-Profil, Bewerbung, Aufnahme, offener Beitritt und Mitglied
   await alpha.screenshot({ path: 'e2e-screenshots/46c-online-allianz-bewerbung.png', fullPage: true });
   await applications.getByRole('button', { name: 'Aufnehmen' }).click();
   await expect(alpha.locator('table.alliance-members tbody tr')).toHaveCount(2);
+  // Rasse der Mitglieder (Phase 147)
+  await expect(alpha.locator('table.alliance-members tbody tr').filter({ hasText: `Bewerber ${tag}` }).locator('td[data-label="Rasse"]')).toHaveText('Drakoniden');
   await expect(beta.getByRole('heading', { name: `${allianceName} [${tag}]` })).toBeVisible();
 
   // Offen: Gamma tritt direkt bei

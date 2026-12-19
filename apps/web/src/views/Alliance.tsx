@@ -20,6 +20,7 @@ import {
   type EmpireId,
 } from '@quadrant-reign/game-core';
 import { Emblem } from '../components/Emblem';
+import { RaceLabel } from '../components/RaceEmblem';
 import { ActionButton, ConfirmAction, Num, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -198,6 +199,7 @@ function OwnAlliance({ game, alliance, navigate }: { game: GameApi; alliance: Al
           <thead>
             <tr>
               <th>{t.empire}</th>
+              <th>{t.race}</th>
               <th>{t.role}</th>
               <th className="num">{t.score}</th>
               <th className="num">{t.quadrants}</th>
@@ -216,6 +218,7 @@ function OwnAlliance({ game, alliance, navigate }: { game: GameApi; alliance: Al
                     {e && <Emblem emblem={e.emblem} size={24} />} {nameOf(id)}
                     {isSelf && <span className="tag">{t.you}</span>}
                   </td>
+                  <td data-label={t.race}>{e ? <RaceLabel race={e.race} /> : '–'}</td>
                   <td data-label={t.role}>{id === alliance.founderId ? t.founder : t.member}</td>
                   <td className="num" data-label={t.score}>
                     <Num value={e?.score ?? 0} />

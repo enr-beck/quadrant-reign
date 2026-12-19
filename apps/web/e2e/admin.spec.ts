@@ -19,25 +19,28 @@ const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
 const num = (text: string | null) => Number(text!.replace(/\./g, ''));
 
-async function joinAdminServer(page: Page, name: string) {
+async function joinAdminServer(page: Page, name: string): Promise<string> {
   await resetStorage(page);
-  await registerOnline(page, { empire: name, server: ADMIN_SERVER });
+  return registerOnline(page, { empire: name, server: ADMIN_SERVER });
 }
 
 test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperium', async ({ page }) => {
-  await joinAdminServer(page, 'Spielleitung');
+  const username = await joinAdminServer(page, 'Spielleitung');
   await openTab(page, 'Admin');
   await expect(page).toHaveURL(/#admin$/);
   const table = page.locator('table.admin-table');
   await expect(table.getByRole('row')).toHaveCount(await table.locator('tbody tr').count() + 1);
   await expect(table.getByRole('link', { name: 'Spielleitung' })).toBeVisible();
   await expect(table.getByText('KI').first()).toBeVisible();
+  // Benutzername je Imperium (Phase 147)
+  await expect(table.getByRole('row').filter({ has: page.getByRole('link', { name: 'Spielleitung' }) }).locator('td[data-label="Konto"]')).toHaveText(username);
   await page.screenshot({ path: 'e2e-screenshots/60-admin-uebersicht.png', fullPage: true });
 
   // Eigenes Imperium bearbeiten: +1.000 Quadranten
   await table.getByRole('link', { name: 'Spielleitung' }).click();
   await expect(page).toHaveURL(/#admin\/empire-\d+$/);
   await expect(page.getByRole('heading', { name: 'Admin: Spielleitung' })).toBeVisible();
+  await expect(page.getByText(`Konto: ${username}`)).toBeVisible();
   // Standard ist die Übersicht; Bearbeiten als eigener Untertab mit Adresse
   await expect(page.getByRole('heading', { name: 'Übersicht: Spielleitung' })).toBeVisible();
   await empireTab(page, 'Bearbeiten').click();

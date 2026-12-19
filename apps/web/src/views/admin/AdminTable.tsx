@@ -21,6 +21,7 @@ export function AdminTable({ admin, missing }: { admin: AdminApi; missing: boole
           <thead>
             <tr>
               <th>{t.empire}</th>
+              <th>{t.account}</th>
               <th>{t.race}</th>
               <th className="num">{t.points}</th>
               <th className="num">{m.common.credits}</th>
@@ -39,6 +40,7 @@ export function AdminTable({ admin, missing }: { admin: AdminApi; missing: boole
                     {e.isAI && <span className="tag">{t.ai}</span>}
                     <span className="dim small admin-id">{e.id}</span>
                   </td>
+                  <td className="admin-account" data-label={t.account}>{admin.empireAccounts[e.id] ?? '–'}</td>
                   <td data-label={t.race}>
                     <RaceLabel race={e.race} />
                   </td>

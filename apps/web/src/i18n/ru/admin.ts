@@ -90,6 +90,8 @@ export const admin: Messages['admin'] = {
   missing: 'Такой империи нет.',
   tick: (tick: N) => `Тик ${tick}`,
   empire: 'Империя',
+  account: 'Аккаунт',
+  accountValue: (name: string) => `Аккаунт: ${name}`,
   race: 'Раса',
   points: 'Очки',
   quadrants: 'Квадранты',

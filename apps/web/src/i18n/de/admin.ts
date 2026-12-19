@@ -91,6 +91,8 @@ export const admin = {
   missing: 'Dieses Imperium gibt es nicht.',
   tick: (tick: N) => `Tick ${tick}`,
   empire: 'Imperium',
+  account: 'Konto',
+  accountValue: (name: string) => `Konto: ${name}`,
   race: 'Rasse',
   points: 'Punkte',
   quadrants: 'Quadranten',

@@ -311,11 +311,14 @@ describe('onlineReducer – Admin', () => {
     { id: 1, at: 5, tick: 2, adminId: 'empire-04', adminName: 'Cap', targetId: 'empire-05', targetName: 'Test', fields: [{ field: 'quadrants', before: 597, after: 1597 }] },
   ];
 
+  const accounts = { 'empire-04': 'cap_konto' };
+
   it('Admin-Recht kommt aus WELCOME, Übersicht, Protokoll und Ergebnis aus eigenen Nachrichten', () => {
     let s = run([connect, adminWelcome]);
-    expect(s).toMatchObject({ admin: true, adminView: null, adminLog: [], adminResult: null });
-    s = onlineReducer(s, msg({ type: 'ADMIN_STATE', admin: adminView, log }));
+    expect(s).toMatchObject({ admin: true, adminView: null, adminLog: [], adminEmpireAccounts: {}, adminResult: null });
+    s = onlineReducer(s, msg({ type: 'ADMIN_STATE', admin: adminView, log, accounts }));
     expect(s.adminView).toBe(adminView);
+    expect(s.adminEmpireAccounts).toBe(accounts);
     expect(s.adminLog).toBe(log);
     s = onlineReducer(s, msg({ type: 'ADMIN_RESULT', requestId: 4, result: { ok: false, reason: 'NO_CHANGES' } }));
     expect(s.adminResult).toEqual({ requestId: 4, result: { ok: false, reason: 'NO_CHANGES' } });
@@ -324,10 +327,12 @@ describe('onlineReducer – Admin', () => {
   });
 
   it('ohne Admin-Recht wird eine Übersicht ignoriert und beim Wiederverbinden verworfen', () => {
-    let s = run([connect, welcome, msg({ type: 'ADMIN_STATE', admin: adminView, log })]);
+    let s = run([connect, welcome, msg({ type: 'ADMIN_STATE', admin: adminView, log, accounts })]);
     expect(s).toMatchObject({ admin: false, adminView: null, adminLog: [] });
-    s = run([adminWelcome, msg({ type: 'ADMIN_STATE', admin: adminView, log }), welcome], s);
+    expect(s.adminEmpireAccounts).toEqual({});
+    s = run([adminWelcome, msg({ type: 'ADMIN_STATE', admin: adminView, log, accounts }), welcome], s);
     expect(s).toMatchObject({ admin: false, adminView: null, adminLog: [] });
+    expect(s.adminEmpireAccounts).toEqual({});
   });
 
   it('Antwort auf eine Abfrage des Protokolls der Angriffe: nur für Admins, beim Verlust des Rechts verworfen', () => {

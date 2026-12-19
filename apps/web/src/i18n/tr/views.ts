@@ -220,7 +220,7 @@ export const queue: Messages['queue'] = {
   modes: { strict: 'Katı', firstPossible: 'İlk mümkün' },
   modeHints: {
     strict:
-      'Katı: liste yukarıdan aşağı işler. Bir kayda kredi veya titanyum yetmezse altındaki hiçbir şey başlamaz, kaynaklar ona saklanır. Yalnızca yer, kapasite veya süren araştırmayı bekliyorsa yalnızca altındaki aynı türden kayıtlar bekler.',
+      'Katı: liste yukarıdan aşağı işler. Bir kayda kredi, titanyum veya nexium yetmezse altındaki hiçbir şey başlamaz, kaynaklar ona saklanır. Yalnızca yer, kapasite veya süren araştırmayı bekliyorsa yalnızca altındaki aynı türden kayıtlar bekler.',
     firstPossible:
       'İlk mümkün: her kayıt kaynak, kapasite ve boş kadran izin verir vermez başlar, hâlâ bekleyen önceki kayıtlardan önce bile. Kaynak kıt olduğunda sıra kimin önce gideceğini belirler.',
   },
@@ -694,6 +694,7 @@ export const alliance: Messages['alliance'] = {
   infoMember: (name: string, points: N) => `${name} · ${points} puan`,
   membersTitle: (n: N, max: N) => `Üyeler (${n} / ${max})`,
   empire: 'İmparatorluk',
+  race: 'Irk',
   role: 'Rol',
   founder: 'Kurucu',
   member: 'Üye',

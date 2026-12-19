@@ -3,6 +3,14 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.107.0': {
+    title: 'Race in the alliance member list',
+    items: [
+      added('Your alliance’s member list now shows the race of every member.'),
+      added('Game masters can see in the admin area which account an empire belongs to.'),
+      changed('Help and gameplay guide reviewed: the strict queue now also mentions that entries wait for missing nexium.'),
+    ],
+  },
   '0.106.1': {
     title: 'Note on Nexium Synthesis',
     items: [changed('The Nexium Synthesis research now also mentions that it unlocks facility upgrade levels.')],
