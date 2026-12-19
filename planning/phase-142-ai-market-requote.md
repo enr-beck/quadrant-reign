@@ -57,3 +57,4 @@ Code-Befunde:
 ## Offene Punkte
 - Live nach dem Deployment beobachten (zusammen mit der Live-Prüfung der Phasen 139/140): Titanium-Kurs und Handelsmenge im Admin-Bereich, ob KI-Angebote Spieler-Angebote laufend um einen Cent unterbieten (live handeln auch Spieler, in der Simulation nur KIs).
 - Kollektiv in drei von vier Varianten −17 bis −23 % Punkte: vermutlich Streuung, bei der nächsten Messung der KI-Rassen mit ansehen (Backlog „Kollektiv-KI zieht den übrigen KIs davon“).
+- **Live-Prüfung 2026-12-19** (Season ab 2026-12-16, Tick 500, 0.107.0, 50 KI + 2 Spieler): Titanium wird ab Tick 300 rege gehandelt (je 50 Ticks 0,9 → 2,0 Mio., Kurs 3,5–4,0). Zum Zeitpunkt der Prüfung 20 Kaufangebote, kein Verkaufsangebot: Nachfrage übersteigt das Angebot. Nexium wurde in der ganzen Season nicht gehandelt. Ein Unterbieten von Spieler-Angeboten war nicht prüfbar (keine offen).

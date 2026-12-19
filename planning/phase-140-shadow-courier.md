@@ -47,3 +47,4 @@ Die KI verschärft das: `aiSpy` (`ai.ts`) schickt bei **jeder** Spionagemission 
 ## Offene Punkte
 - Entschieden: Kuriere zählen weiter als Spione für Missionserfolg und Beutegrenze (Spionageangriff 20), wie bisher.
 - Nach dem Deployment live prüfen (ab 2026-12-17, zusammen mit Phase 139): Zahl der Kuriere je Nyxari-KI (vorher 1–3 bei vier von fünf) und Nyxari-Wachstum.
+- **Live-Prüfung 2026-12-19** (Season ab 2026-12-16, Tick 500, 0.107.0, 50 KI + 2 Spieler): noch nicht prüfbar. Keine Nyxari-KI hat die Spezialprojekte erforscht, es gibt keine Kuriere. Nyxari liegen mit Ø 17k Punkten im Mittelfeld (Plätze 23–34), verlieren aber Ø 18 Verteidigungen je KI, 78 von 94 vor Tick 300. Später wiederholen.

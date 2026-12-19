@@ -47,3 +47,4 @@ Ablauf nach Vorgabe des Users (2026-12-16):
 - Live beobachten: Abstand der KI zu Spitzenspielern bei Schutzende und danach; werden KIs direkt nach Schutzende häufiger erobert?
 - Nach dem Schutz bleiben viele Raumhäfen; `aiDemolish` gleicht nur Minen/Raumhäfen an. Falls das live auffällt, Umbau in andere Einrichtungen prüfen (Backlog „KI reißt gezielt Gebäude ab“).
 - Die Flotte ist auf `AI_PROTECTION_FLEET_SHARE` des Flottenziels ausgelegt; ob mehr Verteidigung zum Schutzende lohnt, per `simulate` und live prüfen.
+- **Live-Prüfung 2026-12-19** (Season ab 2026-12-16, Tick 500, 0.107.0, 50 KI + 2 Spieler): Bei Schutzende (Tick 100) haben die KIs 102–171 Quadranten, die Spieler 100 und 77; der Plan greift. Danach häufen sich Angriffe auf einzelne KIs: Eine Nyxari-KI wurde zwischen Tick 115 und 132 33-mal angegriffen. Ab Tick ≈ 225 führt ein Spieler, bei Tick 500 mit dem 1,15-Fachen der besten KI.
