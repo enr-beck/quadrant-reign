@@ -4,7 +4,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.107.0': {
-    title: 'Your score in detail',
+    title: 'Alliance reports channel and score details',
     items: [
       added('The ranking breaks down your score: “Your score in detail” shows how many points each facility, ship type and research is worth.'),
       added('Your alliance’s member list now shows the race of every member, and founders see it on applications.'),

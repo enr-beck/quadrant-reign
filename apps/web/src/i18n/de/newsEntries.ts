@@ -6,7 +6,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.107.0': {
-    title: 'Deine Punkte im Detail',
+    title: 'Berichte-Kanal für Allianzen und Punkte im Detail',
     items: [
       added('Die Rangliste schlüsselt deine Punkte auf: „Deine Punkte im Detail“ zeigt je Einrichtung, Schiffstyp und Forschung, wie viele Punkte sie bringen.'),
       added('Die Mitgliederliste deiner Allianz zeigt jetzt die Rasse jedes Mitglieds, ebenso die Bewerbungen beim Gründer.'),
