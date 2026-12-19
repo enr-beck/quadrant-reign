@@ -676,8 +676,8 @@ export const galaxy = {
   chance: (pct: string, tick: N) => `geschätzte Erfolgschance der Mission ${pct} (laut Aufklärung von Tick ${tick}; keine Siegchance im Kampf)`,
   chanceUnknown: 'Erfolgschance der Mission unbekannt – zuerst aufklären.',
   spyInfoLabel: 'Was passiert mit den Spionen?',
-  spyInfo: (ticks: N, successLoss: string, failLoss: string) =>
-    `Die Spione fliegen ${ticks} Ticks zum Ziel. Gelingt die Mission, gehen etwa ${successLoss} von ihnen verloren, misslingt sie, etwa ${failLoss} – manche Rassen verlieren mehr oder weniger. Die Überlebenden fliegen ${ticks} Ticks zurück und stehen dann wieder für Missionen und deine Spionageabwehr bereit. Der Bericht nennt Verluste und Rückkehr.`,
+  spyInfo: (ticks: N, successLoss: string, failLoss: string, minSuccessLoss: string, minFailLoss: string) =>
+    `Die Spione fliegen ${ticks} Ticks zum Ziel. Gegen eine mindestens gleich starke Spionageabwehr gehen etwa ${successLoss} von ihnen verloren, wenn die Mission gelingt, und etwa ${failLoss}, wenn sie misslingt – manche Rassen verlieren mehr oder weniger. Je schwächer die Abwehr, desto geringer die Verluste; Raub und Sabotage kosten aber mindestens etwa ${minSuccessLoss} bzw. ${minFailLoss}. Die Überlebenden fliegen ${ticks} Ticks zurück und stehen dann wieder für Missionen und deine Spionageabwehr bereit. Der Bericht nennt Verluste und Rückkehr.`,
   reconReport: (tick: N) => `Aufklärungsbericht (Tick ${tick})`,
   reconSummary: (q: N, cr: N, ti: N, nx?: N) => `${q} Quadranten · ${cr} Credits · ${ti} Titanium${nx === undefined ? '' : ` · ${nx} Nexium`}`,
   shipsLabel: 'Schiffe:',

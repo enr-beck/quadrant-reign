@@ -21,7 +21,7 @@ function game(): GameState {
     protectionOver: true,
     empires: {
       [A]: { ships: { nyxariWhisperScout: 200, nyxariShadowCourier: 25 } },
-      [B]: { ships: { terranNightjar: 60 } },
+      [B]: { ships: { terranNightjar: 600 } },
     },
   });
   for (const id of [B, C]) {

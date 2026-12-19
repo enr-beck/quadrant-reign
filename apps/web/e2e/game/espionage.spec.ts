@@ -25,6 +25,7 @@ test('Spionage mit mehreren Schiffstypen: Auswahl, Spionageangriff und Bericht j
   await expect(spyForm).toContainText('geschätzte Erfolgschance der Mission');
   await spyForm.getByRole('button', { name: 'Was passiert mit den Spionen?' }).click();
   await expect(page.getByRole('note')).toContainText('Die Überlebenden fliegen 2 Ticks zurück');
+  await expect(page.getByRole('note')).toContainText('Je schwächer die Abwehr, desto geringer die Verluste');
   await page.screenshot({ path: 'e2e-screenshots/54-spionage-mehrere-typen.png', fullPage: true });
   await spyForm.getByRole('button', { name: 'Mission starten' }).click();
   await ticks(page, 2);

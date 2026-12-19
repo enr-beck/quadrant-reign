@@ -657,8 +657,8 @@ export const galaxy: Messages['galaxy'] = {
   chance: (pct: string, tick: N) => `szacowana szansa powodzenia misji ${pct} (na podstawie zwiadu z ticku ${tick}; to nie szansa na wygranie bitwy)`,
   chanceUnknown: 'Szansa powodzenia misji nieznana – najpierw przeprowadź zwiad.',
   spyInfoLabel: 'Co dzieje się ze szpiegami?',
-  spyInfo: (ticks: N, successLoss: string, failLoss: string) =>
-    `Szpiedzy lecą do celu ${ticks} t. Gdy misja się uda, ginie ich ok. ${successLoss}, gdy się nie uda – ok. ${failLoss}; niektóre rasy tracą więcej lub mniej. Ocaleni wracają przez ${ticks} t i są potem znów dostępni do misji i twojej obrony szpiegowskiej. Raport pokazuje straty i powrót.`,
+  spyInfo: (ticks: N, successLoss: string, failLoss: string, minSuccessLoss: string, minFailLoss: string) =>
+    `Szpiedzy lecą do celu ${ticks} t. Przy obronie szpiegowskiej co najmniej równie silnej ginie ich ok. ${successLoss}, gdy misja się uda, i ok. ${failLoss}, gdy się nie uda; niektóre rasy tracą więcej lub mniej. Im słabsza obrona, tym mniejsze straty; kradzież i sabotaż kosztują jednak zawsze co najmniej ok. ${minSuccessLoss} lub ${minFailLoss}. Ocaleni wracają przez ${ticks} t i są potem znów dostępni do misji i twojej obrony szpiegowskiej. Raport pokazuje straty i powrót.`,
   reconReport: (tick: N) => `Raport zwiadu (tick ${tick})`,
   reconSummary: (q: N, cr: N, ti: N, nx?: N) => `Kwadranty: ${q} · ${cr} Kr · ${ti} Ti${nx === undefined ? '' : ` · ${nx} Nx`}`,
   shipsLabel: 'Statki:',

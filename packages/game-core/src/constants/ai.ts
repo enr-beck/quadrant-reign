@@ -222,6 +222,24 @@ export const AI_REBUILD = { enabled: true, margin: 1.2, memoryTicks: 60, maxTarg
  * Missionen. Als Objekt für `simulate --set aiRecon.<feld>=…`.
  */
 export const AI_RECON = { enabled: true, leadTicks: 4 };
+/**
+ * Enteilende Rivalen (Phase 149, aiRivals.ts): Ein nicht verbündetes Imperium gilt für eine KI als enteilt, wenn es
+ * - mehr Punkte hat als sie, aber höchstens maxScoreRatio × so viele (noch einholbar),
+ * - mindestens minQuadrantRatio × so viele Quadranten hat,
+ * - bei den Quadranten mindestens minGapExcess-mal so weit vorn liegt wie bei den Punkten (Verhältnisse verglichen) und
+ * - in den letzten growthTicks um mindestens den Faktor minGrowth gewachsen ist, und zwar schneller als die KI selbst.
+ * Dann nutzt die KI beim Annektieren die Werte des Expansionsschubs (AI_RUSH_*), klärt enteilte Rivalen zuerst auf, wählt
+ * sie bei Raub und Sabotage zuerst (Sabotage auch, wenn sie keine Gefahr sind) und greift sie gleich nach Zielen mit
+ * Racherecht an, sofern sie attackMargin erreicht. Als Objekt für `simulate --set aiPursuit.<feld>=…`.
+ */
+export const AI_PURSUIT = {
+  enabled: true,
+  growthTicks: 48,
+  minGrowth: 1.1,
+  minQuadrantRatio: 1.25,
+  minGapExcess: 1.1,
+  maxScoreRatio: 2,
+};
 /** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */
 export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
 

@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.108.0': {
+    title: 'Fewer spy losses when superior, more alert AI',
+    items: [
+      added('When an empire pulls away in quadrants, AI empires react: they expand faster and prefer it as a target for espionage and attacks.'),
+      changed('Spy losses now depend on the balance of power: the weaker the target’s spy defense compared with your attack, the fewer spies you lose. Theft and sabotage always cost a small share, and a failed mission costs at least one spy.'),
+    ],
+  },
   '0.107.0': {
     title: 'Alliance reports channel and score details',
     items: [

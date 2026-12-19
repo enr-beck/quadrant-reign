@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getAttackArrivalTick, getIntelFleetHomeTick, getReturningShips, withExtraShips } from '../src/calculator';
 import { RECON_FULL_RATIO, SHADOW_COURIER_THEFT_BONUS_MAX, SHADOW_COURIER_THEFT_BONUS_PER_SHIP, SPY_MAX_SUCCESS_CHANCE, SPY_MIN_SUCCESS_CHANCE, SPY_TRAVEL_TICKS } from '../src/constants';
-import { getReconLevel, getSabotageDamage, getSpyAttackPower, getSpyDefensePower, getSpyLosses, getSpySuccessChance, getTheftAmount } from '../src/espionage';
+import { getReconLevel, getSabotageDamage, getSpyAttackPower, getSpyDefensePower, getSpyLosses, getSpyLossFactor, getSpySuccessChance, getTheftAmount } from '../src/espionage';
 import { getFleetTravelTicks, getExposedResources } from '../src/modifiers';
 import { getInterceptChance } from '../src/specialShips';
 import { getSpiesNeeded, simulateSpyMission } from '../src/spyCalculator';
@@ -26,8 +26,10 @@ describe('Phase 135: Spionagerechner', () => {
     expect(sim.defensePower).toBe(d);
     expect(sim.successChance).toBe(getSpySuccessChance(a, d));
     expect(sim.reconLevel).toBe(getReconLevel(a, d));
-    expect(sim.lossesOnSuccess).toBe(getSpyLosses(attacker, 40, true, target));
-    expect(sim.lossesOnFailure).toBe(getSpyLosses(attacker, 40, false, target));
+    const factor = getSpyLossFactor(a, d, 'recon');
+    expect(factor).toBeLessThan(1);
+    expect(sim.lossesOnSuccess).toBe(getSpyLosses(attacker, 40, true, target, factor));
+    expect(sim.lossesOnFailure).toBe(getSpyLosses(attacker, 40, false, target, factor));
     expect(sim.expectedLosses).toBeCloseTo(sim.successChance * sim.lossesOnSuccess + (1 - sim.successChance) * sim.lossesOnFailure);
     expect(sim.theft).toBeNull();
     expect(sim.sabotage).toBeNull();

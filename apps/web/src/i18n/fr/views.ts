@@ -654,8 +654,8 @@ export const galaxy: Messages['galaxy'] = {
   chance: (pct: string, tick: N) => `chance de succès estimée de la mission ${pct} (d’après la reconnaissance du tick ${tick} ; pas une chance de gagner un combat)`,
   chanceUnknown: 'Chance de succès de la mission inconnue – faites d’abord une reconnaissance.',
   spyInfoLabel: 'Que deviennent les espions ?',
-  spyInfo: (ticks: N, successLoss: string, failLoss: string) =>
-    `Les espions mettent ${ticks} ticks pour atteindre la cible. Si la mission réussit, environ ${successLoss} d’entre eux sont perdus, si elle échoue, environ ${failLoss} – certaines races en perdent plus ou moins. Les survivants mettent ${ticks} ticks pour revenir et sont alors de nouveau disponibles pour des missions et votre contre-espionnage. Le rapport indique pertes et retour.`,
+  spyInfo: (ticks: N, successLoss: string, failLoss: string, minSuccessLoss: string, minFailLoss: string) =>
+    `Les espions mettent ${ticks} ticks pour atteindre la cible. Face à un contre-espionnage au moins aussi fort, environ ${successLoss} d’entre eux sont perdus si la mission réussit et environ ${failLoss} si elle échoue – certaines races en perdent plus ou moins. Plus le contre-espionnage est faible, plus les pertes sont réduites ; le vol et le sabotage coûtent toutefois au moins environ ${minSuccessLoss} ou ${minFailLoss}. Les survivants mettent ${ticks} ticks pour revenir et sont alors de nouveau disponibles pour des missions et votre contre-espionnage. Le rapport indique pertes et retour.`,
   reconReport: (tick: N) => `Rapport de reconnaissance (tick ${tick})`,
   reconSummary: (q: N, cr: N, ti: N, nx?: N) => `${q} quadrants · ${cr} crédits · ${ti} titane${nx === undefined ? '' : ` · ${nx} nexium`}`,
   shipsLabel: 'Vaisseaux :',

@@ -85,8 +85,18 @@ export const SPY_TRAVEL_TICKS = 2;
  */
 export const RECON_EXTENDED_RATIO = 1.25;
 export const RECON_FULL_RATIO = 1.5;
+/** Verlustraten gegen ein mindestens gleich starkes Ziel; gegen schwächere sinken sie mit Spionageabwehr ÷ Spionageangriff (Phase 150). */
 export const SPY_LOSS_RATE_ON_FAILURE = 0.3;
 export const SPY_LOSS_RATE_ON_SUCCESS = 0.05;
+/**
+ * Phase 150: Anteil der Verlustraten, der auch gegen ein wehrloses Ziel bleibt. Aufklärung richtet keinen Schaden an und
+ * hat keinen Sockel; Raub und Sabotage kosten immer etwas (0,5 % bei Erfolg, 3 % bei Misserfolg).
+ */
+export const SPY_LOSS_MIN_FACTOR: Readonly<Record<SpyMission, number>> = {
+  recon: 0,
+  theft: 0.1,
+  sabotage: 0.1,
+};
 
 /** Ressourcenraub: Anteil der Ziel-Ressourcen, gedeckelt pro eingesetztem Spion. */
 export const THEFT_RATE = 0.05;

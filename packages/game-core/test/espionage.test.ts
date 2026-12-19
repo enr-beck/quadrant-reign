@@ -9,10 +9,13 @@ import {
   getSpyAgentTypes,
   getSpyAttackPower,
   getSpyDefensePower,
+  getMinSpyLossRate,
   getSpyLosses,
+  getSpyLossFactor,
   getSpyShipType,
   getSpySuccessChance,
   getTheftAmount,
+  resolveSpyMission,
 } from '../src/espionage';
 import { REASONS } from '../src/reasons';
 import { getSpyActionsPerTick } from '../src/spyActions';
@@ -72,6 +75,35 @@ describe('Spionage – Formeln', () => {
     expect(getSpyLosses(makeEmpire('nyxari'), 1, false)).toBe(1);
     expect(getSpyLosses(makeEmpire('terran'), 10, true)).toBe(1); // 0,5 → kaufmännisch
     expect(getSpyLosses(makeEmpire('terran'), 4, true)).toBe(0);
+  });
+
+  it('Phase 150: Verlustfaktor folgt dem Kräfteverhältnis, Sockel nur bei Raub und Sabotage', () => {
+    expect(getSpyLossFactor(100, 100, 'recon')).toBe(1);
+    expect(getSpyLossFactor(100, 500, 'recon')).toBe(1);
+    expect(getSpyLossFactor(1000, 200, 'recon')).toBeCloseTo(0.2);
+    expect(getSpyLossFactor(1000, 200, 'theft')).toBeCloseTo(0.2);
+    expect(getSpyLossFactor(1000, 0, 'recon')).toBe(0);
+    expect(getSpyLossFactor(1000, 0, 'theft')).toBe(0.1);
+    expect(getSpyLossFactor(1000, 0, 'sabotage')).toBe(0.1);
+    expect(getSpyLossFactor(0, 0, 'recon')).toBe(1);
+    expect(getMinSpyLossRate('theft', true)).toBeCloseTo(0.005);
+    expect(getMinSpyLossRate('theft', false)).toBeCloseTo(0.03);
+    expect(getMinSpyLossRate('recon', false)).toBe(0);
+  });
+
+  it('Phase 150: große Übermacht verliert kaum Spione, ein Misserfolg aber mindestens einen', () => {
+    const e = makeEmpire('terran');
+    const losses = (mission: SpyMission, success: boolean, defense: number) =>
+      getSpyLosses(e, 5000, success, undefined, getSpyLossFactor(5000, defense, mission));
+    expect(losses('recon', true, 0)).toBe(0);
+    expect(losses('recon', false, 0)).toBe(1);
+    expect(losses('recon', true, 1000)).toBe(50);
+    expect(losses('recon', false, 1000)).toBe(300);
+    expect(losses('theft', true, 0)).toBe(25);
+    expect(losses('sabotage', false, 0)).toBe(150);
+    expect(losses('recon', true, 5000)).toBe(250);
+    expect(losses('recon', false, 20_000)).toBe(1500);
+    expect(getSpyLosses(e, 0, false)).toBe(0);
   });
 
   it('Nyxari haben eine Spionageaktion mehr pro Tick', () => {
@@ -262,7 +294,12 @@ describe('SPY – Ausführung', () => {
 
   it('gemischte Mission: Bericht nennt Schiffe je Typ, Verluste treffen die Typen anteilig', () => {
     const sent = { nyxariWhisperScout: 6, nyxariVeilKeeper: 4 };
-    const withKeepers = (s: GameState) => updateEmpire(s, A, (e) => ({ ...e, ships: { nyxariWhisperScout: 100, nyxariVeilKeeper: 20 } }));
+    const withKeepers = (s: GameState) =>
+      // Starke Abwehr des Ziels: volle Verlustraten (Phase 150)
+      updateEmpire(updateEmpire(s, A, (e) => ({ ...e, ships: { nyxariWhisperScout: 100, nyxariVeilKeeper: 20 } })), B, (e) => ({
+        ...e,
+        ships: { ...e.ships, terranNightjar: 500 },
+      }));
     const { after } = run('sabotage', sent, false, withKeepers);
     const ev = after.events.find((e) => e.type === 'SPY_REPORT');
     if (ev?.type !== 'SPY_REPORT') throw new Error('kein Bericht');
@@ -278,6 +315,21 @@ describe('SPY – Ausführung', () => {
     expect(home.empires[A]!.ships).toEqual({ nyxariWhisperScout: 99, nyxariVeilKeeper: 19 });
     // Das Opfer sieht dieselben Zahlen je Typ
     expect(after.events.find((e) => e.type === 'SPY_INCIDENT')).toMatchObject({ spiesSent: 10, spiesLost: 2, sent, lost: r.lost });
+  });
+});
+
+describe('SPY – Verluste nach Kräfteverhältnis (Phase 150)', () => {
+  it('die Mission rechnet mit dem Kräfteverhältnis: wehrloses Ziel kostet bei Aufklärung nichts, bei Raub den Sockel', () => {
+    const lost = (mission: SpyMission) => {
+      const s = updateEmpire(game('terran', 0), B, (e) => ({ ...e, ships: {} }));
+      for (let rng = 1; rng < 200; rng++) {
+        const report = resolveSpyMission({ ...s, rng }, A, B, mission, { terranNightjar: 1000 }).events.find((e) => e.payload.type === 'SPY_REPORT')?.payload;
+        if (report?.type === 'SPY_REPORT' && report.report.success) return report.report.spiesLost;
+      }
+      throw new Error('keine erfolgreiche Mission');
+    };
+    expect(lost('recon')).toBe(0);
+    expect(lost('theft')).toBe(5);
   });
 });
 

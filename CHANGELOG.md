@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.108.0] - 2026-12-19
+
+### Added
+- **AI reacts to runaway rivals** (Phase 149): an AI empire recognizes a non-allied empire that pulls away in quadrants (`getRunawayRivals` in `game-core/src/aiRivals.ts`, values `AI_PURSUIT`: more points than the AI but at most 2× as many, at least 1.25× the quadrants, a quadrant ratio at least 1.1× the score ratio, grown by at least 10% within 48 ticks and faster than the AI). It then annexes with the expansion rush values (`AI_RUSH_*`), picks the rival first for recon, theft and sabotage (sabotage even if the rival is no threat) and attacks it right after revenge targets, provided `attackMargin` is reached. Humans and AI count alike as rivals.
+- `npm run simulate -- --set` accepts the roots `aiPursuit` (`AI_PURSUIT`) and `spyLossMin` (`SPY_LOSS_MIN_FACTOR`; `1` for every mission restores the old loss rule).
+
+### Changed
+- **Spy losses depend on the balance of power** (Phase 150): the loss rates (5% on success, 30% on failure) are multiplied by spy defense ÷ spy attack of the mission, at most 1 (`getSpyLossFactor`). Recon has no lower limit, theft and sabotage keep at least 10% of the rates (`SPY_LOSS_MIN_FACTOR`, so 0.5% / 3%). A failed mission still costs at least one spy; race bonuses and Operations Reserve apply as before, and intercepted missions follow the same factor. The espionage calculator, the hint in the spy form, the help (all eight languages) and the gameplay guide are updated. Protocol and save format are unchanged.
+
 ## [0.107.0] - 2026-12-19
 
 ### Added

@@ -654,8 +654,8 @@ export const galaxy: Messages['galaxy'] = {
   chance: (pct: string, tick: N) => `probabilidad de éxito estimada de la misión ${pct} (según el reconocimiento del tick ${tick}; no es la probabilidad de ganar una batalla)`,
   chanceUnknown: 'Probabilidad de éxito de la misión desconocida: haz antes un reconocimiento.',
   spyInfoLabel: '¿Qué pasa con los espías?',
-  spyInfo: (ticks: N, successLoss: string, failLoss: string) =>
-    `Los espías tardan ${ticks} ticks en llegar al objetivo. Si la misión tiene éxito, se pierde aproximadamente el ${successLoss} de ellos; si fracasa, el ${failLoss} (algunas razas pierden más o menos). Los supervivientes tardan ${ticks} ticks en volver y después vuelven a estar disponibles para misiones y para tu defensa antiespionaje. El informe muestra las pérdidas y el regreso.`,
+  spyInfo: (ticks: N, successLoss: string, failLoss: string, minSuccessLoss: string, minFailLoss: string) =>
+    `Los espías tardan ${ticks} ticks en llegar al objetivo. Contra una defensa antiespionaje al menos igual de fuerte se pierde aproximadamente el ${successLoss} de ellos si la misión tiene éxito y el ${failLoss} si fracasa (algunas razas pierden más o menos). Cuanto más débil sea la defensa, menores serán las pérdidas; aun así, el robo y el sabotaje cuestan como mínimo alrededor del ${minSuccessLoss} o del ${minFailLoss}. Los supervivientes tardan ${ticks} ticks en volver y después vuelven a estar disponibles para misiones y para tu defensa antiespionaje. El informe muestra las pérdidas y el regreso.`,
   reconReport: (tick: N) => `Informe de reconocimiento (tick ${tick})`,
   reconSummary: (q: N, cr: N, ti: N, nx?: N) => `${q} cuadrantes · ${cr} créditos · ${ti} de titanio${nx === undefined ? '' : ` · ${nx} de nexio`}`,
   shipsLabel: 'Naves:',

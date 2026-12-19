@@ -10,6 +10,7 @@
 import {
   AI_MARKET_REQUOTE,
   AI_PROFILES,
+  AI_PURSUIT,
   AI_REBUILD,
   AI_RECON,
   AI_SPY_MISSION_THRESHOLDS,
@@ -25,6 +26,7 @@ import {
   RESEARCH_TIERS,
   SHIPS,
   SIEGE_LOSS_FACTOR,
+  SPY_LOSS_MIN_FACTOR,
   SPY_MISSION_FACTORS,
   STARTING_BUILDINGS,
 } from '@quadrant-reign/game-core';
@@ -43,6 +45,8 @@ export const SET_ROOTS: Readonly<Record<string, object>> = {
   researchTiers: RESEARCH_TIERS,
   researchSlots: RESEARCH_TIER_SLOTS,
   spyFactors: SPY_MISSION_FACTORS,
+  // Phase 150: 1 = volle Verlustraten unabhängig vom Kräfteverhältnis, z. B. spyLossMin.theft=1
+  spyLossMin: SPY_LOSS_MIN_FACTOR,
   siegeLoss: SIEGE_LOSS_FACTOR,
   combatTiers: COMBAT_FORCE_TIERS,
   marketStart: MARKET_START_PRICE,
@@ -51,6 +55,8 @@ export const SET_ROOTS: Readonly<Record<string, object>> = {
   // Phase 144: z. B. aiRebuild.enabled=false, aiRecon.leadTicks=8
   aiRebuild: AI_REBUILD,
   aiRecon: AI_RECON,
+  // Phase 149: z. B. aiPursuit.enabled=false, aiPursuit.minGrowth=1.2
+  aiPursuit: AI_PURSUIT,
   // Phase 146: z. B. aiUpgrade.enabled=false, upgradeNexium.scoutStation.2=150
   aiUpgrade: AI_UPGRADE,
   upgradeNexium: BUILDING_UPGRADE_NEXIUM,

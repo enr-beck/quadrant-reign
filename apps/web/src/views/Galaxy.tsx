@@ -6,6 +6,7 @@ import {
   COMBAT_RANDOM_VARIANCE,
   getAttackCooldownRemaining,
   countSpies,
+  getMinSpyLossRate,
   getSpyAgentTypes,
   getSpyShipType,
   getRevengeTicksLeft,
@@ -415,7 +416,13 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
       <p className="dim small">
         {t.spyTravel(fmt(SPY_TRAVEL_TICKS))}{' '}
         <InfoButton label={t.spyInfoLabel}>
-          {t.spyInfo(fmt(SPY_TRAVEL_TICKS), fmtPct(SPY_LOSS_RATE_ON_SUCCESS), fmtPct(SPY_LOSS_RATE_ON_FAILURE))}
+          {t.spyInfo(
+            fmt(SPY_TRAVEL_TICKS),
+            fmtPct(SPY_LOSS_RATE_ON_SUCCESS),
+            fmtPct(SPY_LOSS_RATE_ON_FAILURE),
+            fmtPct(getMinSpyLossRate('theft', true)),
+            fmtPct(getMinSpyLossRate('theft', false)),
+          )}
         </InfoButton>
       </p>
       <p className="dim small">

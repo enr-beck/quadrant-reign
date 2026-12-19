@@ -15,6 +15,7 @@ import {
   SHIP_TYPE_IDS,
   SHIPS,
   SPY_BASE_DEFENSE_PER_QUADRANT,
+  SPY_LOSS_MIN_FACTOR,
   SPY_LOSS_RATE_ON_FAILURE,
   SPY_LOSS_RATE_ON_SUCCESS,
   SPY_MAX_SUCCESS_CHANCE,
@@ -148,10 +149,31 @@ export function getSpySuccessChance(attackPower: number, defensePower: number): 
 }
 
 /**
- * Verlorene Spione einer Mission. Bei Misserfolg erhöht der Bonus des Ziels (enemySpyLosses) die Verluste.
+ * Faktor auf die Verlustraten nach dem Kräfteverhältnis (Phase 150): Spionageabwehr ÷ Spionageangriff, höchstens 1,
+ * mindestens der Sockel der Mission. So kostet eine große Übermacht kaum Spione, ab Gleichstand gelten die vollen Raten.
  */
-export function getSpyLosses(empire: Pick<Empire, 'race'>, spies: number, success: boolean, target?: Pick<Empire, 'race' | 'research'>): number {
-  const base = success ? SPY_LOSS_RATE_ON_SUCCESS : SPY_LOSS_RATE_ON_FAILURE;
+export function getSpyLossFactor(attackPower: number, defensePower: number, mission: SpyMission): number {
+  const ratio = attackPower > 0 ? defensePower / attackPower : 1;
+  return clamp(ratio, SPY_LOSS_MIN_FACTOR[mission], 1);
+}
+
+/** Verlustrate gegen ein wehrloses Ziel ohne Boni (Sockel, für Hilfe und Hinweise). */
+export function getMinSpyLossRate(mission: SpyMission, success: boolean): number {
+  return (success ? SPY_LOSS_RATE_ON_SUCCESS : SPY_LOSS_RATE_ON_FAILURE) * SPY_LOSS_MIN_FACTOR[mission];
+}
+
+/**
+ * Verlorene Spione einer Mission. Bei Misserfolg erhöht der Bonus des Ziels (enemySpyLosses) die Verluste.
+ * `lossFactor`: Kräfteverhältnis aus getSpyLossFactor.
+ */
+export function getSpyLosses(
+  empire: Pick<Empire, 'race'>,
+  spies: number,
+  success: boolean,
+  target?: Pick<Empire, 'race' | 'research'>,
+  lossFactor = 1,
+): number {
+  const base = (success ? SPY_LOSS_RATE_ON_SUCCESS : SPY_LOSS_RATE_ON_FAILURE) * lossFactor;
   // Ziel: Rassenbonus × Einsatzreserve (Phase 52)
   const targetFactor =
     !success && target
@@ -160,7 +182,7 @@ export function getSpyLosses(empire: Pick<Empire, 'race'>, spies: number, succes
       : 1;
   const rate = clamp(base * (1 + RACES[empire.race].modifiers.spyLosses) * targetFactor, 0, 1);
   // Misserfolg rundet auf: auch kleine gescheiterte Missionen kosten mindestens einen Spion.
-  return Math.min(spies, success ? roundSafe(spies * rate) : ceilSafe(spies * rate));
+  return Math.min(spies, success ? roundSafe(spies * rate) : Math.max(1, ceilSafe(spies * rate)));
 }
 
 /**
@@ -295,7 +317,8 @@ export function resolveSpyMission(
   const success = !intercepted && roll < chance;
   // Phase 140: Schattenkuriere entkommen bei Erfolg; die Verluste tragen dann nur die übrigen Spione der Mission
   const exposedToLosses = success ? withoutShadowShips(sent) : sent;
-  const spiesLost = Math.min(getSpyLosses(attacker, spies, success, target), countSpies(exposedToLosses));
+  const lossFactor = getSpyLossFactor(attackPower, defensePower, mission);
+  const spiesLost = Math.min(getSpyLosses(attacker, spies, success, target, lossFactor), countSpies(exposedToLosses));
   const lost = distributeSpyLosses(exposedToLosses, spiesLost);
 
   const report: SpyReport = { attackerId, targetId, mission, success, spiesSent: spies, spiesLost, sent: { ...sent }, lost, ...(intercepted ? { intercepted: true } : {}) };

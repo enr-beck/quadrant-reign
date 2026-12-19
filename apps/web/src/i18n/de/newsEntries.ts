@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.108.0': {
+    title: 'Weniger Spionageverluste bei Übermacht, wachsamere KI',
+    items: [
+      added('Zieht ein Imperium bei den Quadranten davon, reagieren KI-Imperien: Sie expandieren schneller und nehmen es bei Spionage und Angriffen bevorzugt ins Visier.'),
+      changed('Spionageverluste richten sich jetzt nach dem Kräfteverhältnis: Je schwächer die Spionageabwehr des Ziels gegenüber deinem Angriff, desto weniger Spione verlierst du. Raub und Sabotage kosten immer einen kleinen Teil, und eine gescheiterte Mission kostet mindestens einen Spion.'),
+    ],
+  },
   '0.107.0': {
     title: 'Berichte-Kanal für Allianzen und Punkte im Detail',
     items: [

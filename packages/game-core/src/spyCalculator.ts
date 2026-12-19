@@ -10,6 +10,7 @@ import {
   getSpyAttackPower,
   getSpyDefensePower,
   getSpyLosses,
+  getSpyLossFactor,
   getSpySuccessChance,
   getTheftFromExposed,
 } from './espionage';
@@ -61,8 +62,9 @@ export function simulateSpyMission(
   const interceptChance = getInterceptChance(target);
   const successChance = rawChance * (1 - interceptChance);
   // Phase 140: Schattenkuriere entkommen bei Erfolg
-  const lossesOnSuccess = Math.min(getSpyLosses(attacker, spies, true, target), countSpies(withoutShadowShips(sent)));
-  const lossesOnFailure = getSpyLosses(attacker, spies, false, target);
+  const lossFactor = getSpyLossFactor(attackPower, defensePower, mission);
+  const lossesOnSuccess = Math.min(getSpyLosses(attacker, spies, true, target, lossFactor), countSpies(withoutShadowShips(sent)));
+  const lossesOnFailure = getSpyLosses(attacker, spies, false, target, lossFactor);
   const exposed = targetResources ? { credits: targetResources.credits, titanium: targetResources.titanium, nexium: targetResources.nexium ?? 0 } : null;
   return {
     spies,

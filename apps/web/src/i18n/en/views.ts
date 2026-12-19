@@ -654,8 +654,8 @@ export const galaxy: Messages['galaxy'] = {
   chance: (pct: string, tick: N) => `estimated success chance of the mission ${pct} (based on recon from tick ${tick}; not a chance of winning a battle)`,
   chanceUnknown: 'Success chance of the mission unknown – run reconnaissance first.',
   spyInfoLabel: 'What happens to the spies?',
-  spyInfo: (ticks: N, successLoss: string, failLoss: string) =>
-    `The spies take ${ticks} ticks to reach the target. If the mission succeeds, about ${successLoss} of them are lost, if it fails, about ${failLoss} – some races lose more or fewer. The survivors take ${ticks} ticks to return and are then available again for missions and your espionage defense. The report shows losses and return.`,
+  spyInfo: (ticks: N, successLoss: string, failLoss: string, minSuccessLoss: string, minFailLoss: string) =>
+    `The spies take ${ticks} ticks to reach the target. Against a spy defense at least as strong as your attack, about ${successLoss} of them are lost if the mission succeeds and about ${failLoss} if it fails – some races lose more or fewer. The weaker the defense, the lower the losses; theft and sabotage always cost at least about ${minSuccessLoss} or ${minFailLoss}. The survivors take ${ticks} ticks to return and are then available again for missions and your espionage defense. The report shows losses and return.`,
   reconReport: (tick: N) => `Recon report (tick ${tick})`,
   reconSummary: (q: N, cr: N, ti: N, nx?: N) => `${q} quadrants · ${cr} credits · ${ti} titanium${nx === undefined ? '' : ` · ${nx} Nexium`}`,
   shipsLabel: 'Ships:',

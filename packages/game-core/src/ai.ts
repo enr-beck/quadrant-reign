@@ -78,6 +78,7 @@ import { getAiDefenseFloor } from './aiDefenseFloor';
 import { getAiRebuild } from './aiRebuild';
 import { aiDiplomacy } from './aiDiplomacy';
 import { getAiProfile } from './aiStrategy';
+import { getRunawayRivals } from './aiRivals';
 import { findAllianceOf, getAllianceIntel, getAlliances } from './alliances';
 import { empireFromIntel, guessShipsFromScore } from './intel';
 import { ceilSafe, floorSafe } from './math';
@@ -609,9 +610,14 @@ export function aiExpansionRush(state: GameState, id: EmpireId): boolean {
  * Ausgegeben wird höchstens annexBudgetShare der verfügbaren Credits, und pro Zug wächst das
  * Imperium um höchstens AI_ANNEX_MAX_GROWTH_PER_TURN. Spart die KI gerade auf eine Forschung,
  * bleiben deren Kosten unangetastet (spendableAfterResearch). Im Expansionsschub (aiExpansionRush) gelten die
- * großzügigeren AI_RUSH_ANNEX_*-Werte.
+ * großzügigeren AI_RUSH_ANNEX_*-Werte, ebenso solange ihr ein Rivale enteilt (Phase 149, getRunawayRivals).
  */
-export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile, rush: boolean = aiExpansionRush(state, id)): GameState {
+export function aiAnnex(
+  state: GameState,
+  id: EmpireId,
+  profile: AiProfile,
+  rush: boolean = aiExpansionRush(state, id) || getRunawayRivals(state, id).size > 0,
+): GameState {
   const toOrder = aiTicksToOrderNow(state, id, profile);
   if (toOrder !== null && toOrder > 0) return aiProtectionAnnex(state, id, profile, toOrder);
   if (aiRebuilding(state, id, profile)) return aiRebuildAnnex(state, id, profile);
@@ -1240,15 +1246,19 @@ function aiSeenTarget(state: GameState, empire: Empire, targetId: EmpireId): Emp
 
 /**
  * Ziel für eine Mission nach ihrem Zweck (siehe AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT ff.) unter den erlaubten Zielen, die
- * keine KI kürzlich ausspioniert hat; null, wenn keines passt. Bei Gleichstand gewinnt die kleinere ID.
+ * keine KI kürzlich ausspioniert hat; null, wenn keines passt. Enteilte Rivalen (Phase 149) gehen vor, bei Gleichstand
+ * gewinnt die kleinere ID.
  */
 export function chooseSpyTarget(state: GameState, id: EmpireId, profile: AiProfile, mission: SpyMission): EmpireId | null {
   const e = empireOf(state, id);
   const candidates = validTargets(state, id, checkCanSpy).filter((t) => !isSpiedRecentlyByAi(state, t, id));
+  const rivals = getRunawayRivals(state, id);
   let best: EmpireId | null = null;
   let bestScore = 0;
   const consider = (t: EmpireId, score: number, threshold: number) => {
-    if (score >= threshold && (best === null || score > bestScore)) {
+    if (score < threshold) return;
+    const ahead = best === null ? 1 : Number(rivals.has(t)) - Number(rivals.has(best));
+    if (ahead > 0 || (ahead === 0 && score > bestScore)) {
       best = t;
       bestScore = score;
     }
@@ -1276,7 +1286,7 @@ export function chooseSpyTarget(state: GameState, id: EmpireId, profile: AiProfi
       const seen = aiSeenTarget(state, e, t);
       if (!seen) continue;
       const threat = getFleetAttackPower(seen, seen.ships);
-      if (threat > ownDefense) consider(t, threat, 0);
+      if (threat > ownDefense || rivals.has(t)) consider(t, threat, 0);
     }
   }
   return best;
@@ -1292,11 +1302,14 @@ export function aiAttackReadyIn(empire: Empire, profile: AiProfile): number {
   return Math.min(...out.map((f) => (f.phase === 'returning' ? f.ticksLeft : f.ticksLeft + getFleetTravelTicks(empire, f.ships))));
 }
 
+/** Abstand zwischen zwei Vorrangstufen bei der Zielwahl der Aufklärung; größer als jedes Alter eines Berichts in Ticks. */
+const RECON_PRIORITY_STEP = Number.MAX_SAFE_INTEGER / 4;
+
 /**
  * Ziel einer geplanten Aufklärung (Phase 144): Ist die Angriffsflotte in höchstens AI_RECON.leadTicks bereit und hätte
  * dann kein Ziel einen Bericht, der noch jung genug ist und attackMargin erreicht, klärt die KI ein Ziel auf, das sie
- * angreifen darf und für das der Bericht dann fehlt oder zu alt wäre: Ziele mit Racherecht zuerst, sonst das am längsten
- * nicht aufgeklärte (nie aufgeklärte vor allen). null, wenn nichts zu planen ist; nicht während des Wiederaufbaus.
+ * angreifen darf und für das der Bericht dann fehlt oder zu alt wäre: Ziele mit Racherecht zuerst, dann enteilte Rivalen
+ * (Phase 149; für sie auch, wenn ein anderes Ziel schon lohnt), sonst das am längsten nicht aufgeklärte (nie aufgeklärte vor allen). null, wenn nichts zu planen ist; nicht während des Wiederaufbaus.
  */
 export function aiPlannedReconTarget(state: GameState, id: EmpireId, profile: AiProfile): EmpireId | null {
   if (!AI_RECON.enabled) return null;
@@ -1311,19 +1324,22 @@ export function aiPlannedReconTarget(state: GameState, id: EmpireId, profile: Ai
     return known !== undefined && readyTick - known.tick <= AI_INTEL_MAX_AGE_TICKS;
   };
   const targets = validTargets(state, id, checkCanAttack);
-  for (const t of targets) {
-    if (!freshAtReady(t)) continue;
+  const rivals = getRunawayRivals(state, id);
+  const worthwhile = targets.some((t) => {
+    if (!freshAtReady(t)) return false;
     const defense = aiEstimatedDefense(state, e, t);
-    if (defense !== null && (defense <= 0 || power / defense >= profile.attackMargin)) return null;
-  }
+    return defense !== null && (defense <= 0 || power / defense >= profile.attackMargin);
+  });
   let best: EmpireId | null = null;
   let bestScore = -1;
   for (const t of targets) {
+    if (worthwhile && !rivals.has(t)) continue;
     if (freshAtReady(t) || isSpiedRecentlyByAi(state, t, id) || !checkCanSpy(state, id, t).ok) continue;
     const last = e.knownIntel[t];
-    const age = last ? state.tick - last.tick : Number.MAX_SAFE_INTEGER / 2;
-    // Racherecht vor allem anderen, danach das älteste bzw. fehlende Wissen
-    const score = (hasRevengeRight(state, e, t) ? Number.MAX_SAFE_INTEGER / 2 : 0) + age;
+    const age = last ? state.tick - last.tick : RECON_PRIORITY_STEP / 2;
+    // Racherecht vor allem anderen, dann enteilte Rivalen, danach das älteste bzw. fehlende Wissen
+    const priority = hasRevengeRight(state, e, t) ? 2 : rivals.has(t) ? 1 : 0;
+    const score = priority * RECON_PRIORITY_STEP + age;
     if (score > bestScore) {
       best = t;
       bestScore = score;
@@ -1414,7 +1430,7 @@ export function aiThreatSpotted(state: GameState, id: EmpireId): boolean {
  * Prüft mit Wahrscheinlichkeit attackChancePerTick einen Angriff und greift das Ziel mit dem
  * besten Kräfteverhältnis an, sofern es attackMargin erreicht. Die Verteidigung schätzt sie aus ihren eigenen
  * Aufklärungsberichten (Phase 63, löst E13 ab); Ziele ohne brauchbaren Bericht greift sie nicht an.
- * Ziele mit Racherecht gehen vor, wenn eines von ihnen attackMargin erreicht.
+ * Ziele mit Racherecht gehen vor, wenn eines von ihnen attackMargin erreicht, danach enteilte Rivalen (Phase 149).
  */
 export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const [r, s] = roll(state);
@@ -1430,19 +1446,20 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
   const power = getFleetAttackPower(e, fleet);
   if (power <= 0) return s;
 
-  const best = { revenge: null as EmpireId | null, other: null as EmpireId | null };
-  const bestRatio = { revenge: profile.attackMargin, other: profile.attackMargin };
+  const rivals = getRunawayRivals(s, id);
+  const best = { revenge: null as EmpireId | null, rival: null as EmpireId | null, other: null as EmpireId | null };
+  const bestRatio = { revenge: profile.attackMargin, rival: profile.attackMargin, other: profile.attackMargin };
   for (const t of validTargets(s, id, checkCanAttack)) {
     const defense = aiEstimatedDefense(s, e, t);
     if (defense === null) continue;
     const ratio = defense > 0 ? power / defense : Number.POSITIVE_INFINITY;
-    const group = hasRevengeRight(s, e, t) ? 'revenge' : 'other';
+    const group = hasRevengeRight(s, e, t) ? 'revenge' : rivals.has(t) ? 'rival' : 'other';
     if (ratio >= bestRatio[group]) {
       best[group] = t;
       bestRatio[group] = ratio;
     }
   }
-  const bestTarget = best.revenge ?? best.other;
+  const bestTarget = best.revenge ?? best.rival ?? best.other;
   if (!bestTarget) return s;
   return tryApply(s, { type: 'LAUNCH_ATTACK', empireId: id, targetId: bestTarget, ships: fleet });
 }

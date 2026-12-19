@@ -98,7 +98,8 @@ Numbers are whole numbers ≥ 0; switches take `1` (on) or `0` (off).
 | `races` | `RACES` | `marketStart` | `MARKET_START_PRICE` |
 | `aiRequote` | `AI_MARKET_REQUOTE` | `aiRebuild` | `AI_REBUILD` |
 | `aiRecon` | `AI_RECON` | `aiUpgrade` | `AI_UPGRADE` |
-| `upgradeNexium` | `BUILDING_UPGRADE_NEXIUM` | | |
+| `upgradeNexium` | `BUILDING_UPGRADE_NEXIUM` | `aiPursuit` | `AI_PURSUIT` |
+| `spyLossMin` | `SPY_LOSS_MIN_FACTOR` | | |
 
 ## Simulation archive
 

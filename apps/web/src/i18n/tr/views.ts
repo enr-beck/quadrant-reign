@@ -654,8 +654,8 @@ export const galaxy: Messages['galaxy'] = {
   chance: (pct: string, tick: N) => `görevin tahmini başarı şansı ${pct} (tur ${tick} keşfine göre; savaş kazanma şansı değildir)`,
   chanceUnknown: 'Görevin başarı şansı bilinmiyor – önce keşif yap.',
   spyInfoLabel: 'Casuslara ne olur?',
-  spyInfo: (ticks: N, successLoss: string, failLoss: string) =>
-    `Casuslar hedefe ${ticks} turda ulaşır. Görev başarılı olursa yaklaşık ${successLoss} kadarı, başarısız olursa yaklaşık ${failLoss} kadarı kaybolur – bazı ırklar daha çok veya daha az kaybeder. Hayatta kalanlar ${ticks} turda döner ve sonra görevler ile casusluk savunman için yeniden hazır olur. Rapor kayıpları ve dönüşü gösterir.`,
+  spyInfo: (ticks: N, successLoss: string, failLoss: string, minSuccessLoss: string, minFailLoss: string) =>
+    `Casuslar hedefe ${ticks} turda ulaşır. En az senin saldırın kadar güçlü bir casus savunmasına karşı görev başarılı olursa yaklaşık ${successLoss} kadarı, başarısız olursa yaklaşık ${failLoss} kadarı kaybolur – bazı ırklar daha çok veya daha az kaybeder. Savunma ne kadar zayıfsa kayıplar o kadar az olur; ancak hırsızlık ve sabotaj her zaman en az yaklaşık ${minSuccessLoss} veya ${minFailLoss} kayba yol açar. Hayatta kalanlar ${ticks} turda döner ve sonra görevler ile casusluk savunman için yeniden hazır olur. Rapor kayıpları ve dönüşü gösterir.`,
   reconReport: (tick: N) => `Keşif raporu (tur ${tick})`,
   reconSummary: (q: N, cr: N, ti: N, nx?: N) => `${q} kadran · ${cr} kredi · ${ti} titanyum${nx === undefined ? '' : ` · ${nx} neksiyum`}`,
   shipsLabel: 'Gemiler:',
