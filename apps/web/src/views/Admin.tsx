@@ -6,7 +6,7 @@ import { AdminEmpire, parseEmpireSub } from './admin/AdminEmpire';
 import { AdminHostility, HOSTILITY_SUB, parseHostilitySub } from './admin/AdminHostility';
 import { AdminLogTable } from './admin/AdminLogTable';
 import { AdminSeasons, parseSeasonsSub, SEASONS_SUB } from './admin/AdminSeasons';
-import { AdminSettings } from './admin/AdminSettings';
+import { AdminSettings, parseServerSub, SERVER_SUB } from './admin/AdminSettings';
 import { AdminTable } from './admin/AdminTable';
 import { ChatReportsPanel } from './admin/ChatReportsPanel';
 import { FeedbackPanel } from './admin/FeedbackPanel';
@@ -35,7 +35,8 @@ export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Naviga
   }
   const hostility = parseHostilitySub(sub);
   const seasons = parseSeasonsSub(sub);
-  const section: AdminSection = hostility ? 'hostility' : seasons ? 'seasons' : (SECTION_BY_SUB[sub ?? ''] ?? 'empires');
+  const server = parseServerSub(sub);
+  const section: AdminSection = hostility ? 'hostility' : seasons ? 'seasons' : server ? 'server' : (SECTION_BY_SUB[sub ?? ''] ?? 'empires');
   const empireSub = section === 'empires' && sub ? parseEmpireSub(sub) : null;
   const target = empireSub ? admin.view.empires.find((e) => e.id === empireSub.empireId) : undefined;
   let content;
@@ -45,8 +46,8 @@ export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Naviga
     content = <AdminHostility key={sub} admin={admin} view={admin.view} {...(hostility.targetId ? { initialTargetId: hostility.targetId } : {})} />;
   } else if (section === 'reports') {
     content = <ChatReportsPanel admin={admin} />;
-  } else if (section === 'server') {
-    content = <AdminSettings admin={admin} />;
+  } else if (server) {
+    content = <AdminSettings admin={admin} {...server} />;
   } else if (section === 'feedback') {
     content = <FeedbackPanel admin={admin} />;
   } else if (section === 'log') {
@@ -78,9 +79,9 @@ const SUB_OF_SECTION: Record<AdminSection, string | undefined> = {
   feedback: 'feedback',
   log: 'log',
   seasons: SEASONS_SUB,
-  server: 'server',
+  server: SERVER_SUB,
 };
-const SECTION_BY_SUB: Record<string, AdminSection> = { 'chat-reports': 'reports', feedback: 'feedback', log: 'log', server: 'server' };
+const SECTION_BY_SUB: Record<string, AdminSection> = { 'chat-reports': 'reports', feedback: 'feedback', log: 'log' };
 
 function AdminSections({ admin, active, navigate }: { admin: AdminApi; active: AdminSection; navigate: Navigate }) {
   const { m, fmt } = useI18n();

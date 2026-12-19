@@ -463,7 +463,9 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .re-dashed { stroke-dasharray: 2 4; }
 .race-emblem.small .re-body, .race-emblem.small .re-shade { stroke-width: 2.6; }
 .race-emblem.small .re-detail { stroke-width: 1.8; }
-.race-label { display: inline-flex; align-items: center; gap: 0.35em; }
+/* Grundlinie kommt vom Namen, nicht vom Emblem: sonst säße der Name in Tabellen höher als der Text daneben */
+.race-label { display: inline-flex; align-items: baseline; gap: 0.35em; }
+.race-label > .race-emblem { align-self: center; }
 .race .race-title, .race-guide .race-title { display: flex; align-items: center; gap: 0.5rem; }
 .notice { color: var(--warn); }
 .field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; min-width: 0; max-width: 100%; }
@@ -658,6 +660,12 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .hof-details summary { cursor: pointer; color: var(--dim); min-height: 40px; display: flex; align-items: center; gap: 0.4rem; }
 .hof-details summary::before { content: '▸'; }
 .hof-details[open] summary::before { content: '▾'; }
+/* Aufschlüsselung der eigenen Punkte (Rangliste) */
+.score-details { margin: 0.5rem 0; }
+/* feste Spalten: die Tabellen der Gruppen stehen untereinander */
+.score-table { margin-bottom: 0.8rem; table-layout: fixed; }
+.score-table th:first-child { width: 40%; }
+.score-table caption { text-align: left; font-weight: 600; padding: 0.3rem 0; }
 .season-final-note { color: var(--warn); margin: 0 0 0.5rem; }
 .intro ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.3rem; }
 .intro-goal { margin: 0.7rem 0 0.4rem; color: var(--accent); }
@@ -747,6 +755,11 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 
 /* Admin */
 .admin-id { margin-left: 0.5rem; }
+.admin-account { overflow-wrap: anywhere; }
+.admin-account-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0 0 0.8rem; }
+.admin-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1rem; margin-bottom: 0.8rem; }
+.admin-filter .field { flex: 0 1 20rem; margin-bottom: 0; }
+.admin-filter .field input { width: 100%; }
 .admin-form fieldset { border: 1px solid var(--line); border-radius: 4px; padding: 0.5rem 0.8rem 0; margin: 0 0 0.8rem; min-width: 0; }
 .admin-form legend { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 0.3rem; }
 .admin-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 1rem; }
@@ -819,6 +832,7 @@ table.hostile-log td { vertical-align: top; }
 
   /* Datentabellen als Karten: je Zeile eine Karte, Spaltenüberschrift aus data-label */
   table.data thead { display: none; }
+  .score-table caption { display: block; }
   table.data, table.data tbody, table.data tr { display: block; width: auto; }
   table.data tr { border: 1px solid var(--line); border-radius: 4px; padding: 0.35rem 0.6rem; margin-bottom: 0.6rem; }
   table.data td { display: flow-root; border-bottom: none; padding: 0.2rem 0; text-align: left; }
@@ -1071,6 +1085,8 @@ tr[data-empire]:focus { outline: none; }
 .alliance-invitations, .alliance-open-invites, .alliance-applications { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .alliance-invitations li, .alliance-open-invites li, .alliance-applications li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .alliance-found, .alliance-invite, .alliance-profile { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+/* Knopf auf einer Linie mit den Feldern: den Abstand macht hier gap */
+.alliance-found .field, .alliance-invite .field, .alliance-profile .field { margin-bottom: 0; }
 .alliance-actions { margin-top: 12px; }
 .alliance-profile .field:first-child { flex: 1 1 18rem; }
 .alliance-profile .field:first-child input { width: 100%; }

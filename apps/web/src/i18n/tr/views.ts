@@ -530,6 +530,18 @@ export const ranking: Messages['ranking'] = {
     research: (n: N) => `Araştırma: ${n}`,
     formula: 'Formül: Yardım → Formüller & süreler',
   },
+  // Aufschlüsselung der eigenen Punkte je Posten (0.107.0)
+  scoreDetails: {
+    title: (n: N) => `Puanının ayrıntısı: ${n}`,
+    quadrants: 'Kadranlar',
+    buildings: 'Tesisler',
+    ships: 'Gemiler',
+    research: 'Araştırma',
+    item: 'Kalem',
+    count: 'Adet',
+    each: 'Birim puan',
+    note: 'Yoldaki gemiler de sayılır. Her araştırma seviyesi bir öncekinden fazla sayılır. Formül: Yardım → Formüller & süreler.',
+  },
   // Phase 117: alliance ranking
   alliances: {
     title: 'İttifaklar',

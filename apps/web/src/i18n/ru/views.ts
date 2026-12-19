@@ -533,6 +533,18 @@ export const ranking: Messages['ranking'] = {
     research: (n: N) => `Исследования: ${n}`,
     formula: 'Формула: Помощь → Формулы и сроки',
   },
+  // Aufschlüsselung der eigenen Punkte je Posten (0.107.0)
+  scoreDetails: {
+    title: (n: N) => `Ваши очки подробно: ${n}`,
+    quadrants: 'Квадранты',
+    buildings: 'Сооружения',
+    ships: 'Корабли',
+    research: 'Исследования',
+    item: 'Статья',
+    count: 'Количество',
+    each: 'Очков за единицу',
+    note: 'Корабли в пути тоже считаются. Каждый уровень исследования даёт больше очков, чем предыдущий. Формула: Помощь → Формулы и сроки.',
+  },
   // Phase 117: alliance ranking
   alliances: {
     title: 'Альянсы',

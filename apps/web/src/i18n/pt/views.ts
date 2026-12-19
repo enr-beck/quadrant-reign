@@ -530,6 +530,18 @@ export const ranking: Messages['ranking'] = {
     research: (n: N) => `Pesquisa: ${n}`,
     formula: 'Fórmula em Ajuda → Fórmulas e durações',
   },
+  // Aufschlüsselung der eigenen Punkte je Posten (0.107.0)
+  scoreDetails: {
+    title: (n: N) => `Seus pontos em detalhe: ${n}`,
+    quadrants: 'Quadrantes',
+    buildings: 'Instalações',
+    ships: 'Naves',
+    research: 'Pesquisa',
+    item: 'Item',
+    count: 'Quantidade',
+    each: 'Pontos por unidade',
+    note: 'Naves em voo também contam. Cada nível de pesquisa conta mais que o anterior. A fórmula está em Ajuda → Fórmulas e durações.',
+  },
   // Phase 117: alliance ranking
   alliances: {
     title: 'Alianças',

@@ -550,6 +550,18 @@ export const ranking = {
     research: (n: N) => `Forschung: ${n}`,
     formula: 'Formel unter Hilfe → Formeln & Zeiten',
   },
+  // Aufschlüsselung der eigenen Punkte je Posten (0.107.0)
+  scoreDetails: {
+    title: (n: N) => `Deine Punkte im Detail: ${n}`,
+    quadrants: 'Quadranten',
+    buildings: 'Einrichtungen',
+    ships: 'Schiffe',
+    research: 'Forschung',
+    item: 'Posten',
+    count: 'Anzahl',
+    each: 'Punkte je Stück',
+    note: 'Schiffe unterwegs zählen mit. Bei der Forschung zählt jede Stufe mehr als die vorige. Die Formel steht unter Hilfe → Formeln & Zeiten.',
+  },
   // Phase 117: Allianz-Rangliste
   alliances: {
     title: 'Allianzen',

@@ -4,10 +4,12 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.107.0': {
-    title: 'Race in the alliance member list',
+    title: 'Your score in detail',
     items: [
+      added('The ranking breaks down your score: “Your score in detail” shows how many points each facility, ship type and research is worth.'),
       added('Your alliance’s member list now shows the race of every member.'),
-      added('Game masters can see in the admin area which account an empire belongs to.'),
+      added('Game masters can see in the admin area which account an empire belongs to, search for it and reset the password from there.'),
+      changed('In tables, the race name now lines up with the text next to it, and so do the buttons in the alliance forms.'),
       changed('Help and gameplay guide reviewed: the strict queue now also mentions that entries wait for missing nexium.'),
     ],
   },

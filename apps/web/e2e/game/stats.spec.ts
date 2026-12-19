@@ -144,6 +144,19 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
   await expect(panel.getByRole('button', { name: /Aufteilung anzeigen/ })).toHaveCount(1);
   await page.keyboard.press('Escape');
 
+  // Aufschlüsselung je Posten (0.107.0): eingeklappt, aufgeklappt mit Anzahl × Punkte; danach wieder zu
+  const details = panel.locator('.score-details');
+  await expect(details.locator('table')).toHaveCount(0);
+  await details.getByText(/^Deine Punkte im Detail: [\d.]+$/).click();
+  const quadrantItem = details.locator('table[data-group="quadrants"] tbody tr');
+  await expect(quadrantItem.locator('td[data-label="Punkte je Stück"]')).toHaveText('10');
+  const cell = async (label: string) => Number((await quadrantItem.locator(`td[data-label="${label}"]`).textContent())!.replace(/\D/g, ''));
+  expect(await cell('Punkte')).toBe((await cell('Anzahl')) * 10);
+  await expect(details.locator('table[data-group="buildings"] tbody tr').first()).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/107-punkte-im-detail.png', fullPage: true });
+  await details.getByText(/^Deine Punkte im Detail/).click();
+  await expect(details.locator('table')).toHaveCount(0);
+
   // Rassen in ihrer Fraktionsfarbe: jede Rasse eine eigene Farbe
   const colors = new Map<string, string>();
   for (const race of await rows.locator('td[data-label="Rasse"] span').all()) {

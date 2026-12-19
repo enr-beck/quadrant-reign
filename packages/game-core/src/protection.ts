@@ -16,6 +16,7 @@ import {
   RESEARCH_COST_GROWTH_PER_LEVEL,
   RESEARCH_IDS,
   RESEARCH_TIERS,
+  SHIP_TYPE_IDS,
   SHIPS,
   SIZE_CORRIDOR_MAX,
   SIZE_PROTECTION_EXPONENT,
@@ -25,10 +26,12 @@ import { aiAllianceMaxMembers, allianceIdsByMember, findAllianceOf, getAllianceE
 import { fail, hasOwn, OK, REASONS } from './reasons';
 import { getMarketView } from './market';
 import { sumShips } from './ships';
-import type { Alliance, AllianceExit, AllianceId, Empire, EmpireId, GameEvent, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, SiegeStatus, ValidationResult, MarketView, TradeGood } from './types';
+import type { Alliance, AllianceExit, AllianceId, BuildingId, Empire, EmpireId, GameEvent, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, ShipTypeId, SiegeStatus, ValidationResult, MarketView, TradeGood } from './types';
+
+const shipValue = (id: ShipTypeId): number => SHIPS[id].attack + SHIPS[id].defense + SHIPS[id].spyAttack + SHIPS[id].spyDefense;
 
 function shipPoints(ships: ShipCounts): number {
-  return sumShips(ships, (id) => SHIPS[id].attack + SHIPS[id].defense + SHIPS[id].spyAttack + SHIPS[id].spyDefense);
+  return sumShips(ships, shipValue);
 }
 
 /**
@@ -37,17 +40,18 @@ function shipPoints(ships: ShipCounts): number {
  */
 export function getResearchScore(research: Partial<Record<ResearchId, number>>): number {
   let credits = 0;
-  for (const id of RESEARCH_IDS) {
-    const raw = research[id] ?? 0;
-    if (raw <= 0) continue;
-    // Meisterstufen (Phase 145) zählen je Stufe wie die letzte normale Stufe (Kosten von maxLevel − 1 auf maxLevel)
-    const max = RESEARCH[id].maxLevel;
-    const level = Math.min(raw, max);
-    const base = RESEARCH_TIERS[RESEARCH[id].tier].baseCost;
-    credits += base * (level + (RESEARCH_COST_GROWTH_PER_LEVEL * level * (level - 1)) / 2);
-    credits += (raw - level) * base * (1 + RESEARCH_COST_GROWTH_PER_LEVEL * (max - 1));
-  }
+  for (const id of RESEARCH_IDS) credits += researchCredits(id, research[id] ?? 0);
   return credits / SCORE_RESEARCH_CREDITS_PER_POINT;
+}
+
+/** Grundkosten aller Stufen einer Forschung bis `raw`. */
+function researchCredits(id: ResearchId, raw: number): number {
+  if (raw <= 0) return 0;
+  // Meisterstufen (Phase 145) zählen je Stufe wie die letzte normale Stufe (Kosten von maxLevel − 1 auf maxLevel)
+  const max = RESEARCH[id].maxLevel;
+  const level = Math.min(raw, max);
+  const base = RESEARCH_TIERS[RESEARCH[id].tier].baseCost;
+  return base * (level + (RESEARCH_COST_GROWTH_PER_LEVEL * level * (level - 1)) / 2) + (raw - level) * base * (1 + RESEARCH_COST_GROWTH_PER_LEVEL * (max - 1));
 }
 
 /** Punkte eines Imperiums aufgeteilt nach Quadranten, Gebäuden, Schiffen (Flotten unterwegs zählen mit) und Forschung. */
@@ -99,6 +103,35 @@ function computeScoreParts(empire: ScoreInput): EmpireScoreParts {
     buildings: buildings * SCORE_PER_BUILDING,
     ships: ships * SCORE_PER_SHIP_POINT,
     research: getResearchScore(empire.research),
+  };
+}
+
+/** Ein Posten der Punkte: Anzahl × Punkte je Stück = Punkte. */
+export interface ScoreItem {
+  count: number;
+  each: number;
+  points: number;
+}
+
+/** Punkte je Posten (Aufschlüsselung in der Rangliste, 0.107.0); nur vorhandene Posten, Schiffe samt Flotten unterwegs. */
+export interface EmpireScoreDetails {
+  quadrants: ScoreItem;
+  buildings: ({ id: BuildingId } & ScoreItem)[];
+  ships: ({ id: ShipTypeId } & ScoreItem)[];
+  research: { id: ResearchId; level: number; points: number }[];
+}
+
+export function getEmpireScoreDetails(empire: ScoreInput): EmpireScoreDetails {
+  const item = (count: number, each: number): ScoreItem => ({ count, each, points: count * each });
+  const shipCount = (id: ShipTypeId) => empire.fleets.reduce((sum, fleet) => sum + (fleet.ships[id] ?? 0), empire.ships[id] ?? 0);
+  return {
+    quadrants: item(empire.quadrants, SCORE_PER_QUADRANT),
+    buildings: BUILDING_IDS.map((id) => ({ id, ...item(empire.buildings[id], SCORE_PER_BUILDING) })).filter((r) => r.count > 0),
+    ships: SHIP_TYPE_IDS.map((id) => ({ id, ...item(shipCount(id), shipValue(id) * SCORE_PER_SHIP_POINT) })).filter((r) => r.count > 0),
+    research: RESEARCH_IDS.map((id) => {
+      const level = empire.research[id] ?? 0;
+      return { id, level, points: researchCredits(id, level) / SCORE_RESEARCH_CREDITS_PER_POINT };
+    }).filter((r) => r.level > 0),
   };
 }
 

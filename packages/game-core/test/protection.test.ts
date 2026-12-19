@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACK_COOLDOWN_TICKS, NEWBIE_PROTECTION_TICKS, RESEARCH_TIERS, SCORE_RESEARCH_CREDITS_PER_POINT, SIZE_CORRIDOR_MAX, SIZE_CORRIDOR_MIN } from '../src/constants';
-import { checkCanAttack, checkCanSpy, checkQuadrantCorridor, getAttackCooldownRemaining, getEmpireScore, getEmpireScoreParts, getQuadrantCorridor, getResearchScore, toPublicEmpire } from '../src/protection';
+import { checkCanAttack, checkCanSpy, checkQuadrantCorridor, getAttackCooldownRemaining, getEmpireScore, getEmpireScoreDetails, getEmpireScoreParts, getQuadrantCorridor, getResearchScore, toPublicEmpire } from '../src/protection';
 import { REASONS } from '../src/reasons';
 import { updateEmpire } from '../src/state';
 import type { GameState } from '../src/types';
@@ -64,6 +64,27 @@ describe('getEmpireScore', () => {
       expect(getEmpireScore(next)).toBe(before + tier1);
       expect(getEmpireScore(e)).toBe(before);
     });
+  });
+
+  it('schlüsselt die Punkte je Posten auf: Summen wie die Aufteilung, Flotten zählen mit, leere Posten fehlen', () => {
+    const base = makeEmpire('terran', {
+      quadrants: 50,
+      ships: { terranEscortFrigate: 2 },
+      fleets: [{ id: 1, targetId: B, ships: { terranEscortFrigate: 3 }, phase: 'outbound', ticksLeft: 1 }],
+    });
+    // hyperdrive: Ebene 3, economicDevelopment: Ebene 1; salvageTeams über der Höchststufe = Meisterstufen
+    const e = { ...base, buildings: { ...base.buildings, spaceport: 10, titaniumMine: 0 }, research: { ...base.research, economicDevelopment: 2, salvageTeams: 12 } };
+    const d = getEmpireScoreDetails(e);
+    const parts = getEmpireScoreParts(e);
+    const sum = (rows: { points: number }[]) => rows.reduce((s, r) => s + r.points, 0);
+    expect(d.quadrants).toEqual({ count: 50, each: 10, points: 500 });
+    expect(d.buildings.find((r) => r.id === 'spaceport')).toEqual({ id: 'spaceport', count: 10, each: 5, points: 50 });
+    expect(d.buildings.some((r) => r.id === 'titaniumMine')).toBe(false);
+    expect(d.ships).toEqual([{ id: 'terranEscortFrigate', count: 5, each: 35 * 0.025, points: 5 * 35 * 0.025 }]);
+    expect(d.research.map((r) => [r.id, r.level])).toEqual(expect.arrayContaining([['economicDevelopment', 2], ['salvageTeams', 12]]));
+    expect(sum(d.buildings)).toBeCloseTo(parts.buildings);
+    expect(sum(d.ships)).toBeCloseTo(parts.ships);
+    expect(sum(d.research)).toBeCloseTo(parts.research);
   });
 
   it('zählt Schiffe in Flotten mit', () => {

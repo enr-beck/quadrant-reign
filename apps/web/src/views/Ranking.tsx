@@ -6,6 +6,7 @@ import { EmpireTreemap } from '../components/EmpireTreemap';
 import { OnlineHallOfFame } from '../components/HallOfFame';
 import { QuadrantCell, QuadrantHeader } from '../components/QuadrantCell';
 import { RaceLabel } from '../components/RaceEmblem';
+import { ScoreBreakdown } from '../components/ScoreBreakdown';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { Num, Panel, ValueTip } from '../components/ui';
 import type { GameApi } from '../game/useGame';
@@ -29,6 +30,7 @@ export function Ranking({ game }: { game: GameApi }) {
       >
         {endedAt !== null && <p className="season-final-note">{t.finalNote}</p>}
         <EmpireTreemap ranking={ranking} playerId={view.playerId} />
+        {own && <ScoreBreakdown empire={view.self} points={own.points} />}
         <table className="data ranking">
           <thead>
             <tr>

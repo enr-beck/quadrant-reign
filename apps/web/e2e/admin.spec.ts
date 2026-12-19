@@ -36,6 +36,16 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   await expect(table.getByRole('row').filter({ has: page.getByRole('link', { name: 'Spielleitung' }) }).locator('td[data-label="Konto"]')).toHaveText(username);
   await page.screenshot({ path: 'e2e-screenshots/60-admin-uebersicht.png', fullPage: true });
 
+  // Suche nach Konto und Filter „Nur Spieler“ (0.107.0)
+  const search = page.getByLabel('Suche (Imperium, Konto)');
+  await search.fill(username.toUpperCase());
+  await expect(table.locator('tbody tr')).toHaveCount(1);
+  await expect(table.getByRole('link', { name: 'Spielleitung' })).toBeVisible();
+  await search.fill('');
+  await page.getByRole('button', { name: 'Nur Spieler' }).click();
+  await expect(table.locator('.tag', { hasText: 'KI' })).toHaveCount(0);
+  await expect(table.getByRole('link', { name: 'Spielleitung' })).toBeVisible();
+
   // Eigenes Imperium bearbeiten: +1.000 Quadranten
   await table.getByRole('link', { name: 'Spielleitung' }).click();
   await expect(page).toHaveURL(/#admin\/empire-\d+$/);
@@ -87,7 +97,7 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   await page.getByLabel('Dock', { exact: true }).fill('999999999');
   await save.click();
   await expect(page.getByRole('status').filter({ hasText: 'Nicht genug freie Quadranten' })).toBeVisible();
-  await page.getByRole('button', { name: 'Zurücksetzen' }).click();
+  await page.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
   await expect(page.getByLabel('Dock', { exact: true })).not.toHaveValue('999999999');
 
   // Zurück zur Übersicht, dort der neue Wert; das Imperium hat ein Ereignis bekommen
@@ -454,7 +464,13 @@ test('Admin: Passwort zurücksetzen trennt den Spieler, das Übergangspasswort g
   await panel.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
   await expect(page.getByTestId('password-reset-result')).toHaveText('Ein Konto „gibt-es-nicht“ gibt es nicht.');
 
-  await panel.getByLabel('Benutzername').fill(username);
+  // Vom Imperium aus (0.107.0): Formular ist mit dem Konto ausgefüllt
+  await openTab(page, 'Admin');
+  await page.getByLabel('Suche (Imperium, Konto)').fill(username);
+  await page.locator('table.admin-table').getByRole('link', { name: 'Vergessreich' }).click();
+  await page.getByRole('button', { name: 'Passwort zurücksetzen …' }).click();
+  await expect(page).toHaveURL(/#admin\/server\/./);
+  await expect(panel.getByLabel('Benutzername')).toHaveValue(username);
   await panel.getByRole('button', { name: 'Passwort zurücksetzen …' }).click();
   await expect(panel.getByRole('alert')).toContainText('wirklich zurücksetzen?');
   await panel.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();

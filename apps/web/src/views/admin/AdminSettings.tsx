@@ -6,11 +6,19 @@ import { codeText } from '../../game/text';
 import { useRequest } from '../../game/useRequest';
 import { useI18n } from '../../i18n/I18nContext';
 
+/** Unterziel `#admin/server`, mit Benutzername (`#admin/server/<name>`) füllt es das Zurücksetzen des Passworts aus (0.107.0). */
+export const SERVER_SUB = 'server';
+export const passwordResetSub = (username: string) => `${SERVER_SUB}/${username}`;
+export function parseServerSub(sub: string | undefined): { username?: string } | null {
+  if (sub === SERVER_SUB) return {};
+  return sub?.startsWith(`${SERVER_SUB}/`) ? { username: sub.slice(SERVER_SUB.length + 1) } : null;
+}
+
 /**
  * Server-Einstellungen (Phase 100): Werte, die der Server zur Laufzeit übernimmt, mit Standard aus der
  * Umgebungsvariable und dem Verlauf der Änderungen. Bereiche und Rechte prüft der Server.
  */
-export function AdminSettings({ admin }: { admin: AdminApi }) {
+export function AdminSettings({ admin, username }: { admin: AdminApi; username?: string }) {
   const { m } = useI18n();
   const t = m.adminSettings;
   const { view, query } = admin.settings;
@@ -20,6 +28,8 @@ export function AdminSettings({ admin }: { admin: AdminApi }) {
 
   return (
     <div className="grid">
+      {/* Vom Imperium aus geöffnet: das ausgefüllte Formular zuerst */}
+      {username !== undefined && <PasswordReset key={username} admin={admin} username={username} />}
       <Panel title={t.title} wide>
         <p className="dim">{t.intro}</p>
         {view ? (
@@ -38,16 +48,16 @@ export function AdminSettings({ admin }: { admin: AdminApi }) {
           <SettingsHistory entries={view.history} />
         </Panel>
       )}
-      <PasswordReset admin={admin} />
+      {username === undefined && <PasswordReset admin={admin} />}
     </div>
   );
 }
 
 /** Passwort eines Kontos zurücksetzen (Phase 112): Übergangspasswort nur für diesen Admin, Verbindungen des Kontos enden. */
-function PasswordReset({ admin }: { admin: AdminApi }) {
+function PasswordReset({ admin, username = '' }: { admin: AdminApi; username?: string }) {
   const { m } = useI18n();
   const t = m.adminSettings.passwordReset;
-  const [name, setName] = useState('');
+  const [name, setName] = useState(username);
   const [confirming, setConfirming] = useState(false);
   const [asked, setAsked] = useState('');
   const request = useRequest((username: string) => admin.accounts.resetPassword(username), admin.accounts.lastReset);

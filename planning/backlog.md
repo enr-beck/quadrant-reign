@@ -160,11 +160,6 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   - Passt zur 300-Zeichen-Grenze im Chat (`MAX_CHAT_MESSAGE_LENGTH`), wäre also eine Alternative bzw. Vorstufe zum serverseitigen Teilen oben (bleibt aber fälschbar). Noch kürzer nur per Server-Kennung (Link statt Daten), dann nur online.
 - [ ] **Einzelspiel-Stand in IndexedDB** (PWA): mehr Platz, asynchron, mehrere Spielstände möglich; Übernahme bestehender Stände aus `localStorage`.
   - (offener Punkt aus Phase 66) Dabei auch das Berichtsarchiv im Einzelspiel; dort zeigt der Verlauf heute nur die Berichte aus den Ereignissen.
-- [ ] **Mehr Sprachen** (Spanisch, Französisch, Russisch – vom Betreiber am 2026-12-09 gewählt): je Sprache ein Ordner `i18n/<sprache>/` mit den Bereichsdateien plus `<sprache>.ts` zum Zusammensetzen (wie `en`), mit allen Schlüsseln (der Wörterbuch-Test prüft Gleichheit), Auswahl im Menü, Standard nach Browsersprache. Zu klären:
-  - Übersetzung und Pflege: Jede neue Version braucht dann `news.entries` in allen Sprachen.
-  - Anleitung `docs/gameplay*.md` mit Screenshots je Sprache (`npm run screenshots`), ebenso die Shortcuts im Manifest.
-  - Zahlen- und Datumsformate, Pluralregeln (im Russischen mehrere Formen), kyrillische Schrift in der Monospace-Schrift, längere Texte im Smartphone-Layout.
-  - Meldungen des Servers (Gründe) kommen schon als Codes und sind damit sprachunabhängig.
 - [ ] **Oberfläche grafisch aufpeppen** (User, 2026-12-11; ergänzt „Icons und Grafiken statt Textwüste“):
   - ~~Startseite: einfache Weltraum-/Raumschiff-Grafiken~~ → **erledigt in 0.74.4** (`StartHero.tsx`: Sternfeld, Planet mit Ring, Mond, zwei Schiffe; Farben aus dem Theme).
   - Spieloberfläche: Hintergrund je Theme (Verläufe, Muster wie Sterne oder Raster), dezent genug, dass Tabellen und Text lesbar bleiben.
@@ -206,7 +201,6 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   - **Verlauf:** zwei Kennzahlen gleichzeitig (`LineChart` kann heute nur eine Linie).
   - **Markt:** Preis-Alarm bei selbst gesetzter Grenze je Ware (braucht eine neue Art Einstellung mit Zahleneingabe, `OverviewOptionSpec` kennt nur Schalter, Auswahl und Menge).
   - **Dazu:** Layout-Vorlagen („Wirtschaft“, „Angriff“, „Einsteiger“) setzen Panels und Einstellungen auf einmal; eigenes Layout fürs Smartphone.
-- [ ] **Forschungsbaum als Grafik** (offener Punkt aus Phase 8): Heute Tabellen je Ebene; als Grafik mit Linien zwischen Voraussetzungen.
 - [ ] **Englische Texte gegenlesen lassen** (offener Punkt aus Phase 5): von einem Muttersprachler.
 - [ ] **Einstiegshilfe für Späteinsteiger** (Season-Analyse 2026-12-14): Ein Späteinsteiger (Tick 1457) erhielt ≈ 30 Mio. Credits Startkapital, war nur ≈ 20 Ticks aktiv (ein Auftrag, keine Forschung, praktisch keine Schiffe) und wird seitdem von KIs abgegrast (9 verlorene Verteidigungen, Quadranten sinken). Idee: Hinweis in der Kommandozentrale bzw. in den Aufträgen, solange viele Credits ungenutzt liegen („Du hast X Credits, bau jetzt Minen/Verteidigung/…“), evtl. ein Späteinsteiger-Auftrag, der das Startkapital in Verteidigung und Forschung lenkt. Klären, ob die längere Schutzzeit für Späteinsteiger reicht (sonst Schutzregel → Minor). Messbar seit [Phase 131](phase-131-sim-composition-late-joiners.md) (`simulate --late T --late-players N`). Erster Lauf 2026-12-14 (Beitritt Tick 1000 von 1500, 3 Seeds): Schutz +192 Ticks, erster Angriff im Median 223 Ticks nach Beitritt; passive Späteinsteiger alle angegriffen (4,5 verlorene Verteidigungen), verlieren aber nur ≈ 6 % ihrer Quadranten, Startkapital bleibt liegen; aktive wachsen auf ≈ halb so viele Quadranten wie aktive Spieler von Beginn an.
 - [ ] **Einstellungen nach Kategorien neu ordnen** (User, 2026-12-15; Vorbild: Einstellungsseiten eines anderen Browsergames, alle Seiten angesehen): Navigation links mit Kategorien, jede Einstellung eine Zeile mit Titel, einer Zeile Erklärung und Bedienelement rechts, Hinweis „Änderungen gelten sofort“. Mögliche Kategorien und Inhalte für uns:
@@ -217,7 +211,6 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   - **Konto:** heutige Kontodaten; Umbenennen evtl. als Premium (siehe [premium.md](premium.md)).
   - **Privatsphäre:** Spionage teilen; später Ranglisten anonym.
   Bezug zu **Achievements** (A): dort Auswahl, welches Abzeichen neben dem Namen im Chat erscheint (inkl. „zufällig“).
-- [ ] **Punkte-Aufschlüsselung je Schiffstyp und Einrichtung** (live #34, 2026-12-16): Spieler wünscht eine Übersicht, wie sich die eigenen Punkte zusammensetzen, z. B. je Schiffstyp „Anzahl × Punkte je Schiff = Summe“, ebenso für Einrichtungen und Forschung. Bisher zeigt nur der Tooltip an den eigenen Punkten in der Rangliste die vier Summen (Quadranten, Einrichtungen, Schiffe, Forschung, seit 0.90.0); den hat der Spieler offenbar nicht gefunden bzw. er reicht ihm nicht. Umsetzung: aufklappbarer Abschnitt unter der eigenen Zeile der Rangliste (oder Panel), Daten aus einer detaillierten Variante von `getEmpireScoreParts` (`protection.ts`) inkl. Flotten unterwegs; keine neuen Balancing-Werte. Kleiner Client-Patch.
 
 **D. Server & Daten**
 - **Beobachten: häufige Tickwechsel** (Season-Analyse 2026-12-14): Allein am 2026-12-14 sechs Änderungen (60 → 20 → 10 → 600 → 3600 → 600 → 120 s); Auswertungen je Tag sind dadurch kaum vergleichbar, Kennzahlen deshalb je Tick rechnen. `TICK_SECONDS` im env (600) weicht von der wirksamen Einstellung in `settings.json` ab.

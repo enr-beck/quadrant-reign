@@ -10,6 +10,7 @@ import type { Navigate } from '../../tabs';
 import { AdminEmpireDetails, type AdminDetailPart } from './AdminEmpireDetails';
 import { AdminHostilityForEmpire } from './AdminHostility';
 import { AdminLogTable } from './AdminLogTable';
+import { passwordResetSub } from './AdminSettings';
 import { adminChanges, currentValue, isEmpty, parseAdminInput, type Field } from './draft';
 
 /** Untertabs eines Imperiums (0.69.1); die Adresse ist `#admin/<id>` (Übersicht) bzw. `#admin/<id>/<bereich>`. */
@@ -110,7 +111,14 @@ export function AdminEmpire({ admin, empire: e, part, navigate }: { admin: Admin
         <p className="dim">
           {t.summary(m.races[e.race].name, e.id, fmt(e.freeQuadrants), fmt(e.usedCapacity), fmt(e.shipCapacity), fmt(e.shipsAway))}
         </p>
-        {account !== undefined && <p className="dim admin-account">{t.accountValue(account)}</p>}
+        {account !== undefined && (
+          <div className="admin-account-row">
+            <span className="admin-account">{t.accountValue(account)}</span>
+            <button type="button" onClick={() => navigate('admin', passwordResetSub(account))}>
+              {m.adminSettings.passwordReset.submit}
+            </button>
+          </div>
+        )}
         <nav className="sub-tabs empire-tabs" aria-label={t.empireSectionsLabel}>
           {EMPIRE_PARTS.map((p) => (
             <button key={p} className={p === part ? 'active' : undefined} aria-current={p === part ? 'page' : undefined} onClick={() => navigate('admin', empirePartSub(e.id, p))}>

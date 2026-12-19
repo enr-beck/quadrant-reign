@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Panel } from '../../components/ui';
 import { RaceLabel } from '../../components/RaceEmblem';
 import type { AdminApi } from '../../game/useGame';
@@ -7,7 +8,11 @@ import { routeHash } from '../../route';
 export function AdminTable({ admin, missing }: { admin: AdminApi; missing: boolean }) {
   const { m, fmt } = useI18n();
   const t = m.admin;
-  const empires = admin.view?.empires ?? [];
+  const [search, setSearch] = useState('');
+  const [playersOnly, setPlayersOnly] = useState(false);
+  const all = admin.view?.empires ?? [];
+  const needle = search.trim().toLocaleLowerCase();
+  const empires = all.filter((e) => (!playersOnly || !e.isAI) && [e.name, e.id, admin.empireAccounts[e.id] ?? ''].some((text) => text.toLocaleLowerCase().includes(needle)));
   return (
     <div className="grid">
       <Panel title={m.app.tabs.admin} wide aside={<span className="dim">{t.tick(fmt(admin.view?.tick ?? 0))}</span>}>
@@ -17,6 +22,16 @@ export function AdminTable({ admin, missing }: { admin: AdminApi; missing: boole
             {t.missing}
           </p>
         )}
+        <div className="admin-filter">
+          <label className="field">
+            <span>{t.search}</span>
+            <input type="search" autoComplete="off" value={search} onChange={(ev) => setSearch(ev.target.value)} />
+          </label>
+          <button type="button" className={playersOnly ? 'toggle active' : 'toggle'} aria-pressed={playersOnly} onClick={() => setPlayersOnly(!playersOnly)}>
+            {t.playersOnly}
+          </button>
+          <span className="dim small" role="status">{t.shown(fmt(empires.length), fmt(all.length))}</span>
+        </div>
         <table className="data admin-table">
           <thead>
             <tr>

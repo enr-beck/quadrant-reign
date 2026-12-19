@@ -49,6 +49,11 @@ forEachWidth((width) => {
     await expect(page.locator('table.ranking td:nth-child(2) .siege').first()).toBeVisible();
     await expectMobileLayout(page, width, 'Rangliste mit Angriffs-Status');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-rangliste-status.png`, fullPage: true });
+    // Eigene Punkte im Detail (0.107.0)
+    await page.getByText(/^Deine Punkte im Detail/).tap();
+    await expect(page.locator('.score-details table').first()).toBeVisible();
+    await expectMobileLayout(page, width, 'Punkte im Detail');
+    await page.locator('.score-details').screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-107-punkte-im-detail.png` });
   });
 
   test('Allianz-Rangliste als Karten (Phase 117)', async ({ page }) => {

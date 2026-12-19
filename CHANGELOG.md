@@ -9,9 +9,13 @@ Larger changes and everything that affects the server (server code, protocol, sa
 ### Added
 - **Account names in the admin area** (Phase 147): `ADMIN_STATE` carries `accounts: Record<EmpireId, string>`, the username of every empire with an account, built by the server (`empireAccounts` in `handlers/createContext.ts`, shared message `adminStateMessage`). It is sent to admins only and stays out of `AdminView`, because `game-core` knows no accounts; AI empires and empires without an account are missing. The admin table has a new “Account” column (“–” without an account), the admin page of an empire shows the account below its summary. `AdminApi.empireAccounts` in the client.
 - **Race in the alliance member list**: new column with the race emblem and name (`RaceLabel`), labelled in the card layout on phones. Texts in all eight languages.
+- **Score breakdown** in the ranking (“Your score in detail”, collapsed above the table): per facility type, ship type and research the count × points each = points. New `getEmpireScoreDetails` in `game-core/src/protection.ts` (ships include fleets in flight, empty items are left out), component `ScoreBreakdown`.
+- **Admin table filter**: search by empire name, ID or account and a “Players only” toggle.
+- **Password reset from an empire**: the admin page of an empire links to `#admin/server/<username>`, which opens the reset form first and filled in.
 
 ### Changed
 - Help and gameplay guide reviewed for 0.105–0.107: strict queue entries also wait for nexium (since 0.106.0; help, queue view and guide), the alliance member list mentions the race.
+- Race labels in tables share the baseline of the text next to them; the buttons of the alliance forms line up with their fields.
 - Protocol version unchanged (54): the new field is additive and only reaches admins; clients treat a missing field as empty.
 
 ## [0.106.1] - 2026-12-17

@@ -533,6 +533,18 @@ export const ranking: Messages['ranking'] = {
     research: (n: N) => `Badania: ${n}`,
     formula: 'Wzór w Pomoc → Wzory i czasy',
   },
+  // Aufschlüsselung der eigenen Punkte je Posten (0.107.0)
+  scoreDetails: {
+    title: (n: N) => `Twój wynik szczegółowo: ${n}`,
+    quadrants: 'Kwadranty',
+    buildings: 'Budowle',
+    ships: 'Statki',
+    research: 'Badania',
+    item: 'Pozycja',
+    count: 'Liczba',
+    each: 'Punkty za sztukę',
+    note: 'Statki w locie też się liczą. Każdy poziom badań liczy się bardziej niż poprzedni. Wzór znajdziesz w Pomoc → Wzory i czasy.',
+  },
   // Phase 117: alliance ranking
   alliances: {
     title: 'Sojusze',

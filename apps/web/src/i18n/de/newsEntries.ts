@@ -6,10 +6,12 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.107.0': {
-    title: 'Rasse in der Mitgliederliste der Allianz',
+    title: 'Deine Punkte im Detail',
     items: [
+      added('Die Rangliste schlüsselt deine Punkte auf: „Deine Punkte im Detail“ zeigt je Einrichtung, Schiffstyp und Forschung, wie viele Punkte sie bringen.'),
       added('Die Mitgliederliste deiner Allianz zeigt jetzt die Rasse jedes Mitglieds.'),
-      added('Die Spielleitung sieht im Admin-Bereich, zu welchem Konto ein Imperium gehört.'),
+      added('Die Spielleitung sieht im Admin-Bereich, zu welchem Konto ein Imperium gehört, kann danach suchen und das Passwort direkt von dort zurücksetzen.'),
+      changed('In Tabellen steht der Rassenname jetzt auf einer Linie mit dem übrigen Text, ebenso die Knöpfe in den Formularen der Allianz.'),
       changed('Hilfe und Spielanleitung geprüft: Bei der strengen Warteschlange steht jetzt auch, dass Einträge auf fehlendes Nexium warten.'),
     ],
   },
