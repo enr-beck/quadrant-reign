@@ -531,6 +531,7 @@ export const ranking: Messages['ranking'] = {
   behind: 'Strata',
   status: 'Status',
   you: 'Ty',
+  ally: 'Sojusznik',
   ai: 'SI',
   protectedUntil: (n: N) => `Ochrona nowicjusza do ticku ${n}`,
   scoreTip: {

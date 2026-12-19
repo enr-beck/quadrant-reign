@@ -8,6 +8,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ### Added
 - **AI reacts to runaway rivals** (Phase 149): an AI empire recognizes a non-allied empire that pulls away in quadrants (`getRunawayRivals` in `game-core/src/aiRivals.ts`, values `AI_PURSUIT`: more points than the AI but at most 2× as many, at least 1.25× the quadrants, a quadrant ratio at least 1.1× the score ratio, grown by at least 10% within 48 ticks and faster than the AI). It then annexes with the expansion rush values (`AI_RUSH_*`), picks the rival first for recon, theft and sabotage (sabotage even if the rival is no threat) and attacks it right after revenge targets, provided `attackMargin` is reached. Humans and AI count alike as rivals.
+- **Allies highlighted in the ranking**: members of your own alliance get a tinted row with an accent stripe and the tag “Ally”, in the ranking and in the ranking panel of the command center (`rankingRowClass` in `components/rankingRow.ts`, class `tr.ally`). Texts in all eight languages.
 - `npm run simulate -- --set` accepts the roots `aiPursuit` (`AI_PURSUIT`) and `spyLossMin` (`SPY_LOSS_MIN_FACTOR`; `1` for every mission restores the old loss rule).
 
 ### Changed

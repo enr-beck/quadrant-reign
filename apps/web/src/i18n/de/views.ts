@@ -548,6 +548,7 @@ export const ranking = {
   behind: 'Rückstand',
   status: 'Status',
   you: 'Du',
+  ally: 'Verbündet',
   ai: 'KI',
   protectedUntil: (n: N) => `Anfängerschutz bis Tick ${n}`,
   // Aufteilung der eigenen Punkte (0.90.0)

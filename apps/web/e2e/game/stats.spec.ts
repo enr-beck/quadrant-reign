@@ -233,6 +233,30 @@ test('Allianz-Rangliste: Allianzen nach Punkten mit Quadranten und Mitgliedern, 
   await panel.screenshot({ path: 'e2e-screenshots/117-allianz-rangliste.png' });
 });
 
+test('Rangliste: Mitglieder der eigenen Allianz hervorgehoben, auch im Panel der Kommandozentrale', async ({ page }) => {
+  const { session, ally, others } = allianceSession();
+  await loadSession(page, session);
+  await openTab(page, 'Rangliste');
+  const table = page.locator('table.ranking:not(.alliance-ranking)');
+  const row = (id: string) => table.locator('tbody tr').filter({ hasText: session.state.empires[id]!.name });
+  await expect(row(ally)).toHaveClass('ally');
+  await expect(row(ally).getByText('Verbündet', { exact: true })).toBeVisible();
+  // Nur das eigene Imperium ist die aktuelle Zeile, fremde Allianzen bleiben unmarkiert
+  await expect(row(ally)).not.toHaveAttribute('aria-current', 'true');
+  await expect(table.locator('tr.highlight')).toHaveCount(1);
+  await expect(table.locator('tr.ally')).toHaveCount(1);
+  for (const id of others) await expect(row(id)).not.toContainText('Verbündet');
+  await table.screenshot({ path: 'e2e-screenshots/rangliste-verbuendete.png' });
+
+  await openTab(page, 'Kommandozentrale');
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await page.getByRole('button', { name: 'Rangliste anzeigen' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  const excerpt = page.locator('table.ranking-excerpt');
+  await expect(excerpt.locator('tr.ally')).toHaveCount(1);
+  await expect(excerpt.locator('tr.ally')).toContainText('Verbündet');
+});
+
 test('Allianz-Info am Kürzel: Gründer, Platz und Mitglieder, auch in der Galaxie (0.97.1)', async ({ page }) => {
   const { session, me, ally, others } = allianceSession();
   const name = (id: string) => session.state.empires[id]!.name;

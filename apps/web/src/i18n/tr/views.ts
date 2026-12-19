@@ -528,6 +528,7 @@ export const ranking: Messages['ranking'] = {
   behind: 'Fark',
   status: 'Durum',
   you: 'Sen',
+  ally: 'Müttefik',
   ai: 'YZ',
   protectedUntil: (n: N) => `Acemi koruması tur ${n} sonuna kadar`,
   scoreTip: {

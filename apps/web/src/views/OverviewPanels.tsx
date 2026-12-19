@@ -6,6 +6,7 @@
 import {
   BUILDING_UPGRADE_TICKS,
   EMPIRE_NOTES_MAX_LENGTH,
+  areAllied,
   getAllianceRankingExcerpt,
   getAnnexTicks,
   getOrderExpiryTick,
@@ -33,6 +34,7 @@ import { Emblem } from '../components/Emblem';
 import { AllianceTag } from '../components/AllianceTag';
 import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
+import { rankingRowClass } from '../components/rankingRow';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { describeEvent, eventTone, hasReportDetails, reasonText } from '../game/text';
 import { clearLegacyNotes, loadLegacyNotes, NOTES_SAVE_DELAY_MS, parseNoteChecklist, toggleNoteChecklist } from '../game/overviewNotes';
@@ -405,13 +407,15 @@ export function RankingPanel({ view, options, navigate }: { view: PlayerView; op
         <tbody>
           {entries.map(({ rank, empire: e, points }) => {
             const own = e.id === view.playerId;
+            const ally = !own && areAllied(view, view.playerId, e.id);
             return (
-              <tr key={e.id} className={own ? 'highlight' : undefined} aria-current={own ? 'true' : undefined}>
+              <tr key={e.id} className={rankingRowClass(own, ally)} aria-current={own ? 'true' : undefined}>
                 <td className="num rank">{fmt(rank)}.</td>
                 <td>
                   <Emblem emblem={e.emblem} size={20} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
                   <AllianceTag view={view} empireId={e.id} />
                   {own && <span className="tag">{t.you}</span>}
+                  {ally && <span className="tag">{m.ranking.ally}</span>}
                 </td>
                 <td className="num"><Num value={byQuadrants ? e.quadrants : points} /></td>
               </tr>

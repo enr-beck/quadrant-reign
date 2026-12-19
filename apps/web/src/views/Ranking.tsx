@@ -1,4 +1,4 @@
-import { getAllianceRanking, getEmpireScoreParts, getRanking, isNewbieProtected, type Empire } from '@quadrant-reign/game-core';
+import { areAllied, getAllianceRanking, getEmpireScoreParts, getRanking, isNewbieProtected, type Empire } from '@quadrant-reign/game-core';
 import { AdminTag } from '../components/AdminTag';
 import { AllianceTag } from '../components/AllianceTag';
 import { Emblem } from '../components/Emblem';
@@ -7,12 +7,13 @@ import { OnlineHallOfFame } from '../components/HallOfFame';
 import { QuadrantCell, QuadrantHeader } from '../components/QuadrantCell';
 import { RaceLabel } from '../components/RaceEmblem';
 import { ScoreBreakdown } from '../components/ScoreBreakdown';
+import { rankingRowClass } from '../components/rankingRow';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { Num, Panel, ValueTip } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 
-/** Rangliste aller Imperien nach Punkten; das eigene ist hervorgehoben. */
+/** Rangliste aller Imperien nach Punkten; das eigene und die der eigenen Allianz sind hervorgehoben. */
 export function Ranking({ game }: { game: GameApi }) {
   const { m, fmt } = useI18n();
   const t = m.ranking;
@@ -46,12 +47,14 @@ export function Ranking({ game }: { game: GameApi }) {
           <tbody>
             {ranking.map(({ rank, empire: e, points, behind }) => {
               const isOwn = e.id === view.playerId;
+              const isAlly = !isOwn && areAllied(view, view.playerId, e.id);
               return (
-                <tr key={e.id} className={isOwn ? 'highlight' : undefined} aria-current={isOwn ? 'true' : undefined}>
+                <tr key={e.id} className={rankingRowClass(isOwn, isAlly)} aria-current={isOwn ? 'true' : undefined}>
                   <td className="num rank">{fmt(rank)}.</td>
                   <td>
                     <Emblem emblem={e.emblem} size={24} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
                     {isOwn && <span className="tag">{t.you}</span>}
+                    {isAlly && <span className="tag">{t.ally}</span>}
                     {e.isAI && <span className="tag">{t.ai}</span>}
                     <AllianceTag view={game.view} empireId={e.id} />
                     <AdminTag game={game} empireId={e.id} />

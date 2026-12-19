@@ -70,6 +70,11 @@ forEachWidth((width) => {
     await expect(panel.locator('tbody tr')).toHaveCount(2);
     await panel.scrollIntoViewIfNeeded();
     await expectMobileLayout(page, width, 'Allianz-Rangliste');
+    // Mitglieder der eigenen Allianz sind in der Rangliste der Imperien markiert
+    const ally = page.locator('table.ranking tr.ally');
+    await expect(ally).toHaveCount(1);
+    await expect(ally.getByText('Verbündet', { exact: true })).toBeVisible();
+    await page.locator('table.ranking:not(.alliance-ranking)').screenshot({ path: `e2e-screenshots/mobile-rangliste-verbuendete-${width}.png` });
     await panel.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-117-allianz-rangliste.png` });
     // Allianz-Info am Kürzel (0.97.1): per Tippen, passt auf den Bildschirm
     await page.getByRole('button', { name: 'Allianz-Info: Sternenbund [SB]' }).first().tap();

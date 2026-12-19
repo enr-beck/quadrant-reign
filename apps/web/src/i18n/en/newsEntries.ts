@@ -7,6 +7,7 @@ export const newsEntries: NewsEntries = {
     title: 'Fewer spy losses when superior, more alert AI',
     items: [
       added('When an empire pulls away in quadrants, AI empires react: they expand faster and prefer it as a target for espionage and attacks.'),
+      added('Members of your alliance are now highlighted in the ranking and tagged “Ally”, also in the ranking panel of the command center.'),
       changed('Spy losses now depend on the balance of power: the weaker the target’s spy defense compared with your attack, the fewer spies you lose. Theft and sabotage always cost a small share, and a failed mission costs at least one spy.'),
     ],
   },

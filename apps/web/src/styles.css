@@ -297,6 +297,9 @@ table.data td:has(> .count-input) { width: 1%; white-space: nowrap; }
 /* Rückfrage beim Entlassen von Schiffen: Text darf umbrechen, Knöpfe bleiben zusammen */
 .confirm-inline { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.35rem; white-space: normal; max-width: 22rem; }
 tr.highlight { background: var(--highlight-row); }
+/* Mitglieder der eigenen Allianz in den Ranglisten: dezenter als das eigene Imperium, mit Streifen am Rand */
+tr.ally { background: color-mix(in srgb, var(--highlight-row) 50%, transparent); }
+tr.ally > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 /* Fraktionsname in der Farbe seiner Rasse (Galaxie, Rangliste) */
 /* Rassenfarbe: die Rassenklasse setzt nur --race-color; .race-name färbt Text, .race-fill Flächen (Treemap, Legende) */
 .race-terran { --race-color: var(--race-terran); }
@@ -866,6 +869,9 @@ table.hostile-log td { vertical-align: top; }
   table.data td.actions > * { margin-top: 0.25rem; }
   /* Rangliste: Platz und Name gemeinsam als Kartenkopf */
   table.data td.rank { display: inline-block; border-bottom: none; margin: 0; padding-right: 0.5rem; }
+  /* Karte: Streifen am Kartenrand statt an der ersten Zelle */
+  table.data tr.ally { box-shadow: inset 3px 0 0 var(--accent); }
+  table.data tr.ally > td:first-child { box-shadow: none; }
   table.data td.rank + td { display: inline-block; color: var(--accent-strong); font-weight: 600; }
 }
 
