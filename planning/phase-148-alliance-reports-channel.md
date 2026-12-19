@@ -27,6 +27,7 @@ Teilt ein Mitglied eine Aufklärung, erfährt die Allianz davon nur, wenn jemand
 
 ## Statuslog
 - 2026-12-19: Phase angelegt und umgesetzt. Typecheck, Build und 1907 Unit-Tests grün; Browser-Tests online/trade-alliance und online/chat (chromium) sowie mobile/online (mobile, iphone) grün. Dabei Zeitüberschreitungen beim ersten Öffnen eines Reiters geklärt: Vite übersetzt die Ansichten jetzt vorab (`server.warmup`), siehe learnings.md.
+- 2026-12-19: Veröffentlicht mit Tag `v0.107.0` auf `0417761` (CI und voller E2E-Lauf grün). Release, Pages, Deploy web und Deploy server erfolgreich; `/health` meldet 0.107.0, Protokoll 55.
 
 ## Offene Punkte
 - Keine.
