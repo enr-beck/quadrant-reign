@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allianceChannel, CHAT_GENERAL, dmChannel, dmPartner, formatSystemNotice, normalizeRoomName, parseSystemNotice, parseChannel, roomChannel, ROOM_NAME_MAX_LENGTH } from '../src/chat';
+import { allianceChannel, allianceReportsChannel, CHAT_GENERAL, dmChannel, dmPartner, formatSystemNotice, normalizeRoomName, parseSystemNotice, parseChannel, roomChannel, ROOM_NAME_MAX_LENGTH } from '../src/chat';
 
 describe('Chat-Kanäle', () => {
   it('Raumnamen: ohne #, Schlüssel klein, nur Buchstaben, Ziffern, - und _', () => {
@@ -28,6 +28,9 @@ describe('Chat-Kanäle', () => {
     expect(parseChannel(roomChannel('handel'))).toEqual({ kind: 'room', key: 'handel' });
     expect(parseChannel('dm:empire-01:empire-02')).toEqual({ kind: 'dm', a: 'empire-01', b: 'empire-02' });
     expect(parseChannel(allianceChannel(3))).toEqual({ kind: 'alliance', allianceId: 3 });
+    expect(parseChannel(allianceReportsChannel(3))).toEqual({ kind: 'allianceReports', allianceId: 3 });
+    expect(parseChannel('alliance-reports:0')).toBeNull();
+    expect(parseChannel('alliance-reports:03')).toBeNull();
     for (const bad of ['alliance:', 'alliance:0', 'alliance:03', 'alliance:1.5', 'alliance:x', '', 'room:', 'room:Handel', 'room:a', 'dm:empire-02:empire-01', 'dm:empire-01:empire-01', 'dm:a:b:c', 'dm::x', 'chat']) {
       expect(parseChannel(bad)).toBeNull();
     }
@@ -44,6 +47,11 @@ describe('Systemnachrichten (Phase 124)', () => {
     expect(parseSystemNotice(formatSystemNotice(cloaked))).toEqual(cloaked);
     expect(parseSystemNotice('Hallo')).toBeNull();
     expect(parseSystemNotice('allyCombat:empire-07:empire-03:x:1')).toBeNull();
+    // Phase 148: neu geteilter Bericht
+    const report = { kind: 'allyReport' as const, sharedBy: 'empire-01', targetId: 'empire-03', tick: 99, eventId: 1234 };
+    expect(parseSystemNotice(formatSystemNotice(report))).toEqual(report);
+    expect(parseSystemNotice('allyReport:empire-01:empire-03:99:x')).toBeNull();
+    expect(parseSystemNotice('allyReport:empire-01::99:1')).toBeNull();
     expect(parseSystemNotice('allyCombat:empire-07:empire-03:12:2')).toBeNull();
     // Hinweise der früheren Vorwarnung kennt der Client nicht mehr
     expect(parseSystemNotice('allyAttacked:empire-07:123')).toBeNull();

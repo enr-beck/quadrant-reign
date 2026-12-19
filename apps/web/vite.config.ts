@@ -51,6 +51,9 @@ export default defineConfig({
       serverSelection: process.env.VITE_SERVER_SELECTION === 'true',
     }),
   ],
+  // Nur Entwicklungsserver (auch in den Browser-Tests): Ansichten beim Start vorab übersetzen. Sonst übersetzt erst das
+  // Öffnen eines Reiters seine Module Stufe für Stufe; unter Last dauerte das bei „Berichte“ über 5 Sekunden.
+  server: { warmup: { clientFiles: ['./src/views/**/*.tsx'] } },
   build: {
     rolldownOptions: {
       output: {

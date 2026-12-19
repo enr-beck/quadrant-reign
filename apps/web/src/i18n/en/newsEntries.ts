@@ -8,6 +8,7 @@ export const newsEntries: NewsEntries = {
     items: [
       added('The ranking breaks down your score: “Your score in detail” shows how many points each facility, ship type and research is worth.'),
       added('Your alliance’s member list now shows the race of every member, and founders see it on applications.'),
+      added('Your alliance has its own “Reports” channel in the chat: the system announces there when a member shares a recon report, with a link to it. Attacks on members and spotted fleets now appear there too instead of in the alliance chat.'),
       added('If you join a running season late, the command center shows a hint while much of your starting capital lies idle, with direct links to building, research and the shipyard.'),
       added('Game masters can see in the admin area which account an empire belongs to, search for it, sort the list and reset the password from there.'),
       changed('In tables, the race name now lines up with the text next to it, and so do the buttons in the alliance forms.'),

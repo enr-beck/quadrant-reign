@@ -10,6 +10,12 @@ export const chat: Messages['chat'] = {
   roomTab: (name: string) => `#${name}`,
   dmTab: (name: string) => `@${name}`,
   allianceTab: (tag: string) => `[${tag}]`,
+  /** Berichte-Kanal der Allianz (Phase 148) */
+  allianceReportsTab: (tag: string) => `[${tag}] Raporlar`,
+  emptyAllianceReports: 'Henüz bildirim yok. Bir üye keşif paylaştığında, saldırıya uğradığında veya yaklaşan bir filo görüldüğünde burada çıkar.',
+  allianceReportsInfo: (name: string) => `${name} ittifakının bildirimleri: paylaşılan keşifler, saldırılar ve görülen filolar. Buraya yalnızca sistem yazar.`,
+  systemAllyReport: (who: string, target: string, tick: string) => `🛰 ${who} bir keşif raporu paylaştı, hedef: ${target} (tur ${tick}).`,
+  systemOpenReport: 'Raporu aç',
   unreadIn: (n: N) => `${n} okunmamış`,
   logLabel: 'Sohbet mesajları',
   today: 'Bugün',

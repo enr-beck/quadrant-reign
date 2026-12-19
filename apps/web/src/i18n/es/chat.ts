@@ -10,6 +10,12 @@ export const chat: Messages['chat'] = {
   roomTab: (name: string) => `#${name}`,
   dmTab: (name: string) => `@${name}`,
   allianceTab: (tag: string) => `[${tag}]`,
+  /** Berichte-Kanal der Allianz (Phase 148) */
+  allianceReportsTab: (tag: string) => `[${tag}] Informes`,
+  emptyAllianceReports: 'Aún no hay avisos. Aparecen aquí cuando un miembro comparte un reconocimiento, es atacado o se detecta una flota que se acerca.',
+  allianceReportsInfo: (name: string) => `Avisos de la alianza ${name}: reconocimientos compartidos, ataques y flotas detectadas. Aquí solo escribe el sistema.`,
+  systemAllyReport: (who: string, target: string, tick: string) => `🛰 ${who} ha compartido un informe de reconocimiento sobre ${target} (tick ${tick}).`,
+  systemOpenReport: 'Abrir informe',
   unreadIn: (n: N) => `${n} sin leer`,
   logLabel: 'Mensajes de chat',
   today: 'Hoy',

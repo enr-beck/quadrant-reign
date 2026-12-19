@@ -9,6 +9,12 @@ export const chat = {
   roomTab: (name: string) => `#${name}`,
   dmTab: (name: string) => `@${name}`,
   allianceTab: (tag: string) => `[${tag}]`,
+  /** Berichte-Kanal der Allianz (Phase 148) */
+  allianceReportsTab: (tag: string) => `[${tag}] Berichte`,
+  emptyAllianceReports: 'Noch keine Meldungen. Hier erscheint, wenn ein Mitglied eine Aufklärung teilt, angegriffen wird oder eine Flotte im Anflug entdeckt ist.',
+  allianceReportsInfo: (name: string) => `Meldungen der Allianz ${name}: geteilte Aufklärung, Angriffe und entdeckte Flotten. Hier schreibt nur das System.`,
+  systemAllyReport: (who: string, target: string, tick: string) => `🛰 ${who} hat eine Aufklärung über ${target} geteilt (Tick ${tick}).`,
+  systemOpenReport: 'Bericht öffnen',
   unreadIn: (n: N) => `${n} ungelesen`,
   logLabel: 'Chatnachrichten',
   today: 'Heute',

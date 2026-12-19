@@ -7,6 +7,7 @@ import type { ChatDayBreak } from '../../game/chat';
 import { replaceEmoticons } from '../../game/emoticons';
 import type { GameApi } from '../../game/useGame';
 import { useI18n } from '../../i18n/I18nContext';
+import type { Navigate } from '../../tabs';
 import { ChatReactions } from './ChatReactions';
 
 /** Wem gerade das Namensmenü bzw. das Meldeformular gilt. */
@@ -21,6 +22,7 @@ export type ChatMenu = (Target & { messageId: number }) | null;
 /** Nachrichten eines Kanals mit Datumstrennern; ein Klick auf einen fremden Namen öffnet das Namensmenü. */
 export function ChatLog({
   game,
+  navigate,
   shown,
   dayBreaks,
   logRef,
@@ -32,6 +34,7 @@ export function ChatLog({
   onReport,
 }: {
   game: GameApi;
+  navigate: Navigate;
   shown: readonly ChatMessage[];
   dayBreaks: readonly (ChatDayBreak | null | undefined)[];
   logRef: RefObject<HTMLOListElement | null>;
@@ -48,6 +51,9 @@ export function ChatLog({
   // Reaktionen (Phase 118): offene Auswahl und per Langdruck gezeigte Reagierende, je eine Nachricht
   const [picker, setPicker] = useState<number | null>(null);
   const [who, setWho] = useState<{ messageId: number; emoji: ChatReactionId } | null>(null);
+  /** Geteilter Bericht noch da? Je Ziel bleibt nur der neueste; der eigene steht in den eigenen Ereignissen. */
+  const hasReport = (id: number) => [...(game.view.allianceReports ?? []), ...game.view.events].some((e) => e.id === id);
+  const empireName = (id: EmpireId) => game.view.empires[id]?.name ?? id;
   const dayLabel = (b: ChatDayBreak) => (b.kind === 'today' ? t.today : b.kind === 'yesterday' ? t.yesterday : fmtDate(b.day));
   return (
     <ol className="chat-log" ref={logRef} role="log" aria-label={t.logLabel} aria-live="polite">
@@ -91,7 +97,17 @@ export function ChatLog({
                           fmt(notice.arrivalTick),
                           notice.mission ? m.missions[notice.mission] : null,
                         )
-                      : msg.text}
+                      : notice?.kind === 'allyReport'
+                        ? t.systemAllyReport(empireName(notice.sharedBy), empireName(notice.targetId), fmt(notice.tick))
+                        : msg.text}
+                  {notice?.kind === 'allyReport' && hasReport(notice.eventId) && (
+                    <>
+                      {' '}
+                      <button type="button" className="link" onClick={() => navigate('reports', String(notice.eventId))}>
+                        {t.systemOpenReport}
+                      </button>
+                    </>
+                  )}
                 </span>
               </li>
             </Fragment>

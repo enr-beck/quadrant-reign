@@ -57,7 +57,7 @@ export function createContext(options: ContextOptions): ServerContext {
     }
   }
 
-  /** Phase 124: Angriffswarnungen in die Allianz-Kanäle, an alle, die sie sehen dürfen. */
+  /** Phase 124: Angriffswarnungen und geteilte Berichte in die Berichte-Kanäle der Allianzen, an alle, die sie sehen dürfen. */
   function postAllyNotices(): void {
     try {
       for (const message of room.postAllyNotices(now())) {

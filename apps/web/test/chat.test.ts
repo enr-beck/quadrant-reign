@@ -130,15 +130,23 @@ describe('Chat im Browser', () => {
   it('Allianz-Kanal (Phase 91): Reiter direkt nach „Allgemein“, Nachrichten früherer Allianzen ausgeblendet', () => {
     const alliance = { id: 2, name: 'Sternenbund', tag: 'SB', founderId: 'empire-01', members: ['empire-01', 'empire-02'], invites: [], foundedTick: 1 };
     const tabs = chatTabs([], [{ key: 'alpha', name: 'Alpha', members: 3 }], 'empire-01', () => undefined, [], alliance);
-    expect(tabs.slice(0, 2)).toEqual([
+    expect(tabs.slice(0, 3)).toEqual([
       { channel: 'general', kind: 'general' },
       { channel: 'alliance:2', kind: 'alliance', name: 'Sternenbund', tag: 'SB', members: 2 },
+      { channel: 'alliance-reports:2', kind: 'allianceReports', name: 'Sternenbund', tag: 'SB' },
     ]);
     const messages = [msg(1, 'empire-02', 'alliance:1'), msg(2, 'empire-02', 'alliance:2'), msg(3)];
     expect(ids(keepOwnAlliance(messages, 2))).toEqual([2, 3]);
     expect(ids(keepOwnAlliance(messages, undefined))).toEqual([3]);
+    const reports = [msg(1, '#system', 'alliance-reports:1'), msg(2, '#system', 'alliance-reports:2')];
+    expect(ids(keepOwnAlliance(reports, 2))).toEqual([2]);
     const plain = [msg(3)];
     expect(keepOwnAlliance(plain, undefined)).toBe(plain);
+  });
+
+  it('Berichte-Kanal (Phase 148): selbst geteilte Berichte zählen nicht als ungelesen', () => {
+    const shared = (id: number, by: string) => ({ ...msg(id, '#system', 'alliance-reports:2'), text: `allyReport:${by}:empire-09:12:${id}` });
+    expect(unreadByChannel([shared(1, 'empire-01'), shared(2, 'empire-02')], EMPTY_CHAT_PREFS, 'empire-01')).toEqual({ 'alliance-reports:2': 1 });
   });
 
   it('Reiter: allgemein, Räume nach Namen, Direktgespräche mit aktuellem Namen', () => {

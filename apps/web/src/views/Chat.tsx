@@ -23,7 +23,7 @@ type Status = { ok: boolean; text: string } | null;
  * Nachrichten erscheinen nur als Text, nie als HTML. Wer was sieht, bestimmt der Server.
  * `sub` ist ein Kanal aus der Adresse (`#chat/<kanal>`, z. B. vom Hinweis auf eine Direktnachricht): Er ist ausgewählt.
  */
-export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
+export function Chat({ game, navigate, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const { m, fmt } = useI18n();
   const t = m.chat;
   const online = game.online;
@@ -262,8 +262,10 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
         ? t.placeholderRoom(tab.name)
         : tab.kind === 'alliance'
           ? t.placeholderAlliance(tab.tag)
-          : t.placeholderDm(tab.name);
-  const empty = tab.kind === 'general' ? t.empty : tab.kind === 'room' ? t.emptyRoom : tab.kind === 'alliance' ? t.emptyAlliance : t.emptyDm(tab.name);
+          : tab.kind === 'dm'
+            ? t.placeholderDm(tab.name)
+            : '';
+  const empty = tab.kind === 'general' ? t.empty : tab.kind === 'room' ? t.emptyRoom : tab.kind === 'alliance' ? t.emptyAlliance : tab.kind === 'allianceReports' ? t.emptyAllianceReports : t.emptyDm(tab.name);
 
   return (
     <div className="grid chat">
@@ -288,6 +290,7 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
         )}
         {tab.kind === 'dm' && <p className="dim small">{t.dmInfo(tab.name)}</p>}
         {tab.kind === 'alliance' && <p className="dim small">{t.allianceInfo(tab.name, fmt(tab.members))}</p>}
+        {tab.kind === 'allianceReports' && <p className="dim small">{t.allianceReportsInfo(tab.name)}</p>}
         {shown.length === 0 ? (
           <p className="dim chat-empty">{empty}</p>
         ) : (
@@ -305,6 +308,7 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
           </div>
           <ChatLog
             game={game}
+            navigate={navigate}
             shown={shown}
             dayBreaks={dayBreaks}
             logRef={logRef}
@@ -327,16 +331,19 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
             {status.text}
           </p>
         )}
-        <ChatForm
-          inputRef={inputRef}
-          draft={draft}
-          setDraft={setDraft}
-          placeholder={placeholder}
-          canSubmit={canSubmit}
-          tooLong={tooLong}
-          length={length}
-          onSubmit={submit}
-        />
+        {/* In den Berichte-Kanal schreibt nur der Server (Phase 148) */}
+        {tab.kind !== 'allianceReports' && (
+          <ChatForm
+            inputRef={inputRef}
+            draft={draft}
+            setDraft={setDraft}
+            placeholder={placeholder}
+            canSubmit={canSubmit}
+            tooLong={tooLong}
+            length={length}
+            onSubmit={submit}
+          />
+        )}
       </Panel>
       {reportFor && (
         <ChatReportPanel target={reportFor} reason={reason} setReason={setReason} connected={online.connected} onSend={sendReport} onCancel={() => setReportFor(null)} />

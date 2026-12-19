@@ -706,6 +706,7 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .chat-msg.own { background: var(--bg-row); }
 .chat-msg.chat-system { border-left: 3px solid var(--warn); }
 .chat-msg.chat-system strong { color: var(--warn); }
+.chat-system button.link { color: var(--accent); text-decoration: underline; }
 .chat-meta { white-space: nowrap; }
 .chat-text { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .chat-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.6rem 0 0.4rem; }

@@ -15,8 +15,20 @@ export function ChatTabs({
 }) {
   const { m, fmt } = useI18n();
   const t = m.chat;
-  const tabLabel = (x: ChatTab) =>
-    x.kind === 'general' ? t.general : x.kind === 'room' ? t.roomTab(x.name) : x.kind === 'alliance' ? t.allianceTab(x.tag) : t.dmTab(x.name);
+  const tabLabel = (x: ChatTab) => {
+    switch (x.kind) {
+      case 'general':
+        return t.general;
+      case 'room':
+        return t.roomTab(x.name);
+      case 'alliance':
+        return t.allianceTab(x.tag);
+      case 'allianceReports':
+        return t.allianceReportsTab(x.tag);
+      case 'dm':
+        return t.dmTab(x.name);
+    }
+  };
   return (
     <div className="chat-tabs" role="tablist" aria-label={t.channelsLabel}>
       {tabs.map((x) => {

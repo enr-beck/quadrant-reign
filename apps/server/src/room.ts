@@ -5,7 +5,7 @@
 import {
   abandonEmpire,
   addEmpire,
-  allianceChannel,
+  allianceReportsChannel,
   isSelectableEmblem,
   adminFieldChanges,
   applyAdminAction,
@@ -14,6 +14,7 @@ import {
   createInitialState,
   aiEmpireNames,
   findAllianceOf,
+  getAllianceIntel,
   freeAiEmpireName,
   getAlliances,
   getEmpireScore,
@@ -38,6 +39,7 @@ import {
   type EmpireId,
   type GameRules,
   type GameState,
+  type SharedSpyReport,
   type PlayerAction,
   type SeasonSchedule,
   type PlayerSetup,
@@ -157,6 +159,8 @@ export class GameRoom {
   private maxPlayers: number;
   /** Ab dieser Ereignis-ID sind Angriffswarnungen noch nicht in den Allianz-Kanal gemeldet (Phase 124) */
   private noticedEventId: number;
+  /** Schon gemeldete geteilte Aufklärung (Phase 148): Speicher beim letzten Aufruf von postAllyNotices */
+  private noticedIntel: readonly SharedSpyReport[];
 
   constructor(
     state: GameState,
@@ -178,6 +182,7 @@ export class GameRoom {
     this.startedAt = startedAt ?? (options.now ?? Date.now)() - state.tick * (options.tickSeconds ?? 0) * 1000;
     this.gameState = state;
     this.noticedEventId = state.nextEventId;
+    this.noticedIntel = getAllianceIntel(state);
     this.players = [...players];
     this.chatStore = options.chat ?? ChatStore.open(':memory:');
     this.chat = this.createChat(matchId);
@@ -217,6 +222,7 @@ export class GameRoom {
     this.victoryStreak = null;
     this.winnerId = null;
     this.noticedEventId = this.gameState.nextEventId;
+    this.noticedIntel = getAllianceIntel(this.gameState);
     this.chat = this.createChat(this.matchId);
     this.chat.setLimits(limits);
     this.adminLogBook = new AdminLog(this.options.adminLogSize ?? DEFAULT_ADMIN_LOG_SIZE, []);
@@ -547,10 +553,11 @@ export class GameRoom {
   }
 
   /**
-   * Phase 124: Neue Kämpfe gegen Allianzmitglieder (Ereignis ALLY_COMBAT) als Systemnachricht in den Allianz-Kanal,
+   * Phase 124: Neue Kämpfe gegen Allianzmitglieder (Ereignis ALLY_COMBAT) als Systemnachricht in den Berichte-Kanal der Allianz,
    * eine je Kampf. Jeder Verbündete des Ziels bekommt ein eigenes Ereignis; ein Kampf endet, sobald ein Empfänger
    * wieder vorkommt (zwei Kämpfe im selben Tick). Gibt die neuen Nachrichten zurück; jeder Kampf wird nur einmal gemeldet.
    * Phase 128: Ebenso entdeckte Flotten auf dem Weg zu einem Mitglied (THREAT_SPOTTED mit Allianz, ein Ereignis je Flotte).
+   * Phase 148: Ebenso neu geteilte Aufklärung (neue Einträge in `allianceIntel`, per Häkchen oder nachträglich).
    */
   postAllyNotices(now: number): ChatMessage[] {
     const messages: ChatMessage[] = [];
@@ -566,7 +573,7 @@ export class GameRoom {
           arrivalTick: event.arrivalTick,
           ...(event.mission ? { mission: event.mission } : {}),
         };
-        messages.push(this.chat.system(allianceChannel(event.allianceId), threat, now));
+        messages.push(this.chat.system(allianceReportsChannel(event.allianceId), threat, now));
         continue;
       }
       if (event.type !== 'ALLY_COMBAT') continue;
@@ -580,9 +587,19 @@ export class GameRoom {
       }
       recipients.set(key, new Set([event.empireId]));
       const notice = { kind: 'allyCombat' as const, targetId: event.targetId, attackerId: event.attackerId, tick: event.tick, attackerWon: event.attackerWon };
-      messages.push(this.chat.system(allianceChannel(event.allianceId), notice, now));
+      messages.push(this.chat.system(allianceReportsChannel(event.allianceId), notice, now));
     }
     this.noticedEventId = this.gameState.nextEventId;
+    const intel = getAllianceIntel(this.gameState);
+    if (intel !== this.noticedIntel) {
+      const known = new Set(this.noticedIntel.map((x) => `${x.allianceId}:${x.eventId}`));
+      for (const x of intel) {
+        if (known.has(`${x.allianceId}:${x.eventId}`) || this.gameState.empires[x.sharedBy]?.isAI) continue;
+        const notice = { kind: 'allyReport' as const, sharedBy: x.sharedBy, targetId: x.report.targetId, tick: x.tick, eventId: x.eventId };
+        messages.push(this.chat.system(allianceReportsChannel(x.allianceId), notice, now));
+      }
+      this.noticedIntel = intel;
+    }
     return messages;
   }
 }

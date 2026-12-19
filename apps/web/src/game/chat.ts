@@ -2,7 +2,7 @@
  * Chat im Browser ohne React und ohne Netzwerk: Verlauf je Kanal zusammenführen, Reiter, Lesemarken und Zähler.
  * Was jemand sehen darf (Räume, Direktnachrichten, Blockierungen), entscheidet der Server; hier wird nur angezeigt.
  */
-import { allianceChannel, CHAT_GENERAL, dmPartner, parseChannel, roomChannel, type Alliance, type ChatMessage, type ChatReaction, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
+import { allianceChannel, allianceReportsChannel, CHAT_GENERAL, CHAT_SYSTEM_EMPIRE, dmPartner, parseChannel, parseSystemNotice, roomChannel, type Alliance, type ChatMessage, type ChatReaction, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
 import type { StorageLike } from './persistence';
 
 export const CHAT_KEY = 'quadrant-reign.chat';
@@ -119,13 +119,22 @@ export function keepJoinedRooms(messages: ChatMessage[], rooms: readonly ChatRoo
 
 /** Nachrichten früherer Allianzen blendet der Client aus (Phase 91); der Server schickt sie ohnehin nicht mehr. */
 export function keepOwnAlliance(messages: ChatMessage[], allianceId: number | undefined): ChatMessage[] {
-  const own = allianceId === undefined ? null : allianceChannel(allianceId);
-  const kept = messages.filter((m) => parseChannel(m.channel)?.kind !== 'alliance' || m.channel === own);
+  const kept = messages.filter((m) => {
+    const channel = parseChannel(m.channel);
+    return (channel?.kind !== 'alliance' && channel?.kind !== 'allianceReports') || channel.allianceId === allianceId;
+  });
   return kept.length === messages.length ? messages : kept;
 }
 
 export function messagesIn(messages: readonly ChatMessage[], channel: string): ChatMessage[] {
   return messages.filter((m) => m.channel === channel);
+}
+
+/** Systemnachricht über einen Bericht, den der Spieler selbst geteilt hat (Phase 148): nichts Neues für ihn. */
+function isOwnShare(m: ChatMessage, selfId: EmpireId): boolean {
+  if (m.empireId !== CHAT_SYSTEM_EMPIRE) return false;
+  const notice = parseSystemNotice(m.text);
+  return notice?.kind === 'allyReport' && notice.sharedBy === selfId;
 }
 
 /** Ungelesene Nachrichten anderer je Kanal. */
@@ -134,7 +143,7 @@ export function unreadByChannel(messages: readonly ChatMessage[], prefs: ChatPre
   for (const m of messages) top.set(m.channel, Math.max(top.get(m.channel) ?? 0, m.id));
   const unread: Record<string, number> = {};
   for (const m of messages) {
-    if (m.empireId === selfId) continue;
+    if (m.empireId === selfId || isOwnShare(m, selfId)) continue;
     const marker = own(prefs.seen, m.channel) ? prefs.seen[m.channel]! : 0;
     // Neue Partie auf dem Server: Nummern beginnen wieder bei 1, die alte Lesemarke gilt nicht mehr
     const seen = marker > top.get(m.channel)! ? 0 : marker;
@@ -161,10 +170,12 @@ export type ChatTab =
   | { channel: string; kind: 'general' }
   | { channel: string; kind: 'room'; name: string; members: number }
   | { channel: string; kind: 'alliance'; name: string; tag: string; members: number }
+  /** Berichte-Kanal der Allianz (Phase 148): nur Systemnachrichten */
+  | { channel: string; kind: 'allianceReports'; name: string; tag: string }
   | { channel: string; kind: 'dm'; partnerId: EmpireId; name: string };
 
 /**
- * Reiter: allgemein, die eigene Allianz, eigene Räume (nach Namen), dann Direktgespräche (aus dem Verlauf und gerade geöffnete),
+ * Reiter: allgemein, die eigene Allianz (Chat und Berichte), eigene Räume (nach Namen), dann Direktgespräche (aus dem Verlauf und gerade geöffnete),
  * jeweils unter dem aktuellen Namen des Gesprächspartners.
  */
 export function chatTabs(
@@ -176,7 +187,10 @@ export function chatTabs(
   alliance?: Alliance,
 ): ChatTab[] {
   const tabs: ChatTab[] = [{ channel: CHAT_GENERAL, kind: 'general' }];
-  if (alliance) tabs.push({ channel: allianceChannel(alliance.id), kind: 'alliance', name: alliance.name, tag: alliance.tag, members: alliance.members.length });
+  if (alliance) {
+    tabs.push({ channel: allianceChannel(alliance.id), kind: 'alliance', name: alliance.name, tag: alliance.tag, members: alliance.members.length });
+    tabs.push({ channel: allianceReportsChannel(alliance.id), kind: 'allianceReports', name: alliance.name, tag: alliance.tag });
+  }
   for (const room of [...rooms].sort((a, b) => a.name.localeCompare(b.name))) {
     tabs.push({ channel: roomChannel(room.key), kind: 'room', name: room.name, members: room.members });
   }

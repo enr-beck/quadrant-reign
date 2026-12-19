@@ -85,6 +85,13 @@ forEachWidth((width) => {
     await expect(page.locator('p.alliance-description')).toHaveText('Wir spielen am Abend');
     await expectMobileLayout(page, width, 'Allianz-Profil');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-allianz.png`, fullPage: true });
+    // Phase 148: Berichte-Kanal der Allianz, nur Systemnachrichten und deshalb ohne Eingabefeld
+    await openTab(page, 'Chat', 'tap');
+    await page.getByRole('tab', { name: /^\[.+\] Berichte$/ }).tap();
+    await expect(page.getByText('Hier schreibt nur das System.')).toBeVisible();
+    await expect(page.getByPlaceholder(/Nachricht/)).toHaveCount(0);
+    await expectMobileLayout(page, width, 'Berichte-Kanal der Allianz');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-148-berichte-kanal.png`, fullPage: true });
     // Geteilte Aufklärung (Phase 124): Filter „Allianz“ in den Berichten passt mit auf den Bildschirm
     await openTab(page, 'Berichte', 'tap');
     await page.getByRole('button', { name: 'Allianz' }).tap();

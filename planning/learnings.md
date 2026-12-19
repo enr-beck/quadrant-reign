@@ -39,6 +39,7 @@
 
 ## Screenshots der Anleitung
 - **`08-galaxy.webp` ist nicht ganz reproduzierbar** (2026-12-14, 0.93.0): Zwei Läufe von `npm run screenshots` hintereinander ohne Änderung an der Galaxie ergaben je einmal ein geändertes `de/08-galaxy.webp` bzw. `en/08-galaxy.webp` (gleiche oder ±4 Bytes Größe). Entgegen der Annahme im Release-Skill ist ein Eintrag in `git status docs/screenshots` also nicht immer eine echte Änderung. Umgehung: Bei minimalen Größenunterschieden ohne Änderung an der betroffenen Ansicht das Bild per `git checkout -- docs/screenshots/<datei>` verwerfen; Ursache (vermutlich zeit- oder tickabhängiger Inhalt in der Galaxie) noch offen.
+- **Browser-Test scheitert beim ersten Öffnen eines Reiters (`.view[data-view=…]` fehlt nach 5 s)** (2026-12-19): Der frisch gestartete Vite-Server übersetzt die Module eines Reiters erst beim Öffnen, Stufe für Stufe, unter Last je 1–1,6 s. Seit 0.107.0 übersetzt `server.warmup` in `vite.config.ts` die Ansichten vorab. Ladezeiten stehen im `*.network` der `trace.zip`.
 
 ## GitHub Actions
 - **`actions/checkout` mit `ref:` braucht den vollen Commit-Hash** (2026-12-16): Ein kurzer Hash (z. B. `6e14b05` aus `gh workflow run … -f sha=…`) bricht mit „A branch or tag with the name '…' could not be found“ ab. Umgehung wie in `e2e-gate.yml`: ohne `ref` mit `fetch-depth: 0` auschecken, den Hash per `git rev-parse "$SHA^{commit}"` auflösen und Dateien des Commits per `git show "$SHA:<pfad>"` lesen.

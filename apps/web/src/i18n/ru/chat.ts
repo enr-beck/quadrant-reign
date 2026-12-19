@@ -10,6 +10,12 @@ export const chat: Messages['chat'] = {
   roomTab: (name: string) => `#${name}`,
   dmTab: (name: string) => `@${name}`,
   allianceTab: (tag: string) => `[${tag}]`,
+  /** Berichte-Kanal der Allianz (Phase 148) */
+  allianceReportsTab: (tag: string) => `[${tag}] Отчёты`,
+  emptyAllianceReports: 'Сообщений пока нет. Они появятся здесь, когда участник поделится разведкой, подвергнется атаке или будет замечен приближающийся флот.',
+  allianceReportsInfo: (name: string) => `Сообщения альянса ${name}: общая разведка, атаки и замеченные флоты. Здесь пишет только система.`,
+  systemAllyReport: (who: string, target: string, tick: string) => `🛰 Новый отчёт разведки от ${who}, цель: ${target} (тик ${tick}).`,
+  systemOpenReport: 'Открыть отчёт',
   unreadIn: (n: N) => `непрочитано: ${n}`,
   logLabel: 'Сообщения чата',
   today: 'Сегодня',

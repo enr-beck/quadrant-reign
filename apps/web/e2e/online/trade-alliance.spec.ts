@@ -143,11 +143,11 @@ test('Online: Allianz gründen, einladen, beitreten, Allianz-Chat und Schutz (Ph
 
   // Allianz-Chat: Beta kommt über den Knopf hin, Alpha liest mit
   await beta.getByRole('button', { name: 'Zum Allianz-Chat' }).click();
-  await expect(beta.getByRole('tab', { name: `[${tag}]` })).toHaveAttribute('aria-selected', 'true');
+  await expect(beta.getByRole('tab', { name: `[${tag}]`, exact: true })).toHaveAttribute('aria-selected', 'true');
   await beta.getByLabel('Nachricht', { exact: true }).fill('Nur für die Allianz');
   await beta.getByLabel('Nachricht', { exact: true }).press('Enter');
   await openTab(alpha, 'Chat');
-  await alpha.getByRole('tab', { name: new RegExp(`^\\[${tag}\\]`) }).click();
+  await alpha.getByRole('tab', { name: `[${tag}]`, exact: true }).click();
   await expect(alpha.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Nur für die Allianz');
 
   // Beta verlässt die Allianz: Alpha ist wieder allein, der Allianz-Reiter verschwindet bei Beta
@@ -158,7 +158,7 @@ test('Online: Allianz gründen, einladen, beitreten, Allianz-Chat und Schutz (Ph
   await openTab(alpha, 'Allianz');
   await expect(alpha.locator('table.alliance-members tbody tr')).toHaveCount(1);
   await openTab(beta, 'Chat');
-  await expect(beta.getByRole('tab', { name: `[${tag}]` })).toHaveCount(0);
+  await expect(beta.getByRole('tab', { name: `[${tag}]`, exact: true })).toHaveCount(0);
   // Sperre nach Austritt (Phase 124): ehemalige Verbündete sind eine Zeit lang nicht angreifbar
   await openTab(alpha, 'Galaxie');
   await expect(alpha.getByRole('row', { name: new RegExp(`Gast ${tag}`) })).toContainText('Ehemaliger Verbündeter');
@@ -358,4 +358,21 @@ test('Online: Aufklärung gezielt mit der Allianz teilen, Quelle in Aufklärung 
   await partner.locator('table.intel-overview tbody tr').filter({ hasText: targetName }).getByRole('link', { name: 'Angreifen' }).click();
   await expect(partner.getByRole('heading', { name: `Angriff: ${targetName}` })).toBeVisible();
   await expect(partner.getByTestId('intel-source')).toContainText(`Quelle: Verbündeter ${scoutName}`);
+
+  // Phase 148: Berichte-Kanal der Allianz meldet beide geteilten Berichte; ohne Eingabefeld, der neueste lässt sich öffnen
+  await openTab(partner, 'Chat');
+  await partner.getByRole('tab', { name: `[${tag}] Berichte` }).click();
+  const notices = partner.getByTestId('chat-system').filter({ hasText: `${scoutName} hat eine Aufklärung über ${targetName} geteilt` });
+  await expect(notices).toHaveCount(2);
+  await expect(partner.getByPlaceholder(/Nachricht/)).toHaveCount(0);
+  await partner.screenshot({ path: 'e2e-screenshots/148-allianz-berichte.png', fullPage: true });
+  // Je Ziel bleibt nur der neueste Bericht: der ältere hat keinen Link mehr
+  await expect(notices.first().getByRole('button', { name: 'Bericht öffnen' })).toHaveCount(0);
+  await notices.last().getByRole('button', { name: 'Bericht öffnen' }).click();
+  await expect(partner.locator('.view[data-view="Berichte"]')).toBeAttached();
+  await expect(partner.locator('ul.events li').filter({ hasText: targetName }).first()).toBeVisible();
+  // Im normalen Allianz-Kanal steht nichts davon
+  await openTab(partner, 'Chat');
+  await partner.getByRole('tab', { name: `[${tag}]`, exact: true }).click();
+  await expect(partner.getByTestId('chat-system')).toHaveCount(0);
 });

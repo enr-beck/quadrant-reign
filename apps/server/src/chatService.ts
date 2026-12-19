@@ -7,6 +7,7 @@
  */
 import {
   allianceChannel,
+  allianceReportsChannel,
   CHAT_GENERAL,
   CHAT_OLDER_PAGE_SIZE,
   CHAT_REACTIONS,
@@ -102,6 +103,8 @@ export class ChatService {
     if (!self || clean === null) return { ok: false, code: 'INVALID_CHAT' };
     const parsed = parseChannel(channel);
     if (!parsed) return { ok: false, code: 'NOT_IN_CHANNEL' };
+    // Berichte-Kanal (Phase 148): nur Systemnachrichten
+    if (parsed.kind === 'allianceReports') return { ok: false, code: 'NOT_IN_CHANNEL' };
     if (parsed.kind === 'room' && !this.store.isMember(this.matchId, parsed.key, sender)) return { ok: false, code: 'NOT_IN_CHANNEL' };
     if (parsed.kind === 'alliance' && self.allianceId !== parsed.allianceId) return { ok: false, code: 'NOT_IN_CHANNEL' };
     if (parsed.kind === 'dm') {
@@ -176,7 +179,7 @@ export class ChatService {
     if (!parsed) return false;
     if (parsed.kind === 'general') return true;
     if (parsed.kind === 'room') return this.store.isMember(this.matchId, parsed.key, viewer);
-    if (parsed.kind === 'alliance') return this.empire(viewer)?.allianceId === parsed.allianceId;
+    if (parsed.kind === 'alliance' || parsed.kind === 'allianceReports') return this.empire(viewer)?.allianceId === parsed.allianceId;
     return parsed.a === viewer || parsed.b === viewer;
   }
 
@@ -192,12 +195,17 @@ export class ChatService {
     return allianceId === undefined ? null : allianceChannel(allianceId);
   }
 
+  /** Kanäle der eigenen Allianz (Chat und Berichte, Phase 148); ohne Allianz keine. */
+  allianceChannelsOf(viewer: EmpireId): string[] {
+    const allianceId = this.empire(viewer)?.allianceId;
+    return allianceId === undefined ? [] : [allianceChannel(allianceId), allianceReportsChannel(allianceId)];
+  }
+
   /** Alle Kanäle, die `viewer` sieht. */
   private channels(viewer: EmpireId): string[] {
-    const alliance = this.allianceChannelOf(viewer);
     return [
       CHAT_GENERAL,
-      ...(alliance ? [alliance] : []),
+      ...this.allianceChannelsOf(viewer),
       ...this.store.roomsOf(this.matchId, viewer).map((r) => roomChannel(r.key)),
       ...this.store.dmChannels(this.matchId, viewer),
     ];

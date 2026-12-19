@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   AI_NAME_PARTS,
-  allianceChannel,
+  allianceReportsChannel,
   CHAT_SYSTEM_EMPIRE,
   createInitialState,
   getBuildingCost,
@@ -14,6 +14,7 @@ import {
   parseSystemNotice,
   STATE_VERSION,
   type GameState,
+  type SpyIntel,
   type RaceId,
 } from '@quadrant-reign/game-core';
 import { readConfig, DEFAULT_CONFIG } from '../src/config';
@@ -743,7 +744,7 @@ describe('GameRoom – Kampfmeldung im Allianz-Kanal (Phase 124)', () => {
     const [notice, ...rest] = untilNotice(r, 3000);
     // Beta und Delta bekommen je ein Ereignis, im Kanal steht der Kampf einmal
     expect(rest).toEqual([]);
-    expect(notice).toMatchObject({ channel: allianceChannel(1), empireId: CHAT_SYSTEM_EMPIRE });
+    expect(notice).toMatchObject({ channel: allianceReportsChannel(1), empireId: CHAT_SYSTEM_EMPIRE });
     expect(parseSystemNotice(notice!.text)).toMatchObject({ kind: 'allyCombat', targetId: 'empire-01', attackerId: 'empire-03' });
     expect(r.chat.canSee('empire-02', notice!)).toBe(true);
     expect(r.chat.canSee('empire-03', notice!)).toBe(false);
@@ -756,13 +757,13 @@ describe('GameRoom – Kampfmeldung im Allianz-Kanal (Phase 124)', () => {
     expect(r.act('empire-03', attack)).toEqual({ ok: true });
     expect(r.act('empire-05', { ...attack, empireId: 'empire-05' })).toEqual({ ok: true });
     const messages = untilNotice(r, 1000);
-    expect(messages.map((m) => parseSystemNotice(m.text)?.attackerId)).toEqual(['empire-03', 'empire-05']);
+    expect(messages.map((m) => parseSystemNotice(m.text))).toMatchObject([{ attackerId: 'empire-03' }, { attackerId: 'empire-05' }]);
   });
 
   it.each([
     ['einen Verbündeten', 'empire-02'],
     ['den Entdecker selbst', 'empire-01'],
-  ])('Phase 128: Aufklärung entdeckt eine Flotte auf %s → eine Systemnachricht im Allianz-Kanal', (_label, victim) => {
+  ])('Phase 128: Aufklärung entdeckt eine Flotte auf %s → eine Systemnachricht im Berichte-Kanal', (_label, victim) => {
     // Gamma fliegt victim an; Alphas Spione kommen mit dem nächsten Tick bei Gamma an (Startwert erhöhen, bis die Aufklärung gelingt)
     for (let seed = 1; seed < 100; seed++) {
       const base = room();
@@ -782,7 +783,7 @@ describe('GameRoom – Kampfmeldung im Allianz-Kanal (Phase 124)', () => {
       const messages = r.postAllyNotices(1000);
       if (messages.length === 0) continue;
       expect(messages).toHaveLength(1);
-      expect(messages[0]).toMatchObject({ channel: allianceChannel(1), empireId: CHAT_SYSTEM_EMPIRE });
+      expect(messages[0]).toMatchObject({ channel: allianceReportsChannel(1), empireId: CHAT_SYSTEM_EMPIRE });
       expect(parseSystemNotice(messages[0]!.text)).toEqual({
         kind: 'allyThreat',
         targetId: victim,
@@ -794,5 +795,27 @@ describe('GameRoom – Kampfmeldung im Allianz-Kanal (Phase 124)', () => {
       return;
     }
     throw new Error('keine erfolgreiche Aufklärung');
+  });
+
+  it('Phase 148: neu geteilte Aufklärung → eine Systemnachricht im Berichte-Kanal, in den niemand schreiben kann', () => {
+    const base = (room() as unknown as { gameState: GameState }).gameState;
+    const intel = { quadrants: 1, resources: { credits: 0, titanium: 0 } } as SpyIntel;
+    const report = { attackerId: 'empire-01', targetId: 'empire-03', mission: 'recon' as const, success: true, spiesSent: 1, spiesLost: 0, intel };
+    const id = base.nextEventId;
+    const state: GameState = { ...base, nextEventId: id + 1, events: [...base.events, { id, tick: base.tick, empireId: 'empire-01', type: 'SPY_REPORT', report }] };
+    const r = new GameRoom(state, [], options());
+    expect(r.postAllyNotices(1000)).toEqual([]);
+    expect(r.act('empire-01', { type: 'ALLIANCE_SHARE_REPORT', empireId: 'empire-01', eventId: id })).toEqual({ ok: true });
+    const [notice, ...rest] = r.postAllyNotices(2000);
+    expect(rest).toEqual([]);
+    expect(notice).toMatchObject({ channel: allianceReportsChannel(1), empireId: CHAT_SYSTEM_EMPIRE });
+    expect(parseSystemNotice(notice!.text)).toEqual({ kind: 'allyReport', sharedBy: 'empire-01', targetId: 'empire-03', tick: base.tick, eventId: id });
+    expect(r.chat.canSee('empire-02', notice!)).toBe(true);
+    expect(r.chat.canSee('empire-03', notice!)).toBe(false);
+    expect(r.chat.history('empire-02').map((m) => m.id)).toContain(notice!.id);
+    expect(r.postAllyNotices(3000)).toEqual([]);
+    // Nach einem Neustart wird der gespeicherte Bericht nicht erneut gemeldet
+    expect(new GameRoom(r.state, [], options()).postAllyNotices(4000)).toEqual([]);
+    expect(r.chat.send('empire-02', allianceReportsChannel(1), 'Hallo', 5000)).toEqual({ ok: false, code: 'NOT_IN_CHANNEL' });
   });
 });

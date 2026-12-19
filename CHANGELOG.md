@@ -13,12 +13,14 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - **Hint for late joiners** in the command center: shown while the starting capital lies idle (`getLateJoinHint` in `game-core/src/idle.ts`; joined at tick `LATE_JOIN_HINT_MIN_JOIN_TICK` or later, at least `LATE_JOIN_HINT_CREDITS_SHARE` of the capital per quadrant left, until `LATE_JOIN_HINT_AFTER_PROTECTION_TICKS` after protection ends). Links to the steps that fit (build, research, ships) and can be dismissed per match.
 - Alliance applications show the race of the applicant.
 - **Admin table**: search by empire name, ID or account, a “Players only” toggle and sorting by column (a select on phones). Filter and sorting survive opening an empire.
+- **Alliance reports channel** (Phase 148): second, read-only chat channel per alliance (`alliance-reports:<id>`, tab “[TAG] Reports”). The server posts a system message for every newly shared recon report (notice `allyReport`, detected from `allianceIntel`, so sharing via checkbox and afterwards both count) with a link to the report. Own shares are not counted as unread. AI alliances get no messages.
 - **Password reset from an empire**: the admin page of an empire links to `#admin/server/<username>`, which opens the reset form first and filled in.
 
 ### Changed
 - Help and gameplay guide reviewed for 0.105–0.107: strict queue entries also wait for nexium (since 0.106.0; help, queue view and guide), the alliance member list mentions the race.
 - Race labels in tables share the baseline of the text next to them; the buttons of the alliance forms line up with their fields.
-- Protocol version unchanged (54): the new field is additive and only reaches admins; clients treat a missing field as empty.
+- System messages about attacks on members and spotted fleets (Phases 124, 128) go to the new reports channel instead of the alliance chat; older ones stay where they are.
+- Protocol version 54 → 55 (older clients do not know the reports channel).
 
 ## [0.106.1] - 2026-12-17
 
