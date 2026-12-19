@@ -2,7 +2,7 @@ import { expect, test } from '../test';
 import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
 import { registerOnline } from '../online-helpers';
 import { adminSection, empireTab, openMenu, openTab, resetStorage } from '../nav';
-import { expectMobileLayout, forEachWidth } from './helpers';
+import { expectMobileLayout, forEachWidth, WIDTHS } from './helpers';
 
 // Smartphone: Admin-Bereich (gemeinsamer Admin-Testserver auf Port 8789, siehe planning/learnings.md)
 
@@ -17,6 +17,7 @@ forEachWidth((width) => {
     await registerOnline(page, { empire: `Admin ${width}`, server: 'ws://localhost:8789', touch: true });
     await openTab(page, 'Admin', 'tap');
     await expect(page.locator('table.admin-table')).toBeVisible();
+    await page.getByLabel('Sortieren nach').selectOption('points');
     await expectMobileLayout(page, width, 'Admin-Übersicht');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-admin.png`, fullPage: true });
     await page.getByRole('link', { name: `Admin ${width}` }).tap();
@@ -63,18 +64,6 @@ forEachWidth((width) => {
     await expect(page.locator('table.season-list tbody tr').first()).toBeVisible();
     await expectMobileLayout(page, width, 'Admin-Seasons');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-admin-seasons.png`, fullPage: true });
-    // Phase 90: Ende ankündigen; Hinweis und Formular passen, danach wieder aufheben
-    await page.getByLabel('Ende (deine Ortszeit)').fill(`${new Date().getFullYear() + 1}-01-01T12:00`);
-    // Phase 125: Start der nächsten Season (Pause); das Feld hat Smartphone-Schriftgröße
-    const nextStart = page.getByLabel('Start der nächsten Season (optional, deine Ortszeit)');
-    await nextStart.fill(`${new Date().getFullYear() + 1}-01-02T12:00`);
-    expect(parseFloat(await nextStart.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
-    await page.getByRole('button', { name: 'Ende ankündigen' }).tap();
-    await expect(page.getByTestId('season-end-notice')).toContainText('Die nächste Season startet am');
-    await expectMobileLayout(page, width, 'Admin-Season-Ende');
-    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38b-season-end.png`, fullPage: true });
-    await page.getByRole('button', { name: 'Ende aufheben' }).tap();
-    await expect(page.getByTestId('season-end-notice')).toHaveCount(0);
     // Phase 125: neue Season mit Rückfrage (hier nur abbrechen: der Testserver wird geteilt)
     await page.getByRole('button', { name: 'Neue Season starten' }).tap();
     await expect(page.getByRole('button', { name: 'Ja, neue Season starten' })).toBeVisible();
@@ -148,4 +137,30 @@ forEachWidth((width) => {
     await expectMobileLayout(page, width, 'Admin: Angriffe & Spionage');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-admin-angriffe.png`, fullPage: true });
   });
+});
+
+// Außerhalb von forEachWidth: Das Season-Ende gilt für den ganzen Testserver. Liefen beide Breiten parallel, höbe die eine
+// das Ende der anderen auf; daher ein Test, der die Breiten der Engine nacheinander prüft.
+test('Admin: Season-Ende ankündigen passt auf den Bildschirm (alle Breiten)', async ({ page, browserName }) => {
+  const widths = WIDTHS[browserName as keyof typeof WIDTHS];
+  await page.setViewportSize({ width: widths[0], height: 800 });
+  await resetStorage(page);
+  await registerOnline(page, { empire: 'Season Ende', server: 'ws://localhost:8789', touch: true });
+  await openTab(page, 'Admin', 'tap');
+  await adminSection(page, 'Seasons').tap();
+  // Phase 90: Ende ankündigen; Hinweis und Formular passen, danach wieder aufheben
+  await page.getByLabel('Ende (deine Ortszeit)').fill(`${new Date().getFullYear() + 1}-01-01T12:00`);
+  // Phase 125: Start der nächsten Season (Pause); das Feld hat Smartphone-Schriftgröße
+  const nextStart = page.getByLabel('Start der nächsten Season (optional, deine Ortszeit)');
+  await nextStart.fill(`${new Date().getFullYear() + 1}-01-02T12:00`);
+  expect(parseFloat(await nextStart.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+  await page.getByRole('button', { name: 'Ende ankündigen' }).tap();
+  await expect(page.getByTestId('season-end-notice')).toContainText('Die nächste Season startet am');
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    await expectMobileLayout(page, width, 'Admin-Season-Ende');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38b-season-end.png`, fullPage: true });
+  }
+  await page.getByRole('button', { name: 'Ende aufheben' }).tap();
+  await expect(page.getByTestId('season-end-notice')).toHaveCount(0);
 });

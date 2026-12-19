@@ -1,7 +1,7 @@
 import { expect, test } from '../test';
 import type { Page } from '@playwright/test';
 import { ALLIANCE_MAX_MEMBERS, NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetArrivingSession, fleetSession, loadSession, lostAttackSession, reconSession, researchTreeSession } from '../fixtures';
+import { fleetArrivingSession, fleetSession, lateJoinSession, loadSession, lostAttackSession, reconSession, researchTreeSession } from '../fixtures';
 import { group, nav, nextTick, openMenu, openTab, tab } from '../nav';
 import { startGame, stat } from './helpers';
 import { de } from '../../src/i18n/de';
@@ -646,4 +646,21 @@ test('Weitere Sprachen (Phase 141): Wechsel im Menü, Texte, Zahlenformat und An
   // Die Spielanleitung gibt es nur auf Deutsch und Englisch: hier die englische
   await page.goto('/#gameplay');
   await expect(page.locator('article.gameplay-doc')).toHaveAttribute('lang', 'en');
+});
+
+test('Späteinsteiger: Hinweis auf ungenutztes Startkapital führt zu Bau und Werft und lässt sich ausblenden (0.107.0)', async ({ page }) => {
+  await loadSession(page, lateJoinSession());
+  const hint = page.getByRole('region', { name: 'Dein Startkapital wartet' });
+  await expect(hint).toContainText('Dein Anfängerschutz endet in');
+  await hint.screenshot({ path: 'e2e-screenshots/107-spaeteinsteiger.png' });
+  await hint.getByRole('button', { name: 'Schiffe bauen' }).click();
+  await expect(tab(page, 'Werft & Flotte')).toHaveAttribute('aria-current', 'page');
+  await openTab(page, 'Kommandozentrale');
+  await hint.getByRole('button', { name: 'Ausblenden' }).click();
+  await expect(hint).toHaveCount(0);
+  // Bleibt in dieser Partie ausgeblendet, auch nach dem Ansichtswechsel
+  await openTab(page, 'Forschung');
+  await openTab(page, 'Kommandozentrale');
+  await expect(page.locator('.panel').first()).toBeVisible();
+  await expect(hint).toHaveCount(0);
 });

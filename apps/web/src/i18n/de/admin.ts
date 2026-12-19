@@ -95,6 +95,7 @@ export const admin = {
   accountValue: (name: string) => `Konto: ${name}`,
   search: 'Suche (Imperium, Konto)',
   playersOnly: 'Nur Spieler',
+  sortBy: 'Sortieren nach',
   shown: (n: N, total: N) => `${n} von ${total} Imperien`,
   race: 'Rasse',
   points: 'Punkte',

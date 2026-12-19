@@ -759,7 +759,11 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .admin-account-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0 0 0.8rem; }
 .admin-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1rem; margin-bottom: 0.8rem; }
 .admin-filter .field { flex: 0 1 20rem; margin-bottom: 0; }
-.admin-filter .field input { width: 100%; }
+.admin-filter .field input, .admin-filter .field select { width: 100%; }
+/* Sortieren: am Desktop über die Spaltenköpfe, auf schmalen Bildschirmen (Karten ohne Kopf) per Auswahl */
+.admin-filter .admin-sort { display: none; }
+button.sort { font: inherit; text-transform: inherit; letter-spacing: inherit; color: inherit; background: none; border: none; padding: 0; min-height: 0; cursor: pointer; }
+button.sort:hover, th[aria-sort] button.sort { color: var(--accent); }
 .admin-form fieldset { border: 1px solid var(--line); border-radius: 4px; padding: 0.5rem 0.8rem 0; margin: 0 0 0.8rem; min-width: 0; }
 .admin-form legend { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 0.3rem; }
 .admin-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 1rem; }
@@ -833,6 +837,7 @@ table.hostile-log td { vertical-align: top; }
   /* Datentabellen als Karten: je Zeile eine Karte, Spaltenüberschrift aus data-label */
   table.data thead { display: none; }
   .score-table caption { display: block; }
+  .admin-filter .admin-sort { display: flex; }
   table.data, table.data tbody, table.data tr { display: block; width: auto; }
   table.data tr { border: 1px solid var(--line); border-radius: 4px; padding: 0.35rem 0.6rem; margin-bottom: 0.6rem; }
   table.data td { display: flow-root; border-bottom: none; padding: 0.2rem 0; text-align: left; }
@@ -990,6 +995,8 @@ tr[data-empire]:focus { outline: none; }
 /* Racherecht läuft bald ab (Phase 105) */
 .revenge-notice { margin-bottom: 1rem; border-color: var(--warn); }
 .revenge-notice h2 { color: var(--warn); }
+/* Späteinsteiger: Startkapital liegt ungenutzt (Kommandozentrale) */
+.late-join-hint { margin-bottom: 1rem; border-color: var(--accent); }
 .new-season-notice { margin-bottom: 1rem; border-color: var(--good); }
 .new-season-notice h2 { color: var(--good); }
 .new-season-notice p { text-align: left; }

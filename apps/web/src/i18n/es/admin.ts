@@ -94,6 +94,7 @@ export const admin: Messages['admin'] = {
   accountValue: (name: string) => `Cuenta: ${name}`,
   search: 'Buscar (imperio, cuenta)',
   playersOnly: 'Solo jugadores',
+  sortBy: 'Ordenar por',
   shown: (n: N, total: N) => `${n} de ${total} imperios`,
   race: 'Raza',
   points: 'Puntos',

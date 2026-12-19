@@ -11,6 +11,15 @@ export const chart = {
 };
 
 export const overview = {
+  // Hinweis für Späteinsteiger mit ungenutztem Startkapital (0.107.0)
+  lateJoin: {
+    title: 'Dein Startkapital wartet',
+    text: (credits: N) => `Du bist in eine laufende Season eingestiegen und hast noch ${credits} Credits auf der Hand. Setz sie jetzt ein: Einrichtungen bringen Einkommen, Schiffe schützen deine Quadranten.`,
+    protection: (ticks: N) => `Dein Anfängerschutz endet in ${ticks} Ticks.`,
+    unprotected: 'Dein Anfängerschutz ist vorbei.',
+    steps: { build: 'Quadranten bebauen', research: 'Forschung starten', ships: 'Schiffe bauen' },
+    dismiss: 'Ausblenden',
+  },
   groups: { resources: 'Ressourcen', territory: 'Gebiet', buildings: 'Einrichtungen' },
   /** Förderung der Tiefenbohrschiffe im Heimatsektor (Phase 92, 0.87.1) */
   inProgress: (n: N) => `+${n} im Bau`,

@@ -50,6 +50,7 @@ import { missionTarget, shipList, SHIP_KINDS } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
+import { LateJoinHint } from '../components/LateJoinHint';
 import { ForecastPanel, IdlePanel, MarketPanel, NotesPanel, QueueOverviewPanel, RankingPanel, RecentPanel, ThreatsPanel } from './OverviewPanels';
 import { PanelSettings, SettingsButton } from './OverviewSettings';
 import { loadSeenTick, saveSeenTick, useOverviewLayout } from '../game/overviewLayout';
@@ -366,6 +367,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
           flushLayout();
           setEditing(false);
         }} onReset={() => saveLayout(defaultOverviewLayout(window.matchMedia(WIDE_QUERY).matches))} />
+      {!editing && <LateJoinHint game={game} navigate={navigate} />}
       {/* Ohne eigene Anordnung: Imperium zuerst (User, 0.74.3), auf breiten Bildschirmen der Auftrag ganz oben (User, 0.90.4, per CSS-order) */}
       <div className={['grid two overview', savedLayout ? 'custom-layout' : undefined, editing ? 'editing' : undefined].filter(Boolean).join(' ')}>
         {layout.map(({ id, span, hidden, collapsed }, index) => {

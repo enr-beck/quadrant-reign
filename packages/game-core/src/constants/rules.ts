@@ -13,6 +13,12 @@ export const LATE_JOIN_TITANIUM_PER_QUADRANT = 300;
 export const LATE_JOIN_PROTECTION_PER_TICK = 0.25;
 /** … höchstens so viele Ticks zusätzlich. */
 export const LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS = 96;
+/** Hinweis auf ungenutztes Startkapital (0.107.0): nur für Beitritte ab diesem Tick … */
+export const LATE_JOIN_HINT_MIN_JOIN_TICK = 96;
+/** … solange je eigenem Quadranten noch dieser Anteil von LATE_JOIN_CREDITS_PER_QUADRANT an Credits daliegt … */
+export const LATE_JOIN_HINT_CREDITS_SHARE = 0.25;
+/** … und höchstens so viele Ticks über das Ende des Anfängerschutzes hinaus. */
+export const LATE_JOIN_HINT_AFTER_PROTECTION_TICKS = 96;
 /**
  * Größenkorridor für Angriff und Spionage: Die Raumquadranten des Ziels müssen zwischen MIN und MAX × eigene Quadranten
  * liegen (seit Phase 81; vorher Punkte). Seit Phase 47 ist er nach oben offen (`Infinity`): Größere dürfen immer

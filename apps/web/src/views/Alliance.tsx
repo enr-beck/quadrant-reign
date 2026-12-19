@@ -353,7 +353,7 @@ function ApplicationsPanel({ game, alliance }: { game: GameApi; alliance: Allian
               <span>
                 {e && <Emblem emblem={e.emblem} size={24} />} <strong>{e?.name ?? id}</strong>{' '}
                 <span className="dim">
-                  · {t.score}: <Num value={e?.score ?? 0} /> · {t.quadrants}: <Num value={e?.quadrants ?? 0} />
+                  · {e && <><RaceLabel race={e.race} /> · </>}{t.score}: <Num value={e?.score ?? 0} /> · {t.quadrants}: <Num value={e?.quadrants ?? 0} />
                 </span>
               </span>
               <span className="row">

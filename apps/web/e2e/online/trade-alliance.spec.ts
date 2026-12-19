@@ -199,6 +199,7 @@ test('Online: Allianz-Profil, Bewerbung, Aufnahme, offener Beitritt und Mitglied
   // Alpha nimmt die Bewerbung an
   const applications = alpha.locator('.panel', { hasText: 'Bewerbungen (1)' });
   await expect(applications).toContainText(`Bewerber ${tag}`);
+  await expect(applications).toContainText('Drakoniden');
   await alpha.screenshot({ path: 'e2e-screenshots/46c-online-allianz-bewerbung.png', fullPage: true });
   await applications.getByRole('button', { name: 'Aufnehmen' }).click();
   await expect(alpha.locator('table.alliance-members tbody tr')).toHaveCount(2);

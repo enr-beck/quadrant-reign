@@ -2,7 +2,16 @@
  * Leerlauf-Warnungen für die Kommandozentrale (Phase 120): was im eigenen Imperium gerade brachliegt.
  * Reine Auswertung des Imperiums – keine Spielregel, ändert nichts. Anzeigetexte liegen im Web.
  */
-import { RESEARCH_IDS } from './constants';
+import {
+  LATE_JOIN_CREDITS_PER_QUADRANT,
+  LATE_JOIN_HINT_AFTER_PROTECTION_TICKS,
+  LATE_JOIN_HINT_CREDITS_SHARE,
+  LATE_JOIN_HINT_MIN_JOIN_TICK,
+  LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS,
+  LATE_JOIN_PROTECTION_PER_TICK,
+  NEWBIE_PROTECTION_TICKS,
+  RESEARCH_IDS,
+} from './constants';
 import { getFreeQuadrants, getShipCapacity, getShipExcess, getUsedCapacity } from './modifiers';
 import { isResearchAvailable } from './research';
 import type { Empire } from './types';
@@ -42,4 +51,35 @@ export function getIdleWarnings(empire: Empire): IdleWarning[] {
   if (!shipBuilding && freeCapacity > 0) warnings.push({ kind: 'shipyardIdle', freeCapacity });
 
   return warnings;
+}
+
+export type LateJoinStep = 'build' | 'research' | 'ships';
+
+export interface LateJoinHint {
+  /** Credits, die ungenutzt daliegen */
+  credits: number;
+  /** 0 = Schutz schon vorbei */
+  protectionTicksLeft: number;
+  /** Wofür sich das Kapital jetzt einsetzen lässt */
+  steps: LateJoinStep[];
+}
+
+/** Frühestes Schutzende eines Beitritts ab LATE_JOIN_HINT_MIN_JOIN_TICK; Imperien vom Spielstart liegen immer darunter. */
+const LATE_JOIN_HINT_MIN_PROTECTED_UNTIL =
+  LATE_JOIN_HINT_MIN_JOIN_TICK + NEWBIE_PROTECTION_TICKS + Math.min(LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS, Math.floor(LATE_JOIN_HINT_MIN_JOIN_TICK * LATE_JOIN_PROTECTION_PER_TICK));
+
+/**
+ * Hinweis für Späteinsteiger, deren Startkapital ungenutzt liegt (0.107.0), sonst null. Der Beitritt steht nicht im
+ * Spielstand; er ergibt sich aus dem Ende des Anfängerschutzes, das bei einem Start mit der Partie nie so spät liegt.
+ */
+export function getLateJoinHint(empire: Empire, tick: number): LateJoinHint | null {
+  const until = empire.protectedUntilTick;
+  if (until < LATE_JOIN_HINT_MIN_PROTECTED_UNTIL || tick >= until + LATE_JOIN_HINT_AFTER_PROTECTION_TICKS) return null;
+  const credits = empire.resources.credits;
+  if (credits < empire.quadrants * LATE_JOIN_CREDITS_PER_QUADRANT * LATE_JOIN_HINT_CREDITS_SHARE) return null;
+  const steps: LateJoinStep[] = [];
+  if (getFreeQuadrants(empire) > 0) steps.push('build');
+  if (getIdleWarnings(empire).some((w) => w.kind === 'researchIdle')) steps.push('research');
+  if (getShipCapacity(empire) > getUsedCapacity(empire)) steps.push('ships');
+  return steps.length > 0 ? { credits, protectionTicksLeft: Math.max(0, until - tick), steps } : null;
 }

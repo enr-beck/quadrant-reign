@@ -9,8 +9,9 @@ export const newsEntries = {
     title: 'Deine Punkte im Detail',
     items: [
       added('Die Rangliste schlüsselt deine Punkte auf: „Deine Punkte im Detail“ zeigt je Einrichtung, Schiffstyp und Forschung, wie viele Punkte sie bringen.'),
-      added('Die Mitgliederliste deiner Allianz zeigt jetzt die Rasse jedes Mitglieds.'),
-      added('Die Spielleitung sieht im Admin-Bereich, zu welchem Konto ein Imperium gehört, kann danach suchen und das Passwort direkt von dort zurücksetzen.'),
+      added('Die Mitgliederliste deiner Allianz zeigt jetzt die Rasse jedes Mitglieds, ebenso die Bewerbungen beim Gründer.'),
+      added('Wer spät in eine laufende Season einsteigt, bekommt in der Kommandozentrale einen Hinweis, solange viel Startkapital ungenutzt liegt, mit direkten Wegen zu Bau, Forschung und Werft.'),
+      added('Die Spielleitung sieht im Admin-Bereich, zu welchem Konto ein Imperium gehört, kann danach suchen, die Liste sortieren und das Passwort direkt von dort zurücksetzen.'),
       changed('In Tabellen steht der Rassenname jetzt auf einer Linie mit dem übrigen Text, ebenso die Knöpfe in den Formularen der Allianz.'),
       changed('Hilfe und Spielanleitung geprüft: Bei der strengen Warteschlange steht jetzt auch, dass Einträge auf fehlendes Nexium warten.'),
     ],

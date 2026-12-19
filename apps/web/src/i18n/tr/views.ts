@@ -12,6 +12,14 @@ export const chart: Messages['chart'] = {
 };
 
 export const overview: Messages['overview'] = {
+  lateJoin: {
+    title: 'Başlangıç sermayen bekliyor',
+    text: (credits: N) => `Süren bir sezona katıldın ve elinde hâlâ ${credits} kredi var. Şimdi kullan: tesisler gelir getirir, gemiler kadranlarını korur.`,
+    protection: (ticks: N) => `Acemi koruman ${ticks} tur sonra bitiyor.`,
+    unprotected: 'Acemi koruman bitti.',
+    steps: { build: 'Kadranlara inşa et', research: 'Araştırma başlat', ships: 'Gemi üret' },
+    dismiss: 'Gizle',
+  },
   groups: { resources: 'Kaynaklar', territory: 'Bölge', buildings: 'Tesisler' },
   inProgress: (n: N) => `+${n} yapımda`,
   shipProduction: (ti: N, nx: N) => `bunun Derin Delicilerden gelen kısmı: tur başına +${ti} titanyum ve +${nx} neksiyum`,

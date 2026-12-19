@@ -94,6 +94,7 @@ export const admin: Messages['admin'] = {
   accountValue: (name: string) => `Hesap: ${name}`,
   search: 'Ara (imparatorluk, hesap)',
   playersOnly: 'Yalnızca oyuncular',
+  sortBy: 'Sıralama',
   shown: (n: N, total: N) => `${total} imparatorluktan ${n} tanesi`,
   race: 'Irk',
   points: 'Puan',

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
+  addEmpire,
   advanceTick,
   appendEvents,
   applyAction,
@@ -43,6 +44,15 @@ export function attackedSession() {
   for (let i = 0; i < travel; i++) state = advanceTick(state);
   state = updateEmpire(state, me, (e) => ({ ...e, quadrants: e.quadrants * 100 }));
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combatTick: state.tick };
+}
+
+/** Späteinsteiger (0.107.0): Der Spieler ist gerade einer laufenden Partie beigetreten, sein Startkapital liegt ungenutzt. */
+export function lateJoinSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  let state = { ...s.state, tick: 1_000 };
+  for (const id of Object.keys(state.empires)) state = updateEmpire(state, id, (e) => ({ ...e, quadrants: 400 }));
+  const joined = addEmpire(state, { name: 'Spätstart', race: 'terran', isAI: false });
+  return { ...s, state: joined.state, playerId: joined.empireId };
 }
 
 /** Wie attackedSession, aber das Racherecht gegen den Angreifer läuft in wenigen Ticks ab (Phase 105). */

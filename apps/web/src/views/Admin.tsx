@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Panel } from '../components/ui';
 import type { AdminApi, GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -7,13 +8,15 @@ import { AdminHostility, HOSTILITY_SUB, parseHostilitySub } from './admin/AdminH
 import { AdminLogTable } from './admin/AdminLogTable';
 import { AdminSeasons, parseSeasonsSub, SEASONS_SUB } from './admin/AdminSeasons';
 import { AdminSettings, parseServerSub, SERVER_SUB } from './admin/AdminSettings';
-import { AdminTable } from './admin/AdminTable';
+import { AdminTable, DEFAULT_ADMIN_FILTER } from './admin/AdminTable';
 import { ChatReportsPanel } from './admin/ChatReportsPanel';
 import { FeedbackPanel } from './admin/FeedbackPanel';
 
 /** Spielleitung: alle Imperien ansehen und Werte setzen. Rechte prüft der Server. */
 export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const { m } = useI18n();
+  // Hier statt in der Tabelle, damit Suche und Sortierung den Besuch eines Imperiums überstehen
+  const [filter, setFilter] = useState(DEFAULT_ADMIN_FILTER);
   const admin = game.online?.admin;
   if (!admin) {
     return (
@@ -59,7 +62,7 @@ export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Naviga
   } else if (target) {
     content = <AdminEmpire key={target.id} admin={admin} empire={target} part={empireSub!.part} navigate={navigate} />;
   } else {
-    content = <AdminTable admin={admin} missing={sub !== undefined} />;
+    content = <AdminTable admin={admin} missing={sub !== undefined} filter={filter} onFilter={setFilter} />;
   }
   return (
     <>

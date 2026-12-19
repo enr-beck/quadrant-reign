@@ -7,8 +7,9 @@ export const newsEntries: NewsEntries = {
     title: 'Your score in detail',
     items: [
       added('The ranking breaks down your score: “Your score in detail” shows how many points each facility, ship type and research is worth.'),
-      added('Your alliance’s member list now shows the race of every member.'),
-      added('Game masters can see in the admin area which account an empire belongs to, search for it and reset the password from there.'),
+      added('Your alliance’s member list now shows the race of every member, and founders see it on applications.'),
+      added('If you join a running season late, the command center shows a hint while much of your starting capital lies idle, with direct links to building, research and the shipyard.'),
+      added('Game masters can see in the admin area which account an empire belongs to, search for it, sort the list and reset the password from there.'),
       changed('In tables, the race name now lines up with the text next to it, and so do the buttons in the alliance forms.'),
       changed('Help and gameplay guide reviewed: the strict queue now also mentions that entries wait for missing nexium.'),
     ],

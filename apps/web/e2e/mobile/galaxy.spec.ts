@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { allianceSession, attackedSession, fleetSession, loadSession, outboundFleetSession, reconSession, revengeExpiringSession, siegeSession } from '../fixtures';
+import { allianceSession, attackedSession, fleetSession, lateJoinSession, loadSession, outboundFleetSession, reconSession, revengeExpiringSession, siegeSession } from '../fixtures';
 import { openTab } from '../nav';
 import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
 
@@ -34,6 +34,13 @@ forEachWidth((width) => {
     await expect(page.getByRole('heading', { name: 'Racherecht läuft bald ab' })).toBeVisible();
     await expectMobileLayout(page, width, 'Hinweis Racherecht');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-105-racherecht-hinweis.png`, fullPage: true });
+  });
+
+  test('Hinweis für Späteinsteiger passt auf den Bildschirm (0.107.0)', async ({ page }) => {
+    await loadSession(page, lateJoinSession());
+    await expect(page.getByRole('heading', { name: 'Dein Startkapital wartet' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Hinweis Späteinsteiger');
+    await page.locator('.late-join-hint').screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-107-spaeteinsteiger.png` });
   });
 
   test('Galaxie mit Angriffs-Status passt auf den Bildschirm', async ({ page }) => {

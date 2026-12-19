@@ -44,6 +44,19 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   await search.fill('');
   await page.getByRole('button', { name: 'Nur Spieler' }).click();
   await expect(table.locator('.tag', { hasText: 'KI' })).toHaveCount(0);
+  // Sortieren über den Spaltenkopf: erst absteigend, dann aufsteigend
+  const pointsHeader = table.getByRole('columnheader', { name: 'Punkte' });
+  await pointsHeader.getByRole('button').click();
+  await expect(pointsHeader).toHaveAttribute('aria-sort', 'descending');
+  const points = (await table.locator('td[data-label="Punkte"]').allTextContents()).map(num);
+  expect(points).toEqual([...points].sort((a, b) => b - a));
+  await pointsHeader.getByRole('button').click();
+  await expect(pointsHeader).toHaveAttribute('aria-sort', 'ascending');
+  // Filter und Sortierung bleiben nach dem Besuch eines Imperiums
+  await table.getByRole('link', { name: 'Spielleitung' }).click();
+  await page.getByRole('link', { name: 'Alle Imperien' }).click();
+  await expect(page.getByRole('button', { name: 'Nur Spieler' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(pointsHeader).toHaveAttribute('aria-sort', 'ascending');
   await expect(table.getByRole('link', { name: 'Spielleitung' })).toBeVisible();
 
   // Eigenes Imperium bearbeiten: +1.000 Quadranten

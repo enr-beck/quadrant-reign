@@ -94,6 +94,7 @@ export const admin: Messages['admin'] = {
   accountValue: (name: string) => `Аккаунт: ${name}`,
   search: 'Поиск (империя, аккаунт)',
   playersOnly: 'Только игроки',
+  sortBy: 'Сортировка',
   shown: (n: N, total: N) => `Показано империй: ${n} из ${total}`,
   race: 'Раса',
   points: 'Очки',

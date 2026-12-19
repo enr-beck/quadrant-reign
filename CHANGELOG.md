@@ -10,7 +10,9 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - **Account names in the admin area** (Phase 147): `ADMIN_STATE` carries `accounts: Record<EmpireId, string>`, the username of every empire with an account, built by the server (`empireAccounts` in `handlers/createContext.ts`, shared message `adminStateMessage`). It is sent to admins only and stays out of `AdminView`, because `game-core` knows no accounts; AI empires and empires without an account are missing. The admin table has a new “Account” column (“–” without an account), the admin page of an empire shows the account below its summary. `AdminApi.empireAccounts` in the client.
 - **Race in the alliance member list**: new column with the race emblem and name (`RaceLabel`), labelled in the card layout on phones. Texts in all eight languages.
 - **Score breakdown** in the ranking (“Your score in detail”, collapsed above the table): per facility type, ship type and research the count × points each = points. New `getEmpireScoreDetails` in `game-core/src/protection.ts` (ships include fleets in flight, empty items are left out), component `ScoreBreakdown`.
-- **Admin table filter**: search by empire name, ID or account and a “Players only” toggle.
+- **Hint for late joiners** in the command center: shown while the starting capital lies idle (`getLateJoinHint` in `game-core/src/idle.ts`; joined at tick `LATE_JOIN_HINT_MIN_JOIN_TICK` or later, at least `LATE_JOIN_HINT_CREDITS_SHARE` of the capital per quadrant left, until `LATE_JOIN_HINT_AFTER_PROTECTION_TICKS` after protection ends). Links to the steps that fit (build, research, ships) and can be dismissed per match.
+- Alliance applications show the race of the applicant.
+- **Admin table**: search by empire name, ID or account, a “Players only” toggle and sorting by column (a select on phones). Filter and sorting survive opening an empire.
 - **Password reset from an empire**: the admin page of an empire links to `#admin/server/<username>`, which opens the reset form first and filled in.
 
 ### Changed

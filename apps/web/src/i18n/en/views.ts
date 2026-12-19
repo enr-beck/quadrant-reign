@@ -12,6 +12,14 @@ export const chart: Messages['chart'] = {
 };
 
 export const overview: Messages['overview'] = {
+  lateJoin: {
+    title: 'Your starting capital is waiting',
+    text: (credits: N) => `You joined a running season and still have ${credits} credits in hand. Put them to use now: facilities bring income, ships protect your quadrants.`,
+    protection: (ticks: N) => `Your newbie protection ends in ${ticks} ticks.`,
+    unprotected: 'Your newbie protection is over.',
+    steps: { build: 'Build on quadrants', research: 'Start research', ships: 'Build ships' },
+    dismiss: 'Dismiss',
+  },
   groups: { resources: 'Resources', territory: 'Territory', buildings: 'Facilities' },
   inProgress: (n: N) => `+${n} in progress`,
   shipProduction: (ti: N, nx: N) => `of which Deep Drillers: +${ti} titanium and +${nx} Nexium per tick`,
