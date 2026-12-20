@@ -37,7 +37,9 @@ export function SeasonEndNotice({
   const t = m.seasonEnd;
   const [now, setNow] = useState(() => Date.now());
   const paused = season.endedAt !== null && season.nextStartsAt !== undefined;
-  const running = (season.endedAt === null && season.endsAt !== null) || paused;
+  // Phase 153: vor der Eröffnung der Welt (nur Admins sind dann im Spiel)
+  const opening = season.opensAt;
+  const running = (season.endedAt === null && season.endsAt !== null) || paused || opening !== undefined;
   useEffect(() => {
     if (!running) return;
     const handle = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -45,11 +47,13 @@ export function SeasonEndNotice({
   }, [running]);
 
   const victory = season.endedAt === null && season.victoryShare !== undefined;
-  if (season.endedAt === null && season.endsAt === null && !victory) return null;
+  if (season.endedAt === null && season.endsAt === null && !victory && opening === undefined) return null;
   const date = (ms: number) => fmtDateTime(new Date(ms).toISOString());
   const next = season.nextStartsAt;
   const text =
-    season.endedAt !== null
+    opening !== undefined
+      ? t.opening(date(opening), remainingText(t, opening - now))
+      : season.endedAt !== null
       ? next !== undefined
         ? `${t.paused(date(next), remainingText(t, next - now))}${season.winnerId !== undefined ? ` ${t.pausedWon(nameOf(season.winnerId))}` : ''}`
         : season.winnerId !== undefined

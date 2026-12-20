@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppMenu } from './components/AppMenu';
+import { WorldSwitch } from './components/WorldSwitch';
 import { IconText, type IconName } from './components/Icon';
 import { AwayPanel } from './components/AwayPanel';
 import { FeedbackButton } from './components/FeedbackDialog';
@@ -21,6 +22,8 @@ import { useThreatNotice } from './game/threatNotice';
 import { useAway } from './game/useAway';
 import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
+import { useWorlds } from './game/useWorlds';
+import { worldForUrl } from './game/worlds';
 import type { FeedbackContext } from '@quadrant-reign/game-core';
 import { I18nContext, useI18n } from './i18n/I18nContext';
 import { useLanguageI18n } from './i18n/useLanguageI18n';
@@ -140,6 +143,9 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const { m, fmt, lang } = i18n;
   const local = useLocalGame();
   const online = useOnlineGame(SERVER_SELECTION ? null : DEFAULT_SERVER_URL);
+  // Phase 153: Welten des festen Spielservers (Weltauswahl auf der Startseite, Weltauswahl neben der Tick-Anzeige)
+  const worlds = useWorlds(DEFAULT_SERVER_URL);
+  const currentWorld = worldForUrl(worlds ?? [], online.state.request?.url ?? online.savedRecord?.url);
   // Der Reiter steht nur in der Adresse: Lesezeichen, Zurück-Taste und Neuladen führen in denselben Reiter
   const { route, hash, go, clear } = useRoute();
   const tab: TabId = route.kind === 'tab' ? route.tab : 'overview';
@@ -199,6 +205,24 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     [gameOnline, lang, gameView, routeTab],
   );
   const feedbackButton = <FeedbackButton context={currentFeedbackContext} send={sendFeedback} serverUrl={feedbackServer} />;
+  // Phase 153: Weltauswahl neben der Tick-Anzeige: Welten mit eigenem Imperium; die Anmeldung bleibt und gilt in jeder Welt
+  const worldSwitch =
+    online.game && currentWorld && worlds && worlds.length > 1 ? (
+      <WorldSwitch
+        worlds={worlds}
+        current={currentWorld}
+        session={online.savedRecord?.session ?? null}
+        onSwitch={(url) => {
+          clear();
+          online.leave();
+          online.resume(url);
+        }}
+        onPicker={() => {
+          clear();
+          online.leave();
+        }}
+      />
+    ) : null;
 
   // Auf schmalen Bildschirmen scrollt die Tab-Leiste seitlich: den offenen Reiter sichtbar halten,
   // auch nach Direktaufruf oder Zurück-Taste. Nur die Leiste scrollt, nicht die Seite.
@@ -293,6 +317,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           savedRecord: online.savedRecord,
           defaultUrl: online.savedRecord?.url ?? DEFAULT_SERVER_URL,
           serverSelection: SERVER_SELECTION,
+          worlds,
           onJoin: online.join,
           onResume: online.resume,
           onForget: online.forget,
@@ -400,7 +425,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           <a className="logo small logo-link" href={routeHash('overview')} title={m.app.logoTitle}>
             QUADRANT REIGN
           </a>
-          <StatusBar game={game} />
+          <StatusBar game={game} worldSwitch={worldSwitch} />
         </header>
         <nav className="tabs" aria-label={m.app.tabsLabel}>
           <div className="tab-groups">

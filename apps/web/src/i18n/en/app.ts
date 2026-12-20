@@ -18,6 +18,7 @@ export const online: Messages['online'] = {
   GAME_FULL: 'The game is full',
   RATE_LIMITED: 'Too many commands in a short time – please wait a moment',
   TOO_MANY_EMPIRES: 'Too many empires were founded from your address recently – please try again later',
+  WORLD_NOT_OPEN: 'This world has not opened yet – until then you cannot found an empire there',
   CHAT_RATE_LIMITED: 'Too many chat messages in a short time – please wait a moment',
   INVALID_CHAT: 'The chat message is empty or too long',
   NOT_ADMIN: 'No admin rights',
@@ -139,6 +140,10 @@ export const app: Messages['app'] = {
   leave: 'Leave game',
   logout: 'Log out',
   logoutTitle: (name: string) => `Log out as ${name}`,
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  world: 'World',
+  worldOption: (world: string) => `World: ${world}`,
+  otherWorld: 'Choose another world …',
   newGame: 'New game',
   confirmNewGame: 'Discard the current game and start a new one?',
 };
@@ -321,6 +326,8 @@ export const seasonEnd: Messages['seasonEnd'] = {
   announced: (at: N, remaining: N) => `The season ends on ${at} (${remaining}). The ranking at that moment is final.`,
   nextAt: (at: N) => `The next season starts on ${at}.`,
   nextNow: 'The next season starts right after.',
+  /** Phase 153: Welt noch nicht eröffnet */
+  opening: (at: N, remaining: N) => `The world opens on ${at} (${remaining}). Until then no ticks run; a fresh season starts at the opening.`,
   paused: (at: N, remaining: N) => `Season ended – the next season starts on ${at} (${remaining}). Until then the world stays frozen.`,
   pausedWon: (name: string) => `${name} met the victory condition.`,
   ended: (at: N) => `The season ended on ${at}. The world is frozen; ranking, reports and chat stay visible until the next season.`,

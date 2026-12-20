@@ -35,6 +35,7 @@ import {
 } from './online';
 import { EMPTY_CHAT_PREFS, keepOwnAlliance, loadChatPrefs, markChannelSeen, saveChatPrefs, totalUnread, unreadByChannel, type ChatPrefs } from './chat';
 import { noteSeason } from './seasonSeen';
+import { sameServer } from './worlds';
 import { browserStorage, type AccountApi, type AdminApi, type ChatApi, type GameApi, type ReportsQuery } from './useGame';
 
 /** Ablehnungsgrund, wenn gerade keine Verbindung besteht (nur im Frontend). */
@@ -56,8 +57,8 @@ export interface OnlineController {
   account: AccountApi | null;
   /** Anmelden, Registrieren oder Imperium ohne Konto per Token */
   join: (request: JoinRequest) => void;
-  /** Mit gespeichertem Zugang wieder verbinden (Sitzung, sonst Token) */
-  resume: () => void;
+  /** Mit gespeichertem Zugang wieder verbinden (Sitzung, sonst Token); mit Sitzung auch in eine andere Welt (`url`, Phase 153) */
+  resume: (url?: string) => void;
   /** Angemeldet ohne Imperium: neues gründen */
   createEmpire: (name: string, race: RaceId, emblem: Emblem) => void;
   /** Angemeldet ohne Imperium: das im Browser gespeicherte Imperium ohne Konto übernehmen */
@@ -108,11 +109,16 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     setSavedRecord(record);
   }, []);
 
-  /** Gespeicherter Zugang für diesen Server (ein Token eines anderen Servers gilt hier nicht). */
+  /**
+   * Gespeicherter Zugang für diesen Server (ein Token eines anderen Servers gilt hier nicht). Die Sitzung eines Kontos
+   * gilt seit Phase 153 in jeder Welt desselben Servers (gemeinsame Konten); Token und Imperium gehören zur Welt.
+   */
   const recordFor = (url: string): OnlineRecord => {
     const saved = savedRef.current;
     const empty: OnlineRecord = { url, active: true, session: null, username: null, token: null, playerId: null, name: null };
-    return saved && saved.url === url ? { ...saved, active: true } : empty;
+    if (saved && saved.url === url) return { ...saved, active: true };
+    if (saved?.session && sameServer(saved.url, url)) return { ...empty, session: saved.session, username: saved.username };
+    return empty;
   };
 
   const send = (socket: WebSocket | null, message: unknown): boolean => {
@@ -256,11 +262,16 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [openSocket],
   );
 
-  const resume = useCallback(() => {
-    const record = savedRef.current;
-    if (record?.session) join({ url: record.url, session: record.session });
-    else if (record?.token) join({ url: record.url, token: record.token });
-  }, [join]);
+  const resume = useCallback(
+    (url?: string) => {
+      const record = savedRef.current;
+      // Phase 153: mit der Sitzung auch in eine andere Welt desselben Servers
+      const target = url !== undefined && record?.session && sameServer(record.url, url) ? url : record?.url;
+      if (record?.session && target) join({ url: target, session: record.session });
+      else if (record?.token) join({ url: record.url, token: record.token });
+    },
+    [join],
+  );
 
   const createEmpire = useCallback((name: string, race: RaceId, emblem: Emblem) => {
     send(socketRef.current, joinMessage({ name, race, emblem }));
@@ -384,6 +395,10 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [sendRequest],
   );
   const startNewSeason = useCallback(() => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_NEW', requestId })), [sendRequest]);
+  const setWorldOpening = useCallback(
+    (opensAt: number | null) => sendRequest((requestId) => ({ type: 'ADMIN_WORLD_OPENING', requestId, opensAt })),
+    [sendRequest],
+  );
 
   // Beim Laden der Seite automatisch fortsetzen, wenn die letzte Online-Partie aktiv war;
   // beim Abbau die Verbindung schließen. (StrictMode baut im Dev-Modus einmal ab und wieder auf –
@@ -503,6 +518,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               archive: archiveSeason,
               scheduleEnd: scheduleSeasonEnd,
               startNew: startNewSeason,
+              setOpening: setWorldOpening,
             },
             chatReports: { entries: adminChatReports, open: adminChatReportsOpen, markDone: markChatReportDone },
             settings: { view: adminSettings, query: querySettings, set: setSetting },
@@ -534,6 +550,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       archiveSeason,
       scheduleSeasonEnd,
       startNewSeason,
+      setWorldOpening,
       adminSettings,
       querySettings,
       setSetting,

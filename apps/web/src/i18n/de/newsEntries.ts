@@ -6,8 +6,12 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.110.0': {
-    title: 'Hohe Panels in der Kommandozentrale',
+    title: 'Mehrere Welten und hohe Panels',
     items: [
+      added('Es gibt jetzt mehrere Welten mit eigenem Tempo: Vega mit einer Stunde je Tick, Altair mit 30 Minuten und Prisma, die bisherige Welt. Jede Welt hat ihre eigene Galaxie, Seasons, Chat und Hall of Fame.'),
+      added('Auf der Startseite wählst du die Welt und siehst je Welt Tempo, Spielerzahl und Ende der Season. Dein Konto gilt in allen Welten; in jeder gründest du ein eigenes Imperium.'),
+      added('Im Spiel wechselst du mit dem Auswahlfeld „Welt“ neben der Tick-Anzeige direkt zwischen den Welten, in denen du ein Imperium hast, ohne dich neu anzumelden.'),
+      added('Eine neue Welt kann zu einem festen Termin öffnen. Bis dahin zeigt die Startseite, wann es losgeht; zur Eröffnung starten alle gleichzeitig.'),
       added('Panels der Kommandozentrale können jetzt bis zu drei Zeilen hoch sein. Auf breiten Bildschirmen stellst du das unter „Anordnen“ ein, zum Beispiel ein hohes Panel links und mehrere kleine daneben.'),
       changed('Hilfe und Spielanleitung sind auf dem neuesten Stand.'),
       fixed('„Leerlauf“ und „Schutz & Bedrohung“ lassen sich wieder einblenden, wenn du sie über ihre Einstellungen automatisch ausblenden lässt: Unter „Anordnen“ sind sie jetzt immer mit ihren Einstellungen zu sehen.'),

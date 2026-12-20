@@ -30,6 +30,7 @@ import {
   type Emblem,
 } from '@quadrant-reign/game-core';
 import { applyReactions, keepJoinedRooms, mergeChat } from './chat';
+import { sameServer } from './worlds';
 import type { StorageLike } from './persistence';
 
 // ---------------------------------------------------------------------------
@@ -68,9 +69,10 @@ export function serverSelectionEnabled(env: { VITE_SERVER_SELECTION?: string }):
 /**
  * Gespeicherte Anmeldung nur für den festen Server: Ohne Serverwahl gehört eine Anmeldung bei einem anderen Server
  * (z. B. einem früheren Tunnel) nicht mehr zum Spiel – sonst würde der Client dorthin weiter verbinden.
+ * Seit Phase 153 zählt jede Welt des festen Servers dazu (gleicher Rechner, anderer Pfad).
  */
 export function recordForServer(record: OnlineRecord | null, fixedUrl: string | null): OnlineRecord | null {
-  return record && fixedUrl !== null && record.url !== fixedUrl ? null : record;
+  return record && fixedUrl !== null && record.url !== fixedUrl && !sameServer(record.url, fixedUrl) ? null : record;
 }
 
 export function clearOnlineRecord(storage: StorageLike): void {

@@ -170,6 +170,19 @@ export const adminSeasons: Messages['adminSeasons'] = {
     SEASON_NEXT_START_WITHOUT_END: 'A start of the next season needs an announced end.',
     SEASON_NEXT_START_BEFORE_END: 'The next season must start after the end.',
   },
+  /** Eröffnung der Welt (Phase 153) */
+  openingTitle: 'World opening',
+  openingIntro:
+    'Until the opening no ticks run, and only admins can found new empires (for setting up). The start page shows the date. At the opening a fresh season starts and all earlier empires are dropped. “Cancel opening” opens the world right away, without a new season.',
+  openingLabel: 'Opening (your local time)',
+  openingSet: 'Schedule opening',
+  openingChange: 'Move opening',
+  openingClear: 'Cancel opening',
+  openingSaved: 'Saved. The start page and the game show the new state.',
+  openingErrors: {
+    WORLD_OPENING_IN_PAST: 'The opening must be in the future.',
+    WORLD_OPENING_TOO_FAR: 'The opening may be at most one year away.',
+  } as Record<string, string>,
   endReached: (at: N) => `The season ended on ${at}. Start the next season with “Start new season”.`,
   pausedUntil: (at: N, next: N) => `The season ended on ${at}. The next season starts automatically on ${next}; “Start new season” starts it right away.`,
   newTitle: 'New season',

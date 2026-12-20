@@ -18,6 +18,7 @@ export const online: Messages['online'] = {
   GAME_FULL: 'Oyun dolu',
   RATE_LIMITED: 'Kısa sürede çok fazla komut – lütfen biraz bekle',
   TOO_MANY_EMPIRES: 'Adresinden son zamanlarda çok fazla imparatorluk kuruldu – lütfen daha sonra tekrar dene',
+  WORLD_NOT_OPEN: 'Bu dünya henüz açılmadı – o zamana kadar orada imparatorluk kuramazsın',
   CHAT_RATE_LIMITED: 'Kısa sürede çok fazla sohbet mesajı – lütfen biraz bekle',
   INVALID_CHAT: 'Sohbet mesajı boş veya çok uzun',
   NOT_ADMIN: 'Yönetici yetkin yok',
@@ -139,6 +140,10 @@ export const app: Messages['app'] = {
   leave: 'Oyundan çık',
   logout: 'Çıkış yap',
   logoutTitle: (name: string) => `Çıkış yap (${name})`,
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  world: 'Dünya',
+  worldOption: (world: string) => `Dünya: ${world}`,
+  otherWorld: 'Başka bir dünya seç …',
   newGame: 'Yeni oyun',
   confirmNewGame: 'Mevcut oyun silinip yenisi başlatılsın mı?',
 };
@@ -321,6 +326,8 @@ export const seasonEnd: Messages['seasonEnd'] = {
   announced: (at: N, remaining: N) => `Sezon bitişi: ${at} (${remaining}). O andaki sıralama kesindir.`,
   nextAt: (at: N) => `Sonraki sezonun başlangıcı: ${at}.`,
   nextNow: 'Sonraki sezon hemen ardından başlar.',
+  /** Phase 153: Welt noch nicht eröffnet */
+  opening: (at: N, remaining: N) => `Dünya ${at} tarihinde açılıyor (${remaining}). O zamana kadar tick yok; açılışta yeni bir sezon başlar.`,
   paused: (at: N, remaining: N) => `Sezon bitti – sonraki sezonun başlangıcı: ${at} (${remaining}). O zamana kadar dünya donduruldu.`,
   pausedWon: (name: string) => `${name} zafer koşulunu sağladı.`,
   ended: (at: N) => `Sezon bitti: ${at}. Dünya donduruldu; sıralama, raporlar ve sohbet sonraki sezona kadar görünür kalır.`,

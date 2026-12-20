@@ -341,7 +341,7 @@ Before an attack, the **combat calculator** helps: take the opponent from a reco
 
 ![Ranking with the empire treemap and the table](screenshots/en/09-ranking.webp)
 
-The ranking orders all empires by score: quadrants, facilities, ships and research. The treemap above the table shows each empire as a tile; its area is the score and its colour the race. Your own empire is outlined. The same tab has the **alliance ranking** and, online, the **Hall of Fame** with the winner and final standings of every finished season.
+The ranking orders all empires by score: quadrants, facilities, ships and research. The treemap above the table shows each empire as a tile; its area is the score and its colour the race. Your own empire is outlined; members of your alliance have a tinted row in the table and the tag *Ally*. The same tab has the **alliance ranking** and, online, the **Hall of Fame** with the winner and final standings of every finished season.
 
 ## Reports
 
@@ -354,6 +354,8 @@ Reports collect everything that happened to your empire. Filter by combat, espio
 In the *Alliance* tab you found an alliance with a name and tag for up to five players or join one: open alliances directly, others by application or invitation. Members do not attack or spy on each other, have their own chat channel, learn about attacks on members and share recon reports. The member list shows race, quadrants and who was active last; a founder inactive for a long time is replaced. AI empires form alliances among themselves.
 
 An online game is a **season**. The game masters announce its end; then the ranking becomes the final standings, and a new season with a new galaxy begins. If a victory condition is switched on, the season ends early once an empire holds a large share of all points long enough. Your ranks are in the *Account* tab under *My seasons*.
+
+The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World* field next to the tick display switches straight to another world where you have an empire; *Choose another world …* takes you back to the choice. A new world can open at a set time; until then the start page shows *opens …*, and at the opening everyone starts at the same time.
 
 ## While you were away
 

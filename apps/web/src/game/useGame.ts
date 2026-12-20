@@ -150,6 +150,8 @@ export interface AdminApi {
     scheduleEnd: (endsAt: number | null, nextStartsAt: number | null) => number | null;
     /** Phase 125: neue Season starten; Antwort in `lastResult`, danach trennt der Server alle Verbindungen */
     startNew: () => number | null;
+    /** Phase 153: Eröffnung der Welt setzen bzw. mit null aufheben; Antwort in `lastResult` */
+    setOpening: (opensAt: number | null) => number | null;
   };
   /** Server-Einstellungen (Phase 100): Abfrage, Ändern bzw. mit null Zurücksetzen; Antwort in `lastResult` */
   settings: {

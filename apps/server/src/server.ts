@@ -9,7 +9,7 @@ import { createServer as createHttpsServer } from 'node:https';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { randomBytes } from 'node:crypto';
-import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage, type WorldInfo } from '@quadrant-reign/game-core';
 import type { AuthService } from './accounts';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
@@ -61,6 +61,8 @@ export interface HealthDetails {
 export interface HealthReport {
   status: 'ok' | 'stalled';
   version: string;
+  /** Kennung der Welt (Phase 153); null ohne Weltkonfiguration */
+  world: string | null;
   protocol: number;
   tick: number;
   tickSeconds: number;
@@ -110,6 +112,10 @@ export interface GameServerOptions {
   onChange?: (room: GameRoom) => void;
   /** Version für /health */
   version?: string;
+  /** Welt dieses Servers (Phase 153); ohne Angabe keine Weltkonfiguration */
+  world?: WorldInfo | null;
+  /** alle Welten in Anzeigereihenfolge (Phase 153), für die öffentliche Übersicht */
+  worlds?: WorldInfo[];
   /**
    * Vorgabe für das Ende der Season (SEASON_END_AT, ms seit 1970): gilt beim Start nur, wenn die Partie noch kein
    * angekündigtes Ende hat, nicht beendet ist und der Zeitpunkt in der Zukunft liegt. Sonst legt es ein Admin fest (Phase 90).
@@ -186,6 +192,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     hostility: options.hostility ?? null,
     seasons: options.seasons ?? null,
     version: options.version ?? 'unknown',
+    world: options.world ?? null,
+    worlds: options.worlds ?? [],
     tickIntervalMs: () => tickIntervalMs,
     settings,
     clients,
@@ -217,6 +225,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       // Nach dem Season-Ende ruhen die Ticks gewollt (Phase 90).
       status: !room.ended && t - lastTickAt > stallTicks * tickIntervalMs ? 'stalled' : 'ok',
       version: ctx.version,
+      world: ctx.world?.id ?? null,
       protocol: PROTOCOL_VERSION,
       tick: room.state.tick,
       tickSeconds: tickIntervalMs / 1000,
@@ -320,7 +329,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
    * verbinden sich neu und landen mit Konto bzw. Token wieder auf dem Beitrittsbildschirm.
    */
   function startNewSeason(by: string): void {
-    if (!room.ended) endSeason();
+    // Phase 153: Vor der Eröffnung gibt es nichts zu archivieren (die Welt lief noch nicht)
+    if (!room.ended && room.opensAt === null) endSeason();
     const old = room.matchId;
     const seed = randomBytes(4).readUInt32LE(0);
     room.restart(seed, options.aiOpponents ?? 3, now());
@@ -386,6 +396,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     if (timer) clearTimeout(timer);
     timer = null;
     if (room.ended) return scheduleRestart();
+    if (room.opensAt !== null) return scheduleOpening();
     const endsAt = room.season.endsAt;
     const endFirst = endsAt !== null && endsAt <= nextTickAt;
     const wait = Math.max(0, (endFirst ? endsAt : nextTickAt) - now());
@@ -400,6 +411,22 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
           if (room.endDue(now()) && seasonOver()) return;
         } else runTick();
         schedule();
+      },
+      capped ? MAX_TIMEOUT_MS : wait,
+    );
+  }
+
+  /** Vor der Eröffnung (Phase 153): keine Ticks; zum Termin eine frische Season anlegen, überlange Wartezeiten nur neu planen. */
+  function scheduleOpening(): void {
+    const opensAt = room.opensAt;
+    if (opensAt === null) return;
+    const wait = Math.max(0, opensAt - now());
+    const capped = wait > MAX_TIMEOUT_MS;
+    timer = setTimeout(
+      () => {
+        timer = null;
+        if (!capped && room.openingDue(now())) startNewSeason('Eröffnung');
+        else schedule();
       },
       capped ? MAX_TIMEOUT_MS : wait,
     );

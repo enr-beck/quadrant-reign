@@ -370,6 +370,7 @@ describe('Schutzmaßnahmen', () => {
       expect(JSON.parse(res.body)).toEqual({
         status: 'ok',
         version: '0.29.0',
+        world: null,
         protocol: PROTOCOL_VERSION,
         tick: 0,
         tickSeconds: 10,

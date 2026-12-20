@@ -1,0 +1,7 @@
+{
+  "worlds": [
+    { "id": "vega", "name": "Vega", "path": "/w/vega", "port": 8790, "tickSeconds": 3600, "opensAt": "2027-01-01T18:00:00+01:00" },
+    { "id": "altair", "name": "Altair", "path": "/w/altair", "port": 8791, "tickSeconds": 1800, "opensAt": "2027-01-01T18:00:00+01:00" },
+    { "id": "prisma", "name": "Prisma", "path": "/", "port": 8787, "tickSeconds": null }
+  ]
+}

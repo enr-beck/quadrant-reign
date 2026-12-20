@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
-import { openDatabase, SqliteStore } from '../src/sqlite';
+import { openDatabase, SQLITE_BUSY_TIMEOUT_MS, SqliteStore } from '../src/sqlite';
 
 const MIGRATIONS = ['CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL);', 'ALTER TABLE items ADD COLUMN size INTEGER NOT NULL DEFAULT 0;'];
 
@@ -64,6 +64,28 @@ describe('SqliteStore', () => {
       expect(() => new TestStore(db, MIGRATIONS.slice(0, 1))).toThrow('Testdatenbank ist neuer als dieser Server (Version 2)');
     } finally {
       db.close();
+    }
+  });
+
+  it('zwei Prozesse (Verbindungen) teilen sich eine Datei: warten statt SQLITE_BUSY (Phase 153)', () => {
+    dir = mkdtempSync(join(tmpdir(), 'qr-sqlite-'));
+    const file = join(dir, 'shared.db');
+    const a = new TestStore(openDatabase(file));
+    const b = new TestStore(openDatabase(file));
+    try {
+      a.add('aus a');
+      b.addAllOrNothing(['aus b']);
+      expect(a.count()).toBe(2);
+      expect(b.count()).toBe(2);
+      const db = openDatabase(file);
+      try {
+        expect(db.prepare('PRAGMA busy_timeout').get()).toEqual({ timeout: SQLITE_BUSY_TIMEOUT_MS });
+      } finally {
+        db.close();
+      }
+    } finally {
+      a.close();
+      b.close();
     }
   });
 

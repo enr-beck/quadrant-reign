@@ -341,7 +341,7 @@ Vor einem Angriff hilft der **Kampfrechner**: Übernimm den Gegner aus einem Auf
 
 ![Rangliste mit Imperiums-Treemap und Tabelle](screenshots/de/09-ranking.webp)
 
-Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet. Im selben Reiter findest du die **Allianz-Rangliste** und online die **Hall of Fame** mit Sieger und Endrangliste jeder beendeten Season.
+Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet, die Mitglieder deiner Allianz sind in der Tabelle farbig hinterlegt und mit *Verbündet* markiert. Im selben Reiter findest du die **Allianz-Rangliste** und online die **Hall of Fame** mit Sieger und Endrangliste jeder beendeten Season.
 
 ## Berichte
 
@@ -354,6 +354,8 @@ Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf
 Im Reiter *Allianz* gründest du mit Name und Kürzel eine Allianz für bis zu fünf Spieler oder trittst einer bei: offenen Allianzen direkt, sonst auf Bewerbung oder Einladung. Mitglieder greifen sich nicht an, spionieren sich nicht aus, haben einen eigenen Kanal im Chat, erfahren von Angriffen auf Mitglieder und teilen Aufklärungsberichte. Die Mitgliederliste zeigt Rasse, Quadranten und wer zuletzt aktiv war; ein lange inaktiver Gründer wird abgelöst. KI-Imperien bilden eigene Allianzen untereinander.
 
 Eine Online-Partie ist eine **Season**. Die Spielleitung kündigt ihr Ende an; danach zählt die Rangliste als Endstand, und eine neue Season mit neuer Galaxie beginnt. Ist eine Siegbedingung eingeschaltet, endet die Season vorzeitig, sobald ein Imperium lange genug einen großen Teil aller Punkte hält. Deine Plätze stehen im Reiter *Konto* unter *Meine Seasons*.
+
+Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld *Welt* neben der Tick-Anzeige direkt zu einer anderen Welt, in der du ein Imperium hast; *Andere Welt wählen …* führt zurück zur Auswahl. Eine neue Welt kann zu einem festen Termin öffnen; bis dahin zeigt die Startseite *öffnet am …*, und zur Eröffnung starten alle gleichzeitig.
 
 ## Während du weg warst
 

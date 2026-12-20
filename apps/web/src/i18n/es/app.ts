@@ -18,6 +18,7 @@ export const online: Messages['online'] = {
   GAME_FULL: 'La partida está llena',
   RATE_LIMITED: 'Demasiadas órdenes en poco tiempo: espera un momento',
   TOO_MANY_EMPIRES: 'Se han fundado demasiados imperios desde tu dirección hace poco: inténtalo más tarde',
+  WORLD_NOT_OPEN: 'Este mundo aún no ha abierto; hasta entonces no puedes fundar un imperio en él',
   CHAT_RATE_LIMITED: 'Demasiados mensajes de chat en poco tiempo: espera un momento',
   INVALID_CHAT: 'El mensaje de chat está vacío o es demasiado largo',
   NOT_ADMIN: 'Sin derechos de admin',
@@ -139,6 +140,10 @@ export const app: Messages['app'] = {
   leave: 'Salir del juego',
   logout: 'Cerrar sesión',
   logoutTitle: (name: string) => `Cerrar sesión de ${name}`,
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  world: 'Mundo',
+  worldOption: (world: string) => `Mundo: ${world}`,
+  otherWorld: 'Elegir otro mundo …',
   newGame: 'Nueva partida',
   confirmNewGame: '¿Descartar la partida actual y empezar una nueva?',
 };
@@ -321,6 +326,8 @@ export const seasonEnd: Messages['seasonEnd'] = {
   announced: (at: N, remaining: N) => `La temporada termina el ${at} (${remaining}). La clasificación de ese momento es definitiva.`,
   nextAt: (at: N) => `La próxima temporada empieza el ${at}.`,
   nextNow: 'La próxima temporada empieza justo después.',
+  /** Phase 153: Welt noch nicht eröffnet */
+  opening: (at: N, remaining: N) => `El mundo abre el ${at} (${remaining}). Hasta entonces no hay ticks; en la apertura empieza una temporada nueva.`,
   paused: (at: N, remaining: N) => `Temporada terminada: la próxima empieza el ${at} (${remaining}). Hasta entonces el mundo queda congelado.`,
   pausedWon: (name: string) => `${name} cumplió la condición de victoria.`,
   ended: (at: N) => `La temporada terminó el ${at}. El mundo está congelado; la clasificación, los informes y el chat siguen visibles hasta la próxima temporada.`,

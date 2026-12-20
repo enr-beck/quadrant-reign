@@ -4,8 +4,12 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.110.0': {
-    title: 'Tall panels in the Command Center',
+    title: 'Several worlds and tall panels',
     items: [
+      added('There are now several worlds with their own pace: Vega with one hour per tick, Altair with 30 minutes and Prisma, the existing world. Each world has its own galaxy, seasons, chat and Hall of Fame.'),
+      added('On the start page you choose the world and see the pace, number of players and end of the season for each. Your account works in all worlds; in each one you found a separate empire.'),
+      added('In the game, the “World” field next to the tick display switches between the worlds where you have an empire, without logging in again.'),
+      added('A new world can open at a set time. Until then the start page shows when it begins; at the opening everyone starts at the same time.'),
       added('Command Center panels can now be up to three rows high. On wide screens you set this under “Arrange”, for example one tall panel on the left with several small ones next to it.'),
       changed('Help and gameplay guide are up to date.'),
       fixed('“Idle” and “Protection & threats” can be brought back after you let their settings hide them automatically: under “Arrange” they now always appear with their settings.'),

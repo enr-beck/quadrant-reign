@@ -4,7 +4,7 @@
  * die Handler in diesem Ordner sind reine Funktionen über diesem Kontext.
  */
 import type { WebSocket } from 'ws';
-import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage } from '@quadrant-reign/game-core';
+import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage, WorldInfo } from '@quadrant-reign/game-core';
 import type { Account, AuthService } from '../accounts';
 import type { FeedbackStore } from '../feedback';
 import type { HostilityStore } from '../hostility';
@@ -60,6 +60,10 @@ export interface ServerContext {
   seasons: SeasonAdminOptions | null;
   /** Serverversion (`unknown` ohne Angabe) */
   version: string;
+  /** Welt dieses Servers (Phase 153); null ohne Weltkonfiguration */
+  world: WorldInfo | null;
+  /** alle Welten in Anzeigereihenfolge (Phase 153); leer ohne Weltkonfiguration */
+  worlds: WorldInfo[];
   /** aktuelle Tickdauer; Admins können sie zur Laufzeit ändern (Phase 100) */
   tickIntervalMs: () => number;
   /** Einstellungen, die Admins zur Laufzeit ändern (Phase 100) */
@@ -74,6 +78,8 @@ export interface ServerContext {
   msUntilNextTick: () => number;
   /** Admin ist ein angemeldetes Konto aus ADMIN_ACCOUNTS, das einem Imperium beigetreten ist. */
   isAdmin: (conn: Connection) => boolean;
+  /** Konto mit Admin-Rechten, auch vor dem Beitritt (Phase 153) */
+  isAdminAccount: (account: Account) => boolean;
   /** Imperien von Admin-Konten (Etikett „Admin“ für alle Spieler, Phase 86) */
   adminEmpires: () => EmpireId[];
   /** Neue Season per Admin-Knopf (Phase 125); `by` für das Log */

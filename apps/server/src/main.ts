@@ -42,6 +42,7 @@ import { startGameServer, type SaveStats } from './server';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
 import { ServerSettings, settingDefaults } from './settings';
 import { serverVersion } from './version';
+import { worldSetup } from './worlds';
 
 function log(message: string): void {
   console.log(`[${new Date().toISOString()}] ${message}`);
@@ -50,6 +51,8 @@ function log(message: string): void {
 async function main(): Promise<void> {
   const envConfig = readConfig(process.env);
   const version = serverVersion();
+  // Spielwelt dieses Prozesses (Phase 153); Fehler in der Weltdatei brechen den Start ab
+  const worlds = worldSetup(envConfig.worldsFile ? resolve(envConfig.worldsFile) : null, envConfig.worldId);
   const dataFile = resolve(envConfig.dataFile);
 
   // Sperrdatei: kein zweiter Server und kein Wiederherstellen auf denselben Dateien
@@ -114,6 +117,12 @@ async function main(): Promise<void> {
   const added = config.aiPerRace > 0 && !room.ended ? room.ensureAiPerRace(config.aiPerRace) : [];
   if (room.ended) log(`Season beendet (${new Date(room.season.endedAt!).toISOString()}): keine Ticks. Neue Partie: npm run season -- end, dann Neustart`);
   if (added.length > 0) save(room);
+  // Phase 153: Eröffnung aus der Weltdatei nur für eine neu angelegte Welt (danach im Admin-Bereich)
+  if (newMatchSeed !== undefined && worlds.opensAt !== null && worlds.opensAt > Date.now()) {
+    room.setOpening(worlds.opensAt);
+    save(room);
+    log(`Welt öffnet am ${new Date(worlds.opensAt).toISOString()}: bis dahin keine Ticks, neue Imperien nur für Admins`);
+  }
   if (newMatchSeed !== undefined) {
     log(`Neue Partie angelegt (Seed ${newMatchSeed}, ${room.aiEmpireCount()} KI-Imperien: ${config.aiOpponents} zum Start, ${added.length} je Rasse ergänzt)`);
   }
@@ -208,7 +217,16 @@ async function main(): Promise<void> {
   const backups = new BackupService({
     dir: backupDir,
     keep: config.backupKeep,
-    sources: () => [snapshotSource(() => room.snapshot()), sqliteSource('accounts.db', accountsFile), sqliteSource('feedback.db', feedbackFile), sqliteSource('hostility.db', hostilityFile), sqliteSource('chat.db', chatFile), sqliteSource('seasons.db', seasonsFile), settingsSource(settingsFile)],
+    sources: () => [
+      snapshotSource(() => room.snapshot()),
+      // Phase 153: eine gemeinsame Kontendatenbank sichert nur eine Welt (BACKUP_ACCOUNTS)
+      ...(config.backupAccounts ? [sqliteSource('accounts.db', accountsFile)] : []),
+      sqliteSource('feedback.db', feedbackFile),
+      sqliteSource('hostility.db', hostilityFile),
+      sqliteSource('chat.db', chatFile),
+      sqliteSource('seasons.db', seasonsFile),
+      settingsSource(settingsFile),
+    ],
     tick: () => room.state.tick,
     log,
   });
@@ -261,6 +279,8 @@ async function main(): Promise<void> {
       recordSeasonSample(r);
     },
     version,
+    world: worlds.world,
+    worlds: worlds.worlds,
     healthStallTicks: config.healthStallTicks,
     testTickEndpoint: config.testTickEndpoint,
     allAdmins: config.testAllAdmins,
@@ -273,6 +293,7 @@ async function main(): Promise<void> {
   if (process.env.ADMIN_EMPIRES?.trim()) log('WARNUNG: ADMIN_EMPIRES wird nicht mehr unterstützt und ignoriert – Admins über ADMIN_ACCOUNTS (Benutzernamen) festlegen');
   const scheme = tls ? 'wss' : 'ws';
   const origins = Array.isArray(security.allowedOrigins) ? security.allowedOrigins.join(', ') : security.allowedOrigins;
+  if (worlds.world) log(`Welt: ${worlds.world.name} (${worlds.world.id}, Pfad ${worlds.world.path}; ${worlds.worlds.length} Welten insgesamt)${config.backupAccounts ? '' : ', Konten werden von einer anderen Welt gesichert'}`);
   log(`Spielserver ${version} läuft auf ${scheme}://${config.host ?? 'localhost'}:${server.port} (Tick alle ${config.tickSeconds} s, erlaubte Origins: ${origins})`);
 
   const shutdown = () => {

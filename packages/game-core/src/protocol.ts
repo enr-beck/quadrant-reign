@@ -10,7 +10,7 @@ import type { VictoryStreak } from './victory';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, BuildingId, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 55;
+export const PROTOCOL_VERSION = 56;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -227,6 +227,17 @@ export interface PublicStanding {
 }
 
 /**
+ * Spielwelt (Phase 153): Jede Welt ist ein eigener Serverprozess mit eigener Tickzeit und eigenen Seasons.
+ * `path` ist die Adresse relativ zur Adresse des Spielservers (`/` = dieselbe, z. B. `/w/vega`). Die Reihenfolge der
+ * Liste ist die Anzeigereihenfolge. Der Name ist ein Eigenname und wird nicht übersetzt.
+ */
+export interface WorldInfo {
+  id: string;
+  name: string;
+  path: string;
+}
+
+/**
  * Season in der öffentlichen Übersicht auf der Startseite (Phase 88): Zahlen und Zeitpunkte (ms seit 1970), keine Kennung.
  * Beendete Seasons bringen seit Phase 104 ihren Endstand mit (Hall of Fame).
  */
@@ -249,6 +260,8 @@ export interface PublicSeason {
   empires: number;
   /** Endrangliste (Phase 104), alle Imperien nach Platz; leer, solange die Season läuft. Sieger: `getSeasonWinners` */
   standings: PublicStanding[];
+  /** Phase 153: Eröffnung der Welt (ms seit 1970); fehlt, wenn sie schon offen ist. Bis dahin keine Ticks und kein Beitritt */
+  opensAt?: number;
 }
 
 /**
@@ -271,6 +284,11 @@ export interface SeasonSchedule {
   victoryStreak?: VictoryStreak;
   /** Phase 125: Sieger, wenn die Season durch die Siegbedingung geendet hat */
   winnerId?: EmpireId;
+  /**
+   * Phase 153: Eröffnung der Welt (ms seit 1970); fehlt, wenn sie offen ist. Bis dahin laufen keine Ticks, neue Imperien
+   * gründen nur Admins; zur Eröffnung startet eine frische Season.
+   */
+  opensAt?: number;
 }
 
 /** Eine beendete Season aus Sicht eines Kontos (Phase 125, „meine Seasons“). */
@@ -514,7 +532,11 @@ export type ClientMessage =
   /** Admin: laufende Partie und archivierte Seasons (Phase 70). Antwort ADMIN_SEASONS. */
   | { type: 'ADMIN_SEASONS_QUERY'; requestId: number }
   /** Öffentliche Season-Übersicht für die Startseite; ohne Anmeldung und Beitritt (Phase 88). Antwort SEASONS_INFO. */
-  | { type: 'SEASONS_INFO_QUERY'; requestId: number }
+  /**
+   * Mit `session` (Phase 153) meldet die Antwort zusätzlich das Imperium dieses Kontos in dieser Welt (`empire`), für die
+   * Weltauswahl im Spielmenü. Die Abfrage meldet dabei nicht an.
+   */
+  | { type: 'SEASONS_INFO_QUERY'; requestId: number; session?: string }
   /** Admin: Rangliste, Rassen-Auswertung und Verlauf einer Season (auch der laufenden Partie). Antwort ADMIN_SEASON. */
   | { type: 'ADMIN_SEASON_QUERY'; requestId: number; matchId: string }
   /** Admin: Zwischenstand der laufenden Partie archivieren (wie `npm run season -- archive`). Antwort ADMIN_SEASON_ARCHIVED. */
@@ -525,6 +547,8 @@ export type ClientMessage =
    * `nextStartsAt` (Phase 125): Start der nächsten Season nach dem Ende; fehlt oder null = sofort beim Ende.
    */
   | { type: 'ADMIN_SEASON_SCHEDULE'; requestId: number; endsAt: number | null; nextStartsAt?: number | null }
+  /** Admin: Eröffnung der Welt setzen, verschieben oder (null) aufheben (Phase 153). Antwort ADMIN_RESULT. */
+  | { type: 'ADMIN_WORLD_OPENING'; requestId: number; opensAt: number | null }
   /**
    * Admin: neue Season starten (Phase 125). Eine laufende Season endet dabei sofort und wird archiviert; der Server
    * legt eine neue Partie an und trennt alle Verbindungen (die Clients verbinden sich neu). Antwort ADMIN_RESULT.
@@ -569,6 +593,8 @@ export type ProtocolErrorCode =
   | 'RATE_LIMITED'
   /** von dieser Adresse wurden zuletzt zu viele neue Imperien angelegt */
   | 'TOO_MANY_EMPIRES'
+  /** Phase 153: Die Welt ist noch nicht eröffnet; neue Imperien gründen bis dahin nur Admins */
+  | 'WORLD_NOT_OPEN'
   /** zu viele Chatnachrichten in kurzer Zeit; die Nachricht wurde verworfen */
   | 'CHAT_RATE_LIMITED'
   /** Chatnachricht leer oder zu lang */
@@ -698,7 +724,21 @@ export type ServerMessage =
     }
   | { type: 'FEEDBACK_RESULT'; requestId: number; result: { ok: true } | { ok: false; code: ProtocolErrorCode } }
   /** Antwort auf SEASONS_INFO_QUERY (Phase 88): laufende Season und beendete Seasons, neueste zuerst */
-  | { type: 'SEASONS_INFO'; requestId: number; current: PublicSeason; past: PublicSeason[] }
+  | {
+      type: 'SEASONS_INFO';
+      requestId: number;
+      current: PublicSeason;
+      past: PublicSeason[];
+      /** Welt dieses Servers (Phase 153); null bei einem Server ohne Weltkonfiguration */
+      world: WorldInfo | null;
+      /** alle Welten in Anzeigereihenfolge (Phase 153); leer ohne Weltkonfiguration */
+      worlds: WorldInfo[];
+      /**
+       * Nur bei einer Abfrage mit `session` (Phase 153): Name des Imperiums dieses Kontos in dieser Welt, null ohne
+       * Imperium oder bei einer ungültigen Sitzung
+       */
+      empire?: string | null;
+    }
   /** Antwort auf ACCOUNT_SEASONS_QUERY (Phase 125): beendete Seasons des Kontos, neueste zuerst; `available` false ohne Archiv */
   | { type: 'ACCOUNT_SEASONS'; requestId: number; available: boolean; seasons: AccountSeason[] }
   /** nur an Admins: das neueste Feedback (neueste zuerst) und die Zahl ungelesener Einträge (nach dem Beitritt und jeder Änderung) */
@@ -1091,7 +1131,9 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         ? { type: 'ADMIN_SETTING_SET', requestId: value.requestId, key: value.key, value: value.value }
         : null;
     case 'SEASONS_INFO_QUERY':
-      return isFiniteNumber(value.requestId) ? { type: 'SEASONS_INFO_QUERY', requestId: value.requestId } : null;
+      if (!isFiniteNumber(value.requestId)) return null;
+      if (value.session === undefined) return { type: 'SEASONS_INFO_QUERY', requestId: value.requestId };
+      return isString(value.session) ? { type: 'SEASONS_INFO_QUERY', requestId: value.requestId, session: value.session } : null;
     case 'ADMIN_SEASON_QUERY':
       return isFiniteNumber(value.requestId) && isString(value.matchId) && value.matchId.length > 0 && value.matchId.length <= MAX_MATCH_ID_LENGTH
         ? { type: 'ADMIN_SEASON_QUERY', requestId: value.requestId, matchId: value.matchId }
@@ -1111,6 +1153,10 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         endsAt: value.endsAt,
         ...(isPositiveInt(value.nextStartsAt) ? { nextStartsAt: value.nextStartsAt } : {}),
       };
+    case 'ADMIN_WORLD_OPENING':
+      return isFiniteNumber(value.requestId) && (value.opensAt === null || isPositiveInt(value.opensAt))
+        ? { type: 'ADMIN_WORLD_OPENING', requestId: value.requestId, opensAt: value.opensAt }
+        : null;
     case 'ADMIN_HOSTILE_QUERY': {
       const filter = parseHostileFilter(value.filter);
       if (!isFiniteNumber(value.requestId) || !filter) return null;

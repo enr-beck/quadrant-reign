@@ -21,6 +21,7 @@ export const online = {
   GAME_FULL: 'Die Partie ist voll',
   RATE_LIMITED: 'Zu viele Befehle in kurzer Zeit – bitte kurz warten',
   TOO_MANY_EMPIRES: 'Von deiner Adresse wurden zuletzt zu viele Imperien gegründet – bitte später erneut versuchen',
+  WORLD_NOT_OPEN: 'Diese Welt ist noch nicht eröffnet – bis dahin kannst du dort kein Imperium gründen',
   CHAT_RATE_LIMITED: 'Zu viele Chatnachrichten in kurzer Zeit – bitte kurz warten',
   INVALID_CHAT: 'Die Chatnachricht ist leer oder zu lang',
   NOT_ADMIN: 'Keine Admin-Rechte',
@@ -143,6 +144,10 @@ export const app = {
   leave: 'Partie verlassen',
   logout: 'Abmelden',
   logoutTitle: (name: string) => `Als ${name} abmelden`,
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  world: 'Welt',
+  worldOption: (world: string) => `Welt: ${world}`,
+  otherWorld: 'Andere Welt wählen …',
   newGame: 'Neues Spiel',
   confirmNewGame: 'Aktuelles Spiel verwerfen und ein neues beginnen?',
 };
@@ -337,6 +342,8 @@ export const seasonEnd = {
   /** Phase 125: was nach dem Ende kommt */
   nextAt: (at: N) => `Die nächste Season startet am ${at}.`,
   nextNow: 'Danach startet sofort die nächste Season.',
+  /** Phase 153: Welt noch nicht eröffnet */
+  opening: (at: N, remaining: N) => `Die Welt öffnet am ${at} (${remaining}). Bis dahin laufen keine Ticks; zur Eröffnung startet eine frische Season.`,
   paused: (at: N, remaining: N) => `Season beendet – die nächste Season startet am ${at} (${remaining}). Bis dahin bleibt die Welt eingefroren.`,
   pausedWon: (name: string) => `${name} hat die Siegbedingung erfüllt.`,
   ended: (at: N) => `Die Season ist am ${at} zu Ende gegangen. Die Welt ist eingefroren; Rangliste, Berichte und Chat bleiben bis zur nächsten Season sichtbar.`,

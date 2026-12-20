@@ -119,3 +119,29 @@ export async function routeSeason(page: Page, patch: Record<string, unknown>): P
   });
   return { push: (season) => game?.send(JSON.stringify({ type: 'SEASON_UPDATE', season })) };
 }
+
+/**
+ * Spielwelten (Phase 153): Der Testserver hat keine Weltkonfiguration. Diese Route beantwortet SEASONS_INFO_QUERY mit
+ * zwei Welten, Vega (`/w/vega`, 60 min je Tick) und Prisma (`/`, 2 s); beide Adressen führen zum selben Testserver,
+ * der den Pfad nicht beachtet. `vegaOpensAt` zeigt Vega als noch nicht eröffnet (nur die Anzeige). Ein Imperium gibt es deshalb in beiden Welten. Alles andere geht unverändert durch.
+ */
+export async function routeWorlds(page: Page, options: { vegaOpensAt?: number } = {}): Promise<void> {
+  const worlds = [
+    { id: 'vega', name: 'Vega', path: '/w/vega' },
+    { id: 'prisma', name: 'Prisma', path: '/' },
+  ];
+  const season = { startedAt: Date.UTC(2026, 11, 1), endedAt: null, plannedEndAt: Date.UTC(2030, 0, 1), tick: 10, tickChanged: false, humans: 2, empires: 12, standings: [] };
+  await page.routeWebSocket(/:8788/, (ws) => {
+    const vega = ws.url().includes('/w/vega');
+    const server = ws.connectToServer();
+    // Die Übersicht kommt vom echten Server (mit Sitzung samt Imperium des Kontos); Season und Welten werden ersetzt.
+    server.onMessage((data) => {
+      if (typeof data === 'string' && data.startsWith('{"type":"SEASONS_INFO"')) {
+        const msg = JSON.parse(data) as Record<string, unknown>;
+        const opening = vega && options.vegaOpensAt !== undefined ? { opensAt: options.vegaOpensAt } : {};
+        const current = { ...season, tickSeconds: vega ? 3600 : 2, ...opening };
+        ws.send(JSON.stringify({ ...msg, current, past: [], world: worlds[vega ? 0 : 1], worlds }));
+      } else ws.send(data);
+    });
+  });
+}

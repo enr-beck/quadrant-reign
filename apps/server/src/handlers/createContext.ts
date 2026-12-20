@@ -2,12 +2,13 @@
 import type { WebSocket } from 'ws';
 import { parseChannel, usernameKey, type EmpireId, type ServerMessage } from '@quadrant-reign/game-core';
 import type { GameRoom } from '../room';
+import type { Account } from '../accounts';
 import type { Connection, ServerContext } from './context';
 
 /** So viele neueste Feedback-Einträge bekommt die Admin-Ansicht */
 export const ADMIN_FEEDBACK_LIMIT = 100;
 
-export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'seasons' | 'version' | 'tickIntervalMs' | 'settings' | 'clients' | 'limits' | 'requestLog' | 'now' | 'log' | 'msUntilNextTick' | 'seasonScheduleChanged' | 'startNewSeason'> {
+export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'seasons' | 'version' | 'world' | 'worlds' | 'tickIntervalMs' | 'settings' | 'clients' | 'limits' | 'requestLog' | 'now' | 'log' | 'msUntilNextTick' | 'seasonScheduleChanged' | 'startNewSeason'> {
   /** Konten (Benutzernamen) mit Admin-Rechten */
   adminAccounts: Iterable<string>;
   /** Nur für Browser-Tests: jedes beigetretene Konto hat Admin-Rechte */
@@ -21,8 +22,9 @@ export function createContext(options: ContextOptions): ServerContext {
   const adminAccounts = new Set([...options.adminAccounts].map(usernameKey));
   const allAdmins = options.allAdmins;
 
-  const isAdmin = (conn: Connection): boolean =>
-    conn.empireId !== null && conn.account !== null && (allAdmins || adminAccounts.has(usernameKey(conn.account.username)));
+  /** Admin-Konto unabhängig vom Beitritt (Phase 153: Gründen vor der Eröffnung) */
+  const isAdminAccount = (account: Account): boolean => allAdmins || adminAccounts.has(usernameKey(account.username));
+  const isAdmin = (conn: Connection): boolean => conn.empireId !== null && conn.account !== null && isAdminAccount(conn.account);
 
   function adminEmpires(): EmpireId[] {
     if (!allAdmins && adminAccounts.size === 0) return [];
@@ -127,6 +129,8 @@ export function createContext(options: ContextOptions): ServerContext {
     hostility,
     seasons: options.seasons,
     version: options.version,
+    world: options.world,
+    worlds: options.worlds,
     tickIntervalMs: options.tickIntervalMs,
     settings: options.settings,
     clients,
@@ -138,6 +142,7 @@ export function createContext(options: ContextOptions): ServerContext {
     seasonScheduleChanged: options.seasonScheduleChanged,
     startNewSeason: options.startNewSeason,
     isAdmin,
+    isAdminAccount,
     adminEmpires,
     changed() {
       recordHostility();

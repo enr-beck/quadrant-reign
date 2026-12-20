@@ -170,6 +170,19 @@ export const adminSeasons: Messages['adminSeasons'] = {
     SEASON_NEXT_START_WITHOUT_END: 'Sonraki sezonun başlangıcı için duyurulmuş bir bitiş gerekir.',
     SEASON_NEXT_START_BEFORE_END: 'Sonraki sezon bitişten sonra başlamalı.',
   },
+  /** Eröffnung der Welt (Phase 153) */
+  openingTitle: 'Dünyanın açılışı',
+  openingIntro:
+    'Açılışa kadar tick yoktur ve yeni imparatorlukları yalnızca adminler kurabilir (hazırlık için). Başlangıç sayfası tarihi gösterir. Açılışta yeni bir sezon başlar ve önceki tüm imparatorluklar silinir. „Açılışı iptal et” dünyayı yeni sezon olmadan hemen açar.',
+  openingLabel: 'Açılış (yerel saatin)',
+  openingSet: 'Açılışı planla',
+  openingChange: 'Açılışı ertele',
+  openingClear: 'Açılışı iptal et',
+  openingSaved: 'Kaydedildi. Başlangıç sayfası ve oyun yeni durumu gösterir.',
+  openingErrors: {
+    WORLD_OPENING_IN_PAST: 'Açılış gelecekte olmalı.',
+    WORLD_OPENING_TOO_FAR: 'Açılış en fazla bir yıl sonra olabilir.',
+  } as Record<string, string>,
   endReached: (at: N) => `Sezon bitti: ${at}. Sonraki sezonu “Yeni sezonu başlat” ile başlat.`,
   pausedUntil: (at: N, next: N) => `Sezon bitti: ${at}. Sonraki sezon otomatik başlar: ${next}; “Yeni sezonu başlat” onu hemen başlatır.`,
   newTitle: 'Yeni sezon',

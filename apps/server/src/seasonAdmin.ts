@@ -116,6 +116,7 @@ export function publicSeasons(
     humans: empires.filter((e) => !e.isAI).length,
     empires: empires.length,
     ...(season.endedAt !== null ? publicFinal(standingsFrom(snapshot)) : { standings: [] }),
+    ...(season.opensAt !== undefined ? { opensAt: season.opensAt } : {}),
   };
   const past = (store ? store.list() : [])
     .filter((info) => info.endedAt !== null && info.matchId !== matchId)

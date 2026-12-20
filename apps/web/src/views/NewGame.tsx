@@ -1,9 +1,11 @@
 import { LegalLinks } from './Legal';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { PASSWORD_MAX_LENGTH, RACE_IDS, USERNAME_MAX_LENGTH, type Emblem, type RaceId } from '@quadrant-reign/game-core';
 import { EmblemEditor, randomEmblem } from '../components/EmblemEditor';
 import { NewSeasonNotice } from '../components/NewSeasonNotice';
 import { SeasonOverview } from '../components/SeasonOverview';
+import { WorldPicker } from '../components/WorldPicker';
+import { worldForUrl, type WorldEntry } from '../game/worlds';
 import { StartHero } from '../components/StartHero';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
@@ -28,9 +30,12 @@ export interface OnlineJoinProps {
   defaultUrl: string;
   /** Feld für die Serveradresse zeigen (nur Tests); sonst gilt immer defaultUrl */
   serverSelection: boolean;
+  /** Welten des Spielservers (Phase 153): null solange sie laden, leer bei einem Server ohne Welten */
+  worlds: WorldEntry[] | null;
   /** Anmelden oder Registrieren */
   onJoin: (request: JoinRequest) => void;
-  onResume: () => void;
+  /** gespeicherten Zugang fortsetzen; mit Sitzung in der Welt `url` (Phase 153) */
+  onResume: (url?: string) => void;
   onForget: () => void;
   onLogout: () => void;
   onCreateEmpire: (name: string, race: RaceId, emblem: Emblem) => void;
@@ -82,13 +87,19 @@ function RacePicker({ race, onChange }: { race: RaceId; onChange: (race: RaceId)
 }
 
 /** Online: anmelden oder registrieren, gespeicherte Anmeldung fortsetzen, angemeldet ein Imperium gründen oder übernehmen. */
-function OnlineStart({ online }: { online: OnlineJoinProps }) {
+function OnlineStart({ online, world, url }: { online: OnlineJoinProps; world: WorldEntry | null; url: string }) {
   const i18n = useI18n();
   const t = i18n.m.newGame;
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState(online.savedRecord?.username ?? '');
   const [password, setPassword] = useState('');
-  const [serverUrl, setServerUrl] = useState(online.defaultUrl);
+  const [typedUrl, setServerUrl] = useState(online.defaultUrl);
+  // Ohne Serverwahl verbindet die Startseite mit der gewählten Welt (Phase 153); mit Serverwahl (Tests) trägt die
+  // Wahl einer Welt deren Adresse ins Feld ein
+  const serverUrl = online.serverSelection ? typedUrl : url;
+  useEffect(() => {
+    if (online.serverSelection && world) setServerUrl(world.url);
+  }, [online.serverSelection, world]);
   const [empireName, setEmpireName] = useState('');
   const [race, setRace] = useState<RaceId>('terran');
   const [emblem, setEmblem] = useState<Emblem>(randomEmblem);
@@ -127,7 +138,7 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
             online.onCreateEmpire(empireName.trim() || t.defaultName, race, emblem);
           }}
         >
-          <p className="dim">{t.noEmpireYet}</p>
+          <p className="dim">{world ? t.worlds.noEmpireIn(world.name) : t.noEmpireYet}</p>
           <label className="field">
             <span>{t.name}</span>
             <input value={empireName} placeholder={t.defaultName} maxLength={40} onChange={(e) => setEmpireName(e.target.value)} />
@@ -157,8 +168,8 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
             {t.savedAccount} <strong>{t.accountEmpire(saved.username, saved.name ?? '–')}</strong>
             {online.serverSelection && <span className="dim"> {t.onServer(saved.url)}</span>}
           </span>
-          <button className="primary" onClick={online.onResume} disabled={connecting}>
-            {t.resume}
+          <button className="primary" onClick={() => online.onResume(serverUrl)} disabled={connecting}>
+            {world ? t.worlds.resumeIn(world.name) : t.resume}
           </button>
           <button className="danger" onClick={online.onLogout} disabled={connecting}>
             {t.logout}
@@ -171,7 +182,7 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
             {t.savedEmpire} <strong>{saved.name}</strong>
             {online.serverSelection && <span className="dim"> {t.onServer(saved.url)}</span>}
           </span>
-          <button onClick={online.onResume} disabled={connecting}>
+          <button onClick={() => online.onResume()} disabled={connecting}>
             {t.resumeWithoutAccount}
           </button>
           <button className="danger" onClick={online.onForget} disabled={connecting}>
@@ -222,7 +233,7 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
           {online.serverSelection && (
             <label className="field">
               <span>{t.server}</span>
-              <input value={serverUrl} size={32} onChange={(e) => setServerUrl(e.target.value)} />
+              <input value={typedUrl} size={32} onChange={(e) => setServerUrl(e.target.value)} />
             </label>
           )}
         </div>
@@ -267,6 +278,19 @@ export function NewGame({
   const [seed, setSeed] = useState('');
 
   const hint = loadStatus === 'incompatible' ? t.incompatible : loadStatus === 'corrupt' ? t.corrupt : null;
+
+  // Phase 153: gewählte Welt; ohne eigene Wahl die der gespeicherten Anmeldung, sonst die erste der Liste
+  const worlds = online.worlds ?? [];
+  const savedWorld = worldForUrl(worlds, online.savedRecord?.url);
+  const [chosenWorld, setChosenWorld] = useState<string | null>(null);
+  const world = worlds.find((w) => w.id === chosenWorld) ?? savedWorld ?? worlds[0] ?? null;
+  const worldTarget = world?.url ?? online.defaultUrl;
+  const chooseWorld = (next: WorldEntry) => {
+    setChosenWorld(next.id);
+    // Angemeldet ohne Imperium in dieser Welt: gleich mit derselben Sitzung in die gewählte Welt wechseln
+    const session = online.savedRecord?.session;
+    if (online.phase === 'authenticated' && session && next.url !== worldTarget) online.onJoin({ url: next.url, session });
+  };
 
   return (
     <main className="newgame">
@@ -316,9 +340,18 @@ export function NewGame({
 
       {mode === 'online' ? (
         <>
-          <OnlineStart online={online} />
-          {/* Phase 88: laufende und beendete Seasons des Servers, ohne Anmeldung */}
-          <SeasonOverview serverUrl={online.defaultUrl} />
+          {world && (
+            <WorldPicker
+              worlds={worlds}
+              selected={world}
+              currentUrl={savedWorld?.url ?? null}
+              onSelect={chooseWorld}
+              disabled={online.phase === 'connecting' || online.phase === 'reconnecting'}
+            />
+          )}
+          <OnlineStart online={online} world={world} url={worldTarget} />
+          {/* Phase 88: laufende und beendete Seasons des Servers (seit Phase 153 der gewählten Welt), ohne Anmeldung */}
+          <SeasonOverview key={worldTarget} serverUrl={worldTarget} title={world ? t.worlds.seasonsOf(world.name) : undefined} />
         </>
       ) : (
         <form
