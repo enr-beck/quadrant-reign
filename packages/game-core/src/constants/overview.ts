@@ -1,4 +1,4 @@
-import type { OverviewPanelId, OverviewSpan } from '../types';
+import type { OverviewPanelId, OverviewRows, OverviewSpan } from '../types';
 import { OVERVIEW_HOSTILE_EVENTS, OVERVIEW_RANKING_NEIGHBOURS } from './general';
 
 /** Panels der Kommandozentrale in der Standardreihenfolge (Phase 122 aus apps/web übernommen) */
@@ -6,6 +6,9 @@ export const OVERVIEW_PANELS: readonly OverviewPanelId[] = ['empire', 'quest', '
 
 /** Mögliche Breiten in Spalten; auf schmaleren Bildschirmen stehen breite Panels über die ganze Breite. */
 export const OVERVIEW_SPANS: readonly OverviewSpan[] = [1, 2, 3];
+
+/** Mögliche Höhen in Zeilen (Phase 155); wirken nur im dreispaltigen Raster auf breiten Bildschirmen. */
+export const OVERVIEW_ROWS: readonly OverviewRows[] = [1, 2, 3];
 
 export const OVERVIEW_DEFAULT_SPANS: Readonly<Record<OverviewPanelId, OverviewSpan>> = {
   empire: 3,
@@ -25,7 +28,7 @@ export const OVERVIEW_DEFAULT_SPANS: Readonly<Record<OverviewPanelId, OverviewSp
 /** Optionale Panels (Phase 120/121), die erst nach dem Einblenden erscheinen */
 export const OVERVIEW_DEFAULT_HIDDEN: readonly OverviewPanelId[] = ['threats', 'forecast', 'ranking', 'market', 'notes'];
 
-/** Version des gespeicherten Formats: 1 = nur die Liste (bis 0.93.0), 2 = mit Version (Phase 121), 3 = mit Einstellungen und Einklappen (Phase 122) */
+/** Version des gespeicherten Formats: 1 = nur die Liste (bis 0.93.0), 2 = mit Version (Phase 121), 3 = mit Einstellungen und Einklappen (Phase 122); das optionale `rows` (Phase 155) braucht keine neue Version */
 export const OVERVIEW_LAYOUT_VERSION = 3;
 
 /** Höchstlänge der gespeicherten Anordnung als JSON in Zeichen (Phase 122) */

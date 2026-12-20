@@ -3,6 +3,14 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.110.0': {
+    title: 'Tall panels in the Command Center',
+    items: [
+      added('Command Center panels can now be up to three rows high. On wide screens you set this under “Arrange”, for example one tall panel on the left with several small ones next to it.'),
+      changed('Help and gameplay guide are up to date.'),
+      fixed('“Idle” and “Protection & threats” can be brought back after you let their settings hide them automatically: under “Arrange” they now always appear with their settings.'),
+    ],
+  },
   '0.109.1': {
     title: 'More room on smartphones',
     items: [

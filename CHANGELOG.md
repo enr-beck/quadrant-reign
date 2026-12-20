@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.110.0] - 2026-12-20
+
+### Added
+- **Command center panels over several rows** (Phase 155): besides its width, every panel has a height of 1 to 3 rows, set under “Arrange”. Layouts such as `ABB / ACD` are possible. The height only applies to the three-column grid (from 1100 px); narrower screens neither use nor offer it. Row heights follow the content, the panel order is kept (gaps are not filled with later panels), and collapsed or hidden panels take one row.
+- `OverviewLayoutEntry.rows` (optional, 2 or 3; missing = one row), `OVERVIEW_ROWS` and `setOverviewRows` in game-core. `SET_OVERVIEW_LAYOUT` accepts the new field, so the server has to be updated together with the web interface. Existing layouts stay valid; layout, save and protocol versions are unchanged.
+
+### Changed
+- Help (all languages) and gameplay guide: panel height, tick button on smartphones; scheduled review for 0.108–0.110.
+
+### Fixed
+- **Command center panels hidden by their own setting could not be brought back**: “Idle” with “Hide when there is no warning” and “Protection & threats” with “Only show when under threat” disappeared together with their gear button, and “Arrange” only showed a placeholder. They now appear normally under “Arrange”, with a note that they are currently hidden, and stay visible while their settings are open.
+
 ## [0.109.1] - 2026-12-20
 
 ### Changed

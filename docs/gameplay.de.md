@@ -4,7 +4,7 @@
 *English version: [gameplay.md](gameplay.md). Dieselbe Anleitung gibt es im Spiel: „Spielanleitung“ auf dem Startbildschirm und im Reiter „Hilfe“.*
 <!-- /app:skip -->
 
-Quadrant Reign ist ein tick-basiertes Weltraum-Strategiespiel. Die Zeit vergeht in **Ticks**. Im Einzelspiel drückst du *Nächster Tick* oder schaltest den Auto-Tick ein; auf einem Server vergeht alle paar Sekunden ein Tick. In jedem Tick produziert dein Imperium Ressourcen, und Bau, Forschung und Flotten rücken einen Schritt weiter. Zwischen den Ticks gibst du deine Befehle.
+Quadrant Reign ist ein tick-basiertes Weltraum-Strategiespiel. Die Zeit vergeht in **Ticks**. Im Einzelspiel drückst du *Nächster Tick* (auf dem Smartphone zeigt der Knopf den aktuellen Tick) oder schaltest den Auto-Tick ein; auf einem Server vergeht alle paar Sekunden ein Tick. In jedem Tick produziert dein Imperium Ressourcen, und Bau, Forschung und Flotten rücken einen Schritt weiter. Zwischen den Ticks gibst du deine Befehle.
 
 Die Screenshots zeigen ein Einzelspiel bei Tick 100: das terranische Imperium *Nova Dominion* gegen vier KI-Imperien.
 
@@ -43,7 +43,7 @@ Die Kommandozentrale ist deine Startansicht:
 - **Letzte Ereignisse:** fertige Gebäude und Schiffe, Handel, Kämpfe, Spionage
 - **Verlauf:** ein Liniendiagramm deines Imperiums über bis zu 1.000 Ticks
 
-Mit *Anordnen* änderst du Reihenfolge und Breite der Panels und blendest weitere ein (Leerlauf, Schutz & Bedrohung, Prognose, Rangliste, Markt, Notizen). Über die Überschrift klappst du ein Panel ein. Beim Zahnrad stellst du einzelne Panels ein, zum Beispiel welche Ereignisse erscheinen. Anordnung und Einstellungen gehören zu deinem Imperium und sind auf jedem Gerät gleich.
+Mit *Anordnen* änderst du Reihenfolge, Breite und (auf breiten Bildschirmen) Höhe der Panels und blendest weitere ein (Leerlauf, Schutz & Bedrohung, Prognose, Rangliste, Markt, Notizen). Über die Überschrift klappst du ein Panel ein. Beim Zahnrad stellst du einzelne Panels ein, zum Beispiel welche Ereignisse erscheinen. Anordnung und Einstellungen gehören zu deinem Imperium und sind auf jedem Gerät gleich.
 
 Der Verlauf wechselt zwischen Punkten, Platz, Quadranten, Credits und Titanium. Beim Platz steht Platz 1 oben:
 

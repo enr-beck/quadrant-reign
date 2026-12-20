@@ -4,7 +4,7 @@
 *Deutsche Fassung: [gameplay.de.md](gameplay.de.md). The same guide is available in the game: “How to play” on the start screen and in the Help tab.*
 <!-- /app:skip -->
 
-Quadrant Reign is a tick-based space strategy game. Time moves in **ticks**. In single-player you press *Next tick* or turn on auto-tick; on a server a tick passes every few seconds. In every tick your empire produces resources, and construction, research and fleets move one step forward. Between ticks you give orders.
+Quadrant Reign is a tick-based space strategy game. Time moves in **ticks**. In single-player you press *Next tick* (on smartphones the button shows the current tick) or turn on auto-tick; on a server a tick passes every few seconds. In every tick your empire produces resources, and construction, research and fleets move one step forward. Between ticks you give orders.
 
 The screenshots show a single-player game at tick 100, as the Terran empire *Nova Dominion* against four AI empires.
 
@@ -43,7 +43,7 @@ The command center is your home screen:
 - **Recent events:** finished buildings and ships, trades, battles, espionage
 - **History:** a line chart of your empire over up to 1,000 ticks
 
-*Arrange* changes the order and width of the panels and turns on more of them (Idle, Protection & threats, Forecast, Ranking, Market, Notes). Click a panel title to collapse it. The gear opens settings for single panels, for example which events are shown. Layout and settings belong to your empire and are the same on every device.
+*Arrange* changes the order, width and (on wide screens) height of the panels and turns on more of them (Idle, Protection & threats, Forecast, Ranking, Market, Notes). Click a panel title to collapse it. The gear opens settings for single panels, for example which events are shown. Layout and settings belong to your empire and are the same on every device.
 
 The history switches between points, rank, quadrants, credits and titanium. For the rank, rank 1 is at the top:
 

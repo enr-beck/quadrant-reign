@@ -5,6 +5,14 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.110.0': {
+    title: 'Hohe Panels in der Kommandozentrale',
+    items: [
+      added('Panels der Kommandozentrale können jetzt bis zu drei Zeilen hoch sein. Auf breiten Bildschirmen stellst du das unter „Anordnen“ ein, zum Beispiel ein hohes Panel links und mehrere kleine daneben.'),
+      changed('Hilfe und Spielanleitung sind auf dem neuesten Stand.'),
+      fixed('„Leerlauf“ und „Schutz & Bedrohung“ lassen sich wieder einblenden, wenn du sie über ihre Einstellungen automatisch ausblenden lässt: Unter „Anordnen“ sind sie jetzt immer mit ihren Einstellungen zu sehen.'),
+    ],
+  },
   '0.109.1': {
     title: 'Mehr Platz auf dem Smartphone',
     items: [

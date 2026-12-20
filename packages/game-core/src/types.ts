@@ -342,11 +342,15 @@ export type QueueKind = 'building' | 'ship' | 'annex' | 'research' | 'upgrade';
 export type OverviewPanelId = 'empire' | 'quest' | 'idle' | 'queue' | 'fleets' | 'recent' | 'history' | 'threats' | 'forecast' | 'ranking' | 'market' | 'notes';
 /** Breite in Spalten des Desktop-Rasters */
 export type OverviewSpan = 1 | 2 | 3;
+/** Höhe in Zeilen des Desktop-Rasters (Phase 155) */
+export type OverviewRows = 1 | 2 | 3;
 /** Wert einer Panel-Einstellung: Schalter, Auswahl oder Menge (Liste ohne Doppelte) */
 export type OverviewOptionValue = boolean | number | string | readonly string[];
 export interface OverviewLayoutEntry {
   id: OverviewPanelId;
   span: OverviewSpan;
+  /** Höhe in Zeilen, wenn größer als 1 (fehlt = eine Zeile; Phase 155) */
+  rows?: Exclude<OverviewRows, 1>;
   /** ausgeblendet (fehlt = sichtbar) */
   hidden?: true;
   /** eingeklappt, nur der Kopf ist sichtbar (fehlt = offen) */
