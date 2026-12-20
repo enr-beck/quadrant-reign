@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.109.0] - 2026-12-20
+
+### Added
+- **Suspicious requests in the server log** (Phase 152): the server counts malformed messages and rejected game actions per sender (account, else empire, else IP address) and writes at most one line per sender and time window (`RequestLog` in `apps/server/src/requestLog.ts`). Rejection reasons that do not depend on the game state (`UNKNOWN_BUILDING`, `WRONG_RACE`, `INVALID_COUNT`, …) count as suspicious, because the web client checks every action with the same rules before sending it. All other rejections are only logged from a threshold on. Lines contain known message types and reasons only, never message content. Answers to the client are unchanged, nobody is blocked, protocol version stays 55.
+- Server configuration: `REQUEST_LOG_WINDOW_SECONDS` (600), `REQUEST_LOG_REJECTED_THRESHOLD` (30), `REQUEST_LOG_MAX_SENDERS` (200; requests of further senders are only counted in total).
+
+### Changed
+- Privacy policy (all languages): the section on security and the server log covers suspicious requests.
+
 ## [0.108.1] - 2026-12-20
 
 ### Fixed

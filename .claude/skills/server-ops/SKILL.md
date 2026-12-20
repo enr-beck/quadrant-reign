@@ -17,6 +17,7 @@ argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
 - Status von außen: `curl -s https://5-222-85-223.sslip.io/health`
 - Service: `systemctl status quadrant-reign --no-pager`
 - Log: `journalctl -u quadrant-reign -n 200 --no-pager` (ggf. `--since "1 hour ago"`, `| grep -i error`)
+- Auffällige Anfragen (Phase 152): `journalctl -u quadrant-reign --since "14 days ago" --no-pager | grep "Auffällige Anfragen" | tail -50`. Je Absender und Zeitfenster (10 min) eine Zeile; „verdächtig“ schickt der Web-Client nie, „abgelehnt“ sind gehäufte normale Ablehnungen. Vor einem Verdacht gegen Spieler prüfen, ob ein Fehler im Client oder ein veralteter Client die Ursache ist.
 - Aktive Version: `readlink /opt/quadrant-reign/current`
 - Konfiguration: `grep -v -i 'secret\|token\|key' /etc/quadrant-reign/env` (keine Geheimnisse ausgeben)
 - Backups: `sudo -u quadrant quadrant-reign-backup list`

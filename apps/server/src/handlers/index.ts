@@ -25,6 +25,12 @@ export const HANDLERS: HandlerTable<ClientMessageType> = {
   ...reportHandlers,
 };
 
+/** Typ einer ungültigen Nachricht fürs Protokoll, nur wenn es ihn gibt: fremder Text darf nicht ins Protokoll. */
+export function knownMessageType(parsed: unknown): ClientMessageType | null {
+  const type = typeof parsed === 'object' && parsed !== null ? (parsed as { type?: unknown }).type : undefined;
+  return typeof type === 'string' && Object.hasOwn(HANDLERS, type) ? (type as ClientMessageType) : null;
+}
+
 /** Prüft die Voraussetzung des Handlers (beigetreten, Admin) an einer Stelle und ruft ihn auf. */
 export function dispatch(ctx: ServerContext, socket: WebSocket, conn: Connection, msg: ClientMessage): void {
   // TypeScript kann Tabelleneintrag und Nachricht nicht über den Typ verknüpfen; HANDLERS ist vollständig typisiert.

@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.109.0': {
+    title: 'Tampering attempts get noticed',
+    items: [
+      added('The game server records suspicious requests, for example commands the game itself never sends. They never had any effect, but now the game masters can see them too.'),
+      changed('The privacy policy describes what the server stores in this case: type and number of the requests, never their content.'),
+    ],
+  },
   '0.108.1': {
     title: 'Help icon back in its place',
     items: [

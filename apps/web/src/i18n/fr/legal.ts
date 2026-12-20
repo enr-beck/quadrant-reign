@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Confidentialité',
   imprintLink: 'Mentions légales',
   versionLabel: (version: string) => `Version ${version}`,
-  updated: 'Version du 15 décembre 2026',
+  updated: 'Version du 20 décembre 2026',
   backToStart: 'Retour à l’accueil',
   backToGame: 'Retour au jeu',
   loading: 'Chargement des informations …',
@@ -62,7 +62,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Sécurité et journal du serveur',
         paragraphs: [
-          'Pour se protéger des abus (trop de connexions, de tentatives de connexion ou de messages), le serveur traite brièvement votre adresse IP en mémoire. Lors d’une inscription, d’un changement de mot de passe, d’une suppression de compte et de connexions refusées, il inscrit votre adresse IP et votre nom d’utilisateur dans son journal. Le journal est supprimé après 14 jours. La base juridique est l’art. 6, par. 1, point f, RGPD (sécurité du jeu).',
+          'Pour se protéger des abus (trop de connexions, de tentatives de connexion ou de messages), le serveur traite brièvement votre adresse IP en mémoire. Lors d’une inscription, d’un changement de mot de passe, d’une suppression de compte et de connexions refusées, il inscrit votre adresse IP et votre nom d’utilisateur dans son journal. Il y consigne aussi les requêtes suspectes (messages non valides, actions de jeu non autorisées ou refusées anormalement souvent), résumées par type et par nombre, avec votre nom d’utilisateur et votre empire ou, sans connexion à un compte, votre adresse IP ; leur contenu n’est pas enregistré. Le journal est supprimé après 14 jours. La base juridique est l’art. 6, par. 1, point f, RGPD (sécurité du jeu).',
           'Le serveur sauvegarde les données de jeu toutes les heures. Les sauvegardes sont supprimées après deux jours ; jusque-là, elles peuvent encore contenir des données déjà supprimées. Avant la restauration d’une sauvegarde, ce qui est rare, l’état actuel est lui aussi sauvegardé, puis supprimé au plus tard après 14 jours.',
         ],
       },

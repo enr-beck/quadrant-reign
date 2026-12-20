@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.109.0': {
+    title: 'Manipulationsversuche fallen auf',
+    items: [
+      added('Der Spielserver hält auffällige Anfragen fest, zum Beispiel Befehle, die das Spiel selbst nie schickt. Wirkungslos waren sie schon immer, jetzt sieht die Spielleitung sie auch.'),
+      changed('Die Datenschutzerklärung beschreibt, was der Server dabei speichert: Art und Anzahl der Anfragen, nie ihren Inhalt.'),
+    ],
+  },
   '0.108.1': {
     title: 'Hilfe-Icon wieder am richtigen Platz',
     items: [

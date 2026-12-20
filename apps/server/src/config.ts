@@ -290,6 +290,9 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
       feedbackPerHour: intFrom(env.FEEDBACK_PER_HOUR, d.feedbackPerHour, 1, 100_000, 'FEEDBACK_PER_HOUR'),
       joinTimeoutMs: intFrom(env.JOIN_TIMEOUT_SECONDS, d.joinTimeoutMs / 1000, 1, 3600, 'JOIN_TIMEOUT_SECONDS') * 1000,
       heartbeatMs: intFrom(env.HEARTBEAT_SECONDS, d.heartbeatMs / 1000, 1, 3600, 'HEARTBEAT_SECONDS') * 1000,
+      requestLogWindowMs: intFrom(env.REQUEST_LOG_WINDOW_SECONDS, d.requestLogWindowMs / 1000, 1, 86_400, 'REQUEST_LOG_WINDOW_SECONDS') * 1000,
+      requestLogRejectedThreshold: intFrom(env.REQUEST_LOG_REJECTED_THRESHOLD, d.requestLogRejectedThreshold, 1, 100_000, 'REQUEST_LOG_REJECTED_THRESHOLD'),
+      requestLogMaxSenders: intFrom(env.REQUEST_LOG_MAX_SENDERS, d.requestLogMaxSenders, 1, 10_000, 'REQUEST_LOG_MAX_SENDERS'),
     },
   };
 }

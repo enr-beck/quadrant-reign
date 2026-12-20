@@ -42,6 +42,12 @@ export interface SecurityOptions {
   joinTimeoutMs: number;
   /** Abstand der Pings; wer bis zum nächsten nicht antwortet, wird getrennt */
   heartbeatMs: number;
+  /** Zeitfenster, für das auffällige Anfragen eines Absenders in einer Protokollzeile stehen (Phase 152) */
+  requestLogWindowMs: number;
+  /** normale Ablehnungen je Zeitfenster, ab denen sie ins Protokoll kommen */
+  requestLogRejectedThreshold: number;
+  /** so viele Absender merkt sich der Server dafür gleichzeitig */
+  requestLogMaxSenders: number;
 }
 
 export const DEFAULT_SECURITY: SecurityOptions = {
@@ -62,6 +68,9 @@ export const DEFAULT_SECURITY: SecurityOptions = {
   feedbackPerHour: 30,
   joinTimeoutMs: 10_000,
   heartbeatMs: 30_000,
+  requestLogWindowMs: 10 * 60 * 1000,
+  requestLogRejectedThreshold: 30,
+  requestLogMaxSenders: 200,
 };
 
 export const HOUR_MS = 60 * 60 * 1000;
