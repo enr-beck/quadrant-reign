@@ -135,6 +135,10 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 .app { max-width: 1280px; margin: 0 auto; padding: 0 1rem 2rem; }
 .top { display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .statusbar { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; flex: 1; }
+/* Am Desktop bilden beide Gruppen eine gemeinsame Zeile mit dem Tick vorn; kompakte Fassung siehe „Schmale Bildschirme“ (0.109.1) */
+.status-resources, .status-meta { display: contents; }
+.stat-tick { order: -1; }
+.status-short { display: none; }
 /* Wert mit Icon links daneben (0.63.3); Zuwachs bzw. Zusatz darunter */
 .stat { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.4rem; align-items: center; min-width: 6rem; }
 .stat .label { grid-row: 1; font-size: 1.05rem; line-height: 1; color: var(--dim); display: inline-flex; }
@@ -228,9 +232,12 @@ table.kv.empire-kv td { white-space: nowrap; }
 .overview-slot-controls { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; }
 .overview-slot-controls .filters { align-items: center; }
 .overview-hidden { margin: 0; padding: 0.9rem 1rem; border: 1px dashed var(--line); border-radius: 4px; }
-.idle-list li[data-warning] { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; flex-wrap: wrap; }
-.idle-list li[data-warning] > span { flex: 1 1 12rem; }
-.idle-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
+.idle-list li[data-warning] { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; }
+.idle-list li[data-warning] > span { flex: 0 1 auto; min-width: 0; }
+.idle-list li[data-warning] > button { flex: none; }
+/* Einzelne Meldung: Knopf direkt hinter dem Text statt am fernen rechten Rand */
+.idle-list li[data-warning]:only-child { justify-content: flex-start; }
+.idle-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
 .forecast-cost .amount { white-space: nowrap; }
 .ranking-excerpt { width: 100%; border-collapse: collapse; }
 .ranking-excerpt th { font-size: 0.75rem; font-weight: normal; text-align: left; color: var(--dim); padding: 0.2rem 0.4rem; }
@@ -822,14 +829,36 @@ table.hostile-log td { vertical-align: top; }
   .app { padding: 0 0.6rem 1.5rem; }
   .top { flex-direction: column; align-items: stretch; gap: 0.5rem; padding: 0.5rem 0; }
   .top .logo { text-align: center; }
-  /* drei Spalten bei 100 %; bei großer Darstellungsgröße (0.99.0) entsprechend weniger */
-  .statusbar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr)); gap: 0.5rem 0.75rem; }
+  /* Kompakter Kopf im Spiel (0.109.1): ohne Schriftzug, zwei Wertezeilen. Die Hüllen haben keine eigene Box, damit die
+     Rohstoffzeile an der ganzen Seite haftet und nicht nur am Kopf. */
+  .app-head, .app-head .top, .statusbar { display: contents; }
+  .app-head .logo { display: none; }
+  /* vier Werte in einer Zeile, je nach Inhalt breit; bei großer Darstellungsgröße (0.99.0) brechen sie um */
+  .status-resources {
+    position: sticky; top: var(--banner-height, 0px); z-index: 15; margin: 0 -0.6rem; padding: 0.15rem 0.6rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.4rem;
+    background: var(--bg-panel); border-bottom: 1px solid var(--line);
+  }
+  html { scroll-padding-top: calc(var(--status-resources-height, 0px) + var(--banner-height, 0px) + 0.5rem); }
+  /* Werte mit und ohne Knopf auf gleicher Höhe, Icon mittig neben beiden Zeilen */
+  .status-resources .label { grid-row: 1 / span 2; }
+  .status-resources .value-tip-button { align-content: center; }
+  .status-resources .delta { white-space: nowrap; }
+  .status-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.5rem; padding-top: 0.4rem; }
+  .status-meta .controls { display: contents; }
+  /* Im Einzelspiel steht der Tick im Knopf */
+  .status-meta.local .stat-tick, .stat-unprotected { display: none; }
+  .status-meta.local .controls > * { order: -1; }
+  .status-long { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .status-short { display: inline; white-space: nowrap; }
+  .next-tick, .stat .value, .connection { position: relative; }
+  .stat { column-gap: 0.3rem; }
+  .capacity-max { display: block; font-size: 0.75rem; color: var(--dim); white-space: nowrap; }
   .stat { min-width: 0; }
   .stat .value { font-size: 0.95rem; }
-  .controls { grid-column: 1 / -1; margin-left: 0; flex-wrap: wrap; }
 
   /* Tabs in einer seitlich wischbaren Zeile, Einstellungen darunter */
-  .tabs { row-gap: 0.4rem; }
+  .tabs { row-gap: 0.3rem; padding: 0.4rem 0; }
   .tab-groups { display: contents; }
   .tab-groups button { flex: 1 1 auto; }
   /* Gruppen, Feedback und Menü nur als Icon in einer Zeile (0.63.3); Name bleibt als unsichtbarer Text */

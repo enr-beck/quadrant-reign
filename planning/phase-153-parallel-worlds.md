@@ -1,6 +1,6 @@
 # Phase 153: Mehrere Welten mit eigener Tickzeit
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt 2026-12-20, Version 0.109.0 (noch nicht getaggt; nach dem Deploy setup-server.sh erneut ausführen) (Backlog „Welten mit eigenem Tempo / Turbo-Seasons“, User 2026-12-13)
+> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt 2026-12-20, Version 0.110.0 (noch nicht getaggt; nach dem Deploy setup-server.sh erneut ausführen) (Backlog „Welten mit eigenem Tempo / Turbo-Seasons“, User 2026-12-13)
 
 ## Ausgangslage
 - Ein Serverprozess führt genau einen Spielstand: `server.ts` bekommt einen `GameRoom` (`room.ts`), dazu je eine Datei für Spielstand (`data/game.json`), Chat (`chat.db`), Konten (`accounts.db`), Season-Archiv (`seasons.db`), Angriffsprotokoll/Berichte und Einstellungen (`settings.json`).
@@ -29,7 +29,7 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 7. **Chat und Allianzen:** ✅ wie empfohlen (User, 2026-12-20). je Welt getrennt (**Empfehlung**, folgt aus (B)) oder ein weltübergreifender Kanal zusätzlich.
 8. **Admin-Bereich:** ✅ wie empfohlen (User, 2026-12-20). je Welt eigener Admin-Bereich mit Weltauswahl (**Empfehlung**) oder eine Gesamtübersicht über alle Welten (Hall of Fame/Feedback zentral).
 
-- **Version:** 0.109.0 (Minor: Server, Protokoll 56, Deploy), zusammen mit Phase 152; 0.108.0 wurde während der Umsetzung getaggt.
+- **Version:** 0.110.0 (Minor: Server, Protokoll 56, Deploy); ursprünglich 0.109.0 zusammen mit Phase 152, die aber vorher als v0.109.0 veröffentlicht wurde; 0.108.0 wurde während der Umsetzung getaggt.
 
 ## Arbeitspakete
 - [x] Weltkonfiguration `deploy/worlds.json` (ID, Name, Pfad, Port, Start-Tickzeit; Reihenfolge = Anzeige): Vega `/w/vega` 8790 3600 s, Altair `/w/altair` 8791 1800 s, Prisma `/` 8787 (bisheriger Dienst und Datenordner, Tickzeit bleibt)
@@ -40,7 +40,7 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 - [x] Hall of Fame / „Meine Seasons“ je Welt: ergibt sich aus dem eigenen `seasons.db` jeder Welt (Startseite zeigt die gewählte Welt, Konto-Reiter die verbundene)
 - [x] Tests: `worlds.test.ts`, `sqlite.test.ts`, `backup.test.ts`, `server/seasons.test.ts`, `server/connection.test.ts` (Server); `worlds.test.ts`, `online.test.ts`, `seasonsInfo.test.ts` (Web); Browser-Tests `e2e/online/join.spec.ts` „Welt wählen …“ und `e2e/mobile/online.spec.ts` „Weltauswahl …“ (Route `routeWorlds` täuscht zwei Welten auf dem Testserver vor)
 - [x] Hilfe (online, 8 Sprachen) und Spielanleitung `docs/gameplay*.md`
-- [x] Version 0.109.0, CHANGELOG, Neuigkeiten
+- [x] Version 0.110.0, CHANGELOG, Neuigkeiten
 
 ## Statuslog
 - 2026-12-20: Phase angelegt, offene Entscheidungen 1–8 an den User.
@@ -50,6 +50,7 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 - 2026-12-20: Wunsch des Users: „Welt wechseln“ im Spielmenü wird ein Auswahlfeld „Welt“ mit allen Welten, in denen das Konto ein Imperium hat (Wechsel direkt), plus „Andere Welt wählen …“ (Startseite). Dafür nimmt `SEASONS_INFO_QUERY` optional `session` an, `SEASONS_INFO` meldet dann `empire` (Name oder null, ohne Anmeldung); Protokoll bleibt 56 (0.109.0 noch offen). Abfrage erst beim Öffnen des Menüs.
 - 2026-12-20: Auf Wunsch des Users steht das Auswahlfeld „Welt“ statt im Menü neben der Tick-Anzeige (Statusleiste, Desktop und Smartphone; Varianten neben Feedback/Menü verglichen, auf dem Smartphone bräuchte die nur eine eigene Zeile). Imperien werden beim Betreten einer Welt abgefragt. Bei 360 px rutscht „online“ in eine eigene Zeile.
 - 2026-12-20: Wunsch des Users: neue Welten anlegen und anzeigen, Beitritt erst ab einem Termin. Umgesetzt als **Eröffnung** je Welt (Empfehlung „ruht bis zur Eröffnung“, Entscheidung des Users steht noch aus): `opensAt` im Spielstand, Admin → Seasons → „Eröffnung der Welt“ (`ADMIN_WORLD_OPENING`, Termin in der Zukunft, höchstens 1 Jahr), optional `opensAt` in `worlds.json` für eine neu angelegte Welt. Bis dahin keine Ticks, neue Imperien nur für Admin-Konten (`WORLD_NOT_OPEN`), Startseite und Spiel zeigen den Termin; zur Eröffnung frische Season ohne Archiv-Eintrag. „Eröffnung aufheben“ öffnet sofort ohne neue Season. Typecheck grün, Unit-Tests 1950 grün, E2E chromium (Welten, Admin) und mobile (Admin-Seasons) grün.
+- 2026-12-20: master hat v0.109.0 (Phase 152) und v0.109.1 (kompakter Kopf auf dem Smartphone) veröffentlicht. Diese Phase wird deshalb 0.110.0 (eigener CHANGELOG-/Neuigkeiten-Abschnitt); beim Merge die Weltauswahl in die neue Statusleiste eingesetzt.
 - 2026-12-20: Ein paralleler Thread hat Phase 152 (Auffällige Anfragen protokollieren) und 0.109.0 auf master belegt. Diese Phase heißt deshalb 153 (neuer Branch `feature/claude-phase-153-parallel-worlds`, PR #35 geschlossen); beide Phasen liegen in der offenen Version 0.109.0 (Protokoll 56). Typecheck, Server-Tests (313) und news.test.ts nach dem Merge grün.
 
 ## Implementierungsnotizen
@@ -58,7 +59,7 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 - Gelöschte Konten: Imperien in anderen Welten übernimmt die KI beim nächsten Start dieser Welt (`releaseDeletedAccounts` beim Start, wie nach dem Zurückspielen nur des Spielstands).
 
 ## Offene Punkte
-- **Nach dem Deploy von 0.109.0 (User, als root):** `deploy/setup-server.sh` mit `deploy/worlds.json` erneut ausführen (neue Dienste, Caddy-Routen, Sudo-Regel), z. B. `scp deploy/setup-server.sh deploy/worlds.json deploy_key.pub root@<ip>:/root/` und `ssh root@<ip> bash /root/setup-server.sh 5-222-85-223.sslip.io <origin> /root/deploy_key.pub`. Danach `curl https://5-222-85-223.sslip.io/w/vega/health` und `/w/altair/health`.
+- **Nach dem Deploy von 0.110.0 (User, als root):** `deploy/setup-server.sh` mit `deploy/worlds.json` erneut ausführen (neue Dienste, Caddy-Routen, Sudo-Regel), z. B. `scp deploy/setup-server.sh deploy/worlds.json deploy_key.pub root@<ip>:/root/` und `ssh root@<ip> bash /root/setup-server.sh 5-222-85-223.sslip.io <origin> /root/deploy_key.pub`. Danach `curl https://5-222-85-223.sslip.io/w/vega/health` und `/w/altair/health`.
 - Arbeitsspeicher: Der Hetzner-Server hat 1 GB RAM plus 1 GB Swap; drei Prozesse statt einem. Nach dem Start `systemctl status quadrant-reign quadrant-reign@vega quadrant-reign@altair` (Speicher) beobachten; neue Welten starten klein (wenige Imperien), Prisma ist der größte Spielstand.
 - Gelöschte Konten in anderen Welten erst beim nächsten Neustart freigeben; ggf. später regelmäßig prüfen.
 - Datenexport im Konto enthält nur das Imperium der verbundenen Welt.

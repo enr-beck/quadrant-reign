@@ -37,7 +37,7 @@ In single-player you also choose the number of AI opponents and, if you like, a 
 
 The command center is your home screen:
 
-- **Status bar** (top): tick, credits, titanium and (once you have some) nexium with the change per tick, quadrants, ship capacity and newbie protection. Tap a resource to see where the change comes from.
+- **Status bar** (top): tick, credits, titanium and (once you have some) nexium with the change per tick, quadrants, ship capacity and newbie protection. Tap a resource to see where the change comes from. On a smartphone, resources and quadrants stay at the top while you scroll, and in single-player the tick is shown on the button for the next tick.
 - **Missions:** the first missions guide you through the game one after another as a tutorial; after that several can be open at once. Every mission pays a reward, and *Go there* opens the matching view.
 - **Empire overview, orders in progress and fleet movements**
 - **Recent events:** finished buildings and ships, trades, battles, espionage
@@ -341,7 +341,7 @@ Before an attack, the **combat calculator** helps: take the opponent from a reco
 
 ![Ranking with the empire treemap and the table](screenshots/en/09-ranking.webp)
 
-The ranking orders all empires by score: quadrants, facilities, ships and research. The treemap above the table shows each empire as a tile; its area is the score and its colour the race. Your own empire is outlined. The same tab has the **alliance ranking** and, online, the **Hall of Fame** with the winner and final standings of every finished season.
+The ranking orders all empires by score: quadrants, facilities, ships and research. The treemap above the table shows each empire as a tile; its area is the score and its colour the race. Your own empire is outlined; members of your alliance have a tinted row in the table and the tag *Ally*. The same tab has the **alliance ranking** and, online, the **Hall of Fame** with the winner and final standings of every finished season.
 
 ## Reports
 
@@ -355,7 +355,7 @@ In the *Alliance* tab you found an alliance with a name and tag for up to five p
 
 An online game is a **season**. The game masters announce its end; then the ranking becomes the final standings, and a new season with a new galaxy begins. If a victory condition is switched on, the season ends early once an empire holds a large share of all points long enough. Your ranks are in the *Account* tab under *My seasons*.
 
-The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World* field next to the tick display switches straight to another world where you have an empire; *Choose another world …* takes you back to the choice.
+The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World* field next to the tick display switches straight to another world where you have an empire; *Choose another world …* takes you back to the choice. A new world can open at a set time; until then the start page shows *opens …*, and at the opening everyone starts at the same time.
 
 ## While you were away
 

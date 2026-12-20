@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   getFreeQuadrants,
   getProductionBreakdown,
@@ -15,6 +15,7 @@ import type { GameApi, LocalControls, OnlineInfo } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import { Icon, type IconName } from './Icon';
 import { ValueTip } from './ui';
+import { useHeightVar } from './useHeightVar';
 
 /**
  * Beschriftung eines Werts der Statusleiste (0.63.3): sichtbar nur das Icon, der Name steht als unsichtbarer Text
@@ -77,7 +78,21 @@ function StatLabel({ icon, text }: { icon: IconName; text: string }) {
   );
 }
 
-/** `worldSwitch` (Phase 153): Weltauswahl neben der Tick-Anzeige im Online-Spiel */
+/** Ausführlicher Text, auf dem Smartphone durch eine Kurzform ersetzt (0.109.1); der Text bleibt dort für Screenreader. */
+function Compact({ text, short }: { text: string; short: ReactNode }) {
+  return (
+    <>
+      <span className="status-long">{text}</span>
+      <span className="status-short" aria-hidden="true">{short}</span>
+    </>
+  );
+}
+
+/**
+ * Zwei Gruppen (0.109.1): Rohstoffe und Quadranten, dazu Tick, Kapazität, Schutz und Tick-Steuerung. Am Desktop eine
+ * gemeinsame Zeile (Tick per CSS vorn), auf dem Smartphone zwei kompakte Zeilen, die erste bleibt beim Scrollen oben.
+ * `worldSwitch` (Phase 153): Weltauswahl neben der Tick-Anzeige im Online-Spiel.
+ */
 export function StatusBar({ game, worldSwitch }: { game: GameApi; worldSwitch?: ReactNode }) {
   const { m, fmt } = useI18n();
   const t = m.status;
@@ -88,57 +103,64 @@ export function StatusBar({ game, worldSwitch }: { game: GameApi; worldSwitch?: 
   const production = getProductionBreakdown(e);
   // Nexium erst zeigen, wenn es eine Rolle spielt (Vorrat oder Raffinerie), damit die Leiste am Anfang schlank bleibt
   const showNexium = e.resources.nexium > 0 || e.buildings.refinery > 0 || getShipProduction(e).nexium > 0;
+  const resourcesRef = useRef<HTMLDivElement>(null);
+  useHeightVar(resourcesRef, '--status-resources-height');
   return (
     <div className="statusbar">
-      <div className="stat">
-        <StatLabel icon="tick" text={t.tick} />
-        <span className="value">{fmt(view.tick)}</span>
-      </div>
-      <div className="stat">
-        <StatLabel icon="credits" text={m.common.credits} />
-        <ResourceValue resource="credits" amount={e.resources.credits} breakdown={production.credits} />
-      </div>
-      <div className="stat">
-        <StatLabel icon="titanium" text={m.common.titanium} />
-        <ResourceValue resource="titanium" amount={e.resources.titanium} breakdown={production.titanium} />
-      </div>
-      {showNexium && (
+      <div className="status-resources" ref={resourcesRef}>
         <div className="stat">
-          <StatLabel icon="nexium" text={m.common.nexium} />
-          <ResourceValue resource="nexium" amount={e.resources.nexium} breakdown={production.nexium} />
+          <StatLabel icon="credits" text={m.common.credits} />
+          <ResourceValue resource="credits" amount={e.resources.credits} breakdown={production.credits} />
         </div>
-      )}
-      <div className="stat">
-        <StatLabel icon="quadrants" text={t.quadrants} />
-        <span className="value">{fmt(e.quadrants)}</span>
-        <span className="delta">{t.free(fmt(getFreeQuadrants(e)))}</span>
+        <div className="stat">
+          <StatLabel icon="titanium" text={m.common.titanium} />
+          <ResourceValue resource="titanium" amount={e.resources.titanium} breakdown={production.titanium} />
+        </div>
+        {showNexium && (
+          <div className="stat">
+            <StatLabel icon="nexium" text={m.common.nexium} />
+            <ResourceValue resource="nexium" amount={e.resources.nexium} breakdown={production.nexium} />
+          </div>
+        )}
+        <div className="stat">
+          <StatLabel icon="quadrants" text={t.quadrants} />
+          <span className="value">{fmt(e.quadrants)}</span>
+          <span className="delta">{t.free(fmt(getFreeQuadrants(e)))}</span>
+        </div>
       </div>
-      <div className="stat">
-        <StatLabel icon="capacity" text={t.capacity} />
-        <span className={excess > 0 ? 'value bad' : 'value'}>
-          {fmt(getUsedCapacity(e))} / {fmt(getShipCapacity(e))}
-        </span>
-        {excess > 0 && <span className="delta bad" data-testid="over-capacity">{t.overCapacity(fmt(excess))}</span>}
+      <div className={game.local ? 'status-meta local' : 'status-meta'}>
+        <div className="stat stat-tick">
+          <StatLabel icon="tick" text={t.tick} />
+          <span className="value">{fmt(view.tick)}</span>
+        </div>
+        <div className="stat">
+          <StatLabel icon="capacity" text={t.capacity} />
+          <span className={excess > 0 ? 'value bad' : 'value'}>
+            {fmt(getUsedCapacity(e))}
+            <span className="capacity-max"> / {fmt(getShipCapacity(e))}</span>
+          </span>
+          {excess > 0 && <span className="delta bad" data-testid="over-capacity">{t.overCapacity(fmt(excess))}</span>}
+        </div>
+        <div className={protectedNow ? 'stat' : 'stat stat-unprotected'}>
+          <StatLabel icon="protection" text={t.protection} />
+          <span className={protectedNow ? 'value good' : 'value'}>
+            {protectedNow ? <Compact text={t.protectedUntil(fmt(e.protectedUntilTick))} short={fmt(e.protectedUntilTick)} /> : t.unprotected}
+          </span>
+        </div>
+        {game.local && <LocalTickControls local={game.local} tick={view.tick} />}
+        {game.online && <OnlineTickInfo online={game.online} worldSwitch={worldSwitch} />}
       </div>
-      <div className="stat">
-        <StatLabel icon="protection" text={t.protection} />
-        <span className={protectedNow ? 'value good' : 'value'}>
-          {protectedNow ? t.protectedUntil(fmt(e.protectedUntilTick)) : t.unprotected}
-        </span>
-      </div>
-      {game.local && <LocalTickControls local={game.local} />}
-      {game.online && <OnlineTickInfo online={game.online} worldSwitch={worldSwitch} />}
     </div>
   );
 }
 
-function LocalTickControls({ local }: { local: LocalControls }) {
-  const { m } = useI18n();
+function LocalTickControls({ local, tick }: { local: LocalControls; tick: number }) {
+  const { m, fmt } = useI18n();
   const t = m.status;
   return (
     <div className="controls">
-      <button className="primary" onClick={local.nextTurn}>
-        {t.nextTickButton}
+      <button className="primary next-tick" onClick={local.nextTurn}>
+        <Compact text={t.nextTickButton} short={<><Icon name="tick" /> {fmt(tick)} ▸</>} />
       </button>
       <label className="autotick">
         {t.auto}
@@ -185,7 +207,7 @@ function OnlineTickInfo({ online, worldSwitch }: { online: OnlineInfo; worldSwit
       </div>
       {worldSwitch}
       <span className={online.connected ? 'connection good' : 'connection bad'} title={online.serverUrl}>
-        {online.connected ? t.online : t.reconnecting}
+        {online.connected ? <Compact text={t.online} short="●" /> : t.reconnecting}
       </span>
     </div>
   );

@@ -39,6 +39,7 @@ Der Server prüft jede Nachricht und jede Aktion selbst, Cheat-Versuche über ve
 ## Statuslog
 - 2026-12-20: Phase angelegt.
 - 2026-12-20: Umgesetzt. Typecheck grün, 1929 Unit-Tests grün, Web-Build grün, Browser-Tests Datenschutz (chromium, mobile, iphone) und Online-Beitritt (chromium) grün, Screenshots erneuert (nur Versionsnummer).
+- 2026-12-20: Veröffentlicht als v0.109.0 (Tag auf `d4f8197`, voller E2E-Lauf grün auf `1fde258`); Release, Pages, Deploy web und Deploy server erfolgreich, `/health` meldet 0.109.0 mit Status ok.
 
 ## Offene Punkte
 - Länge des Zeitfensters und Schwelle für normale Ablehnungen: Vorschlag 10 Minuten und 30 Ablehnungen; nach dem ersten Betrieb am Live-Server nachstellen.

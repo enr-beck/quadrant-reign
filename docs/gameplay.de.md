@@ -37,7 +37,7 @@ Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen 
 
 Die Kommandozentrale ist deine Startansicht:
 
-- **Statusleiste** (oben): Tick, Credits, Titanium und (sobald du es hast) Nexium mit der Änderung je Tick, Quadranten, Schiffskapazität und Anfängerschutz. Tippe auf einen Rohstoff, um zu sehen, woher die Änderung kommt.
+- **Statusleiste** (oben): Tick, Credits, Titanium und (sobald du es hast) Nexium mit der Änderung je Tick, Quadranten, Schiffskapazität und Anfängerschutz. Tippe auf einen Rohstoff, um zu sehen, woher die Änderung kommt. Auf dem Smartphone bleiben Rohstoffe und Quadranten beim Scrollen oben stehen, und der Tick steht im Einzelspiel im Knopf für den nächsten Tick.
 - **Aufträge:** Die ersten Aufträge führen als Tutorial einer nach dem anderen durch das Spiel, danach können mehrere gleichzeitig offen sein. Jeder Auftrag bringt eine Belohnung, und *Hingehen* öffnet die passende Ansicht.
 - **Imperium, Aufträge in Arbeit und Flottenbewegungen**
 - **Letzte Ereignisse:** fertige Gebäude und Schiffe, Handel, Kämpfe, Spionage
@@ -341,7 +341,7 @@ Vor einem Angriff hilft der **Kampfrechner**: Übernimm den Gegner aus einem Auf
 
 ![Rangliste mit Imperiums-Treemap und Tabelle](screenshots/de/09-ranking.webp)
 
-Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet. Im selben Reiter findest du die **Allianz-Rangliste** und online die **Hall of Fame** mit Sieger und Endrangliste jeder beendeten Season.
+Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet, die Mitglieder deiner Allianz sind in der Tabelle farbig hinterlegt und mit *Verbündet* markiert. Im selben Reiter findest du die **Allianz-Rangliste** und online die **Hall of Fame** mit Sieger und Endrangliste jeder beendeten Season.
 
 ## Berichte
 
@@ -355,7 +355,7 @@ Im Reiter *Allianz* gründest du mit Name und Kürzel eine Allianz für bis zu f
 
 Eine Online-Partie ist eine **Season**. Die Spielleitung kündigt ihr Ende an; danach zählt die Rangliste als Endstand, und eine neue Season mit neuer Galaxie beginnt. Ist eine Siegbedingung eingeschaltet, endet die Season vorzeitig, sobald ein Imperium lange genug einen großen Teil aller Punkte hält. Deine Plätze stehen im Reiter *Konto* unter *Meine Seasons*.
 
-Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld *Welt* neben der Tick-Anzeige direkt zu einer anderen Welt, in der du ein Imperium hast; *Andere Welt wählen …* führt zurück zur Auswahl.
+Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld *Welt* neben der Tick-Anzeige direkt zu einer anderen Welt, in der du ein Imperium hast; *Andere Welt wählen …* führt zurück zur Auswahl. Eine neue Welt kann zu einem festen Termin öffnen; bis dahin zeigt die Startseite *öffnet am …*, und zur Eröffnung starten alle gleichzeitig.
 
 ## Während du weg warst
 

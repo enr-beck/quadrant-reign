@@ -652,6 +652,27 @@ test('Kommandozentrale: Panels aus- und einblenden, gemerkt, Standard (0.92.2)',
   await expect(slot('fleets')).toBeVisible();
 });
 
+test('Kommandozentrale: einzelne Leerlauf-Meldung nutzt die volle Breite (0.109.0)', async ({ page }) => {
+  await startGame(page);
+  const idle = page.locator('.overview-slot[data-panel="idle"]');
+  await idle.getByRole('button', { name: 'Einstellungen: Leerlauf' }).click();
+  const settings = idle.locator('.panel-settings');
+  for (const name of ['Bau ruht', 'Forschung ruht']) await settings.getByRole('button', { name, exact: true }).click();
+  await settings.getByRole('button', { name: 'Schließen' }).click();
+  const item = idle.locator('li[data-warning]');
+  await expect(item).toHaveCount(1);
+  // Längste Meldung einsetzen: Sie passt in eine Zeile, der Knopf folgt direkt auf den Text
+  const text = item.locator('span');
+  await text.evaluate((el) => { el.textContent = 'Keine Einrichtung im Bau und alle Plätze belegt: Kaufe Quadranten.'; });
+  await page.screenshot({ path: 'e2e-screenshots/109-leerlauf-einzeln.png' });
+  const textBox = (await text.boundingBox())!;
+  const button = (await item.getByRole('button').boundingBox())!;
+  const list = (await idle.locator('.idle-list').boundingBox())!;
+  expect(Math.abs((await item.boundingBox())!.width - list.width)).toBeLessThan(2);
+  expect(textBox.height).toBeLessThan(button.height);
+  expect(button.x - (textBox.x + textBox.width)).toBeLessThan(20);
+});
+
 test('Kommandozentrale: Leerlauf-Panel von Anfang an sichtbar, Warnungen führen in die Ansicht (Phase 120/121)', async ({ page }) => {
   await startGame(page);
   const idle = page.locator('.overview-slot[data-panel="idle"]');

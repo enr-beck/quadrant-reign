@@ -298,7 +298,7 @@ export const status: Messages['status'] = {
   capacity: 'Вместимость',
   overCapacity: (n: N) => `лишних: ${n}`,
   protection: 'Защита',
-  free: (n: N) => `свободно: ${n}`,
+  free: (n: N) => `своб. ${n}`,
   protectedUntil: (n: N) => `до тика ${n}`,
   unprotected: 'нет',
   production: {

@@ -7,7 +7,7 @@ import { openTab, resetStorage } from './nav';
 test.describe.configure({ mode: 'default' });
 
 const guide = (page: Page) => page.locator('article.gameplay-doc');
-const tickText = (page: Page) => page.locator('.statusbar .stat').first().locator('.value');
+const tickText = (page: Page) => page.locator('.statusbar .stat-tick .value');
 
 /** Alle Bilder der Anleitung sind geladen (verzögertes Laden: vorher ins Bild scrollen). */
 async function expectImagesLoaded(page: Page) {

@@ -3,15 +3,29 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
-  '0.109.0': {
+  '0.110.0': {
     title: 'Several worlds with their own pace',
     items: [
       added('There are now several worlds with their own pace: Vega with one hour per tick, Altair with 30 minutes and Prisma, the existing world. Each world has its own galaxy, seasons, chat and Hall of Fame.'),
       added('On the start page you choose the world and see the pace, number of players and end of the season for each. Your account works in all worlds; in each one you found a separate empire.'),
       added('In the game, the “World” field next to the tick display switches between the worlds where you have an empire, without logging in again.'),
       added('A new world can open at a set time. Until then the start page shows when it begins; at the opening everyone starts at the same time.'),
+      changed('Help and gameplay guide updated: worlds, your alliance highlighted in the ranking.'),
+    ],
+  },
+  '0.109.1': {
+    title: 'More room on smartphones',
+    items: [
+      changed('The header takes up little more than half the space it used to on smartphones. The button for the next tick also shows the current tick there.'),
+      changed('Resources and quadrants stay visible at the top while you scroll on smartphones.'),
+    ],
+  },
+  '0.109.0': {
+    title: 'Tampering attempts get noticed',
+    items: [
       added('The game server records suspicious requests, for example commands the game itself never sends. They never had any effect, but now the game masters can see them too.'),
       changed('The privacy policy describes what the server stores in this case: type and number of the requests, never their content.'),
+      fixed('A single message in the idle panel of the command center now uses the full width instead of wrapping early.'),
     ],
   },
   '0.108.1': {

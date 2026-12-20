@@ -469,7 +469,7 @@ test('Icons: Statusleiste, Menügruppen, Kosten und Kennzahl-Spalten (0.63.3)', 
   const labels = page.locator('.statusbar .stat .label');
   await expect(labels).toHaveCount(6);
   await expect(labels.locator('svg.qr-icon')).toHaveCount(6);
-  await expect(labels.first()).toHaveAttribute('title', 'Tick');
+  await expect(page.locator('.statusbar .stat-tick .label')).toHaveAttribute('title', 'Tick');
   await expect(stat(page, 'Credits')).toBeVisible();
   // Menügruppen, Feedback und Menü: Icon vor dem Text, Name unverändert
   for (const name of ['Imperium', 'Militär', 'Handel', 'Gemeinschaft', 'Info', 'Feedback', 'Menü']) {

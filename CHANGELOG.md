@@ -4,7 +4,7 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.109.0] - 2026-12-20
+## [0.110.0] - 2026-12-20
 
 ### Added
 - **Several game worlds with their own tick duration** (Phase 153): every world is its own server process with its own port, data files, seasons, chat, Hall of Fame and admin area; all worlds share the accounts. [`deploy/worlds.json`](deploy/worlds.json) lists them in display order with id, name, path, port and start tick duration: **Vega** (`/w/vega`, port 8790, 60 min per tick), **Altair** (`/w/altair`, port 8791, 30 min) and **Prisma** (`/`, port 8787, the existing world and service, its tick duration unchanged). World names are proper names and are not translated.
@@ -14,14 +14,31 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - Status bar: a **“World”** dropdown next to the tick display lists the current world and every other world where the account has an empire (`SEASONS_INFO_QUERY` takes an optional `session`, `SEASONS_INFO` then carries `empire`, without logging in); choosing one switches directly, “Choose another world …” returns to the world choice; the session works in every world of the same server (`recordForServer`, `recordFor` and `resume(url)` accept other paths on the same host). Texts in all eight languages; help and gameplay guide explain worlds.
 - **World opening**: a world can open at a set time (`opensAt` in the worlds file for a new world, or Admin → Seasons → “World opening”, new message `ADMIN_WORLD_OPENING`). Until then no ticks run, only admin accounts can found empires (`WORLD_NOT_OPEN` for everyone else), and the world choice and the game show the date (`opensAt` in `SeasonSchedule` and `PublicSeason`, saved in the game state); at the opening the server starts a fresh season without archiving the empty one.
 - **Suspicious requests in the server log** (Phase 152): the server counts malformed messages and rejected game actions per sender (account, else empire, else IP address) and writes at most one line per sender and time window (`RequestLog` in `apps/server/src/requestLog.ts`). Rejection reasons that do not depend on the game state (`UNKNOWN_BUILDING`, `WRONG_RACE`, `INVALID_COUNT`, …) count as suspicious, because the web client checks every action with the same rules before sending it. All other rejections are only logged from a threshold on. Lines contain known message types and reasons only, never message content. Answers to the client are unchanged, nobody is blocked.
-- Server configuration: `REQUEST_LOG_WINDOW_SECONDS` (600), `REQUEST_LOG_REJECTED_THRESHOLD` (30), `REQUEST_LOG_MAX_SENDERS` (200; requests of further senders are only counted in total).
 
 ### Changed
 - `deploy/setup-server.sh` installs a hardened `quadrant-reign@<id>` service per additional world with `/etc/quadrant-reign/worlds/<id>.env` (created once; port, data folder `/var/lib/quadrant-reign/worlds/<id>`, start tick duration, `BACKUP_ACCOUNTS=false`), adds `WORLDS_FILE`/`WORLD_ID` to the main configuration and Caddy routes for `wss://<site>/w/<id>` and `/w/<id>/health`. It takes the worlds file as an optional fifth argument (default `worlds.json` next to the script). `quadrant-reign-backup` and `quadrant-reign-season` take `--world <id>`.
 - `deploy/deploy.sh` backs up, restarts and health-checks every installed world and rolls all of them back if one fails; a world in `worlds.json` that is not installed yet only gives a warning.
 - The server monitor (`monitor.yml`) checks `/health` of every world; a world answering 404 is not installed yet and only gives a warning.
 - Protocol version 55 → 56 (older clients do not know the world fields).
+- Help (all languages) and gameplay guide: worlds, world switch and opening; your own alliance highlighted in the ranking (0.108.0); the “QUADRANT REIGN” link only exists on desktop since 0.109.1. Docs review for 0.110.0 done, next due with 0.113.0.
+
+## [0.109.1] - 2026-12-20
+
+### Changed
+- **Compact header on smartphones** (up to 720 px): about 200 px instead of 360 px high. The game title is hidden in the game, the values take two rows instead of up to four, and the tick button shows the current tick (“◷ 96 ▸”). Newbie protection only shows the tick it ends at and is hidden without protection; the online state is a dot while connected. Screen readers still get the full texts. The desktop layout is unchanged.
+- **Resources stay visible on smartphones**: the row with credits, titanium, nexium and quadrants sticks to the top while scrolling (below an update banner); jump targets keep clear of it (`--status-resources-height`).
+
+## [0.109.0] - 2026-12-20
+
+### Added
+- **Suspicious requests in the server log** (Phase 152): the server counts malformed messages and rejected game actions per sender (account, else empire, else IP address) and writes at most one line per sender and time window (`RequestLog` in `apps/server/src/requestLog.ts`). Rejection reasons that do not depend on the game state (`UNKNOWN_BUILDING`, `WRONG_RACE`, `INVALID_COUNT`, …) count as suspicious, because the web client checks every action with the same rules before sending it. All other rejections are only logged from a threshold on. Lines contain known message types and reasons only, never message content. Answers to the client are unchanged, nobody is blocked, protocol version stays 55.
+- Server configuration: `REQUEST_LOG_WINDOW_SECONDS` (600), `REQUEST_LOG_REJECTED_THRESHOLD` (30), `REQUEST_LOG_MAX_SENDERS` (200; requests of further senders are only counted in total).
+
+### Changed
 - Privacy policy (all languages): the section on security and the server log covers suspicious requests.
+
+### Fixed
+- **Idle panel in the command center**: a single warning was squeezed into one narrow grid column and wrapped over several lines. Empty columns now collapse (`auto-fit`), and the button of a single warning follows its text.
 
 ## [0.108.1] - 2026-12-20
 
