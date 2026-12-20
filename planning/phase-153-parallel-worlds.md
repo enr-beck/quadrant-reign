@@ -57,6 +57,7 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 - 2026-12-20: Veröffentlicht als v0.110.0 (4e541bc): E2E, Release, Deploy web, Deploy server und Pages grün, `/health` meldet 0.110.0 (Protokoll 56).
 - 2026-12-20: User bestätigt die Eröffnungsregel (neue Welt ruht bis zum Termin, Beitritt bis dahin nur für Admin-Konten).
 - 2026-12-20: `setup-server.sh` auf dem Live-Server: erster Lauf brach bei den sudo-Regeln ab (Ubuntu 26.04 nutzt sudo-rs, das Platzhalter wie `quadrant-reign@*` ablehnt); alte Regeln sofort wiederhergestellt, Skript auf eine Regel je Welt umgestellt (geprüft vor dem Einsetzen), zweiter Lauf vollständig. Vega und Altair laufen (Tick 0), `/w/vega/health` und `/w/altair/health` antworten. Sicherung der vorherigen Konfiguration: `/root/setup-0.110.0` auf dem Server.
+- 2026-12-20: Prisma neu gestartet, `/health` meldet `world: prisma`; die Live-Startseite zeigt alle drei Welten. Arbeitsspeicher mit drei Prozessen: rund 525 von 927 MB verfügbar.
 
 ## Implementierungsnotizen
 - Ein Server ohne `WORLDS_FILE` verhält sich wie bisher; die Web-Oberfläche zeigt die Weltauswahl nur, wenn der Server Welten meldet (älterer Server: keine Auswahl).
@@ -64,7 +65,6 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 - Gelöschte Konten: Imperien in anderen Welten übernimmt die KI beim nächsten Start dieser Welt (`releaseDeletedAccounts` beim Start, wie nach dem Zurückspielen nur des Spielstands).
 
 ## Offene Punkte
-- **Neustart von `quadrant-reign` (Prisma)** steht aus: Der laufende Dienst kennt `WORLDS_FILE`/`WORLD_ID` erst danach (`/health` meldet bis dahin `world: null`, die Startseite zeigt keine Weltauswahl).
 - Arbeitsspeicher: Der Hetzner-Server hat 1 GB RAM plus 1 GB Swap; drei Prozesse statt einem. Nach dem Start `systemctl status quadrant-reign quadrant-reign@vega quadrant-reign@altair` (Speicher) beobachten; neue Welten starten klein (wenige Imperien), Prisma ist der größte Spielstand.
 - Gelöschte Konten in anderen Welten erst beim nächsten Neustart freigeben; ggf. später regelmäßig prüfen.
 - Datenexport im Konto enthält nur das Imperium der verbundenen Welt.
