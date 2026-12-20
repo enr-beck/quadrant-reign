@@ -43,8 +43,18 @@ export interface ServerConfig {
   seed: number | null;
   /** Konten mit Admin-Rechten (Benutzernamen); leer = kein Admin */
   adminAccounts: string[];
-  /** Datei der Kontendatenbank (SQLite) */
+  /** Datei der Kontendatenbank (SQLite); mehrere Welten teilen sich eine (Phase 152) */
   accountsFile: string;
+  /**
+   * Kontendatenbank in die Sicherungen dieser Welt aufnehmen (Phase 152, BACKUP_ACCOUNTS). Teilen sich mehrere Welten
+   * eine Kontendatenbank, sichert und spielt sie nur eine Welt zurück, damit ein Wiederherstellen einer Welt nicht die
+   * Konten aller Welten zurücksetzt.
+   */
+  backupAccounts: boolean;
+  /** Liste aller Spielwelten (Phase 152, WORLDS_FILE); null = Server ohne Weltkonfiguration */
+  worldsFile: string | null;
+  /** Welt dieses Prozesses (Phase 152, WORLD_ID); nur zusammen mit worldsFile */
+  worldId: string | null;
   /** Datei der Feedback-Datenbank (SQLite) */
   feedbackFile: string;
   /** Datei des Protokolls der Angriffe und Spionage (SQLite) */
@@ -108,6 +118,9 @@ export const DEFAULT_CONFIG: ServerConfig = {
   seed: null,
   adminAccounts: [],
   accountsFile: 'data/accounts.db',
+  backupAccounts: true,
+  worldsFile: null,
+  worldId: null,
   feedbackFile: 'data/feedback.db',
   hostilityFile: 'data/hostility.db',
   hostilityKeepDays: 90,
@@ -251,6 +264,9 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,
     adminAccounts: adminAccountsFrom(env.ADMIN_ACCOUNTS),
     accountsFile: env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile,
+    backupAccounts: boolFrom(env.BACKUP_ACCOUNTS, DEFAULT_CONFIG.backupAccounts, 'BACKUP_ACCOUNTS'),
+    worldsFile: env.WORLDS_FILE?.trim() || DEFAULT_CONFIG.worldsFile,
+    worldId: env.WORLD_ID?.trim() || DEFAULT_CONFIG.worldId,
     feedbackFile: env.FEEDBACK_FILE?.trim() || DEFAULT_CONFIG.feedbackFile,
     hostilityFile: env.HOSTILITY_FILE?.trim() || DEFAULT_CONFIG.hostilityFile,
     hostilityKeepDays: setting('hostilityKeepDays'),

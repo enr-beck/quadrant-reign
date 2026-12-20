@@ -4,7 +4,7 @@
  * die Handler in diesem Ordner sind reine Funktionen über diesem Kontext.
  */
 import type { WebSocket } from 'ws';
-import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage } from '@quadrant-reign/game-core';
+import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage, WorldInfo } from '@quadrant-reign/game-core';
 import type { Account, AuthService } from '../accounts';
 import type { FeedbackStore } from '../feedback';
 import type { HostilityStore } from '../hostility';
@@ -59,6 +59,10 @@ export interface ServerContext {
   seasons: SeasonAdminOptions | null;
   /** Serverversion (`unknown` ohne Angabe) */
   version: string;
+  /** Welt dieses Servers (Phase 152); null ohne Weltkonfiguration */
+  world: WorldInfo | null;
+  /** alle Welten in Anzeigereihenfolge (Phase 152); leer ohne Weltkonfiguration */
+  worlds: WorldInfo[];
   /** aktuelle Tickdauer; Admins können sie zur Laufzeit ändern (Phase 100) */
   tickIntervalMs: () => number;
   /** Einstellungen, die Admins zur Laufzeit ändern (Phase 100) */

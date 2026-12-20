@@ -81,7 +81,7 @@ export const seasonHandlers: HandlerTable<
         ctx.log(`Fehler beim Lesen des Season-Archivs: ${String(error)}`);
         result = info(null);
       }
-      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result });
+      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result, world: ctx.world, worlds: ctx.worlds });
     },
   },
 

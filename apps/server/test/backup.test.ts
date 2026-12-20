@@ -20,7 +20,7 @@ import {
   STALE_TMP_MS,
   type BackupSource,
 } from '../src/backup';
-import { fileSources, runBackupCommand } from '../src/backupCli';
+import { fileSources, restoreTargets, runBackupCommand } from '../src/backupCli';
 import { backupDirFor, readConfig, type ServerConfig } from '../src/config';
 import { ServerSettings, settingDefaults, withStoredSettings } from '../src/settings';
 import { lockFileFor } from '../src/lock';
@@ -237,6 +237,16 @@ describe('npm run backup', () => {
     expect(listed[0]).toMatch(/^2026-12-06T06-30-00Z-tick1 {2}2026-12-06T06:30:00\.000Z {2}Tick 1 {2}\d+ KB {2}\(accounts\.db, game\.json\)$/);
     expect(readdirSync(join(dir, 'backups'))).toHaveLength(2);
     expect(fileSources(config).map((s) => s.name)).toEqual(['game.json', 'accounts.db', 'feedback.db', 'hostility.db', 'chat.db', 'seasons.db', 'settings.json']);
+  });
+
+  it('Welt mit gemeinsamer Kontendatenbank (BACKUP_ACCOUNTS=false) sichert und ersetzt keine Konten (Phase 152)', () => {
+    const { config } = setup();
+    const world = { ...config, backupAccounts: false };
+    expect(fileSources(world).map((s) => s.name)).toEqual(['game.json', 'feedback.db', 'hostility.db', 'chat.db', 'seasons.db', 'settings.json']);
+    expect(restoreTargets(world, false).map((t) => t.name)).toEqual(['game.json', 'feedback.db', 'hostility.db', 'chat.db', 'seasons.db']);
+    expect(restoreTargets(config, false).map((t) => t.name)).toContain('accounts.db');
+    expect(readConfig({ BACKUP_ACCOUNTS: 'false' }).backupAccounts).toBe(false);
+    expect(readConfig({}).backupAccounts).toBe(true);
   });
 
   it('meldet Fehler und falsche Aufrufe', () => {

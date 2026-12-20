@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 # One-time setup of a fresh Ubuntu server for the Quadrant Reign game server. Safe to run again.
 #
-#   sudo bash setup-server.sh <site> <allowed-origin> <deploy-public-key-file> [<game-site>]
+#   sudo bash setup-server.sh <site> <allowed-origin> <deploy-public-key-file> [<game-site>] [<worlds-file>]
 #   sudo bash setup-server.sh 5-222-85-223.sslip.io https://enr-beck.github.io deploy_key.pub
+#
+# Worlds (phase 152): every game world is its own service with its own port, data and tick duration; all worlds share
+# the accounts. <worlds-file> (default: worlds.json next to this script, i.e. deploy/worlds.json) lists them. The world
+# on port $PORT (path /) is the original service $APP.service with the data in $DATA_DIR; every other world runs as
+# $APP@<id>.service with its data in $DATA_DIR/worlds/<id> and its settings in $CONF_DIR/worlds/<id>.env (created
+# once, never overwritten; the start tick duration comes from the worlds file, later the world's admin area changes it).
+# A new world in the worlds file needs this script again (services, Caddy); deployments then update it like the others.
 #
 # <site> carries the game server (WebSocket, /health) and sends browsers on to <game-site>, which serves the
 # web interface (default quadrant-reign.<site>). Other projects get their own subdomain, never a path below the game:
@@ -22,6 +29,7 @@ SITE=${1:?usage: setup-server.sh <site> <allowed-origin> <deploy-public-key-file
 ORIGIN=${2:?missing allowed origin, e.g. https://user.github.io}
 DEPLOY_KEY_FILE=${3:?missing deploy public key file}
 GAME_SITE=${4:-quadrant-reign.$SITE}
+WORLDS_SOURCE=${5:-$(dirname "$(readlink -f "$0")")/worlds.json}
 NODE_MAJOR=24
 SWAP_SIZE=1G
 
@@ -37,6 +45,7 @@ PORT=8787
 
 [ "$(id -u)" -eq 0 ] || { echo "run as root" >&2; exit 1; }
 [ -s "$DEPLOY_KEY_FILE" ] || { echo "deploy key file $DEPLOY_KEY_FILE is empty or missing" >&2; exit 1; }
+[ -s "$WORLDS_SOURCE" ] || { echo "worlds file $WORLDS_SOURCE is empty or missing (deploy/worlds.json)" >&2; exit 1; }
 step() { echo; echo "==> $*"; }
 
 step "System packages and automatic security updates"
@@ -119,13 +128,63 @@ fi
 chown root:"$SERVICE_USER" "$CONF_DIR/env"
 chmod 640 "$CONF_DIR/env"
 
+step "Worlds (phase 152) from $WORLDS_SOURCE"
+# The servers read the list of the active release (names, paths); this copy only decides which services exist.
+install -o root -g root -m 644 "$WORLDS_SOURCE" "$CONF_DIR/worlds.json"
+# "<id> <port> <path> <tickSeconds or ->" per world, checked like the game server does (apps/server/src/worlds.ts)
+WORLD_LINES=$(node -e '
+  const list = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).worlds;
+  if (!Array.isArray(list) || list.length === 0) throw new Error("no worlds");
+  for (const w of list) {
+    if (!/^[a-z][a-z0-9-]{0,31}$/.test(w.id) || !Number.isInteger(w.port) || typeof w.path !== "string") throw new Error("invalid world " + JSON.stringify(w));
+    console.log([w.id, w.port, w.path, w.tickSeconds ?? "-"].join(" "));
+  }' "$CONF_DIR/worlds.json")
+MAIN_WORLD=$(echo "$WORLD_LINES" | awk -v p="$PORT" '$2 == p && $3 == "/" {print $1}')
+[ -n "$MAIN_WORLD" ] || { echo "the worlds file needs a world on port $PORT with path / (the original service)" >&2; exit 1; }
+# The original service learns its world; WORLDS_FILE points into the active release so names follow deployments.
+grep -q '^WORLDS_FILE=' "$CONF_DIR/env" || echo "WORLDS_FILE=$APP_DIR/current/deploy/worlds.json" >> "$CONF_DIR/env"
+grep -q '^WORLD_ID=' "$CONF_DIR/env" || echo "WORLD_ID=$MAIN_WORLD" >> "$CONF_DIR/env"
+install -d -o root -g root -m 755 "$CONF_DIR/worlds"
+install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 750 "$DATA_DIR/worlds"
+while read -r id port path tick; do
+  [ "$id" = "$MAIN_WORLD" ] && continue
+  dir=$DATA_DIR/worlds/$id
+  install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 750 "$dir"
+  if [ ! -f "$CONF_DIR/worlds/$id.env" ]; then
+    # Overrides $CONF_DIR/env for this world; ACCOUNTS_FILE and ADMIN_ACCOUNTS stay shared
+    {
+      echo "# World $id (phase 152) – overrides $CONF_DIR/env; restart $APP@$id after a change"
+      echo "WORLD_ID=$id"
+      echo "PORT=$port"
+      echo "DATA_FILE=$dir/game.json"
+      echo "CHAT_FILE=$dir/chat.db"
+      echo "FEEDBACK_FILE=$dir/feedback.db"
+      echo "HOSTILITY_FILE=$dir/hostility.db"
+      echo "SEASONS_FILE=$dir/seasons.db"
+      echo "BACKUP_DIR=$dir/backups"
+      echo "# the shared accounts are backed up (and restored) by world $MAIN_WORLD"
+      echo "BACKUP_ACCOUNTS=false"
+      [ "$tick" != "-" ] && echo "TICK_SECONDS=$tick"
+    } > "$CONF_DIR/worlds/$id.env"
+  fi
+  chown root:"$SERVICE_USER" "$CONF_DIR/worlds/$id.env"
+  chmod 640 "$CONF_DIR/worlds/$id.env"
+done <<< "$WORLD_LINES"
+
 step "Backup command (runs as $SERVICE_USER with the server configuration)"
 cat > /usr/local/bin/$APP-backup <<EOF
 #!/bin/sh
-# Backup CLI of the active release: $APP-backup [list | restore <name> ...]
+# Backup CLI of the active release: $APP-backup [--world <id>] [list | restore <name> ...]
 set -e
+# --world <id> (phase 152): another world than $MAIN_WORLD
+WORLD=
+if [ "\${1:-}" = "--world" ]; then WORLD=\${2:?missing world}; shift 2; fi
 set -a
 . $CONF_DIR/env
+if [ -n "\$WORLD" ] && [ "\$WORLD" != "$MAIN_WORLD" ]; then
+  [ -f "$CONF_DIR/worlds/\$WORLD.env" ] || { echo "unknown world \$WORLD" >&2; exit 2; }
+  . "$CONF_DIR/worlds/\$WORLD.env"
+fi
 set +a
 cd $APP_DIR/current/apps/server
 exec /usr/local/bin/node --import tsx src/backupCli.ts "\$@"
@@ -135,20 +194,29 @@ chmod 755 /usr/local/bin/$APP-backup
 step "Season command (runs as $SERVICE_USER with the server configuration)"
 cat > /usr/local/bin/$APP-season <<EOF
 #!/bin/sh
-# Season archive CLI of the active release: $APP-season [archive | end [--keep-reports] | drop-reports [matchId] | races [matchId] | list]
+# Season archive CLI of the active release: $APP-season [--world <id>] [archive | end [--keep-reports] | drop-reports [matchId] | races [matchId] | list]
 set -e
+# --world <id> (phase 152): another world than $MAIN_WORLD
+WORLD=
+if [ "\${1:-}" = "--world" ]; then WORLD=\${2:?missing world}; shift 2; fi
 set -a
 . $CONF_DIR/env
+if [ -n "\$WORLD" ] && [ "\$WORLD" != "$MAIN_WORLD" ]; then
+  [ -f "$CONF_DIR/worlds/\$WORLD.env" ] || { echo "unknown world \$WORLD" >&2; exit 2; }
+  . "$CONF_DIR/worlds/\$WORLD.env"
+fi
 set +a
 cd $APP_DIR/current/apps/server
 exec /usr/local/bin/node --import tsx src/seasonCli.ts "\$@"
 EOF
 chmod 755 /usr/local/bin/$APP-season
 
-step "systemd service"
-cat > /etc/systemd/system/$APP.service <<EOF
+step "systemd services ($APP for world $MAIN_WORLD, $APP@<id> for the other worlds)"
+# unit <description> <extra EnvironmentFile line>: the same hardened service for every world
+unit() {
+cat <<EOF
 [Unit]
-Description=Quadrant Reign game server
+Description=$1
 After=network-online.target
 Wants=network-online.target
 ConditionPathExists=$APP_DIR/current
@@ -157,6 +225,7 @@ ConditionPathExists=$APP_DIR/current
 User=$SERVICE_USER
 Group=$SERVICE_USER
 EnvironmentFile=$CONF_DIR/env
+$2
 WorkingDirectory=$APP_DIR/current/apps/server
 ExecStart=/usr/local/bin/node --import tsx src/main.ts
 Restart=on-failure
@@ -179,8 +248,18 @@ LockPersonality=yes
 [Install]
 WantedBy=multi-user.target
 EOF
+}
+unit "Quadrant Reign game server (world $MAIN_WORLD)" "" > /etc/systemd/system/$APP.service
+# %i = world id; its env file overrides port, data files and the start tick duration
+unit "Quadrant Reign game server (world %i)" "EnvironmentFile=$CONF_DIR/worlds/%i.env" > /etc/systemd/system/$APP@.service
 systemctl daemon-reload
 systemctl enable $APP.service
+OTHER_WORLDS=$(echo "$WORLD_LINES" | awk -v m="$MAIN_WORLD" '$1 != m {print $1}')
+for id in $OTHER_WORLDS; do
+  systemctl enable "$APP@$id.service"
+  # start at once if a release is installed (otherwise the first deployment starts it)
+  if [ -e "$APP_DIR/current" ]; then systemctl restart "$APP@$id.service"; fi
+done
 
 step "Journal retention (phase 138: the service log holds IP addresses, the privacy policy promises 14 days)"
 # System-wide, so the SSH log with its IP addresses is covered too. MaxFileSec rotates daily,
@@ -197,6 +276,7 @@ step "sudo rules for $DEPLOY_USER"
 SYSTEMCTL=$(command -v systemctl)
 cat > /etc/sudoers.d/$APP <<EOF
 $DEPLOY_USER ALL=(root) NOPASSWD: $SYSTEMCTL restart $APP
+$DEPLOY_USER ALL=(root) NOPASSWD: $SYSTEMCTL restart $APP@*
 $DEPLOY_USER ALL=($SERVICE_USER) NOPASSWD: /usr/local/bin/$APP-backup
 EOF
 chmod 440 /etc/sudoers.d/$APP
@@ -218,6 +298,11 @@ fi
 # and must not loosen anything, since browsers enforce both policies. Hashed files in /assets/ never change;
 # everything else (index.html, sw.js, version.json, manifest) is revalidated so a new version shows up at once.
 # Removing a header (-Server) defers the block.
+# Phase 152: every world except $MAIN_WORLD under its path (WebSocket and /health), prefix removed for the server.
+# Listed before the generic routes: Caddy keeps named matchers in the order written.
+WORLD_ROUTES=$(echo "$WORLD_LINES" | awk -v m="$MAIN_WORLD" '$1 != m {
+  printf "\t@world_%s path %s %s/*\n\thandle @world_%s {\n\t\turi strip_prefix %s\n\t\treverse_proxy 127.0.0.1:%s\n\t}\n", $1, $3, $3, $1, $3, $2
+}')
 cat > /etc/caddy/Caddyfile <<EOF
 (security) {
 	header {
@@ -233,6 +318,7 @@ cat > /etc/caddy/Caddyfile <<EOF
 }
 
 (game_server) {
+$WORLD_ROUTES
 	@gameServer {
 		header Connection *Upgrade*
 		header Upgrade websocket
@@ -288,4 +374,5 @@ systemctl reload ssh
 echo
 echo "Done. The service starts with the first deployment ($APP_DIR/current)."
 echo "Configuration: $CONF_DIR/env  ·  Log: journalctl -u $APP  ·  Backups: sudo -u $SERVICE_USER $APP-backup list"
+echo "Worlds: $(echo "$WORLD_LINES" | awk '{print $1}' | tr '\n' ' ')·  other worlds: $APP@<id>, $CONF_DIR/worlds/<id>.env, $APP-backup --world <id> list"
 echo "Web interface: https://$GAME_SITE from $WEB_DIR/current (deploy-web.yml)  ·  Imprint data: $PUBLIC_CONF_DIR/imprint.json (by hand)"

@@ -397,3 +397,29 @@ describe('Automatischer Start der nächsten Season (Phase 125)', () => {
     expect(loaded.ended).toBe(false);
   });
 });
+
+describe('Spielwelten in der öffentlichen Übersicht (Phase 152)', () => {
+  it('ohne Weltkonfiguration: world null, keine Liste', async () => {
+    await start();
+    const guest = await connect();
+    const info = guest.next('SEASONS_INFO');
+    guest.send({ type: 'SEASONS_INFO_QUERY', requestId: 1 });
+    expect(await info).toMatchObject({ world: null, worlds: [] });
+  });
+
+  it('nennt die eigene Welt und alle Welten in Anzeigereihenfolge', async () => {
+    const worlds = [
+      { id: 'vega', name: 'Vega', path: '/w/vega' },
+      { id: 'altair', name: 'Altair', path: '/w/altair' },
+      { id: 'prisma', name: 'Prisma', path: '/' },
+    ];
+    await start(60_000, {}, { world: worlds[1], worlds });
+    const guest = await connect();
+    const info = guest.next('SEASONS_INFO');
+    guest.send({ type: 'SEASONS_INFO_QUERY', requestId: 2 });
+    const msg = await info;
+    expect(msg.world).toEqual(worlds[1]);
+    expect(msg.worlds).toEqual(worlds);
+    expect(msg.current.tickSeconds).toBe(60);
+  });
+});

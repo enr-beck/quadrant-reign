@@ -9,7 +9,7 @@ import { createServer as createHttpsServer } from 'node:https';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { randomBytes } from 'node:crypto';
-import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage, type WorldInfo } from '@quadrant-reign/game-core';
 import type { AuthService } from './accounts';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
@@ -60,6 +60,8 @@ export interface HealthDetails {
 export interface HealthReport {
   status: 'ok' | 'stalled';
   version: string;
+  /** Kennung der Welt (Phase 152); null ohne Weltkonfiguration */
+  world: string | null;
   protocol: number;
   tick: number;
   tickSeconds: number;
@@ -109,6 +111,10 @@ export interface GameServerOptions {
   onChange?: (room: GameRoom) => void;
   /** Version für /health */
   version?: string;
+  /** Welt dieses Servers (Phase 152); ohne Angabe keine Weltkonfiguration */
+  world?: WorldInfo | null;
+  /** alle Welten in Anzeigereihenfolge (Phase 152), für die öffentliche Übersicht */
+  worlds?: WorldInfo[];
   /**
    * Vorgabe für das Ende der Season (SEASON_END_AT, ms seit 1970): gilt beim Start nur, wenn die Partie noch kein
    * angekündigtes Ende hat, nicht beendet ist und der Zeitpunkt in der Zukunft liegt. Sonst legt es ein Admin fest (Phase 90).
@@ -184,6 +190,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     hostility: options.hostility ?? null,
     seasons: options.seasons ?? null,
     version: options.version ?? 'unknown',
+    world: options.world ?? null,
+    worlds: options.worlds ?? [],
     tickIntervalMs: () => tickIntervalMs,
     settings,
     clients,
@@ -214,6 +222,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       // Nach dem Season-Ende ruhen die Ticks gewollt (Phase 90).
       status: !room.ended && t - lastTickAt > stallTicks * tickIntervalMs ? 'stalled' : 'ok',
       version: ctx.version,
+      world: ctx.world?.id ?? null,
       protocol: PROTOCOL_VERSION,
       tick: room.state.tick,
       tickSeconds: tickIntervalMs / 1000,

@@ -112,6 +112,8 @@ The server is configured through environment variables. The full list is in [`ap
 | `ADMIN_LOG_SIZE` | `200` | admin changes kept in the change log (saved with the game) |
 | `ACCOUNTS_FILE` | `data/accounts.db` | SQLite database with accounts and sessions (password and session hashes only) |
 | `SESSION_DAYS` | `30` | days a login stays valid without use |
+| `WORLDS_FILE` / `WORLD_ID` | none | game worlds (phase 152): JSON list of all worlds (`deploy/worlds.json`) and the id of this server's world; each world is its own server process with its own port, data files and tick duration, all worlds share one `ACCOUNTS_FILE` |
+| `BACKUP_ACCOUNTS` | `true` | include `accounts.db` in this world's backups; `false` for every world but one when the accounts are shared, so restoring one world never resets the accounts of all |
 | `ADMIN_ACCOUNTS` | none | comma-separated usernames (case-insensitive) whose empires see the “Admin” tab and may change any empire; the only way to grant admin rights |
 | `ACCOUNTS_PER_IP_PER_HOUR` / `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` | `5` / `20` | new accounts and failed logins per IP address |
 | `FEEDBACK_FILE` | `data/feedback.db` | SQLite database with player feedback |
@@ -299,7 +301,7 @@ The game server runs on a Hetzner Cloud server (Ubuntu) at `wss://5-222-85-223.s
 **One-time setup** of a fresh Ubuntu server, as root (can run again):
 
 ```sh
-scp deploy/setup-server.sh deploy_key.pub root@<ip>:/root/
+scp deploy/setup-server.sh deploy/worlds.json deploy_key.pub root@<ip>:/root/
 ssh root@<ip> bash /root/setup-server.sh <ip-with-dashes>.sslip.io https://<user>.github.io /root/deploy_key.pub
 ```
 
@@ -308,6 +310,8 @@ ssh root@<ip> bash /root/setup-server.sh <ip-with-dashes>.sslip.io https://<user
 - `deploy` is the SSH user for GitHub Actions; it owns the releases in `/opt/quadrant-reign` and may only restart the service and start a backup
 
 The configuration is `/etc/quadrant-reign/env` (same variables as above). The script creates it once and never overwrites it. Restart the service after a change.
+
+**Worlds** (phase 152): [`deploy/worlds.json`](deploy/worlds.json) lists the game worlds in display order, each with id, name, path, port and start tick duration. Every world is its own service with its own data and tick duration; all share the accounts (`ACCOUNTS_FILE`) and the admin accounts. The world on port 8787 with path `/` is the original service `quadrant-reign` with the data in `/var/lib/quadrant-reign`; every other world runs as `quadrant-reign@<id>` with its data in `/var/lib/quadrant-reign/worlds/<id>` and its own settings in `/etc/quadrant-reign/worlds/<id>.env` (created once, overrides `env`; the tick duration from the worlds file applies only at the start, afterwards the world's admin area changes it). Caddy forwards `wss://<site>/w/<id>` and `/w/<id>/health` to the world's port. A new world in the file needs `setup-server.sh` again; deployments then back up, restart and check every installed world. The shared accounts are backed up only by the original world (`BACKUP_ACCOUNTS=false` in the others); after restoring them, restart all worlds.
 
 **Security headers:** The Caddyfile written by the script sends HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and a Content-Security-Policy that allows nothing (`default-src 'none'`), because Caddy only serves the WebSocket and `/health`. The web client comes from GitHub Pages, which cannot set headers: its Content-Security-Policy is a `<meta>` tag that the build puts into `index.html` ([`apps/web/build/contentSecurityPolicy.ts`](apps/web/build/contentSecurityPolicy.ts)); it allows only the own origin and the game server from `VITE_GAME_SERVER_URL`. Deployments do not change the Caddyfile. After a change to the Caddy block in the script, either run `setup-server.sh` again as root (it needs `deploy_key.pub` again and also upgrades packages, rewrites the service and the deploy user's `authorized_keys` and reloads SSH), or replace only the Caddyfile:
 
@@ -335,9 +339,9 @@ To go back, move `Caddyfile.bak` back and reload again.
 [`deploy/deploy.sh`](deploy/deploy.sh) runs on the server:
 1. unpacks the release to `/opt/quadrant-reign/releases/<version>-<time>` and installs it with `npm ci --omit=dev`
 2. checks that the server loads
-3. backs up the running game
-4. switches the `current` symlink and restarts the service
-5. waits up to 60 seconds for `/health` to report the new version; otherwise it switches back to the previous release
+3. backs up the running game of every installed world
+4. switches the `current` symlink and restarts the services
+5. waits up to 60 seconds for `/health` of every world to report the new version; otherwise it switches back to the previous release
 
 The newest 3 releases stay.
 
@@ -348,6 +352,8 @@ systemctl status quadrant-reign                  # state
 journalctl -u quadrant-reign -f                  # log
 nano /etc/quadrant-reign/env && systemctl restart quadrant-reign   # change settings, e.g. ADMIN_ACCOUNTS
 sudo -u quadrant quadrant-reign-backup list      # backups (same commands as npm run backup)
+systemctl status quadrant-reign@vega             # another world (phase 152)
+sudo -u quadrant quadrant-reign-backup --world vega list   # its backups; quadrant-reign-season takes --world too
 curl https://<ip-with-dashes>.sslip.io/health    # status from outside
 ```
 

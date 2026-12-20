@@ -10,7 +10,7 @@ import type { VictoryStreak } from './victory';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, BuildingId, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 55;
+export const PROTOCOL_VERSION = 56;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -224,6 +224,17 @@ export interface PublicStanding {
   emblem: Emblem | null;
   isAI: boolean;
   quadrants: number;
+}
+
+/**
+ * Spielwelt (Phase 152): Jede Welt ist ein eigener Serverprozess mit eigener Tickzeit und eigenen Seasons.
+ * `path` ist die Adresse relativ zur Adresse des Spielservers (`/` = dieselbe, z. B. `/w/vega`). Die Reihenfolge der
+ * Liste ist die Anzeigereihenfolge. Der Name ist ein Eigenname und wird nicht übersetzt.
+ */
+export interface WorldInfo {
+  id: string;
+  name: string;
+  path: string;
 }
 
 /**
@@ -698,7 +709,16 @@ export type ServerMessage =
     }
   | { type: 'FEEDBACK_RESULT'; requestId: number; result: { ok: true } | { ok: false; code: ProtocolErrorCode } }
   /** Antwort auf SEASONS_INFO_QUERY (Phase 88): laufende Season und beendete Seasons, neueste zuerst */
-  | { type: 'SEASONS_INFO'; requestId: number; current: PublicSeason; past: PublicSeason[] }
+  | {
+      type: 'SEASONS_INFO';
+      requestId: number;
+      current: PublicSeason;
+      past: PublicSeason[];
+      /** Welt dieses Servers (Phase 152); null bei einem Server ohne Weltkonfiguration */
+      world: WorldInfo | null;
+      /** alle Welten in Anzeigereihenfolge (Phase 152); leer ohne Weltkonfiguration */
+      worlds: WorldInfo[];
+    }
   /** Antwort auf ACCOUNT_SEASONS_QUERY (Phase 125): beendete Seasons des Kontos, neueste zuerst; `available` false ohne Archiv */
   | { type: 'ACCOUNT_SEASONS'; requestId: number; available: boolean; seasons: AccountSeason[] }
   /** nur an Admins: das neueste Feedback (neueste zuerst) und die Zahl ungelesener Einträge (nach dem Beitritt und jeder Änderung) */
