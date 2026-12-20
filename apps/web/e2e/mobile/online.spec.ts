@@ -25,6 +25,17 @@ forEachWidth((width) => {
     await expect(page.getByRole('heading', { name: 'Season-Übersicht: Prisma' })).toBeVisible();
   });
 
+  test('Weltauswahl neben der Tick-Anzeige passt auf den Bildschirm (Phase 153)', async ({ page }) => {
+    await routeWorlds(page);
+    await resetStorage(page);
+    await page.getByRole('button', { name: 'Online' }).tap();
+    await registerOnline(page, { empire: `Wanderer ${width}`, touch: true });
+    const worldSelect = page.getByRole('combobox', { name: 'Welt', exact: true });
+    await expect(worldSelect.locator('option')).toHaveCount(3);
+    await expectMobileLayout(page, width, 'Weltauswahl im Spiel');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-welt-auswahl.png` });
+  });
+
   test('Chat passt auf den Bildschirm', async ({ page }) => {
     await resetStorage(page);
     await registerOnline(page, { empire: `Funk ${width}`, touch: true });

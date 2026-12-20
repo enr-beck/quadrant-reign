@@ -147,16 +147,14 @@ test('Online: Welt wählen, beitreten und die Welt wechseln (Phase 153)', async 
   await page.screenshot({ path: 'e2e-screenshots/43-online-welten.png', fullPage: true });
 
   await registerOnline(page, { empire: 'Weltenbummler' });
-  // Menü: Auswahl der Welten mit eigenem Imperium (beide Testwelten sind derselbe Server, also beide)
-  await openMenu(page);
+  // Neben der Tick-Anzeige: Auswahl der Welten mit eigenem Imperium (beide Testwelten sind derselbe Server, also beide)
   const worldSelect = page.getByRole('combobox', { name: 'Welt', exact: true });
   await expect(worldSelect).toHaveValue('ws://localhost:8788/w/vega');
   await expect(worldSelect.locator('option')).toHaveText(['Welt: Vega', 'Welt: Prisma', 'Andere Welt wählen …']);
-  await page.screenshot({ path: 'e2e-screenshots/43-online-welt-menue.png' });
+  await page.screenshot({ path: 'e2e-screenshots/43-online-welt-auswahl.png' });
   // Wechsel direkt mit derselben Anmeldung
   await worldSelect.selectOption({ label: 'Welt: Prisma' });
   await expect(page.getByText('● online')).toBeVisible();
-  await openMenu(page);
   await expect(worldSelect).toHaveValue('ws://localhost:8788');
   // Letzte Option: zurück zur Weltauswahl, die Anmeldung bleibt
   await worldSelect.selectOption({ label: 'Andere Welt wählen …' });

@@ -143,7 +143,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const { m, fmt, lang } = i18n;
   const local = useLocalGame();
   const online = useOnlineGame(SERVER_SELECTION ? null : DEFAULT_SERVER_URL);
-  // Phase 153: Welten des festen Spielservers (Weltauswahl auf der Startseite, Weltauswahl im Menü)
+  // Phase 153: Welten des festen Spielservers (Weltauswahl auf der Startseite, Weltauswahl neben der Tick-Anzeige)
   const worlds = useWorlds(DEFAULT_SERVER_URL);
   const currentWorld = worldForUrl(worlds ?? [], online.state.request?.url ?? online.savedRecord?.url);
   // Der Reiter steht nur in der Adresse: Lesezeichen, Zurück-Taste und Neuladen führen in denselben Reiter
@@ -205,6 +205,24 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     [gameOnline, lang, gameView, routeTab],
   );
   const feedbackButton = <FeedbackButton context={currentFeedbackContext} send={sendFeedback} serverUrl={feedbackServer} />;
+  // Phase 153: Weltauswahl neben der Tick-Anzeige: Welten mit eigenem Imperium; die Anmeldung bleibt und gilt in jeder Welt
+  const worldSwitch =
+    online.game && currentWorld && worlds && worlds.length > 1 ? (
+      <WorldSwitch
+        worlds={worlds}
+        current={currentWorld}
+        session={online.savedRecord?.session ?? null}
+        onSwitch={(url) => {
+          clear();
+          online.leave();
+          online.resume(url);
+        }}
+        onPicker={() => {
+          clear();
+          online.leave();
+        }}
+      />
+    ) : null;
 
   // Auf schmalen Bildschirmen scrollt die Tab-Leiste seitlich: den offenen Reiter sichtbar halten,
   // auch nach Direktaufruf oder Zurück-Taste. Nur die Leiste scrollt, nicht die Seite.
@@ -407,7 +425,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           <a className="logo small logo-link" href={routeHash('overview')} title={m.app.logoTitle}>
             QUADRANT REIGN
           </a>
-          <StatusBar game={game} />
+          <StatusBar game={game} worldSwitch={worldSwitch} />
         </header>
         <nav className="tabs" aria-label={m.app.tabsLabel}>
           <div className="tab-groups">
@@ -447,24 +465,6 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
                   ))}
                   {game.online ? (
                     <>
-                      {currentWorld && worlds && worlds.length > 1 && (
-                        // Phase 153: Welten mit eigenem Imperium; die Anmeldung bleibt und gilt in jeder Welt
-                        <WorldSwitch
-                          worlds={worlds}
-                          current={currentWorld}
-                          session={online.savedRecord?.session ?? null}
-                          onSwitch={(url) => {
-                            close();
-                            clear();
-                            online.leave();
-                            online.resume(url);
-                          }}
-                          onPicker={() => {
-                            clear();
-                            online.leave();
-                          }}
-                        />
-                      )}
                       <button
                         className="danger"
                         onClick={() => {

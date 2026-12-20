@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   getFreeQuadrants,
   getProductionBreakdown,
@@ -77,7 +77,8 @@ function StatLabel({ icon, text }: { icon: IconName; text: string }) {
   );
 }
 
-export function StatusBar({ game }: { game: GameApi }) {
+/** `worldSwitch` (Phase 153): Weltauswahl neben der Tick-Anzeige im Online-Spiel */
+export function StatusBar({ game, worldSwitch }: { game: GameApi; worldSwitch?: ReactNode }) {
   const { m, fmt } = useI18n();
   const t = m.status;
   const { view } = game;
@@ -126,7 +127,7 @@ export function StatusBar({ game }: { game: GameApi }) {
         </span>
       </div>
       {game.local && <LocalTickControls local={game.local} />}
-      {game.online && <OnlineTickInfo online={game.online} />}
+      {game.online && <OnlineTickInfo online={game.online} worldSwitch={worldSwitch} />}
     </div>
   );
 }
@@ -163,7 +164,7 @@ function useSecondsUntil(target: number | null): number | null {
   return target === null ? null : Math.max(0, Math.ceil((target - now) / 1000));
 }
 
-function OnlineTickInfo({ online }: { online: OnlineInfo }) {
+function OnlineTickInfo({ online, worldSwitch }: { online: OnlineInfo; worldSwitch?: ReactNode }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.status;
@@ -182,6 +183,7 @@ function OnlineTickInfo({ online }: { online: OnlineInfo }) {
         )}
         <span className="delta">{t.every(fmt(online.tickIntervalMs / 1000))}</span>
       </div>
+      {worldSwitch}
       <span className={online.connected ? 'connection good' : 'connection bad'} title={online.serverUrl}>
         {online.connected ? t.online : t.reconnecting}
       </span>

@@ -6,9 +6,9 @@ import type { WorldEntry } from '../game/worlds';
 const PICKER = '#picker';
 
 /**
- * Weltauswahl im Spielmenü (Phase 153): die laufende Welt und alle weiteren Welten, in denen das Konto ein Imperium hat.
+ * Weltauswahl im Spiel neben der Tick-Anzeige (Phase 153): die laufende Welt und alle weiteren Welten, in denen das Konto ein Imperium hat.
  * Eine andere Welt wechselt sofort mit derselben Anmeldung; die letzte Option führt zur Weltauswahl der Startseite.
- * Die Imperien werden erst beim Öffnen des Menüs abgefragt (das Menü zeigt seinen Inhalt nur, solange es offen ist).
+ * Die Imperien fragt sie beim Betreten einer Welt je Welt mit der Sitzung ab.
  */
 export function WorldSwitch({
   worlds,
