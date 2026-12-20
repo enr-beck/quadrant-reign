@@ -36,7 +36,10 @@ architecture() {
   if grep -rnE "from ['\"](react|react-dom|ws|node:[a-z/]+|fs|path|os|crypto|http|https)['\"]" packages/game-core/src; then
     echo "React, Node or network import in game-core"; fail=1
   fi
-  hits=$(awk '/^:root/{inroot=1} inroot&&/^\}/{inroot=0;next} !inroot && /:[^;{]*(#[0-9a-fA-F]{3,8}([^0-9a-zA-Z_-]|$)|rgba?\(|hsla?\()/ {print FILENAME":"FNR": "$0}' apps/web/src/*.css)
+  # Color values in declarations outside the :root block (hex, rgb(a), hsl(a)). awk only drops the
+  # :root block and grep does the matching, because mawk (Ubuntu default awk) cannot compile this regex.
+  hits=$(awk '/^:root/{inroot=1} inroot&&/^\}/{inroot=0;next} !inroot {print FILENAME ":" FNR "\t" $0}' apps/web/src/*.css |
+    grep -E $'\t.*:[^;{]*(#[0-9a-fA-F]{3,8}([^0-9a-zA-Z_-]|$)|rgba?\\(|hsla?\\()')
   if [ -n "$hits" ]; then
     echo "$hits"; echo "Fixed color outside :root - add it to apps/web/src/theme/themes.ts for all themes"; fail=1
   fi
