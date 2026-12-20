@@ -8,6 +8,7 @@ export const newsEntries: NewsEntries = {
     items: [
       added('The game server records suspicious requests, for example commands the game itself never sends. They never had any effect, but now the game masters can see them too.'),
       changed('The privacy policy describes what the server stores in this case: type and number of the requests, never their content.'),
+      fixed('A single message in the idle panel of the command center now uses the full width instead of wrapping early.'),
     ],
   },
   '0.108.1': {

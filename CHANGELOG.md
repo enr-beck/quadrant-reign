@@ -13,6 +13,9 @@ Larger changes and everything that affects the server (server code, protocol, sa
 ### Changed
 - Privacy policy (all languages): the section on security and the server log covers suspicious requests.
 
+### Fixed
+- **Idle panel in the command center**: a single warning was squeezed into one narrow grid column and wrapped over several lines. Empty columns now collapse (`auto-fit`), and the button of a single warning follows its text.
+
 ## [0.108.1] - 2026-12-20
 
 ### Fixed

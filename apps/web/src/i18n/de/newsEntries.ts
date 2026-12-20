@@ -10,6 +10,7 @@ export const newsEntries = {
     items: [
       added('Der Spielserver hält auffällige Anfragen fest, zum Beispiel Befehle, die das Spiel selbst nie schickt. Wirkungslos waren sie schon immer, jetzt sieht die Spielleitung sie auch.'),
       changed('Die Datenschutzerklärung beschreibt, was der Server dabei speichert: Art und Anzahl der Anfragen, nie ihren Inhalt.'),
+      fixed('Eine einzelne Meldung im Panel „Leerlauf“ der Kommandozentrale nutzt jetzt die ganze Breite, statt früh umzubrechen.'),
     ],
   },
   '0.108.1': {

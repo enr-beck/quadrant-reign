@@ -228,9 +228,12 @@ table.kv.empire-kv td { white-space: nowrap; }
 .overview-slot-controls { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; }
 .overview-slot-controls .filters { align-items: center; }
 .overview-hidden { margin: 0; padding: 0.9rem 1rem; border: 1px dashed var(--line); border-radius: 4px; }
-.idle-list li[data-warning] { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; flex-wrap: wrap; }
-.idle-list li[data-warning] > span { flex: 1 1 12rem; }
-.idle-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
+.idle-list li[data-warning] { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; }
+.idle-list li[data-warning] > span { flex: 0 1 auto; min-width: 0; }
+.idle-list li[data-warning] > button { flex: none; }
+/* Einzelne Meldung: Knopf direkt hinter dem Text statt am fernen rechten Rand */
+.idle-list li[data-warning]:only-child { justify-content: flex-start; }
+.idle-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
 .forecast-cost .amount { white-space: nowrap; }
 .ranking-excerpt { width: 100%; border-collapse: collapse; }
 .ranking-excerpt th { font-size: 0.75rem; font-weight: normal; text-align: left; color: var(--dim); padding: 0.2rem 0.4rem; }
