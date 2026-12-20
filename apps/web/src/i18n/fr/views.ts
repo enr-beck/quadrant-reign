@@ -236,6 +236,7 @@ export const queue: Messages['queue'] = {
       'Premier possible : chaque entrée démarre dès que ressources, capacité et quadrants libres le permettent, même avant des entrées antérieures encore en attente. L’ordre décide qui passe en premier quand les ressources manquent.',
   },
   top: (what: string) => `Placer ${what} en tête`,
+  bottom: (what: string) => `Placer ${what} en dernier`,
   sharedFill: (n: N) => `${n} entrées`,
   sharedClearConfirm: (n: N, single: boolean) =>
     `Retirer ${single ? 'l’entrée' : `les ${n} entrées`} de la file commune ? Rien n’a encore été payé, rien n’est donc perdu.`,

@@ -236,6 +236,7 @@ export const queue: Messages['queue'] = {
       'İlk mümkün: her kayıt kaynak, kapasite ve boş kadran izin verir vermez başlar, hâlâ bekleyen önceki kayıtlardan önce bile. Kaynak kıt olduğunda sıra kimin önce gideceğini belirler.',
   },
   top: (what: string) => `En üste taşı: ${what}`,
+  bottom: (what: string) => `En alta taşı: ${what}`,
   sharedFill: (n: N) => `${n} kayıt`,
   sharedClearConfirm: (n: N, single: boolean) =>
     `${single ? 'Kayıt' : `${n} kaydın tümü`} ortak kuyruktan kaldırılsın mı? Henüz bir şey ödenmedi, bu yüzden bir şey kaybolmaz.`,

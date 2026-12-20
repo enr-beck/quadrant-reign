@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.110.1': {
+    title: 'Warteschlangen schneller sortieren',
+    items: [
+      added('In allen Warteschlangen setzt du einen Eintrag jetzt mit einem Klick ganz nach oben (⤒) oder ganz nach unten (⤓), auch in Quadranten, Werft und Forschung.'),
+    ],
+  },
   '0.110.0': {
     title: 'Mehrere Welten und hohe Panels',
     items: [

@@ -251,6 +251,7 @@ export const queue = {
       'Erstes machbares: Jeder Eintrag startet, sobald Ressourcen, Kapazität und freie Quadranten reichen, auch vor früheren, die noch warten. Die Reihenfolge bestimmt, wer bei knappen Ressourcen zuerst dran ist.',
   },
   top: (what: string) => `${what} ganz nach oben`,
+  bottom: (what: string) => `${what} ganz nach unten`,
   sharedFill: (n: N) => `${n} Einträge`,
   sharedClearConfirm: (n: N, single: boolean) =>
     `${single ? 'Den Eintrag' : `Alle ${n} Einträge`} aus der gemeinsamen Warteschlange entfernen? Bezahlt ist noch nichts, es geht also nichts verloren.`,

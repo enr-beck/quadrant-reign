@@ -236,6 +236,7 @@ export const queue: Messages['queue'] = {
       'First possible: every entry starts as soon as resources, capacity and free quadrants allow, even before earlier entries that still wait. The order decides who goes first when resources are short.',
   },
   top: (what: string) => `Move ${what} to the top`,
+  bottom: (what: string) => `Move ${what} to the bottom`,
   sharedFill: (n: N) => `${n} entries`,
   sharedClearConfirm: (n: N, single: boolean) =>
     `Remove ${single ? 'the entry' : `all ${n} entries`} from the shared queue? Nothing has been paid yet, so nothing is lost.`,

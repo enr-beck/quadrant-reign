@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { getOverviewPanelOptions, getQueueMode, getResearchQueueLevels, QUEUE_MODES, type QueueEntry } from '@quadrant-reign/game-core';
 import { ORDER_ICONS } from '../components/EventIcon';
 import { Icon } from '../components/Icon';
+import { QueueButtons } from '../components/QueueButtons';
 import { useQueueDrag } from '../components/QueueDrag';
 import { QueueStepStatus, useQueuePlan } from '../components/QueuePanel';
-import { ActionButton, ConfirmAction, Panel } from '../components/ui';
+import { ConfirmAction, Panel } from '../components/ui';
 import { queuedOrderText } from '../game/text';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -92,20 +93,7 @@ function SharedQueuePanel({ game }: { game: GameApi }) {
                   {label}
                   <QueueStepStatus i18n={i18n} step={plan.get(entry.id)} />
                 </span>
-                <span className="queue-buttons">
-                  <ActionButton game={game} holdPosition={false} className="icon" label={t.top(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'top' }}>
-                    ⤒
-                  </ActionButton>
-                  <ActionButton game={game} holdPosition={false} className="icon" label={t.up(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'up' }}>
-                    ↑
-                  </ActionButton>
-                  <ActionButton game={game} holdPosition={false} className="icon" label={t.down(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'down' }}>
-                    ↓
-                  </ActionButton>
-                  <ActionButton game={game} holdPosition={false} className="icon danger" label={t.remove(label)} action={{ type: 'QUEUE_REMOVE', empireId: playerId, entryId: entry.id }}>
-                    ✕
-                  </ActionButton>
-                </span>
+                <QueueButtons game={game} entryId={entry.id} label={label} count={entries.length} />
               </li>
             );
           })}

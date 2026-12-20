@@ -236,6 +236,7 @@ export const queue: Messages['queue'] = {
       'Primero posible: cada entrada empieza en cuanto los recursos, la capacidad y los cuadrantes libres lo permiten, incluso antes que entradas anteriores que siguen esperando. El orden decide quién va primero cuando faltan recursos.',
   },
   top: (what: string) => `Mover ${what} arriba del todo`,
+  bottom: (what: string) => `Mover ${what} abajo del todo`,
   sharedFill: (n: N) => `${n} entradas`,
   sharedClearConfirm: (n: N, single: boolean) =>
     `¿Quitar ${single ? 'la entrada' : `las ${n} entradas`} de la cola común? Aún no se ha pagado nada, así que no se pierde nada.`,

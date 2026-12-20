@@ -239,6 +239,7 @@ export const queue: Messages['queue'] = {
       'Pierwsze możliwe: każdy wpis rusza, gdy tylko pozwolą surowce, pojemność i wolne kwadranty, nawet przed wcześniejszymi wpisami, które jeszcze czekają. Kolejność decyduje, kto idzie pierwszy, gdy brakuje surowców.',
   },
   top: (what: string) => `Przesuń na górę: ${what}`,
+  bottom: (what: string) => `Przesuń na sam dół: ${what}`,
   sharedFill: (n: N) => `Wpisy: ${n}`,
   sharedClearConfirm: (n: N, single: boolean) =>
     `Usunąć ${single ? 'wpis' : `wszystkie wpisy (${n})`} ze wspólnej kolejki? Nic jeszcze nie zapłacono, więc nic nie przepada.`,

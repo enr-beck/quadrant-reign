@@ -181,6 +181,12 @@ test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick
   await expect(page.getByRole('button', { name: '2× Dock nach oben' })).toBeDisabled();
   await page.getByRole('button', { name: '1× Weltraumhafen nach oben' }).click();
   await expect(queue.getByRole('listitem').first()).toContainText('1× Weltraumhafen');
+  // Ganz nach unten / oben, nur unter den Einträgen dieser Art (die Quadranten stehen dahinter)
+  await expect(page.getByRole('button', { name: '2× Dock ganz nach unten' })).toBeDisabled();
+  await page.getByRole('button', { name: '1× Weltraumhafen ganz nach unten' }).click();
+  await expect(queue.getByRole('listitem').last()).toContainText('1× Weltraumhafen');
+  await page.getByRole('button', { name: '1× Weltraumhafen ganz nach oben' }).click();
+  await expect(queue.getByRole('listitem').first()).toContainText('1× Weltraumhafen');
   await page.getByRole('button', { name: '2× Dock entfernen' }).click();
   await expect(queue.getByRole('listitem')).toHaveCount(1);
 
@@ -234,7 +240,11 @@ test('Gemeinsame Warteschlange: alle Arten in einer Liste, ganz nach oben, Schal
   await expect(page.getByRole('button', { name: 'Waffentechnologie, Stufe 1 ganz nach oben' })).toBeDisabled();
   await page.getByRole('button', { name: '1 Quadrant(en) ganz nach oben' }).click();
   await expect(items.first()).toContainText('1 Quadrant(en)');
-  await page.getByRole('button', { name: 'Waffentechnologie, Stufe 1 ganz nach oben' }).click();
+  // Ganz nach unten: an beiden anderen Einträgen vorbei
+  await page.getByRole('button', { name: '1 Quadrant(en) ganz nach unten' }).click();
+  await expect(items.last()).toContainText('1 Quadrant(en)');
+  await expect(page.getByRole('button', { name: '1 Quadrant(en) ganz nach unten' })).toBeDisabled();
+  await expect(items.first()).toContainText('Waffentechnologie, Stufe 1');
 
   // Erstes machbares: Hafen und Quadranten starten trotz wartender Forschung
   await page.getByRole('group', { name: 'Reihenfolge' }).getByRole('button', { name: 'Erstes machbares' }).click();
