@@ -55,6 +55,8 @@ export const newGame: Messages['newGame'] = {
     seasonsOf: (world: string) => `Sezon özeti: ${world}`,
     resumeIn: (world: string) => `${world} dünyasında devam et`,
     noEmpireIn: (world: string) => `${world} dünyasında henüz imparatorluğun yok.`,
+    opensAt: (at: string) => `açılış ${at}`,
+    notOpen: (world: string, at: string) => `${world} ${at} tarihinde açılıyor. O zamana kadar orada imparatorluk kuramazsın.`,
   },
   savedEmpire: 'Kayıtlı imparatorluk',
   onServer: (url: string) => `sunucu: ${url}`,

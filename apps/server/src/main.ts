@@ -117,6 +117,12 @@ async function main(): Promise<void> {
   const added = config.aiPerRace > 0 && !room.ended ? room.ensureAiPerRace(config.aiPerRace) : [];
   if (room.ended) log(`Season beendet (${new Date(room.season.endedAt!).toISOString()}): keine Ticks. Neue Partie: npm run season -- end, dann Neustart`);
   if (added.length > 0) save(room);
+  // Phase 153: Eröffnung aus der Weltdatei nur für eine neu angelegte Welt (danach im Admin-Bereich)
+  if (newMatchSeed !== undefined && worlds.opensAt !== null && worlds.opensAt > Date.now()) {
+    room.setOpening(worlds.opensAt);
+    save(room);
+    log(`Welt öffnet am ${new Date(worlds.opensAt).toISOString()}: bis dahin keine Ticks, neue Imperien nur für Admins`);
+  }
   if (newMatchSeed !== undefined) {
     log(`Neue Partie angelegt (Seed ${newMatchSeed}, ${room.aiEmpireCount()} KI-Imperien: ${config.aiOpponents} zum Start, ${added.length} je Rasse ergänzt)`);
   }

@@ -181,6 +181,7 @@ describe('zusammengesetzte Texte', () => {
       GAME_FULL: true,
       RATE_LIMITED: true,
       TOO_MANY_EMPIRES: true,
+      WORLD_NOT_OPEN: true,
       CHAT_RATE_LIMITED: true,
       INVALID_CHAT: true,
       NOT_ADMIN: true,

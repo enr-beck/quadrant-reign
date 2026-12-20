@@ -329,7 +329,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
    * verbinden sich neu und landen mit Konto bzw. Token wieder auf dem Beitrittsbildschirm.
    */
   function startNewSeason(by: string): void {
-    if (!room.ended) endSeason();
+    // Phase 153: Vor der Eröffnung gibt es nichts zu archivieren (die Welt lief noch nicht)
+    if (!room.ended && room.opensAt === null) endSeason();
     const old = room.matchId;
     const seed = randomBytes(4).readUInt32LE(0);
     room.restart(seed, options.aiOpponents ?? 3, now());
@@ -395,6 +396,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     if (timer) clearTimeout(timer);
     timer = null;
     if (room.ended) return scheduleRestart();
+    if (room.opensAt !== null) return scheduleOpening();
     const endsAt = room.season.endsAt;
     const endFirst = endsAt !== null && endsAt <= nextTickAt;
     const wait = Math.max(0, (endFirst ? endsAt : nextTickAt) - now());
@@ -409,6 +411,22 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
           if (room.endDue(now()) && seasonOver()) return;
         } else runTick();
         schedule();
+      },
+      capped ? MAX_TIMEOUT_MS : wait,
+    );
+  }
+
+  /** Vor der Eröffnung (Phase 153): keine Ticks; zum Termin eine frische Season anlegen, überlange Wartezeiten nur neu planen. */
+  function scheduleOpening(): void {
+    const opensAt = room.opensAt;
+    if (opensAt === null) return;
+    const wait = Math.max(0, opensAt - now());
+    const capped = wait > MAX_TIMEOUT_MS;
+    timer = setTimeout(
+      () => {
+        timer = null;
+        if (!capped && room.openingDue(now())) startNewSeason('Eröffnung');
+        else schedule();
       },
       capped ? MAX_TIMEOUT_MS : wait,
     );

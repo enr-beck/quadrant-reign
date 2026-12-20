@@ -260,6 +260,8 @@ export interface PublicSeason {
   empires: number;
   /** Endrangliste (Phase 104), alle Imperien nach Platz; leer, solange die Season läuft. Sieger: `getSeasonWinners` */
   standings: PublicStanding[];
+  /** Phase 153: Eröffnung der Welt (ms seit 1970); fehlt, wenn sie schon offen ist. Bis dahin keine Ticks und kein Beitritt */
+  opensAt?: number;
 }
 
 /**
@@ -282,6 +284,11 @@ export interface SeasonSchedule {
   victoryStreak?: VictoryStreak;
   /** Phase 125: Sieger, wenn die Season durch die Siegbedingung geendet hat */
   winnerId?: EmpireId;
+  /**
+   * Phase 153: Eröffnung der Welt (ms seit 1970); fehlt, wenn sie offen ist. Bis dahin laufen keine Ticks, neue Imperien
+   * gründen nur Admins; zur Eröffnung startet eine frische Season.
+   */
+  opensAt?: number;
 }
 
 /** Eine beendete Season aus Sicht eines Kontos (Phase 125, „meine Seasons“). */
@@ -540,6 +547,8 @@ export type ClientMessage =
    * `nextStartsAt` (Phase 125): Start der nächsten Season nach dem Ende; fehlt oder null = sofort beim Ende.
    */
   | { type: 'ADMIN_SEASON_SCHEDULE'; requestId: number; endsAt: number | null; nextStartsAt?: number | null }
+  /** Admin: Eröffnung der Welt setzen, verschieben oder (null) aufheben (Phase 153). Antwort ADMIN_RESULT. */
+  | { type: 'ADMIN_WORLD_OPENING'; requestId: number; opensAt: number | null }
   /**
    * Admin: neue Season starten (Phase 125). Eine laufende Season endet dabei sofort und wird archiviert; der Server
    * legt eine neue Partie an und trennt alle Verbindungen (die Clients verbinden sich neu). Antwort ADMIN_RESULT.
@@ -584,6 +593,8 @@ export type ProtocolErrorCode =
   | 'RATE_LIMITED'
   /** von dieser Adresse wurden zuletzt zu viele neue Imperien angelegt */
   | 'TOO_MANY_EMPIRES'
+  /** Phase 153: Die Welt ist noch nicht eröffnet; neue Imperien gründen bis dahin nur Admins */
+  | 'WORLD_NOT_OPEN'
   /** zu viele Chatnachrichten in kurzer Zeit; die Nachricht wurde verworfen */
   | 'CHAT_RATE_LIMITED'
   /** Chatnachricht leer oder zu lang */
@@ -1142,6 +1153,10 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         endsAt: value.endsAt,
         ...(isPositiveInt(value.nextStartsAt) ? { nextStartsAt: value.nextStartsAt } : {}),
       };
+    case 'ADMIN_WORLD_OPENING':
+      return isFiniteNumber(value.requestId) && (value.opensAt === null || isPositiveInt(value.opensAt))
+        ? { type: 'ADMIN_WORLD_OPENING', requestId: value.requestId, opensAt: value.opensAt }
+        : null;
     case 'ADMIN_HOSTILE_QUERY': {
       const filter = parseHostileFilter(value.filter);
       if (!isFiniteNumber(value.requestId) || !filter) return null;

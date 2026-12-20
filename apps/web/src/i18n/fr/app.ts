@@ -18,6 +18,7 @@ export const online: Messages['online'] = {
   GAME_FULL: 'La partie est complète',
   RATE_LIMITED: 'Trop de commandes en peu de temps – patientez un instant',
   TOO_MANY_EMPIRES: 'Trop d’empires ont été fondés récemment depuis votre adresse – réessayez plus tard',
+  WORLD_NOT_OPEN: 'Ce monde n’est pas encore ouvert – d’ici là, tu ne peux pas y fonder d’empire',
   CHAT_RATE_LIMITED: 'Trop de messages de chat en peu de temps – patientez un instant',
   INVALID_CHAT: 'Le message de chat est vide ou trop long',
   NOT_ADMIN: 'Pas de droits d’administration',
@@ -325,6 +326,8 @@ export const seasonEnd: Messages['seasonEnd'] = {
   announced: (at: N, remaining: N) => `La saison se termine le ${at} (${remaining}). Le classement à cet instant est définitif.`,
   nextAt: (at: N) => `La prochaine saison commence le ${at}.`,
   nextNow: 'La prochaine saison commence juste après.',
+  /** Phase 153: Welt noch nicht eröffnet */
+  opening: (at: N, remaining: N) => `Le monde ouvre le ${at} (${remaining}). D’ici là, aucun tick ne tourne ; une nouvelle saison démarre à l’ouverture.`,
   paused: (at: N, remaining: N) => `Saison terminée – la prochaine commence le ${at} (${remaining}). D’ici là, le monde reste figé.`,
   pausedWon: (name: string) => `${name} a rempli la condition de victoire.`,
   ended: (at: N) => `La saison s’est terminée le ${at}. Le monde est figé ; classement, rapports et chat restent visibles jusqu’à la prochaine saison.`,

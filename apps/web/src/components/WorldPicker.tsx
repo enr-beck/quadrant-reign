@@ -28,11 +28,18 @@ export function WorldPicker({
 
   const tickLength = (seconds: number | null) =>
     seconds === null ? s.unknown : seconds >= 60 && seconds % 60 === 0 ? s.everyMinutes(fmt(seconds / 60)) : s.everySeconds(fmt(seconds));
-  const details = (season: PublicSeason) => [
-    t.tickEvery(tickLength(season.tickSeconds)),
-    t.playersCount(fmt(season.humans)),
-    season.endedAt !== null ? t.ended : season.plannedEndAt !== null ? t.endsAt(fmtDateTime(new Date(season.plannedEndAt).toISOString())) : null,
-  ];
+  const date = (ms: number) => fmtDateTime(new Date(ms).toISOString());
+  // Phase 153: vor der Eröffnung statt Spielern und Ende den Termin
+  const details = (season: PublicSeason) =>
+    season.opensAt !== undefined
+      ? [t.tickEvery(tickLength(season.tickSeconds)), t.opensAt(date(season.opensAt))]
+      : [
+          t.tickEvery(tickLength(season.tickSeconds)),
+          t.playersCount(fmt(season.humans)),
+          season.endedAt !== null ? t.ended : season.plannedEndAt !== null ? t.endsAt(date(season.plannedEndAt)) : null,
+        ];
+  const selectedInfo = infos[selected.url];
+  const selectedOpensAt = selectedInfo?.ok ? selectedInfo.current.opensAt : undefined;
 
   return (
     <fieldset className="world-picker" disabled={disabled}>
@@ -59,6 +66,11 @@ export function WorldPicker({
           );
         })}
       </div>
+      {selectedOpensAt !== undefined && (
+        <p className="notice" role="status" data-testid="world-not-open">
+          {t.notOpen(selected.name, date(selectedOpensAt))}
+        </p>
+      )}
     </fieldset>
   );
 }

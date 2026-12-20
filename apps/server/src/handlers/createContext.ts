@@ -2,6 +2,7 @@
 import type { WebSocket } from 'ws';
 import { parseChannel, usernameKey, type EmpireId, type ServerMessage } from '@quadrant-reign/game-core';
 import type { GameRoom } from '../room';
+import type { Account } from '../accounts';
 import type { Connection, ServerContext } from './context';
 
 /** So viele neueste Feedback-Einträge bekommt die Admin-Ansicht */
@@ -21,8 +22,9 @@ export function createContext(options: ContextOptions): ServerContext {
   const adminAccounts = new Set([...options.adminAccounts].map(usernameKey));
   const allAdmins = options.allAdmins;
 
-  const isAdmin = (conn: Connection): boolean =>
-    conn.empireId !== null && conn.account !== null && (allAdmins || adminAccounts.has(usernameKey(conn.account.username)));
+  /** Admin-Konto unabhängig vom Beitritt (Phase 153: Gründen vor der Eröffnung) */
+  const isAdminAccount = (account: Account): boolean => allAdmins || adminAccounts.has(usernameKey(account.username));
+  const isAdmin = (conn: Connection): boolean => conn.empireId !== null && conn.account !== null && isAdminAccount(conn.account);
 
   function adminEmpires(): EmpireId[] {
     if (!allAdmins && adminAccounts.size === 0) return [];
@@ -140,6 +142,7 @@ export function createContext(options: ContextOptions): ServerContext {
     seasonScheduleChanged: options.seasonScheduleChanged,
     startNewSeason: options.startNewSeason,
     isAdmin,
+    isAdminAccount,
     adminEmpires,
     changed() {
       recordHostility();

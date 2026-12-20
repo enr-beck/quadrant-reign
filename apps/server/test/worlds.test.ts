@@ -38,22 +38,24 @@ describe('Weltdatei', () => {
     expect(() => parseWorlds({ worlds: [world('vega', { path: '/w/vega/' })] })).toThrow('ungültiger path');
     expect(() => parseWorlds({ worlds: [world('vega', { port: 0 })] })).toThrow('ungültiger port');
     expect(() => parseWorlds({ worlds: [world('vega', { tickSeconds: 0 })] })).toThrow('ungültige tickSeconds');
+    expect(() => parseWorlds({ worlds: [world('vega', { opensAt: '2027-01-10T18:00' })] })).toThrow('ungültiges opensAt');
+    expect(() => parseWorlds({ worlds: [world('vega', { opensAt: 5 })] })).toThrow('ungültiges opensAt');
     expect(() => parseWorlds({ worlds: [world('vega'), world('vega', { port: 1 })] })).toThrow('Eintrag 2: id vega doppelt');
     expect(() => parseWorlds({ worlds: [world('vega'), world('rigel', { path: '/w/vega' })] })).toThrow('path /w/vega doppelt');
     expect(() => parseWorlds({ worlds: [world('vega', { port: 1 }), world('rigel', { port: 1 })] })).toThrow('port 1 doppelt');
   });
 
-  it('übernimmt gültige Einträge; tickSeconds ist optional, der Name wird getrimmt', () => {
-    expect(parseWorlds({ worlds: [world('vega', { name: ' Vega ', tickSeconds: 60 }), { id: 'prisma', name: 'Prisma', path: '/', port: 8787 }] })).toEqual([
-      { id: 'vega', name: 'Vega', path: '/w/vega', port: 9004, tickSeconds: 60 },
-      { id: 'prisma', name: 'Prisma', path: '/', port: 8787, tickSeconds: null },
+  it('übernimmt gültige Einträge; tickSeconds und opensAt sind optional, der Name wird getrimmt', () => {
+    expect(parseWorlds({ worlds: [world('vega', { name: ' Vega ', tickSeconds: 60, opensAt: '2027-01-10T18:00:00+01:00' }), { id: 'prisma', name: 'Prisma', path: '/', port: 8787 }] })).toEqual([
+      { id: 'vega', name: 'Vega', path: '/w/vega', port: 9004, tickSeconds: 60, opensAt: Date.UTC(2027, 0, 10, 17) },
+      { id: 'prisma', name: 'Prisma', path: '/', port: 8787, tickSeconds: null, opensAt: null },
     ]);
   });
 });
 
 describe('Welt dieses Prozesses (WORLDS_FILE, WORLD_ID)', () => {
   it('ohne Weltdatei: keine Weltkonfiguration wie bisher', () => {
-    expect(worldSetup(null, null)).toEqual({ world: null, worlds: [] });
+    expect(worldSetup(null, null)).toEqual({ world: null, worlds: [], opensAt: null });
     const config = readConfig({});
     expect([config.worldsFile, config.worldId]).toEqual([null, null]);
   });

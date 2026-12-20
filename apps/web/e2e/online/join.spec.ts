@@ -131,6 +131,18 @@ test('Online: schnelle Klicks gehen nacheinander an den Server, Ablehnung als Hi
   await expect(toast).toHaveCount(0);
 });
 
+test('Online: Eine noch nicht eröffnete Welt zeigt ihren Termin (Phase 153)', async ({ page }) => {
+  await routeWorlds(page, { vegaOpensAt: new Date(2027, 0, 10, 18, 0).getTime() });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Online' }).click();
+  const vega = page.getByTestId('world-card').nth(0);
+  await expect(vega).toContainText('öffnet am 10.1.2027, 18:00');
+  await expect(vega).not.toContainText('Spieler');
+  await expect(page.getByTestId('world-not-open')).toHaveText('Vega öffnet am 10.1.2027, 18:00. Bis dahin kannst du dort noch kein Imperium gründen.');
+  await page.getByTestId('world-card').nth(1).click();
+  await expect(page.getByTestId('world-not-open')).toHaveCount(0);
+});
+
 test('Online: Welt wählen, beitreten und die Welt wechseln (Phase 153)', async ({ page }) => {
   await routeWorlds(page);
   await page.goto('/');

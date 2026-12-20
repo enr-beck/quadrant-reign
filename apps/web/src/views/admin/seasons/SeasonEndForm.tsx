@@ -141,3 +141,61 @@ export function SeasonEndForm({ admin, season }: { admin: AdminApi; season: Seas
     </form>
   );
 }
+
+/**
+ * Eröffnung der Welt planen, verschieben oder aufheben (Phase 153). Bis dahin keine Ticks und neue Imperien nur für Admins;
+ * zur Eröffnung startet der Server eine frische Season. Prüfung und Grenzen macht der Server.
+ */
+export function WorldOpeningForm({ admin, season }: { admin: AdminApi; season: SeasonSchedule }) {
+  const i18n = useI18n();
+  const t = i18n.m.adminSeasons;
+  const [value, setValue] = useState(() => (season.opensAt !== undefined ? toLocalInput(season.opensAt) : ''));
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const request = useRequest(admin.seasons.setOpening, admin.lastResult, (answer) =>
+    setNotice(answer.result.ok ? { ok: true, text: t.openingSaved } : { ok: false, text: t.openingErrors[answer.result.reason] ?? codeText(i18n, answer.result.reason) }),
+  );
+  const inputId = useId();
+  const parsed = value ? new Date(value).getTime() : Number.NaN;
+  const submit = (opensAt: number | null) => {
+    setNotice(null);
+    request.run(opensAt);
+  };
+  return (
+    <form
+      className="season-end-form"
+      aria-label={t.openingTitle}
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        if (Number.isFinite(parsed)) submit(parsed);
+      }}
+    >
+      <p className="dim">{t.openingIntro}</p>
+      <div className="field">
+        <label htmlFor={inputId}>{t.openingLabel}</label>
+        <input id={inputId} type="datetime-local" value={value} onChange={(ev) => setValue(ev.target.value)} />
+      </div>
+      <div className="admin-actions">
+        <button className="primary" type="submit" disabled={request.pending || !Number.isFinite(parsed)}>
+          {season.opensAt === undefined ? t.openingSet : t.openingChange}
+        </button>
+        {season.opensAt !== undefined && (
+          <button
+            type="button"
+            disabled={request.pending}
+            onClick={() => {
+              setValue('');
+              submit(null);
+            }}
+          >
+            {t.openingClear}
+          </button>
+        )}
+      </div>
+      {notice && (
+        <p className={notice.ok ? 'good' : 'notice'} role="status">
+          {notice.text}
+        </p>
+      )}
+    </form>
+  );
+}

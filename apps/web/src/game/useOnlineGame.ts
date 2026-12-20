@@ -395,6 +395,10 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [sendRequest],
   );
   const startNewSeason = useCallback(() => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_NEW', requestId })), [sendRequest]);
+  const setWorldOpening = useCallback(
+    (opensAt: number | null) => sendRequest((requestId) => ({ type: 'ADMIN_WORLD_OPENING', requestId, opensAt })),
+    [sendRequest],
+  );
 
   // Beim Laden der Seite automatisch fortsetzen, wenn die letzte Online-Partie aktiv war;
   // beim Abbau die Verbindung schließen. (StrictMode baut im Dev-Modus einmal ab und wieder auf –
@@ -514,6 +518,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               archive: archiveSeason,
               scheduleEnd: scheduleSeasonEnd,
               startNew: startNewSeason,
+              setOpening: setWorldOpening,
             },
             chatReports: { entries: adminChatReports, open: adminChatReportsOpen, markDone: markChatReportDone },
             settings: { view: adminSettings, query: querySettings, set: setSetting },
@@ -545,6 +550,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       archiveSeason,
       scheduleSeasonEnd,
       startNewSeason,
+      setWorldOpening,
       adminSettings,
       querySettings,
       setSetting,

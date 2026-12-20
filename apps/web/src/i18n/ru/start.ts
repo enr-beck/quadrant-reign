@@ -55,6 +55,8 @@ export const newGame: Messages['newGame'] = {
     seasonsOf: (world: string) => `Обзор сезонов: ${world}`,
     resumeIn: (world: string) => `Продолжить в ${world}`,
     noEmpireIn: (world: string) => `В ${world} у тебя пока нет империи.`,
+    opensAt: (at: string) => `открытие ${at}`,
+    notOpen: (world: string, at: string) => `${world} откроется ${at}. До тех пор ты не можешь основать там империю.`,
   },
   savedEmpire: 'Сохранённая империя',
   onServer: (url: string) => `на ${url}`,

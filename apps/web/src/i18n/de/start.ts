@@ -56,6 +56,8 @@ export const newGame = {
     seasonsOf: (world: string) => `Season-Übersicht: ${world}`,
     resumeIn: (world: string) => `In ${world} fortsetzen`,
     noEmpireIn: (world: string) => `In ${world} hast du noch kein Imperium.`,
+    opensAt: (at: string) => `öffnet am ${at}`,
+    notOpen: (world: string, at: string) => `${world} öffnet am ${at}. Bis dahin kannst du dort noch kein Imperium gründen.`,
   },
   savedEmpire: 'Gespeichertes Imperium',
   onServer: (url: string) => `auf ${url}`,

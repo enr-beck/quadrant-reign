@@ -441,3 +441,74 @@ describe('Spielwelten in der öffentlichen Übersicht (Phase 153)', () => {
     expect(await ask()).not.toHaveProperty('empire');
   });
 });
+
+describe('Eröffnung einer Welt (Phase 153)', () => {
+  it('Spielstand behält die Eröffnung; eine beendete Season nimmt keine an', () => {
+    const options = { maxPlayers: 4, createToken: () => 't' };
+    const r = GameRoom.create(1, 3, options);
+    expect(r.setOpening(5000)).toEqual({ ok: true });
+    expect(r.season.opensAt).toBe(5000);
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(r.snapshot())));
+    if (!checked.ok) throw new Error('Spielstand ungültig');
+    const loaded = GameRoom.fromSnapshot(checked.snapshot, options);
+    expect([loaded.opensAt, loaded.openingDue(4999), loaded.openingDue(5000)]).toEqual([5000, false, true]);
+    loaded.restart(2, 3, 6000);
+    expect(loaded.opensAt).toBeNull();
+    loaded.end(7000);
+    expect(loaded.setOpening(9000)).toMatchObject({ ok: false });
+  });
+
+  it('keine Ticks und keine neuen Imperien bis zur Eröffnung, dann eine frische Season ohne Archiv', async () => {
+    const store = SeasonStore.open(':memory:');
+    const rawDir = join(mkdtempSync(join(tmpdir(), 'qr-opening-')), 'seasons');
+    await start(40, {}, { adminAccounts: ['Cap', 'Boss'], seasons: { store, rawDir, sampleEvery: 100 } });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const player = await connect();
+    await player.join('Test');
+
+    // nur Admins, nicht in der Vergangenheit, höchstens ein Jahr
+    const denied = player.next('ERROR');
+    player.send({ type: 'ADMIN_WORLD_OPENING', requestId: 1, opensAt: Date.now() + 60_000 });
+    expect((await denied).code).toBe('NOT_ADMIN');
+    let result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_WORLD_OPENING', requestId: 2, opensAt: Date.now() - 1000 });
+    expect((await result).result).toEqual({ ok: false, reason: 'WORLD_OPENING_IN_PAST' });
+    result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_WORLD_OPENING', requestId: 3, opensAt: Date.now() + 400 * 86_400_000 });
+    expect((await result).result).toEqual({ ok: false, reason: 'WORLD_OPENING_TOO_FAR' });
+
+    const opensAt = Date.now() + 600;
+    const update = player.next('SEASON_UPDATE');
+    result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_WORLD_OPENING', requestId: 4, opensAt });
+    expect((await result).result).toEqual({ ok: true });
+    expect((await update).season).toMatchObject({ opensAt });
+    const guest = await connect();
+    const info = guest.next('SEASONS_INFO');
+    guest.send({ type: 'SEASONS_INFO_QUERY', requestId: 5 });
+    expect((await info).current.opensAt).toBe(opensAt);
+
+    // bis dahin: kein Tick; neue Imperien nur für Admins, vorhandene melden sich weiter an
+    const tick = room.state.tick;
+    const late = await connect();
+    await late.auth('Spaet');
+    const notOpen = late.next('ERROR');
+    late.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Spaet', race: 'terran' });
+    expect((await notOpen).code).toBe('WORLD_NOT_OPEN');
+    const boss = await connect();
+    expect((await boss.join('Boss')).type).toBe('WELCOME');
+    const again = await connect();
+    await again.resume(player.session!);
+    expect((await again.joinOnly('Test')).type).toBe('WELCOME');
+    expect(room.state.tick).toBe(tick);
+
+    // zur Eröffnung: frische Season, nichts archiviert, danach laufen die Ticks
+    const oldMatch = room.matchId;
+    await expect.poll(() => room.matchId, { timeout: 3000 }).not.toBe(oldMatch);
+    expect(room.opensAt).toBeNull();
+    expect(room.playerIds()).toEqual([]);
+    expect(store.list()).toEqual([]);
+    await expect.poll(() => room.state.tick, { timeout: 3000 }).toBeGreaterThan(0);
+  });
+});

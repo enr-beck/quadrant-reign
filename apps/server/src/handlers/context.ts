@@ -78,6 +78,8 @@ export interface ServerContext {
   msUntilNextTick: () => number;
   /** Admin ist ein angemeldetes Konto aus ADMIN_ACCOUNTS, das einem Imperium beigetreten ist. */
   isAdmin: (conn: Connection) => boolean;
+  /** Konto mit Admin-Rechten, auch vor dem Beitritt (Phase 153) */
+  isAdminAccount: (account: Account) => boolean;
   /** Imperien von Admin-Konten (Etikett „Admin“ für alle Spieler, Phase 86) */
   adminEmpires: () => EmpireId[];
   /** Neue Season per Admin-Knopf (Phase 125); `by` für das Log */
