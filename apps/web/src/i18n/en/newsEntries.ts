@@ -4,7 +4,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.110.1': {
-    title: 'Sort queues faster',
+    title: 'Faster queues, clearer world choice',
     items: [
       added('In every queue you can now move an entry to the top (⤒) or to the bottom (⤓) with one click, also in Quadrants, Shipyard and Research.'),
       changed('The start page now preselects a world that is already open.'),

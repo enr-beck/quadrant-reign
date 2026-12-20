@@ -6,7 +6,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.110.1': {
-    title: 'Warteschlangen schneller sortieren',
+    title: 'Schnellere Warteschlangen, klarere Weltauswahl',
     items: [
       added('In allen Warteschlangen setzt du einen Eintrag jetzt mit einem Klick ganz nach oben (⤒) oder ganz nach unten (⤓), auch in Quadranten, Werft und Forschung.'),
       changed('Auf der Startseite ist jetzt eine Welt vorausgewählt, die schon geöffnet ist.'),
