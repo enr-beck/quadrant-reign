@@ -222,8 +222,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     const t = now();
     const details = options.healthDetails?.() ?? { lastSave: null, lastBackup: null };
     return {
-      // Nach dem Season-Ende ruhen die Ticks gewollt (Phase 90).
-      status: !room.ended && t - lastTickAt > stallTicks * tickIntervalMs ? 'stalled' : 'ok',
+      // Nach dem Season-Ende (Phase 90) und vor der Eröffnung der Welt (Phase 156) ruhen die Ticks gewollt.
+      status: !room.ended && room.opensAt === null && t - lastTickAt > stallTicks * tickIntervalMs ? 'stalled' : 'ok',
       version: ctx.version,
       world: ctx.world?.id ?? null,
       protocol: PROTOCOL_VERSION,

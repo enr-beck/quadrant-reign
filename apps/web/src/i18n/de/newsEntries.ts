@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.111.0': {
+    title: 'Zuverlässigere Server-Überwachung',
+    items: [
+      fixed('Die Überwachung der Server hält Welten, die noch nicht geöffnet sind, nicht mehr für ausgefallen. So fallen echte Störungen schneller auf. Am Spiel ändert sich nichts.'),
+    ],
+  },
   '0.110.2': {
     title: 'Flacherer Kopf am Desktop',
     items: [

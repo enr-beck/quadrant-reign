@@ -230,7 +230,7 @@ Then start the server again. Players lose everything that happened after the bac
 - players and connections, uptime
 - the last save (duration, size) and the last backup (time, success)
 
-It contains no names or IP addresses. If no tick succeeded for `HEALTH_STALL_TICKS` tick intervals, it answers with HTTP 503 and `"status": "stalled"`.
+It contains no names or IP addresses. If no tick succeeded for `HEALTH_STALL_TICKS` tick intervals, it answers with HTTP 503 and `"status": "stalled"`. After the end of a season and before the opening of a world (`opensAt`) ticks pause on purpose; the status stays `ok`.
 
 ```sh
 curl http://localhost:8787/health

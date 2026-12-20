@@ -51,6 +51,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 152 | Auffällige Anfragen am Server protokollieren ✅ (0.109.0) | [phase-152-suspicious-requests.md](phase-152-suspicious-requests.md) |
 | 153 | Mehrere Welten mit eigener Tickzeit ✅ (0.110.0) | [phase-153-parallel-worlds.md](phase-153-parallel-worlds.md) |
 | 155 | Kommandozentrale: Panels über mehrere Zeilen ✅ (0.110.0) | [phase-155-overview-panel-rows.md](phase-155-overview-panel-rows.md) |
+| 156 | Kein Fehlalarm der Überwachung vor Weltöffnung ✅ (0.111.0) | [phase-156-monitor-before-opening.md](phase-156-monitor-before-opening.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1137) verschieben (Überschrift dort mitziehen).
 

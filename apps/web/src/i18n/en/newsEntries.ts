@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.111.0': {
+    title: 'More reliable server monitoring',
+    items: [
+      fixed('Server monitoring no longer mistakes worlds that have not opened yet for an outage, so real problems are noticed sooner. Nothing changes in the game itself.'),
+    ],
+  },
   '0.110.2': {
     title: 'Slimmer header on desktop',
     items: [

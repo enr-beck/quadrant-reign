@@ -425,6 +425,20 @@ describe('Schutzmaßnahmen', () => {
       s.tickNow();
       expect(JSON.parse((await get(s.port, '/health')).body)).toMatchObject({ status: 'stalled', tick: 1 });
     });
+
+    it('vor der Eröffnung einer Welt ruhen die Ticks gewollt: kein „stalled“ (Phase 156)', async () => {
+      let t = 1_000_000;
+      const s = await start(10_000, {}, { now: () => t, healthStallTicks: 3 });
+      room!.setOpening(t + 10_000_000);
+      t += 5_000_000;
+      const waiting = await get(s.port, '/health');
+      expect(waiting.status).toBe(200);
+      expect(JSON.parse(waiting.body)).toMatchObject({ status: 'ok', tick: 0, lastTickSecondsAgo: 5_000 });
+      // geöffnet, aber es kommt kein Tick: wieder ein echter Alarm
+      room!.restart(2, 3, t);
+      expect(room!.opensAt).toBeNull();
+      expect((await get(s.port, '/health')).status).toBe(503);
+    });
   });
 
   it('läuft mit Zertifikat als wss://', async () => {

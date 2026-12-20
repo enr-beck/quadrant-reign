@@ -461,7 +461,8 @@ describe('Eröffnung einer Welt (Phase 153)', () => {
   it('keine Ticks und keine neuen Imperien bis zur Eröffnung, dann eine frische Season ohne Archiv', async () => {
     const store = SeasonStore.open(':memory:');
     const rawDir = join(mkdtempSync(join(tmpdir(), 'qr-opening-')), 'seasons');
-    await start(40, {}, { adminAccounts: ['Cap', 'Boss'], seasons: { store, rawDir, sampleEvery: 100 } });
+    const server = await start(40, {}, { adminAccounts: ['Cap', 'Boss'], seasons: { store, rawDir, sampleEvery: 100 } });
+    const health = async () => (await fetch(`http://127.0.0.1:${server.port}/health`)).status;
     const admin = await connect();
     await admin.join('Cap', 'collective');
     const player = await connect();
@@ -507,6 +508,8 @@ describe('Eröffnung einer Welt (Phase 153)', () => {
     const oldMatch = room.matchId;
     await expect.poll(() => room.matchId, { timeout: 3000 }).not.toBe(oldMatch);
     expect(room.opensAt).toBeNull();
+    // Phase 156: die Wartezeit zählt nach der Eröffnung nicht als Stillstand
+    expect(await health()).toBe(200);
     expect(room.playerIds()).toEqual([]);
     expect(store.list()).toEqual([]);
     await expect.poll(() => room.state.tick, { timeout: 3000 }).toBeGreaterThan(0);

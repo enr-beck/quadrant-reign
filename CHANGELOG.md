@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.111.0] - 2026-12-20
+
+### Fixed
+- `/health` no longer reports `stalled` (HTTP 503) for a world that has not opened yet (phase 156). Ticks pause on purpose until `opensAt`, but the check only made an exception for an ended season, so the “Server monitor” workflow failed for Altair and would have failed for Vega. Once the world is open, missing ticks raise the alarm as before.
+
 ## [0.110.2] - 2026-12-20
 
 ### Changed
