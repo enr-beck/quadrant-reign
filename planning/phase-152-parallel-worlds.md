@@ -16,9 +16,9 @@
 - **Nicht** im Scope (Vorschlag, siehe Entscheidungen): je Welt eigenes Balancing über die Tickzeit hinaus; Welten zur Laufzeit im Admin-Bereich anlegen/löschen; Erfolge je Konto.
 
 ## Entscheidungen
-Offen, vom User zu treffen (jeweils mit Empfehlung):
+Entschieden ist 1, offen sind 2–8 (jeweils mit Empfehlung):
 
-1. **Aufbau auf dem Server**
+1. **Aufbau auf dem Server:** ✅ (B) ein Prozess je Welt (User, 2026-12-20).
    - (A) Ein Prozess mit mehreren Spielständen: `GameRoom` je Welt, Welt-ID beim Beitritt im Protokoll, Tick-Timer je Welt. Ein Dienst, aber großer Umbau von `server.ts`/Handlern, ein Fehler oder langer Tick in einer Welt bremst alle.
    - (B) **Empfehlung:** ein Prozess je Welt (eigener Port, eigener Datenordner, eigener systemd-Dienst), nginx leitet z. B. `/w/<welt>` weiter. Der Server bleibt fast unverändert; Welten sind sauber getrennt (Absturz, Neustart, Sicherung, Deploy). Dafür mehr Betrieb (Dienste, Deploy-Skripte, Arbeitsspeicher je Prozess).
 2. **Konten:** ein Login für alle Welten (gemeinsame `accounts.db`, ein Imperium je Welt und Konto; **Empfehlung**) oder getrennte Konten je Welt (einfacher, aber lästig für Spieler).
@@ -44,6 +44,7 @@ Werden nach den Entscheidungen festgelegt. Vorläufig für (B):
 
 ## Statuslog
 - 2026-12-20: Phase angelegt, offene Entscheidungen 1–8 an den User.
+- 2026-12-20: Entscheidung 1: ein Prozess je Welt.
 
 ## Offene Punkte
 - Wie viel Arbeitsspeicher braucht ein Serverprozess live, passt eine zweite Welt auf den Hetzner-Server?
