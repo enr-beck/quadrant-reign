@@ -10,6 +10,10 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - Desktop: the fixed header in the game is about 120 px high instead of just over 200 px. All values of the status bar, the tick countdown, the world dropdown and the connection state fit in one line (no minimum width per value, smaller gaps, narrower world dropdown), and both menu rows are slimmer. The tabs of the open group are underlined instead of boxed.
 - Between 721 and 1240 px window width the header hides the “QUADRANT REIGN” lettering, so that the values stay in one line. The smartphone header is unchanged.
 
+### Fixed
+- Upgraded facilities: the share column and its tooltip show the share of quadrants actually built on (`getBuildingLandShare`), e.g. 9.4 % instead of 14.1 % for 295 of 3,138 quadrants on level 2. Before, the upgrade factor was included there but not in the share for the full effect, so the tooltip asked for more buildings although the shown share was already above it. Bonuses are unchanged.
+- Help, guide and the upgrade panel (all languages) describe upgrades as more bonus per % of your quadrants instead of “counts ×1.5 towards the share”.
+
 ## [0.110.1] - 2026-12-20
 
 ### Added

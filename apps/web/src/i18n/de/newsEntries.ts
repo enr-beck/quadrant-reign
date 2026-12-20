@@ -9,6 +9,7 @@ export const newsEntries = {
     title: 'Flacherer Kopf am Desktop',
     items: [
       changed('Am Desktop ist der Kopf im Spiel deutlich flacher: Alle Werte stehen in einer Zeile, das Menü darunter ist schlanker. So bleibt mehr Platz für dein Imperium.'),
+      fixed('Bei ausgebauten Einrichtungen zeigt der Anteil jetzt, wie viel deiner Quadranten wirklich bebaut ist. So passt er zur Angabe, ab wann die volle Wirkung erreicht ist. Am Bonus ändert sich nichts.'),
     ],
   },
   '0.110.1': {

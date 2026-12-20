@@ -408,8 +408,8 @@ test('Ausbaustufen: gesperrt ohne Nexium-Synthese, Ausbau mit Kosten, Laufzeit, 
   const upgrades = panel(page, 'Ausbaustufen');
   const scouts = upgrades.getByRole('row', { name: /^Späher-Station/ });
   await expect(scouts.getByRole('cell').nth(1)).toHaveText('1 / 3');
-  await expect(scouts.getByRole('cell').nth(2)).toHaveText('zählt ×1');
-  await expect(scouts.getByRole('cell').nth(3)).toHaveText('zählt ×1,5');
+  await expect(scouts.getByRole('cell').nth(2)).toHaveText('Bonus ×1');
+  await expect(scouts.getByRole('cell').nth(3)).toHaveText('Bonus ×1,5');
   // 60 Stationen × 100 Nexium; Aufschlag je späterem Neubau 100 Nexium
   await expect(scouts.getByRole('cell').nth(4)).toContainText('6.000');
   await expect(scouts.getByRole('cell').nth(5)).toContainText('100');
@@ -420,7 +420,7 @@ test('Ausbaustufen: gesperrt ohne Nexium-Synthese, Ausbau mit Kosten, Laufzeit, 
   await expect(stat(page, 'Nexium')).toHaveText('14.000');
   await expect(scouts).toContainText('Ausbau auf Stufe 2 läuft');
   // während des Ausbaus: Zielstufe als nächste, keine Kosten mehr
-  await expect(scouts.getByRole('cell').nth(3)).toHaveText('zählt ×1,5');
+  await expect(scouts.getByRole('cell').nth(3)).toHaveText('Bonus ×1,5');
   await expect(scouts.getByRole('cell').nth(4)).toHaveText('–');
   await expect(panel(page, 'Im Bau')).toContainText('Ausbau Späher-Station → Stufe 2');
   // nur ein Ausbau gleichzeitig (Phase 151): Docks sind gesperrt und warten in der Warteschlange
@@ -433,11 +433,14 @@ test('Ausbaustufen: gesperrt ohne Nexium-Synthese, Ausbau mit Kosten, Laufzeit, 
   await ticks(page, 24);
   await expect(docks).toContainText('Ausbau auf Stufe 2 läuft');
   await expect(scouts.getByRole('cell').nth(1)).toHaveText('2 / 3');
-  await expect(scouts.getByRole('cell').nth(2)).toHaveText('zählt ×1,5');
+  await expect(scouts.getByRole('cell').nth(2)).toHaveText('Bonus ×1,5');
   // Neubau kostet jetzt zusätzlich Nexium, die Stufe steht am Namen
   const buildRow = panel(page, 'Einrichtungen').getByRole('row', { name: /^Späher-Station/ });
   await expect(buildRow.getByRole('cell').first()).toContainText('Stufe 2');
   await expect(buildRow.getByRole('cell').nth(5)).toContainText('100');
+  // 0.110.2: der Anteil bleibt der wirklich bebaute, die Grenze für die volle Wirkung sinkt mit der Stufe
+  await buildRow.getByRole('button', { name: /^Anteil Späher-Station an deinen Quadranten: / }).hover();
+  await expect(page.getByRole('tooltip')).toHaveText(/^20\s% = 60 von 300 QuadrantenVolle Wirkung ab 26,7\s% = 80 GebäudeEs fehlen noch 20$/);
   await openTab(page, 'Kommandozentrale');
   await expect(page.getByText('Späher-Station auf Stufe 2 ausgebaut')).toBeVisible();
 });

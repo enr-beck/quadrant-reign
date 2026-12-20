@@ -16,6 +16,7 @@ import {
   getBuildingCost,
   getBuildingEffectCap,
   getBuildingEffectCapInfo,
+  getBuildingLandShare,
   getBuildingUpgradeCost,
   getBuildingUpgradeSurcharge,
   getDockShipCapacity,
@@ -95,6 +96,23 @@ describe('Ausbaustufen von Einrichtungen (Phase 146)', () => {
     expect(getBuildingEffectCap(l2, 'scoutStation')).toBe(267);
     expect(getBuildingEffectCap(l3, 'scoutStation')).toBe(200);
     expect(getBuildingEffectCapInfo(l3, 'scoutStation')).toEqual({ share: 0.2, buildings: 200, missing: 0 });
+  });
+
+  it('Anzeige: bebauter Anteil und Anteil für die volle Wirkung passen auf jeder Stufe zusammen (0.110.2)', () => {
+    // Gemeldeter Fall: 295 Hallen auf 3.138 Quadranten, Stufe 2 → 9,4 % bebaut, voll ab 10 % = 314
+    const e = empire({ quadrants: 3_138, buildings: { ...empire().buildings, constructionHall: 295 }, buildingLevels: { constructionHall: 2 } });
+    expect(getBuildingLandShare(e, 'constructionHall')).toBeCloseTo(0.094, 3);
+    const cap = getBuildingEffectCapInfo(e, 'constructionHall')!;
+    expect(cap.share).toBeCloseTo(0.1);
+    expect(cap).toMatchObject({ buildings: 314, missing: 19 });
+    expect(getBuildingLandShare({ ...e, quadrants: 0 }, 'constructionHall')).toBe(0);
+    for (const level of [1, 2, 3]) {
+      for (const constructionHall of [100, 235, 236, 313, 314, 470, 471]) {
+        const x = { ...e, buildings: { ...e.buildings, constructionHall }, buildingLevels: { constructionHall: level } };
+        const info = getBuildingEffectCapInfo(x, 'constructionHall')!;
+        expect(getBuildingLandShare(x, 'constructionHall') >= info.share).toBe(info.missing === 0);
+      }
+    }
   });
 
   it('Docks: 20 → 24 → 28 Plätze je Dock, Trägerdocks wirken wie bisher auf die Gesamtkapazität', () => {

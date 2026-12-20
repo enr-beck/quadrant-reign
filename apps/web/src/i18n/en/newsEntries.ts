@@ -7,6 +7,7 @@ export const newsEntries: NewsEntries = {
     title: 'Slimmer header on desktop',
     items: [
       changed('On desktop the header in the game is much slimmer: all values are in one line and the menu below takes less space. That leaves more room for your empire.'),
+      fixed('For upgraded facilities, the share now shows how much of your quadrants is really built on, so it matches the share needed for the full effect. The bonus itself is unchanged.'),
     ],
   },
   '0.110.1': {
