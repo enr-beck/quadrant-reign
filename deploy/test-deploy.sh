@@ -89,7 +89,8 @@ deploy() { # deploy <version> <protocol> <game-core content> [target]
   : > "$R/state/log"
   STATUS=0
   bash "$REPO/deploy/deploy.sh" "$1" "$WORK/release-$1.tgz" ${4:+"$4"} > "$WORK/out" 2>&1 || STATUS=$?
-  grep -E '::(warning|error)::' "$WORK/out" | sed 's/^/       /' || true
+  # shown without the workflow command, so GitHub does not turn the expected warnings into annotations of the CI run
+  grep -E '::(warning|error)::' "$WORK/out" | sed -E 's/^::(warning|error)::/       \1: /' || true
   sleep 1 # release folders are named by the second
 }
 

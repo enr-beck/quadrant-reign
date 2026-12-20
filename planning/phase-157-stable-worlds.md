@@ -34,9 +34,9 @@ Seit Phase 153 laufen drei Welten auf dem Hetzner-Server: Prisma (Port 8787, bis
 - [x] `.github/workflows/e2e-gate.yml`: `workflow_call`-Input `sha`
 - [x] README (Deployment), Skill `server-ops`
 - [x] CHANGELOG 0.111.0
-- [ ] CI auf GitHub: `test-deploy.sh` grün (läuft lokal nicht, keine Symlinks)
+- [x] CI auf GitHub: `test-deploy.sh` grün (Lauf 50693290630 für 00a4893, alle Prüfungen ok); erwartete Warnungen werden seitdem ohne `::warning::` ausgegeben, damit GitHub sie nicht als Annotation am CI-Lauf zeigt
 - [ ] Nach dem Deploy von 0.111.0: `setup-server.sh` einmal als root auf dem Server (siehe Offene Punkte)
-- [ ] Entscheidung des Users zur Freigabe beim Release (Vorschläge unten), danach Release-Skill bzw. eigener Skill
+- [x] Entscheidung des Users (2026-12-21): Vorschläge 1 + 2. `deploy/promote-check.mjs` (Bericht: Versionen aller Welten über `/health`, Protokoll, geänderte game-core-/Server-Dateien, CHANGELOG dazwischen, `verdict:`), Skill `/promote` (`.claude/skills/promote/SKILL.md`), Release-Skill fragt nach jedem Tag (Schritt 1a in „Nach dem Tag“)
 
 ## Vorschläge: Wie wird beim Release entschieden, ob Vega/Altair die Version bekommen?
 Grundlage ist bei allen der manuelle Lauf `gh workflow run deploy-server.yml -f target=stable [-f tag=…]`.
@@ -44,10 +44,11 @@ Grundlage ist bei allen der manuelle Lauf `gh workflow run deploy-server.yml -f 
 2. **Eigener Skill `/promote` (bzw. „auf live deployen“):** jederzeit aufrufbar; liest die laufenden Versionen aller Welten über `/health`, ermittelt den neuesten Tag, zeigt die CHANGELOG-Abschnitte dazwischen und die Warnungen (Protokoll, game-core), fragt nach Bestätigung und startet den Lauf, danach Kontrolle über `/health`. Vorteil: Freigabe unabhängig vom Release, z. B. nach ein paar Tagen auf Prisma.
 3. **Freigabe in GitHub (Environment-Regel):** `game-server-stable` mit „Required reviewers“; der Tag-Push startet zusätzlich einen stable-Job, der wartet, bis er in GitHub (oder per `gh`) genehmigt oder abgelehnt wird. Vorteil: Entscheidung auch vom Handy, ohne Claude. Nachteil: offene Läufe sammeln sich, wenn man nichts tut.
 4. **Eigener Tag-Typ** `stable-v0.112.0`: Push dieses Tags deployt auf stable. Nachvollziehbar in der Git-Historie, aber mehr Tags.
-Empfehlung: 1 + 2 (dieselbe Prüflogik, im Skill einmal beschrieben).
+Empfehlung: 1 + 2 (dieselbe Prüflogik, im Skill einmal beschrieben). **Umgesetzt (User, 2026-12-21).**
 
 ## Statuslog
 - 2026-12-20: Phase angelegt; Umsetzung Weg 1. Typecheck grün, `npm test` 146 Dateien / 1956 Tests grün (inkl. `worlds.test.ts`, `news.test.ts`); `bash -n` für `deploy.sh`, `setup-server.sh`, `test-deploy.sh` ok; `test-deploy.sh` lokal übersprungen (keine Symlinks unter Git Bash).
+- 2026-12-21: e38005b gepusht; CI für 00a4893 (enthält e38005b) grün, `test-deploy.sh` alle Prüfungen ok. `promote-check.mjs` gegen den Live-Server: alle Welten 0.110.0, Protokoll 56, `verdict: promote` (zu v0.110.2); mit `--tag v0.105.0` `verdict: rollback`. Skills `/promote` und Release-Frage angelegt.
 
 ## Offene Punkte
 - **Server-Umstellung:** Nach dem nächsten Server-Deploy `deploy/setup-server.sh` als root erneut ausführen (siehe `planning/learnings.md`, „Neue Befehle in setup-server.sh“): Erst dann laufen Vega und Altair aus eigenen Links. Bis dahin warnt `deploy.sh` und bewegt alle Welten gemeinsam.
