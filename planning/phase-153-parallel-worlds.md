@@ -1,6 +1,6 @@
 # Phase 153: Mehrere Welten mit eigener Tickzeit
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt 2026-12-20, Version 0.110.0 (noch nicht getaggt; nach dem Deploy setup-server.sh erneut ausführen) (Backlog „Welten mit eigenem Tempo / Turbo-Seasons“, User 2026-12-13)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt und veröffentlicht 2026-12-20 (Version 0.110.0) (Backlog „Welten mit eigenem Tempo / Turbo-Seasons“, User 2026-12-13)
 
 ## Ausgangslage
 - Ein Serverprozess führt genau einen Spielstand: `server.ts` bekommt einen `GameRoom` (`room.ts`), dazu je eine Datei für Spielstand (`data/game.json`), Chat (`chat.db`), Konten (`accounts.db`), Season-Archiv (`seasons.db`), Angriffsprotokoll/Berichte und Einstellungen (`settings.json`).
@@ -54,6 +54,9 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 - 2026-12-20: Eröffnung von Vega und Altair laut User am 1.1.2027 um 18:00 (`opensAt` in `deploy/worlds.json`; wirkt beim ersten Start der Welt nach `setup-server.sh`).
 - 2026-12-20: Ein paralleler Thread hat Phase 155 (Panels über mehrere Zeilen) in die noch offene 0.110.0 gelegt; beide Phasen teilen sich 0.110.0 (CHANGELOG/Neuigkeiten zusammengeführt, Titel „Mehrere Welten und hohe Panels“). Protokoll 56 gilt für beide.
 - 2026-12-20: Ein paralleler Thread hat Phase 152 (Auffällige Anfragen protokollieren) und 0.109.0 auf master belegt. Diese Phase heißt deshalb 153 (neuer Branch `feature/claude-phase-153-parallel-worlds`, PR #35 geschlossen); beide Phasen liegen in der offenen Version 0.109.0 (Protokoll 56). Typecheck, Server-Tests (313) und news.test.ts nach dem Merge grün.
+- 2026-12-20: Veröffentlicht als v0.110.0 (4e541bc): E2E, Release, Deploy web, Deploy server und Pages grün, `/health` meldet 0.110.0 (Protokoll 56).
+- 2026-12-20: User bestätigt die Eröffnungsregel (neue Welt ruht bis zum Termin, Beitritt bis dahin nur für Admin-Konten).
+- 2026-12-20: `setup-server.sh` auf dem Live-Server: erster Lauf brach bei den sudo-Regeln ab (Ubuntu 26.04 nutzt sudo-rs, das Platzhalter wie `quadrant-reign@*` ablehnt); alte Regeln sofort wiederhergestellt, Skript auf eine Regel je Welt umgestellt (geprüft vor dem Einsetzen), zweiter Lauf vollständig. Vega und Altair laufen (Tick 0), `/w/vega/health` und `/w/altair/health` antworten. Sicherung der vorherigen Konfiguration: `/root/setup-0.110.0` auf dem Server.
 
 ## Implementierungsnotizen
 - Ein Server ohne `WORLDS_FILE` verhält sich wie bisher; die Web-Oberfläche zeigt die Weltauswahl nur, wenn der Server Welten meldet (älterer Server: keine Auswahl).
@@ -61,7 +64,7 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 - Gelöschte Konten: Imperien in anderen Welten übernimmt die KI beim nächsten Start dieser Welt (`releaseDeletedAccounts` beim Start, wie nach dem Zurückspielen nur des Spielstands).
 
 ## Offene Punkte
-- **Nach dem Deploy von 0.110.0 (User, als root):** `deploy/setup-server.sh` mit `deploy/worlds.json` erneut ausführen (neue Dienste, Caddy-Routen, Sudo-Regel), z. B. `scp deploy/setup-server.sh deploy/worlds.json deploy_key.pub root@<ip>:/root/` und `ssh root@<ip> bash /root/setup-server.sh 5-222-85-223.sslip.io <origin> /root/deploy_key.pub`. Danach `curl https://5-222-85-223.sslip.io/w/vega/health` und `/w/altair/health`.
+- **Neustart von `quadrant-reign` (Prisma)** steht aus: Der laufende Dienst kennt `WORLDS_FILE`/`WORLD_ID` erst danach (`/health` meldet bis dahin `world: null`, die Startseite zeigt keine Weltauswahl).
 - Arbeitsspeicher: Der Hetzner-Server hat 1 GB RAM plus 1 GB Swap; drei Prozesse statt einem. Nach dem Start `systemctl status quadrant-reign quadrant-reign@vega quadrant-reign@altair` (Speicher) beobachten; neue Welten starten klein (wenige Imperien), Prisma ist der größte Spielstand.
 - Gelöschte Konten in anderen Welten erst beim nächsten Neustart freigeben; ggf. später regelmäßig prüfen.
 - Datenexport im Konto enthält nur das Imperium der verbundenen Welt.

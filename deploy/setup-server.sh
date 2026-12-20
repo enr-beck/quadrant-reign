@@ -274,13 +274,17 @@ systemctl restart systemd-journald
 
 step "sudo rules for $DEPLOY_USER"
 SYSTEMCTL=$(command -v systemctl)
-cat > /etc/sudoers.d/$APP <<EOF
-$DEPLOY_USER ALL=(root) NOPASSWD: $SYSTEMCTL restart $APP
-$DEPLOY_USER ALL=(root) NOPASSWD: $SYSTEMCTL restart $APP@*
-$DEPLOY_USER ALL=($SERVICE_USER) NOPASSWD: /usr/local/bin/$APP-backup
-EOF
-chmod 440 /etc/sudoers.d/$APP
-visudo -cf /etc/sudoers.d/$APP
+# One rule per world: sudo-rs (default since Ubuntu 25.10) rejects wildcards in command arguments.
+# Checked before it is installed, an invalid file would lock the deploy user out.
+SUDOERS_TMP=$(mktemp)
+{
+  echo "$DEPLOY_USER ALL=(root) NOPASSWD: $SYSTEMCTL restart $APP"
+  for id in $OTHER_WORLDS; do echo "$DEPLOY_USER ALL=(root) NOPASSWD: $SYSTEMCTL restart $APP@$id"; done
+  echo "$DEPLOY_USER ALL=($SERVICE_USER) NOPASSWD: /usr/local/bin/$APP-backup"
+} > "$SUDOERS_TMP"
+visudo -cf "$SUDOERS_TMP"
+install -o root -g root -m 440 "$SUDOERS_TMP" /etc/sudoers.d/$APP
+rm -f "$SUDOERS_TMP"
 
 step "Caddy for $SITE (TLS, WebSocket proxy, web interface)"
 if ! apt-get install -y -q caddy; then
@@ -373,6 +377,7 @@ systemctl reload ssh
 
 echo
 echo "Done. The service starts with the first deployment ($APP_DIR/current)."
+echo "If $APP was already running: systemctl restart $APP, it reads a changed configuration (worlds) only at the start."
 echo "Configuration: $CONF_DIR/env  ·  Log: journalctl -u $APP  ·  Backups: sudo -u $SERVICE_USER $APP-backup list"
 echo "Worlds: $(echo "$WORLD_LINES" | awk '{print $1}' | tr '\n' ' ')·  other worlds: $APP@<id>, $CONF_DIR/worlds/<id>.env, $APP-backup --world <id> list"
 echo "Web interface: https://$GAME_SITE from $WEB_DIR/current (deploy-web.yml)  ·  Imprint data: $PUBLIC_CONF_DIR/imprint.json (by hand)"

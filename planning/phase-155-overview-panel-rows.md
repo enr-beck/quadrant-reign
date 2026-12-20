@@ -1,6 +1,6 @@
 # Phase 155: Kommandozentrale – Panels über mehrere Zeilen
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-20 (Version 0.110.0), noch nicht veröffentlicht (Wunsch des Users vom 2026-12-20)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-20 (Version 0.110.0), veröffentlicht (Wunsch des Users vom 2026-12-20)
 
 ## Ausgangslage
 Panels der Kommandozentrale haben eine Breite (1–3 Spalten), aber keine Höhe. Eine Anordnung wie `ABB / ACD` (gleicher Buchstabe = gleiches Panel) ist nicht möglich. Außerdem verschwindet „Leerlauf“ mit „Ohne Warnung ausblenden“ samt Zahnrad und lässt sich auch unter „Anordnen“ nicht zurückholen; „Schutz & Bedrohung“ mit „Nur bei Gefahr zeigen“ hat denselben Fehler.
@@ -29,6 +29,7 @@ Panels der Kommandozentrale haben eine Breite (1–3 Spalten), aber keine Höhe.
 
 ## Statuslog
 - 2026-12-20: Phase angelegt und umgesetzt. Typecheck, 1931 Unit-Tests und Build grün; 26 Browser-Tests zur Kommandozentrale grün (chromium, mobile, iphone). Screenshots ABB/ACD geprüft.
+- 2026-12-20: Veröffentlicht als v0.110.0 (4e541bc): E2E, Release, Deploy web, Deploy server und Pages grün, `/health` meldet 0.110.0 (Protokoll 56).
 
 ## Offene Punkte
-- PR 36 (Phase 153, mehrere Welten) trägt ebenfalls Version 0.110.0 und muss beim Merge angepasst werden.
+- Keine.
