@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.108.1': {
+    title: 'Hilfe-Icon wieder am richtigen Platz',
+    items: [
+      fixed('Das Hilfe-Icon im Panel „Aufträge“ der Kommandozentrale steht wieder direkt hinter der Überschrift.'),
+    ],
+  },
   '0.108.0': {
     title: 'Weniger Spionageverluste bei Übermacht, wachsamere KI',
     items: [

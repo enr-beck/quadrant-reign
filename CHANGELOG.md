@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.108.1] - 2026-12-20
+
+### Fixed
+- **Help icon in the command center** (player feedback): the “?” of the missions panel sat in the middle of the panel header instead of right after the title. Heading and `.help-link` both had `margin-right: auto` and shared the free space; inside `.overview-slot` the heading now only gets it when no help link follows.
+
 ## [0.108.0] - 2026-12-20
 
 ### Added

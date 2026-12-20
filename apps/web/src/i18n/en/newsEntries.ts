@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.108.1': {
+    title: 'Help icon back in its place',
+    items: [
+      fixed('The help icon in the missions panel of the command center is right next to the heading again.'),
+    ],
+  },
   '0.108.0': {
     title: 'Fewer spy losses when superior, more alert AI',
     items: [

@@ -551,6 +551,14 @@ test('Kommandozentrale auf dem Desktop: Auftrag oben, Imperium dreispaltig, Pane
   await page.screenshot({ path: 'e2e-screenshots/96-kommandozentrale-desktop.png', fullPage: true });
 });
 
+test('Kommandozentrale: Hilfe-Icon steht direkt hinter dem Panel-Titel (0.108.1)', async ({ page }) => {
+  await startGame(page);
+  const head = page.locator('.overview-slot[data-panel="quest"] .panel-head');
+  const title = (await head.getByRole('heading').boundingBox())!;
+  const help = (await head.locator('.help-link').boundingBox())!;
+  expect(Math.abs(help.x - (title.x + title.width))).toBeLessThan(20);
+});
+
 test('Kommandozentrale anordnen: Reihenfolge und Spalten wählen, gemerkt, Standard; Logo führt zurück (0.91.1)', async ({ page }) => {
   await startGame(page);
   const slots = page.locator('.grid.overview > .overview-slot');
