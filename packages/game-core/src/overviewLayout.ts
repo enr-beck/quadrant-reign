@@ -10,6 +10,7 @@ import {
   OVERVIEW_LAYOUT_VERSION,
   OVERVIEW_PANEL_OPTIONS,
   OVERVIEW_PANELS,
+  OVERVIEW_ROWS,
   OVERVIEW_SPANS,
   type ConfigurableOverviewPanel,
   type OverviewOptionSpec,
@@ -18,12 +19,13 @@ import {
 } from './constants';
 import { getIdleWarnings, type IdleWarning } from './idle';
 import { hasOwn } from './reasons';
-import type { Empire, GameEvent, OverviewLayout, OverviewLayoutEntry, OverviewOptionValue, OverviewPanelId, OverviewSpan, StoredOverviewLayout } from './types';
+import type { Empire, GameEvent, OverviewLayout, OverviewLayoutEntry, OverviewOptionValue, OverviewPanelId, OverviewRows, OverviewSpan, StoredOverviewLayout } from './types';
 
 
 
 export const isOverviewPanel = (v: unknown): v is OverviewPanelId => typeof v === 'string' && (OVERVIEW_PANELS as readonly string[]).includes(v);
 const isSpan = (v: unknown): v is OverviewSpan => typeof v === 'number' && (OVERVIEW_SPANS as readonly number[]).includes(v);
+const isRows = (v: unknown): v is OverviewRows => typeof v === 'number' && (OVERVIEW_ROWS as readonly number[]).includes(v);
 export const isConfigurablePanel = (id: OverviewPanelId): id is ConfigurableOverviewPanel => hasOwn(OVERVIEW_PANEL_OPTIONS, id);
 
 function optionSpecs(id: OverviewPanelId): Readonly<Record<string, OverviewOptionSpec>> | null {
@@ -57,10 +59,11 @@ export function defaultOverviewLayout(wide: boolean): OverviewLayout {
 }
 
 /** Eintrag ohne leere oder dem Standard gleiche Teile (feste Reihenfolge der Felder, damit Vergleiche per JSON klappen) */
-function entry(id: OverviewPanelId, span: OverviewSpan, hidden: boolean, collapsed: boolean, options: Record<string, OverviewOptionValue>): OverviewLayoutEntry {
+function entry(id: OverviewPanelId, span: OverviewSpan, rows: OverviewRows, hidden: boolean, collapsed: boolean, options: Record<string, OverviewOptionValue>): OverviewLayoutEntry {
   return {
     id,
     span,
+    ...(rows > 1 ? { rows: rows as Exclude<OverviewRows, 1> } : {}),
     ...(hidden ? { hidden: true as const } : {}),
     ...(collapsed ? { collapsed: true as const } : {}),
     ...(Object.keys(options).length > 0 ? { options } : {}),
@@ -93,9 +96,9 @@ export function normalizeOverviewLayout(raw: unknown): OverviewLayout | null {
   const result: OverviewLayoutEntry[] = [];
   for (const item of panels as unknown[]) {
     if (typeof item !== 'object' || item === null) continue;
-    const { id, span, hidden, collapsed, options } = item as Record<string, unknown>;
+    const { id, span, rows, hidden, collapsed, options } = item as Record<string, unknown>;
     if (!isOverviewPanel(id) || result.some((r) => r.id === id)) continue;
-    result.push(entry(id, isSpan(span) ? span : OVERVIEW_DEFAULT_SPANS[id], hidden === true && !(legacy && id === 'idle'), collapsed === true, cleanOptions(id, options)));
+    result.push(entry(id, isSpan(span) ? span : OVERVIEW_DEFAULT_SPANS[id], isRows(rows) ? rows : 1, hidden === true && !(legacy && id === 'idle'), collapsed === true, cleanOptions(id, options)));
   }
   for (const id of OVERVIEW_PANELS) if (!result.some((r) => r.id === id)) result.push(defaultEntry(id));
   return result;
@@ -118,9 +121,10 @@ export function checkOverviewLayout(layout: unknown): 'ok' | 'invalid' | 'tooLon
   for (const item of layout as unknown[]) {
     if (typeof item !== 'object' || item === null || Array.isArray(item)) return 'invalid';
     const e = item as Record<string, unknown>;
-    if (Object.keys(e).some((k) => !['id', 'span', 'hidden', 'collapsed', 'options'].includes(k))) return 'invalid';
+    if (Object.keys(e).some((k) => !['id', 'span', 'rows', 'hidden', 'collapsed', 'options'].includes(k))) return 'invalid';
     if (!isOverviewPanel(e.id) || seen.has(e.id) || !isSpan(e.span)) return 'invalid';
     seen.add(e.id);
+    if (hasOwn(e, 'rows') && (!isRows(e.rows) || e.rows === 1)) return 'invalid';
     if ((hasOwn(e, 'hidden') && e.hidden !== true) || (hasOwn(e, 'collapsed') && e.collapsed !== true)) return 'invalid';
     if (hasOwn(e, 'options')) {
       const specs = optionSpecs(e.id);
@@ -142,8 +146,8 @@ export function getOverviewPanelOptions<P extends ConfigurableOverviewPanel>(lay
 }
 
 const mapEntry = (layout: OverviewLayout, id: OverviewPanelId, f: (e: OverviewLayoutEntry) => OverviewLayoutEntry): OverviewLayout => layout.map((p) => (p.id === id ? f(p) : p));
-const rebuild = (p: OverviewLayoutEntry, change: Partial<{ span: OverviewSpan; hidden: boolean; collapsed: boolean; options: Record<string, OverviewOptionValue> }>) =>
-  entry(p.id, change.span ?? p.span, change.hidden ?? p.hidden === true, change.collapsed ?? p.collapsed === true, change.options ?? { ...p.options });
+const rebuild = (p: OverviewLayoutEntry, change: Partial<{ span: OverviewSpan; rows: OverviewRows; hidden: boolean; collapsed: boolean; options: Record<string, OverviewOptionValue> }>) =>
+  entry(p.id, change.span ?? p.span, change.rows ?? p.rows ?? 1, change.hidden ?? p.hidden === true, change.collapsed ?? p.collapsed === true, change.options ?? { ...p.options });
 
 /** Eine Einstellung setzen; entspricht der Wert dem Standard, wird er nicht gespeichert. Ungültige Werte ändern nichts. */
 export function setOverviewPanelOption(layout: OverviewLayout, id: OverviewPanelId, key: string, value: OverviewOptionValue): OverviewLayout {
@@ -169,7 +173,12 @@ export function setOverviewSpan(layout: OverviewLayout, id: OverviewPanelId, spa
   return mapEntry(layout, id, (p) => rebuild(p, { span }));
 }
 
-/** Panel ein- oder ausblenden; Platz in der Reihenfolge, Breite und Einstellungen bleiben erhalten. */
+/** Höhe in Zeilen (Phase 155); eine Zeile ist der Standard und wird nicht gespeichert. */
+export function setOverviewRows(layout: OverviewLayout, id: OverviewPanelId, rows: OverviewRows): OverviewLayout {
+  return mapEntry(layout, id, (p) => rebuild(p, { rows }));
+}
+
+/** Panel ein- oder ausblenden; Platz in der Reihenfolge, Breite, Höhe und Einstellungen bleiben erhalten. */
 export function setOverviewHidden(layout: OverviewLayout, id: OverviewPanelId, hidden: boolean): OverviewLayout {
   return mapEntry(layout, id, (p) => rebuild(p, { hidden }));
 }
@@ -178,7 +187,7 @@ export function setOverviewCollapsed(layout: OverviewLayout, id: OverviewPanelId
   return mapEntry(layout, id, (p) => rebuild(p, { collapsed }));
 }
 
-/** Einstellungen und Einklappen eines Panels auf Standard; Platz, Breite und Sichtbarkeit bleiben. */
+/** Einstellungen und Einklappen eines Panels auf Standard; Platz, Breite, Höhe und Sichtbarkeit bleiben. */
 export function resetOverviewPanel(layout: OverviewLayout, id: OverviewPanelId): OverviewLayout {
   return mapEntry(layout, id, (p) => rebuild(p, { collapsed: false, options: {} }));
 }

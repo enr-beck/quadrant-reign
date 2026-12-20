@@ -843,3 +843,5 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
   - Mit Konten kann ein Konto in mehreren Welten je ein Imperium haben.
   - Zu bedenken: Bei langen Ticks dauern Flüge sehr lange, offensive Rassen (Drakoniden) passen dann schlecht; die Rassenbalance hängt vom Tempo ab.
   - (User, 2026-12-13) Ziel: **mehrere Seasons gleichzeitig mit unterschiedlichen Tickzeiten** auf einem Server. Braucht mehrere laufende Spielstände je Serverprozess (oder je Welt ein Prozess), Weltauswahl beim Beitritt und Season-Archiv/Hall of Fame je Welt.
+- [x] **Kommandozentrale: Panels über mehrere Zeilen** → [Phase 155](phase-155-overview-panel-rows.md) (0.110.0) (User, 2026-12-20)
+- [x] **Bug: „Leerlauf“ lässt sich nach „Ohne Warnung ausblenden“ nicht zurückholen** → [Phase 155](phase-155-overview-panel-rows.md) (0.110.0) (User, 2026-12-20)

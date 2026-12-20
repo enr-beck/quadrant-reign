@@ -814,6 +814,9 @@ test('Kommandozentrale: Einstellungen je Panel, Einklappen und Zurücksetzen, am
   await page.screenshot({ path: 'e2e-screenshots/96g-kommandozentrale-leerlauf-kompakt.png', fullPage: true });
   for (const name of ['Überkapazität', 'Bau ruht', 'Keine freien Plätze', 'Forschung ruht']) await idleSettings.getByRole('button', { name, exact: true }).click();
   await idleSettings.getByRole('button', { name: 'Ohne Warnung ausblenden' }).click();
+  // Bei offenen Einstellungen bleibt das Panel stehen, erst danach verschwindet es (Phase 155)
+  await expect(idleSettings).toBeVisible();
+  await idleSettings.getByRole('button', { name: 'Schließen' }).click();
   await expect(idle).toHaveCount(0);
 
   // Einklappen über den Kopf: nur der Kopf bleibt
@@ -835,6 +838,79 @@ test('Kommandozentrale: Einstellungen je Panel, Einklappen und Zurücksetzen, am
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(slot('idle').locator('li[data-warning]')).toHaveCount(3);
   await expect(recent.locator('ul.events')).toBeVisible();
+});
+
+test('Kommandozentrale: per Einstellung ausgeblendete Panels lassen sich unter „Anordnen“ zurückholen (Phase 155)', async ({ page }) => {
+  await startGame(page);
+  const slot = (id: string) => page.locator(`.overview-slot[data-panel="${id}"]`);
+  const arrange = () => page.getByRole('button', { name: 'Anordnen' }).click();
+  const done = () => page.getByRole('button', { name: 'Fertig' }).click();
+  await arrange();
+  await page.getByRole('button', { name: 'Schutz & Bedrohung anzeigen' }).click();
+  await done();
+  const cases = [
+    { id: 'idle', name: 'Leerlauf', option: 'Ohne Warnung ausblenden', before: ['Überkapazität', 'Bau ruht', 'Keine freien Plätze', 'Forschung ruht', 'Werft ruht'] },
+    { id: 'threats', name: 'Schutz & Bedrohung', option: 'Nur bei Gefahr zeigen', before: [] },
+  ];
+  for (const { id, name, option, before } of cases) {
+    const settings = slot(id).locator('.panel-settings');
+    await slot(id).getByRole('button', { name: `Einstellungen: ${name}` }).click();
+    for (const b of before) await settings.getByRole('button', { name: b, exact: true }).click();
+    await settings.getByRole('button', { name: option }).click();
+    await settings.getByRole('button', { name: 'Schließen' }).click();
+    await expect(slot(id)).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.overview-slot').first()).toBeVisible();
+    await expect(slot(id)).toHaveCount(0);
+    // Unter „Anordnen“ steht das Panel mit Zahnrad und Hinweis da
+    await arrange();
+    await expect(slot(id)).toContainText('Nach den Einstellungen gerade ausgeblendet');
+    await slot(id).getByRole('button', { name: `Einstellungen: ${name}` }).click();
+    await settings.getByRole('button', { name: option }).click();
+    await expect(slot(id)).not.toContainText('Nach den Einstellungen gerade ausgeblendet');
+    await settings.getByRole('button', { name: 'Schließen' }).click();
+    await done();
+    await expect(slot(id)).toBeVisible();
+  }
+});
+
+test('Kommandozentrale: Panels über mehrere Zeilen, Anordnung ABB/ACD (Phase 155)', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await startGame(page);
+  const slot = (id: string) => page.locator(`.overview-slot[data-panel="${id}"]`);
+  // A = Letzte Ereignisse (1 × 2), B = Imperium (2 Spalten), C = In Arbeit, D = Flotten
+  await page.evaluate(() => localStorage.setItem('quadrant-reign.overview-layout', JSON.stringify({ version: 2, panels: [{ id: 'recent', span: 1 }, { id: 'empire', span: 2 }, { id: 'queue', span: 1 }, { id: 'fleets', span: 1 }, { id: 'quest', span: 3 }] })));
+  await page.reload();
+  await expect(page.locator('.overview-slot').first()).toHaveAttribute('data-panel', 'recent');
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await slot('recent').getByRole('button', { name: '2 Zeile(n)' }).click();
+  await expect(slot('recent').getByRole('button', { name: '2 Zeile(n)' })).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: 'e2e-screenshots/155-kommandozentrale-zeilen-anordnen.png', fullPage: true });
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  const box = async (id: string) => (await slot(id).boundingBox())!;
+  const check = async () => {
+    const [a, b, c, d] = [await box('recent'), await box('empire'), await box('queue'), await box('fleets')];
+    expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+    expect(b.x).toBeGreaterThan(a.x + a.width);
+    expect(Math.abs(c.x - b.x)).toBeLessThan(2);
+    expect(Math.abs(c.y - d.y)).toBeLessThan(2);
+    expect(c.y).toBeGreaterThan(b.y + b.height);
+    expect(d.x).toBeGreaterThan(c.x + c.width);
+    expect(Math.abs(a.y + a.height - (c.y + c.height))).toBeLessThan(2);
+  };
+  await check();
+  await page.screenshot({ path: 'e2e-screenshots/155-kommandozentrale-zeilen.png', fullPage: true });
+  await page.reload();
+  await expect(slot('recent')).toBeVisible();
+  await check();
+  // Eingeklappt belegt das Panel nur eine Zeile: „In Arbeit“ rückt in die erste Spalte
+  await slot('recent').getByRole('button', { name: 'Letzte Ereignisse', exact: true }).click();
+  await expect.poll(async () => Math.abs((await box('queue')).x - (await box('recent')).x)).toBeLessThan(2);
+  // Unter 1100 px ohne Wirkung und ohne Auswahl
+  await page.setViewportSize({ width: 1000, height: 1000 });
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await expect(slot('recent').getByRole('button', { name: '2 Spalte(n)' })).toBeVisible();
+  await expect(slot('recent').getByRole('button', { name: '2 Zeile(n)' })).toBeHidden();
 });
 
 test('Kommandozentrale: Einstellungen der übrigen Panels, am Imperium gemerkt (Phase 123)', async ({ page }) => {
@@ -886,6 +962,8 @@ test('Kommandozentrale: Einstellungen der übrigen Panels, am Imperium gemerkt (
   settings = await open('threats', 'Schutz & Bedrohung');
   await settings.getByRole('button', { name: 'Racherechte' }).click();
   await settings.getByRole('button', { name: 'Nur bei Gefahr zeigen' }).click();
+  // Bleibt bei offenen Einstellungen stehen (Phase 155)
+  await close('threats');
   await expect(slot('threats')).toHaveCount(0);
 
   // Prognose: ohne Credits

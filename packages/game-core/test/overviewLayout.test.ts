@@ -16,6 +16,7 @@ import {
   setOverviewCollapsed,
   setOverviewHidden,
   setOverviewPanelOption,
+  setOverviewRows,
   setOverviewSpan,
 } from '../src/overviewLayout';
 import { parseAction } from '../src/protocol';
@@ -113,6 +114,25 @@ describe('Anordnung der Kommandozentrale: ändern', () => {
   });
 });
 
+describe('Höhe in Zeilen (Phase 155)', () => {
+  it('setzen, behalten und auf eine Zeile zurück (wird nicht gespeichert)', () => {
+    let l: OverviewLayout = setOverviewRows(base, 'idle', 2);
+    l = setOverviewSpan(setOverviewCollapsed(l, 'idle', true), 'idle', 1);
+    expect(l.find((p) => p.id === 'idle')).toEqual({ id: 'idle', span: 1, rows: 2, collapsed: true });
+    expect(resetOverviewPanel(l, 'idle').find((p) => p.id === 'idle')).toEqual({ id: 'idle', span: 1, rows: 2 });
+    expect(setOverviewRows(base, 'idle', 3)).not.toBe(base);
+    expect(setOverviewRows(setOverviewRows(base, 'idle', 3), 'idle', 1)).toEqual(base);
+  });
+
+  it('nachsichtig lesen, streng prüfen', () => {
+    const read = (rows: unknown) => normalizeOverviewLayout({ version: OVERVIEW_LAYOUT_VERSION, panels: [{ id: 'recent', span: 1, rows }] })![0];
+    expect(read(3)).toEqual({ id: 'recent', span: 1, rows: 3 });
+    for (const bad of [undefined, 0, 1, 4, 1.5, '2', null]) expect(read(bad)).toEqual({ id: 'recent', span: 1 });
+    for (const ok of [2, 3]) expect(checkOverviewLayout([{ id: 'recent', span: 1, rows: ok }])).toBe('ok');
+    for (const bad of [0, 1, 4, 1.5, '2', null]) expect(checkOverviewLayout([{ id: 'recent', span: 1, rows: bad }])).toBe('invalid');
+  });
+});
+
 describe('Filter der Panels', () => {
   const ev = (id: number, type: string, extra: object = {}) => ({ id, tick: id, type, ...extra }) as unknown as GameEvent;
 
@@ -196,6 +216,7 @@ describe('Größe der Anordnung (Phase 123)', () => {
       }
       layout = setOverviewCollapsed(layout, id, true);
     }
+    for (const { id } of layout) layout = setOverviewRows(layout, id, 3);
     expect(layout.every((p) => p.options && Object.keys(p.options).length === Object.keys(OVERVIEW_PANEL_OPTIONS[p.id as keyof typeof OVERVIEW_PANEL_OPTIONS]).length)).toBe(true);
     expect(checkOverviewLayout(layout)).toBe('ok');
     expect(JSON.stringify(layout).length).toBeLessThan(OVERVIEW_LAYOUT_MAX_LENGTH * 0.75);

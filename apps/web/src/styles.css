@@ -231,6 +231,9 @@ table.kv.empire-kv td { white-space: nowrap; }
 .grid.overview.editing .overview-slot { outline: 1px dashed var(--accent); outline-offset: 3px; border-radius: 4px; }
 .overview-slot-controls { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; }
 .overview-slot-controls .filters { align-items: center; }
+.overview-auto-hidden { margin: 0; }
+/* Höhe in Zeilen wirkt nur im dreispaltigen Raster (Phase 155), darunter fehlt deshalb auch die Auswahl */
+.overview-slot-controls .overview-rows { display: none; }
 .overview-hidden { margin: 0; padding: 0.9rem 1rem; border: 1px dashed var(--line); border-radius: 4px; }
 .idle-list li[data-warning] { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; }
 .idle-list li[data-warning] > span { flex: 0 1 auto; min-width: 0; }
@@ -258,6 +261,9 @@ table.kv.empire-kv td { white-space: nowrap; }
   .grid.overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid.overview:not(.custom-layout) > [data-panel='quest'] { order: -1; }
   .overview-slot.span-2 { grid-column: span 2; }
+  .overview-slot.rows-2 { grid-row: span 2; }
+  .overview-slot.rows-3 { grid-row: span 3; }
+  .overview-slot-controls .overview-rows { display: flex; }
 }
 /* Imperium dreispaltig, sobald sein Platz breit genug ist (0.91.1: nach Panelbreite statt Fensterbreite, wegen wählbarer Spalten) */
 .overview-slot { container: overview-slot / inline-size; }

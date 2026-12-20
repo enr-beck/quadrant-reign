@@ -28,9 +28,11 @@ import {
   getVisibleIdleWarnings,
   isConfigurablePanel,
   moveOverviewPanel,
+  OVERVIEW_ROWS,
   OVERVIEW_SPANS,
   setOverviewCollapsed,
   setOverviewHidden,
+  setOverviewRows,
   setOverviewSpan,
   type OverviewLayout,
   type OverviewPanelId,
@@ -344,15 +346,20 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     market: <MarketPanel view={view} options={options.market} navigate={navigate} />,
     notes: <NotesPanel game={game} options={options.notes} />,
   };
+  // Per Einstellung ausgeblendete Panels bleiben beim Anordnen und bei offenen Einstellungen sichtbar, sonst käme man nicht mehr ans Zahnrad (Phase 155)
+  const autoHidden: Partial<Record<OverviewPanelId, boolean>> = {
+    idle: options.idle.hideWhenEmpty && getVisibleIdleWarnings(e, options.idle).length === 0,
+    threats: options.threats.onlyWhenThreatened && !isThreatened(getThreatOverview(view, options.threats)),
+  };
   const visible: Record<OverviewPanelId, boolean> = {
     empire: true,
     quest: questPanelVisible(e, recent),
-    idle: !options.idle.hideWhenEmpty || getVisibleIdleWarnings(e, options.idle).length > 0,
+    idle: true,
     queue: true,
     fleets: true,
     recent: true,
     history: e.history.length > 0,
-    threats: !options.threats.onlyWhenThreatened || isThreatened(getThreatOverview(view, options.threats)),
+    threats: true,
     forecast: true,
     ranking: true,
     market: true,
@@ -370,10 +377,12 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
       {!editing && <LateJoinHint game={game} navigate={navigate} />}
       {/* Ohne eigene Anordnung: Imperium zuerst (User, 0.74.3), auf breiten Bildschirmen der Auftrag ganz oben (User, 0.90.4, per CSS-order) */}
       <div className={['grid two overview', savedLayout ? 'custom-layout' : undefined, editing ? 'editing' : undefined].filter(Boolean).join(' ')}>
-        {layout.map(({ id, span, hidden, collapsed }, index) => {
-          if ((hidden || !visible[id]) && !editing) return null;
-          const name = t.layout.panels[id];
+        {layout.map(({ id, span, rows = 1, hidden, collapsed }, index) => {
           const open = settingsOpen === id;
+          if ((hidden || !visible[id] || (autoHidden[id] && !open)) && !editing) return null;
+          const name = t.layout.panels[id];
+          // Nur ein offenes Panel nutzt mehrere Zeilen; eingeklappt oder als Platzhalter belegt es eine
+          const rowClass = rows > 1 && !hidden && !collapsed && visible[id] ? `rows-${rows}` : undefined;
           const chrome = {
             collapsed: collapsed === true,
             onToggle: () => saveLayout(setOverviewCollapsed(currentLayout(), id, !collapsed)),
@@ -388,8 +397,9 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
               ) : undefined,
           };
           return (
-            <div key={id} className={['overview-slot', `span-${span}`, hidden ? 'user-hidden' : undefined].filter(Boolean).join(' ')} data-panel={id}>
-              {editing && <SlotControls layout={layout} id={id} span={span} hidden={hidden === true} index={index} onChange={saveLayout} />}
+            <div key={id} className={['overview-slot', `span-${span}`, rowClass, hidden ? 'user-hidden' : undefined].filter(Boolean).join(' ')} data-panel={id}>
+              {editing && <SlotControls layout={layout} id={id} span={span} rows={rows} hidden={hidden === true} index={index} onChange={saveLayout} />}
+              {editing && !hidden && autoHidden[id] && <p className="dim small overview-auto-hidden">{t.layout.autoHidden}</p>}
               {hidden ? (
                 <p className="dim overview-hidden">{t.layout.userHidden}</p>
               ) : visible[id] ? (
@@ -432,8 +442,8 @@ function OverviewToolbar({ editing, onEdit, onDone, onReset }: { editing: boolea
   );
 }
 
-/** Steuerung eines Panels im Bearbeiten-Modus: anzeigen, Breite in Spalten und Reihenfolge (▲/▼). */
-function SlotControls({ layout, id, span, hidden, index, onChange }: { layout: OverviewLayout; id: OverviewPanelId; span: number; hidden: boolean; index: number; onChange: (next: OverviewLayout) => void }) {
+/** Steuerung eines Panels im Bearbeiten-Modus: anzeigen, Breite in Spalten, Höhe in Zeilen (nur im dreispaltigen Raster, per CSS) und Reihenfolge (▲/▼). */
+function SlotControls({ layout, id, span, rows, hidden, index, onChange }: { layout: OverviewLayout; id: OverviewPanelId; span: number; rows: number; hidden: boolean; index: number; onChange: (next: OverviewLayout) => void }) {
   const { m, fmt } = useI18n();
   const t = m.overview.layout;
   const name = t.panels[id];
@@ -444,6 +454,14 @@ function SlotControls({ layout, id, span, hidden, index, onChange }: { layout: O
         <span className="dim small">{t.spanLabel}</span>
         {OVERVIEW_SPANS.map((n) => (
           <button key={n} type="button" className={n === span ? 'active' : undefined} aria-pressed={n === span} aria-label={t.span(fmt(n))} title={t.span(fmt(n))} onClick={() => onChange(setOverviewSpan(layout, id, n))}>
+            {fmt(n)}
+          </button>
+        ))}
+      </span>
+      <span className="filters overview-rows" role="group" aria-label={t.rowsLabel}>
+        <span className="dim small">{t.rowsLabel}</span>
+        {OVERVIEW_ROWS.map((n) => (
+          <button key={n} type="button" className={n === rows ? 'active' : undefined} aria-pressed={n === rows} aria-label={t.rows(fmt(n))} title={t.rows(fmt(n))} onClick={() => onChange(setOverviewRows(layout, id, n))}>
             {fmt(n)}
           </button>
         ))}
