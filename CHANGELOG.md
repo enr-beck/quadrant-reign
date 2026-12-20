@@ -4,6 +4,12 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.110.2] - 2026-12-20
+
+### Changed
+- Desktop: the fixed header in the game is about 120 px high instead of just over 200 px. All values of the status bar, the tick countdown, the world dropdown and the connection state fit in one line (no minimum width per value, smaller gaps, narrower world dropdown), and both menu rows are slimmer. The tabs of the open group are underlined instead of boxed.
+- Between 721 and 1240 px window width the header hides the “QUADRANT REIGN” lettering, so that the values stay in one line. The smartphone header is unchanged.
+
 ## [0.110.1] - 2026-12-20
 
 ### Added

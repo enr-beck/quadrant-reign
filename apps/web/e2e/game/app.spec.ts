@@ -513,11 +513,13 @@ test('Darstellungsgröße: Stufen 80–150 %, wirkt auf die ganze Oberfläche un
   const rootFont = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
   expect(await rootFont()).toBe(14);
   const tabHeight = async () => (await page.locator('.app-head').boundingBox())!.height;
-  const before = await tabHeight();
 
   await openMenu(page);
   await openTab(page, 'Einstellungen');
   const setting = page.getByTestId('ui-scale-setting');
+  await expect(setting).toBeVisible();
+  // Beide Höhen in derselben Ansicht messen: ohne Reiterzeile ist der Kopf flacher
+  const before = await tabHeight();
   await expect(setting.getByRole('button')).toHaveText(['80 %', '90 %', '100 % (Standard)', '110 %', '125 %', '150 %']);
   await expect(setting.getByRole('button', { name: /^100/ })).toHaveAttribute('aria-pressed', 'true');
 

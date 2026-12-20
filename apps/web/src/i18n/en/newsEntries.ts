@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.110.2': {
+    title: 'Slimmer header on desktop',
+    items: [
+      changed('On desktop the header in the game is much slimmer: all values are in one line and the menu below takes less space. That leaves more room for your empire.'),
+    ],
+  },
   '0.110.1': {
     title: 'Faster queues, clearer world choice',
     items: [

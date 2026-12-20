@@ -148,6 +148,49 @@ test('Online: Eine noch nicht eröffnete Welt zeigt ihren Termin (Phase 153)', a
   await expect(page.getByTestId('world-not-open')).toHaveCount(0);
 });
 
+test('Online: Der Kopf bleibt am Desktop auch mit großen Werten flach (0.110.2)', async ({ page }) => {
+  await routeWorlds(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Online' }).click();
+  await registerOnline(page, { empire: 'Flachkopf' });
+  await expect(page.getByRole('combobox', { name: 'Welt', exact: true })).toBeVisible();
+  for (const width of [1400, 1337, 1260, 1200, 1100]) {
+    await page.setViewportSize({ width, height: 900 });
+    // Werte eines späten Spielstands einsetzen und im selben Schritt messen, bevor ein Tick sie überschreibt
+    const measured = await page.evaluate(() => {
+      const bar = document.querySelector('.statusbar')!;
+      const resources = [...bar.querySelectorAll('.status-resources .stat')];
+      const fill = (stat: Element, value: string, delta: string) => {
+        stat.querySelector('.value')!.textContent = value;
+        stat.querySelector('.delta')!.textContent = delta;
+      };
+      fill(resources[0]!, '16,3 M', '+479,1 k');
+      fill(resources[1]!, '279,9 k', '+21.500');
+      const nexium = resources[1]!.cloneNode(true) as Element;
+      fill(nexium, '758', '+198');
+      resources[1]!.after(nexium);
+      fill(resources.at(-1)!, '3.138', '58 frei');
+      const meta = bar.querySelectorAll('.status-meta > .stat .value');
+      meta[0]!.textContent = '822';
+      meta[1]!.textContent = '62.760 / 62.760';
+      const tops = [...bar.querySelectorAll('.stat, .world-switch, .connection')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top + r.height / 2;
+      });
+      return {
+        spread: Math.max(...tops) - Math.min(...tops),
+        head: document.querySelector('.app-head')!.getBoundingClientRect().height,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    await page.screenshot({ path: `e2e-screenshots/110-kopf-${width}.png`, clip: { x: 0, y: 0, width, height: 300 } });
+    expect(measured.spread, `Werte in einer Zeile bei ${width} px`).toBeLessThan(12);
+    expect(measured.head, `Höhe des Kopfs bei ${width} px`).toBeLessThanOrEqual(135);
+    expect(measured.overflow).toBeLessThanOrEqual(0);
+    await page.evaluate(() => document.querySelectorAll('.status-resources .stat')[2]!.remove());
+  }
+});
+
 test('Online: Welt wählen, beitreten und die Welt wechseln (Phase 153)', async ({ page }) => {
   await routeWorlds(page);
   await page.goto('/');

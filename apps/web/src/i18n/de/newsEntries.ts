@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.110.2': {
+    title: 'Flacherer Kopf am Desktop',
+    items: [
+      changed('Am Desktop ist der Kopf im Spiel deutlich flacher: Alle Werte stehen in einer Zeile, das Menü darunter ist schlanker. So bleibt mehr Platz für dein Imperium.'),
+    ],
+  },
   '0.110.1': {
     title: 'Schnellere Warteschlangen, klarere Weltauswahl',
     items: [

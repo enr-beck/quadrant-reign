@@ -180,6 +180,24 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
   .app-head-backdrop { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: inset(0); }
   html { scroll-padding-top: calc(var(--app-head-height, 0px) + var(--banner-height, 0px) + 0.5rem); }
 }
+/* Flacher Kopf am Desktop (0.110.2): alle Werte in einer Zeile, darunter zwei schlanke Menüzeilen */
+@media (min-width: 721px) {
+  .app-head .top { gap: 0.3rem 1.25rem; padding: 0.35rem 0; }
+  .app-head .statusbar { gap: 0.3rem 1.1rem; }
+  .app-head .stat { min-width: 0; column-gap: 0.35rem; line-height: 1.25; white-space: nowrap; }
+  .app-head .stat .label { grid-row: 1 / span 2; }
+  .app-head .controls.online { gap: 0.8rem; }
+  .app-head .world-switch select { max-width: 11rem; text-overflow: ellipsis; }
+  .app-head .tabs { padding: 0.35rem 0; row-gap: 0.3rem; }
+  .app-head .tab-list { padding-top: 0; margin-top: 0; border-top: 0; }
+  /* Reiter der Gruppe ohne Kasten: flacher und klar von den Gruppen darüber zu unterscheiden */
+  .app-head .tab-list button { padding: 0.1rem 0.6rem; background: none; border-color: transparent; border-bottom-width: 2px; border-radius: 0; }
+  .app-head .tab-list button:hover, .app-head .tab-list button.active { border-bottom-color: var(--accent); }
+}
+/* Reicht die Breite nicht für Schriftzug und Werte, entfällt der Schriftzug statt einer weiteren Zeile */
+@media (min-width: 721px) and (max-width: 1240px) {
+  .app-head .logo { display: none; }
+}
 
 .grid { display: grid; gap: 1rem; }
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
