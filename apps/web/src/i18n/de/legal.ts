@@ -14,7 +14,7 @@ export const legal = {
   privacyLink: 'Datenschutz',
   imprintLink: 'Impressum',
   versionLabel: (version: string) => `Version ${version}`,
-  updated: 'Stand: 15. Dezember 2026',
+  updated: 'Stand: 20. Dezember 2026',
   backToStart: 'Zurück zum Start',
   backToGame: 'Zurück zum Spiel',
   loading: 'Angaben werden geladen …',
@@ -71,7 +71,7 @@ export const legal = {
       {
         title: 'Sicherheit und Server-Protokoll',
         paragraphs: [
-          'Zum Schutz vor Missbrauch (zu viele Verbindungen, Anmeldeversuche oder Nachrichten) verarbeitet der Server deine IP-Adresse kurzzeitig im Arbeitsspeicher. Bei Registrierung, Passwortänderung, Kontolöschung und abgelehnten Anmeldungen schreibt er IP-Adresse und Benutzernamen in sein Protokoll. Das Protokoll wird nach 14 Tagen gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Sicherheit des Spiels).',
+          'Zum Schutz vor Missbrauch (zu viele Verbindungen, Anmeldeversuche oder Nachrichten) verarbeitet der Server deine IP-Adresse kurzzeitig im Arbeitsspeicher. Bei Registrierung, Passwortänderung, Kontolöschung und abgelehnten Anmeldungen schreibt er IP-Adresse und Benutzernamen in sein Protokoll. Auffällige Anfragen (ungültige Nachrichten, unzulässige oder gehäuft abgelehnte Spielaktionen) hält er dort zusammengefasst mit Art und Anzahl fest, zusammen mit Benutzername und Imperium oder, ohne Anmeldung, mit der IP-Adresse; Inhalte speichert er dabei nicht. Das Protokoll wird nach 14 Tagen gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Sicherheit des Spiels).',
           'Der Server sichert die Spieldaten stündlich. Die Sicherungen werden nach zwei Tagen gelöscht; bis dahin können sie bereits gelöschte Daten noch enthalten. Vor dem seltenen Zurückspielen einer Sicherung wird der aktuelle Stand zusätzlich gesichert und nach höchstens 14 Tagen gelöscht.',
         ],
       },

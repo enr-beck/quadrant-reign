@@ -7,7 +7,7 @@ import type { Connection, ServerContext } from './context';
 /** So viele neueste Feedback-Einträge bekommt die Admin-Ansicht */
 export const ADMIN_FEEDBACK_LIMIT = 100;
 
-export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'seasons' | 'version' | 'world' | 'worlds' | 'tickIntervalMs' | 'settings' | 'clients' | 'limits' | 'now' | 'log' | 'msUntilNextTick' | 'seasonScheduleChanged' | 'startNewSeason'> {
+export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'seasons' | 'version' | 'world' | 'worlds' | 'tickIntervalMs' | 'settings' | 'clients' | 'limits' | 'requestLog' | 'now' | 'log' | 'msUntilNextTick' | 'seasonScheduleChanged' | 'startNewSeason'> {
   /** Konten (Benutzernamen) mit Admin-Rechten */
   adminAccounts: Iterable<string>;
   /** Nur für Browser-Tests: jedes beigetretene Konto hat Admin-Rechte */
@@ -133,6 +133,7 @@ export function createContext(options: ContextOptions): ServerContext {
     settings: options.settings,
     clients,
     limits: options.limits,
+    requestLog: options.requestLog,
     now,
     log,
     msUntilNextTick: options.msUntilNextTick,

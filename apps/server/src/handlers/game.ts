@@ -76,6 +76,7 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
         result = { ok: false as const, reason: 'UNKNOWN_ACTION' };
       }
       ctx.send(socket, { type: 'ACTION_RESULT', requestId: msg.requestId, result });
+      if (!result.ok) ctx.requestLog.rejectedAction(conn, msg.action.type, result.reason, ctx.now());
       if (result.ok) {
         ctx.changed();
         ctx.broadcastState();

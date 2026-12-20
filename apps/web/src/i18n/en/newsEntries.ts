@@ -9,6 +9,8 @@ export const newsEntries: NewsEntries = {
       added('There are now several worlds with their own pace: Vega with one hour per tick, Altair with 30 minutes and Prisma, the existing world. Each world has its own galaxy, seasons, chat and Hall of Fame.'),
       added('On the start page you choose the world and see the pace, number of players and end of the season for each. Your account works in all worlds; in each one you found a separate empire.'),
       added('“Switch world” in the menu takes you back to the world choice without logging in again.'),
+      added('The game server records suspicious requests, for example commands the game itself never sends. They never had any effect, but now the game masters can see them too.'),
+      changed('The privacy policy describes what the server stores in this case: type and number of the requests, never their content.'),
     ],
   },
   '0.108.1': {

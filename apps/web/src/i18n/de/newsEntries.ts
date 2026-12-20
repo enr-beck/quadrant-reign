@@ -11,6 +11,8 @@ export const newsEntries = {
       added('Es gibt jetzt mehrere Welten mit eigenem Tempo: Vega mit einer Stunde je Tick, Altair mit 30 Minuten und Prisma, die bisherige Welt. Jede Welt hat ihre eigene Galaxie, Seasons, Chat und Hall of Fame.'),
       added('Auf der Startseite wählst du die Welt und siehst je Welt Tempo, Spielerzahl und Ende der Season. Dein Konto gilt in allen Welten; in jeder gründest du ein eigenes Imperium.'),
       added('„Welt wechseln“ im Menü führt zurück zur Weltauswahl, ohne dass du dich neu anmelden musst.'),
+      added('Der Spielserver hält auffällige Anfragen fest, zum Beispiel Befehle, die das Spiel selbst nie schickt. Wirkungslos waren sie schon immer, jetzt sieht die Spielleitung sie auch.'),
+      changed('Die Datenschutzerklärung beschreibt, was der Server dabei speichert: Art und Anzahl der Anfragen, nie ihren Inhalt.'),
     ],
   },
   '0.108.1': {

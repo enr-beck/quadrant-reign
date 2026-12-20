@@ -15,8 +15,9 @@ import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
 import { createContext } from './handlers/createContext';
 import type { Connection } from './handlers/context';
-import { dispatch } from './handlers';
+import { dispatch, knownMessageType } from './handlers';
 import type { HostilityStore } from './hostility';
+import { RequestLog } from './requestLog';
 import type { GameRoom } from './room';
 import { DEFAULT_CONFIG } from './config';
 import { archiveCurrent, type SeasonAdminOptions } from './seasonAdmin';
@@ -183,6 +184,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     log(`Season-Ende aus SEASON_END_AT übernommen: ${new Date(presetEnd).toISOString()}`);
   }
 
+  const requestLog = new RequestLog(security, log);
   const ctx = createContext({
     room,
     auth: options.auth,
@@ -202,6 +204,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       feedbackPerIp: new SlidingWindowLimiter(security.feedbackPerIpPerHour, HOUR_MS),
       feedbackTotal: new SlidingWindowLimiter(security.feedbackPerHour, HOUR_MS),
     },
+    requestLog,
     now,
     log,
     msUntilNextTick: () => Math.max(0, nextTickAt - now()),
@@ -495,6 +498,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     socket.on('pong', () => {
       conn.alive = true;
     });
+    const rejectMessage = (parsed?: unknown): void => {
+      requestLog.invalidMessage(conn, knownMessageType(parsed), now());
+      ctx.sendError(socket, 'INVALID_MESSAGE');
+    };
     socket.on('message', (data, isBinary) => {
       if (!conn.bucket.take(now())) {
         conn.dropped++;
@@ -508,15 +515,15 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
         return;
       }
       conn.dropped = 0;
-      if (isBinary) return ctx.sendError(socket, 'INVALID_MESSAGE');
+      if (isBinary) return rejectMessage();
       let parsed: unknown;
       try {
         parsed = JSON.parse(data.toString());
       } catch {
-        return ctx.sendError(socket, 'INVALID_MESSAGE');
+        return rejectMessage();
       }
       const msg = parseClientMessage(parsed);
-      if (!msg) return ctx.sendError(socket, 'INVALID_MESSAGE');
+      if (!msg) return rejectMessage(parsed);
       dispatch(ctx, socket, conn, msg);
     });
     socket.on('close', () => {
@@ -526,8 +533,9 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     socket.on('error', (error) => log(`Socket-Fehler: ${String(error)}`));
   }
 
-  /** Wer auf den letzten Ping nicht geantwortet hat, ist weg. */
+  /** Wer auf den letzten Ping nicht geantwortet hat, ist weg. Nebenbei: fällige Zeilen zu auffälligen Anfragen. */
   function checkHeartbeat(): void {
+    requestLog.flush(now());
     for (const [socket, conn] of clients) {
       if (!conn.alive) {
         socket.terminate();
@@ -561,6 +569,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
             timer = null;
             if (heartbeat) clearInterval(heartbeat);
             heartbeat = null;
+            requestLog.flush(now(), true);
             for (const [socket, conn] of clients) {
               if (conn.joinTimer) clearTimeout(conn.joinTimer);
               socket.terminate();

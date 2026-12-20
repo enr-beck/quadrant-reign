@@ -29,7 +29,7 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 7. **Chat und Allianzen:** ✅ wie empfohlen (User, 2026-12-20). je Welt getrennt (**Empfehlung**, folgt aus (B)) oder ein weltübergreifender Kanal zusätzlich.
 8. **Admin-Bereich:** ✅ wie empfohlen (User, 2026-12-20). je Welt eigener Admin-Bereich mit Weltauswahl (**Empfehlung**) oder eine Gesamtübersicht über alle Welten (Hall of Fame/Feedback zentral).
 
-- **Version:** 0.109.0 (Minor: Server, Protokoll 56, Deploy); 0.108.0 wurde während der Umsetzung getaggt.
+- **Version:** 0.109.0 (Minor: Server, Protokoll 56, Deploy), zusammen mit Phase 152; 0.108.0 wurde während der Umsetzung getaggt.
 
 ## Arbeitspakete
 - [x] Weltkonfiguration `deploy/worlds.json` (ID, Name, Pfad, Port, Start-Tickzeit; Reihenfolge = Anzeige): Vega `/w/vega` 8790 3600 s, Altair `/w/altair` 8791 1800 s, Prisma `/` 8787 (bisheriger Dienst und Datenordner, Tickzeit bleibt)
@@ -47,6 +47,7 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 - 2026-12-20: Entscheidung 1: ein Prozess je Welt.
 - 2026-12-20: Entscheidungen 2, 4, 5, 7, 8 wie empfohlen; 3: Dev-Welt plus 60- und 30-Minuten-Welt; 6 präzisiert und bestätigt; Namen Vega (60 min), Altair (30 min), Prisma (Dev) in dieser Reihenfolge.
 - 2026-12-20: Umsetzung. v0.108.0 wurde während der Arbeit getaggt, die Phase bekommt deshalb 0.109.0. Typecheck grün; Unit-Tests game-core 1168, Server 307 + neue, Web 463 + neue grün; Web-Build grün; Browser-Tests `e2e/online/{join,season,accounts}.spec.ts` (chromium, 16) und „Weltauswahl“ (mobile 412/360) grün, `iphone` nur auf GitHub (kein WebKit in der Cloud-Sitzung). Screenshots der Anleitung: in der Cloud-Sitzung weichen alle Bilder durch andere Schriftdarstellung ab, deshalb verworfen; die Anleitung zeigt keine geänderte Ansicht (Startbildschirm im Einzelspieler-Modus).
+- 2026-12-20: Ein paralleler Thread hat Phase 152 (Auffällige Anfragen protokollieren) und 0.109.0 auf master belegt. Diese Phase heißt deshalb 153 (neuer Branch `feature/claude-phase-153-parallel-worlds`, PR #35 geschlossen); beide Phasen liegen in der offenen Version 0.109.0 (Protokoll 56). Typecheck, Server-Tests (313) und news.test.ts nach dem Merge grün.
 
 ## Implementierungsnotizen
 - Ein Server ohne `WORLDS_FILE` verhält sich wie bisher; die Web-Oberfläche zeigt die Weltauswahl nur, wenn der Server Welten meldet (älterer Server: keine Auswahl).

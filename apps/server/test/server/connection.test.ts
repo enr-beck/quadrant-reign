@@ -435,4 +435,33 @@ describe('Schutzmaßnahmen', () => {
     clients.push(c);
     expect((await c.join('Alpha')).view.self.name).toBe('Alpha');
   });
+
+  it('protokolliert auffällige Anfragen zusammengefasst und ohne Inhalt (Phase 152)', async () => {
+    const lines: string[] = [];
+    await start(60_000, {}, { log: (line) => lines.push(line) });
+    const suspicious = () => lines.filter((l) => l.startsWith('Auffällige Anfragen'));
+    const a = await connect();
+    await a.join('Alpha');
+    const send = async (value: unknown, answer: 'ERROR' | 'ACTION_RESULT') => {
+      const next = a.next(answer);
+      a.send(value);
+      return next;
+    };
+    await send('geheim{', 'ERROR');
+    await send({ type: 'geheim\nGefälschte Zeile' }, 'ERROR');
+    await send({ type: 'toString' }, 'ERROR');
+    await send({ type: 'CHAT_SEND', text: 'geheim' }, 'ERROR');
+    const action = { type: 'ACTION', requestId: 1, action: { type: 'BUILD', empireId: 'x', building: 'geheim', count: 1 } };
+    expect(await send(action, 'ACTION_RESULT')).toMatchObject({ result: { ok: false, reason: 'UNKNOWN_BUILDING' } });
+    // normale Ablehnung unter der Schwelle: kommt nicht ins Protokoll
+    await send({ ...action, action: { ...action.action, building: 'dock', count: 99_999 } }, 'ACTION_RESULT');
+    expect(suspicious()).toEqual([]);
+
+    // Beim Beenden schreibt der Server auch das laufende Zeitfenster
+    await closeAll();
+    expect(suspicious()).toEqual([
+      'Auffällige Anfragen von Konto Alpha (empire-04): 5 verdächtig (unbekannt INVALID_MESSAGE ×3, CHAT_SEND INVALID_MESSAGE ×1, BUILD UNKNOWN_BUILDING ×1)',
+    ]);
+    expect(lines.join('\n')).not.toContain('geheim');
+  });
 });

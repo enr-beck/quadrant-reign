@@ -8,6 +8,7 @@ import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage, WorldIn
 import type { Account, AuthService } from '../accounts';
 import type { FeedbackStore } from '../feedback';
 import type { HostilityStore } from '../hostility';
+import type { RequestLog } from '../requestLog';
 import type { GameRoom } from '../room';
 import type { SeasonAdminOptions } from '../seasonAdmin';
 import type { ServerSettings } from '../settings';
@@ -69,6 +70,8 @@ export interface ServerContext {
   settings: ServerSettings;
   clients: Map<WebSocket, Connection>;
   limits: ServerLimits;
+  /** kaputte Nachrichten und abgelehnte Aktionen, zusammengefasst im Server-Protokoll (Phase 152) */
+  requestLog: RequestLog;
   now: () => number;
   log: (message: string) => void;
   /** Millisekunden bis zum nächsten geplanten Tick */

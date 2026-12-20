@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Privacidad',
   imprintLink: 'Aviso legal',
   versionLabel: (version: string) => `Versión ${version}`,
-  updated: 'Versión del 15 de diciembre de 2026',
+  updated: 'Versión del 20 de diciembre de 2026',
   backToStart: 'Volver al inicio',
   backToGame: 'Volver al juego',
   loading: 'Cargando datos …',
@@ -62,7 +62,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Seguridad y registro del servidor',
         paragraphs: [
-          'Para protegerse del abuso (demasiadas conexiones, intentos de inicio de sesión o mensajes), el servidor trata brevemente tu dirección IP en memoria. Al registrarte, cambiar la contraseña, eliminar la cuenta y en inicios de sesión rechazados, escribe tu dirección IP y tu nombre de usuario en su registro. El registro se borra a los 14 días. La base jurídica es el art. 6, apdo. 1, letra f RGPD (seguridad del juego).',
+          'Para protegerse del abuso (demasiadas conexiones, intentos de inicio de sesión o mensajes), el servidor trata brevemente tu dirección IP en memoria. Al registrarte, cambiar la contraseña, eliminar la cuenta y en inicios de sesión rechazados, escribe tu dirección IP y tu nombre de usuario en su registro. También anota allí las solicitudes sospechosas (mensajes no válidos, acciones de juego no permitidas o rechazadas con una frecuencia inusual), resumidas por tipo y número, junto con tu nombre de usuario y tu imperio o, si no has iniciado sesión, tu dirección IP; no guarda su contenido. El registro se borra a los 14 días. La base jurídica es el art. 6, apdo. 1, letra f RGPD (seguridad del juego).',
           'El servidor hace una copia de seguridad de los datos del juego cada hora. Las copias se borran a los dos días; hasta entonces pueden contener todavía datos ya borrados. Antes de restaurar una copia, cosa poco frecuente, también se respalda el estado actual, que se borra como máximo a los 14 días.',
         ],
       },

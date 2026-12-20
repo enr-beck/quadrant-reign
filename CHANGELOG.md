@@ -12,12 +12,15 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - Shared accounts: SQLite databases are opened with `busy_timeout` (2 s) and transactions start with `BEGIN IMMEDIATE`, so several processes can write `accounts.db`. `BACKUP_ACCOUNTS=false` keeps the shared accounts out of a world's backups and restores; only the original world backs them up. A restore that replaces `accounts.db` in a world setup reminds to restart the other worlds.
 - Start page: **world choice** (`WorldPicker`) with one card per world showing tick duration, players and the planned end of its season; the chosen world decides where login, registration and “Continue in …” connect. The season overview and Hall of Fame below show the chosen world. Logged in without an empire in the chosen world, picking another world reconnects there with the same session.
 - Menu: **“Switch world (…)”** leaves the game and returns to the world choice; the session works in every world of the same server (`recordForServer`, `recordFor` and `resume(url)` accept other paths on the same host). Texts in all eight languages; help and gameplay guide explain worlds.
+- **Suspicious requests in the server log** (Phase 152): the server counts malformed messages and rejected game actions per sender (account, else empire, else IP address) and writes at most one line per sender and time window (`RequestLog` in `apps/server/src/requestLog.ts`). Rejection reasons that do not depend on the game state (`UNKNOWN_BUILDING`, `WRONG_RACE`, `INVALID_COUNT`, …) count as suspicious, because the web client checks every action with the same rules before sending it. All other rejections are only logged from a threshold on. Lines contain known message types and reasons only, never message content. Answers to the client are unchanged, nobody is blocked.
+- Server configuration: `REQUEST_LOG_WINDOW_SECONDS` (600), `REQUEST_LOG_REJECTED_THRESHOLD` (30), `REQUEST_LOG_MAX_SENDERS` (200; requests of further senders are only counted in total).
 
 ### Changed
 - `deploy/setup-server.sh` installs a hardened `quadrant-reign@<id>` service per additional world with `/etc/quadrant-reign/worlds/<id>.env` (created once; port, data folder `/var/lib/quadrant-reign/worlds/<id>`, start tick duration, `BACKUP_ACCOUNTS=false`), adds `WORLDS_FILE`/`WORLD_ID` to the main configuration and Caddy routes for `wss://<site>/w/<id>` and `/w/<id>/health`. It takes the worlds file as an optional fifth argument (default `worlds.json` next to the script). `quadrant-reign-backup` and `quadrant-reign-season` take `--world <id>`.
 - `deploy/deploy.sh` backs up, restarts and health-checks every installed world and rolls all of them back if one fails; a world in `worlds.json` that is not installed yet only gives a warning.
 - The server monitor (`monitor.yml`) checks `/health` of every world; a world answering 404 is not installed yet and only gives a warning.
 - Protocol version 55 → 56 (older clients do not know the world fields).
+- Privacy policy (all languages): the section on security and the server log covers suspicious requests.
 
 ## [0.108.1] - 2026-12-20
 
