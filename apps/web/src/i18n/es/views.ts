@@ -329,7 +329,7 @@ export const quadrants: Messages['quadrants'] = {
     running: (level: N) => `Mejora al nivel ${level} en curso`,
     entry: (building: string, level: N) => `Mejora ${building} → nivel ${level}`,
     badge: (level: N) => `Nivel ${level}`,
-    note: (ticks: N) => `Una mejora cuesta nexio por cada instalación de ese tipo (también en construcción) y dura ${ticks} ticks. Las instalaciones densificadas cuentan varias veces en la proporción; el efecto máximo es el mismo, solo necesitas menos cuadrantes. Cada instalación de un tipo mejorado que construyas después cuesta el recargo en nexio.`,
+    note: (ticks: N) => `Una mejora cuesta nexio por cada instalación de ese tipo (también en construcción) y dura ${ticks} ticks; solo hay una mejora a la vez. Las instalaciones densificadas cuentan varias veces en la proporción; el efecto máximo es el mismo, solo necesitas menos cuadrantes. Cada instalación de un tipo mejorado que construyas después cuesta el recargo en nexio.`,
   },
   annexTitle: 'Anexionar cuadrantes',
   annexCount: 'Número de cuadrantes',

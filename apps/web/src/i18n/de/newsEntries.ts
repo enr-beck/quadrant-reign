@@ -11,6 +11,7 @@ export const newsEntries = {
       added('Zieht ein Imperium bei den Quadranten davon, reagieren KI-Imperien: Sie expandieren schneller und nehmen es bei Spionage und Angriffen bevorzugt ins Visier.'),
       added('Mitglieder deiner Allianz sind in der Rangliste jetzt hervorgehoben und mit „Verbündet“ markiert, auch im Ranglisten-Panel der Kommandozentrale.'),
       changed('Spionageverluste richten sich jetzt nach dem Kräfteverhältnis: Je schwächer die Spionageabwehr des Ziels gegenüber deinem Angriff, desto weniger Spione verlierst du. Raub und Sabotage kosten immer einen kleinen Teil, und eine gescheiterte Mission kostet mindestens einen Spion.'),
+      changed('Es läuft jetzt immer nur ein Ausbau von Einrichtungen gleichzeitig, egal welcher Typ. Weitere kannst du einreihen, sie starten nacheinander. Schon laufende Ausbauten werden normal fertig.'),
     ],
   },
   '0.107.0': {

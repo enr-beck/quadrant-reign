@@ -329,7 +329,7 @@ export const quadrants: Messages['quadrants'] = {
     running: (level: N) => `Upgrading to level ${level}`,
     entry: (building: string, level: N) => `Upgrade ${building} → level ${level}`,
     badge: (level: N) => `Level ${level}`,
-    note: (ticks: N) => `An upgrade costs nexium for every facility of that type (including those under construction) and takes ${ticks} ticks. Densified facilities count several times towards the share; the full effect stays the same, you just need fewer quadrants. Every facility of an upgraded type you build later costs the surcharge in nexium.`,
+    note: (ticks: N) => `An upgrade costs nexium for every facility of that type (including those under construction) and takes ${ticks} ticks; only one upgrade runs at a time. Densified facilities count several times towards the share; the full effect stays the same, you just need fewer quadrants. Every facility of an upgraded type you build later costs the surcharge in nexium.`,
   },
   annexTitle: 'Annex quadrants',
   annexCount: 'Number of quadrants',

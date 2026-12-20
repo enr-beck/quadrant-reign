@@ -241,7 +241,7 @@ export const reasons: Messages['reasons'] = {
   BUILDING_NOT_UPGRADABLE: 'This facility has no upgrade levels',
   BUILDING_UPGRADE_LOCKED: 'Upgrades require Nexium Synthesis first',
   BUILDING_MAX_LEVEL: 'Highest upgrade level reached',
-  UPGRADE_IN_PROGRESS: 'This type is already being upgraded',
+  UPGRADE_IN_PROGRESS: 'An upgrade is already running',
   SHIP_LOCKED: 'This special ship needs the research Special Projects first',
   SPECIAL_SHIP_LIMIT: 'Your number of quadrants allows no more special ships (1 per 50 quadrants)',
   RESEARCH_NOT_FOR_RACE: 'This research is not available to your race',

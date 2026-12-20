@@ -329,7 +329,7 @@ export const quadrants: Messages['quadrants'] = {
     running: (level: N) => `Melhoria para o nível ${level} em andamento`,
     entry: (building: string, level: N) => `Melhoria ${building} → nível ${level}`,
     badge: (level: N) => `Nível ${level}`,
-    note: (ticks: N) => `Uma melhoria custa nexium por instalação desse tipo (inclusive em construção) e leva ${ticks} ticks. Instalações adensadas contam várias vezes na proporção; o efeito máximo continua o mesmo, você só precisa de menos quadrantes. Cada instalação de um tipo melhorado construída depois custa o acréscimo em nexium.`,
+    note: (ticks: N) => `Uma melhoria custa nexium por instalação desse tipo (inclusive em construção) e leva ${ticks} ticks; só uma melhoria por vez. Instalações adensadas contam várias vezes na proporção; o efeito máximo continua o mesmo, você só precisa de menos quadrantes. Cada instalação de um tipo melhorado construída depois custa o acréscimo em nexium.`,
   },
   annexTitle: 'Anexar quadrantes',
   annexCount: 'Número de quadrantes',

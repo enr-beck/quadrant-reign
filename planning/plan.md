@@ -53,6 +53,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 148 | Berichte-Kanal der Allianz ✅ (0.107.0) | [phase-148-alliance-reports-channel.md](phase-148-alliance-reports-channel.md) |
 | 149 | KI reagiert auf enteilende Rivalen ✅ (0.108.0) | [phase-149-ai-pursuit.md](phase-149-ai-pursuit.md) |
 | 150 | Spionageverluste nach Kräfteverhältnis ✅ (0.108.0) | [phase-150-spy-loss-ratio.md](phase-150-spy-loss-ratio.md) |
+| 151 | Nur ein Ausbau gleichzeitig ✅ (0.108.0) | [phase-151-single-upgrade.md](phase-151-single-upgrade.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1131) verschieben (Überschrift dort mitziehen).
 

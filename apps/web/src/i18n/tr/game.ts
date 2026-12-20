@@ -241,7 +241,7 @@ export const reasons: Messages['reasons'] = {
   BUILDING_NOT_UPGRADABLE: 'Bu tesisin geliştirme seviyesi yok',
   BUILDING_UPGRADE_LOCKED: 'Geliştirmeler önce Neksiyum Sentezi gerektiriyor',
   BUILDING_MAX_LEVEL: 'En yüksek geliştirme seviyesine ulaşıldı',
-  UPGRADE_IN_PROGRESS: 'Bu tür zaten geliştiriliyor',
+  UPGRADE_IN_PROGRESS: 'Zaten süren bir geliştirme var',
   SHIP_LOCKED: 'Bu özel gemi önce Özel Projeler araştırmasını gerektiriyor',
   SPECIAL_SHIP_LIMIT: 'Kadran sayın daha fazla özel gemiye izin vermiyor (50 kadran başına 1)',
   RESEARCH_NOT_FOR_RACE: 'Bu araştırma ırkın için kullanılamaz',

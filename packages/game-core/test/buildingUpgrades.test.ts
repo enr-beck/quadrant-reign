@@ -107,7 +107,7 @@ describe('Ausbaustufen von Einrichtungen (Phase 146)', () => {
     expect(getShipCapacity({ ...e, buildingLevels: { dock: 3 } })).toBe(getShipCapacity({ ...e, buildings: { ...e.buildings, dock: 140 } }));
   });
 
-  it('validateAction: ausbaubar, Nexium-Synthese, Höchststufe, ein Ausbau je Typ, Nexium', () => {
+  it('validateAction: ausbaubar, Nexium-Synthese, Höchststufe, nur ein Ausbau gleichzeitig, Nexium', () => {
     const s = game();
     const up = (building: string) => ({ type: 'UPGRADE_BUILDING', empireId: P, building }) as never;
     expect(reasonOf(s, up('scoutStation'))).toBeUndefined();
@@ -121,8 +121,43 @@ describe('Ausbaustufen von Einrichtungen (Phase 146)', () => {
     expect(reasonOf(poor, up('scoutStation'))).toBe(REASONS.INSUFFICIENT_NEXIUM);
     const started = applyAction(s, up('scoutStation'));
     expect(reasonOf(started, up('scoutStation'))).toBe(REASONS.UPGRADE_IN_PROGRESS);
-    // ein anderer Typ darf parallel
-    expect(reasonOf(started, up('dock'))).toBeUndefined();
+    // Phase 151: auch kein anderer Typ, bis der laufende Ausbau fertig ist
+    expect(reasonOf(started, up('dock'))).toBe(REASONS.UPGRADE_IN_PROGRESS);
+    expect(reasonOf(runTicks(started, BUILDING_UPGRADE_TICKS - 1), up('dock'))).toBe(REASONS.UPGRADE_IN_PROGRESS);
+    expect(reasonOf(runTicks(started, BUILDING_UPGRADE_TICKS), up('dock'))).toBeUndefined();
+    // nach einem Abbruch ist der Platz sofort frei
+    const cancelled = applyAction(started, { type: 'CANCEL_RUNNING', empireId: P, order: { kind: 'upgrade', building: 'scoutStation' }, index: 0 });
+    expect(reasonOf(cancelled, up('dock'))).toBeUndefined();
+  });
+
+  it('parallele Ausbauten aus älteren Spielständen laufen zu Ende, neue warten auf alle (Phase 151)', () => {
+    const upgradeQueue = [
+      { building: 'scoutStation' as const, level: 2, ticksLeft: 2 },
+      { building: 'dock' as const, level: 2, ticksLeft: 4 },
+    ];
+    const s = game({ upgradeQueue });
+    const start = { type: 'UPGRADE_BUILDING', empireId: P, building: 'naniteFactory' } as const;
+    const half = runTicks(s, 2);
+    expect(half.empires[P]!.buildingLevels).toEqual({ scoutStation: 2 });
+    expect(reasonOf(half, start)).toBe(REASONS.UPGRADE_IN_PROGRESS);
+    const done = runTicks(half, 2);
+    expect(done.empires[P]!.buildingLevels).toEqual({ scoutStation: 2, dock: 2 });
+    expect(reasonOf(done, start)).toBeUndefined();
+  });
+
+  it('eingereihte Ausbauten laufen nacheinander und halten andere Arten nicht auf (Phase 151)', () => {
+    let s = game({ buildings: { ...empire().buildings, spaceport: 0 } });
+    for (const building of ['scoutStation', 'dock'] as const) s = applyAction(s, { type: 'QUEUE_ADD', empireId: P, order: { kind: 'upgrade', building } });
+    s = applyAction(s, { type: 'QUEUE_ADD', empireId: P, order: { kind: 'building', building: 'spaceport', count: 1 } });
+    const t = BUILDING_UPGRADE_TICKS;
+    expect(getQueueTimes(s.empires[P]!, 'upgrade').map((q) => q.finishIn)).toEqual([1 + t, 1 + 2 * t]);
+    s = advanceTick(s);
+    expect(s.empires[P]!.upgradeQueue?.map((o) => o.building)).toEqual(['scoutStation']);
+    expect(s.empires[P]!.queue.map((q) => q.kind)).toEqual(['upgrade']);
+    expect(getQueueTimes(s.empires[P]!, 'upgrade')[0]!.finishIn).toBe(2 * t);
+    s = runTicks(s, t);
+    expect(s.empires[P]!.buildingLevels?.scoutStation).toBe(2);
+    expect(s.empires[P]!.upgradeQueue).toEqual([{ building: 'dock', level: 2, ticksLeft: t }]);
   });
 
   it('zahlt beim Start, wirkt nach der Bauzeit und meldet das Ereignis; alte Spielstände ohne Felder laufen', () => {
@@ -212,6 +247,10 @@ describe('Ausbaustufen von Einrichtungen (Phase 146)', () => {
       expect(aiUpgrade(short, P, profile)).toBe(short);
       const enough = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, nexium: reserve + getBuildingUpgradeCost(e, 'scoutStation') } }));
       expect(aiUpgrade(enough, P, profile).empires[P]!.upgradeQueue?.[0]).toMatchObject({ building: 'scoutStation', level: 2 });
+      // Phase 151: während ein Ausbau läuft, startet kein weiterer; das Nexium-Ziel zählt schon den nächsten mit
+      const busy = updateEmpire(enough, P, (x) => ({ ...x, resources: { ...x.resources, nexium: 1_000_000_000 }, upgradeQueue: [{ building: 'scoutStation', level: 2, ticksLeft: 5 }] }));
+      expect(aiUpgrade(busy, P, profile)).toBe(busy);
+      expect(aiChooseUpgrade(busy.empires[P]!)).not.toBeNull();
     });
 
     it('baut keine Typen mit zu wenigen Einrichtungen aus und Prozent-Einrichtungen vor Docks', () => {

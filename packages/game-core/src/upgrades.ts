@@ -4,7 +4,7 @@
  * die Werte in constants/buildings.ts.
  */
 import { BUILDING_UPGRADE_REQUIRES, BUILDING_UPGRADE_TICKS, BUILDINGS } from './constants';
-import { getBuildingUpgradeCost, getNextBuildingLevel, getRunningUpgrade, isUpgradableBuilding } from './modifiers';
+import { getBuildingUpgradeCost, getNextBuildingLevel, hasRunningUpgrade, isUpgradableBuilding } from './modifiers';
 import { fail, hasOwn, OK, REASONS } from './reasons';
 import type { BuildingId, Empire, GameEventPayload, UpgradableBuildingId, UpgradeOrder, ValidationResult } from './types';
 
@@ -13,12 +13,12 @@ export function isBuildingUpgradeUnlocked(empire: Pick<Empire, 'research'>): boo
   return empire.research[BUILDING_UPGRADE_REQUIRES] > 0;
 }
 
-/** Darf das Imperium diesen Typ jetzt um eine Stufe ausbauen? */
+/** Darf das Imperium diesen Typ jetzt um eine Stufe ausbauen? Es läuft immer nur ein Ausbau, egal welcher Typ (Phase 151). */
 export function checkCanUpgrade(empire: Empire, building: BuildingId): ValidationResult {
   if (!hasOwn(BUILDINGS, building)) return fail(REASONS.UNKNOWN_BUILDING);
   if (!isUpgradableBuilding(building)) return fail(REASONS.BUILDING_NOT_UPGRADABLE);
   if (!isBuildingUpgradeUnlocked(empire)) return fail(REASONS.BUILDING_UPGRADE_LOCKED);
-  if (getRunningUpgrade(empire, building)) return fail(REASONS.UPGRADE_IN_PROGRESS);
+  if (hasRunningUpgrade(empire)) return fail(REASONS.UPGRADE_IN_PROGRESS);
   if (getNextBuildingLevel(empire, building) === null) return fail(REASONS.BUILDING_MAX_LEVEL);
   if (empire.resources.nexium < getBuildingUpgradeCost(empire, building)) return fail(REASONS.INSUFFICIENT_NEXIUM);
   return OK;

@@ -69,6 +69,11 @@ export function getRunningUpgrade(empire: Pick<Empire, 'upgradeQueue'>, building
   return empire.upgradeQueue?.find((o) => o.building === building);
 }
 
+/** Läuft irgendein Ausbau? Dann startet kein weiterer (Phase 151). */
+export function hasRunningUpgrade(empire: Pick<Empire, 'upgradeQueue'>): boolean {
+  return (empire.upgradeQueue?.length ?? 0) > 0;
+}
+
 /** Stufe einschließlich eines laufenden Ausbaus: danach richten sich der Neubau-Aufschlag und die nächste Ausbaustufe. */
 export function getPlannedBuildingLevel(empire: Pick<Empire, 'buildingLevels' | 'upgradeQueue'>, building: BuildingId): number {
   return getRunningUpgrade(empire, building)?.level ?? getBuildingLevel(empire, building);

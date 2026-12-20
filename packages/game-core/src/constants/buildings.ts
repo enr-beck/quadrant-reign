@@ -146,7 +146,7 @@ export const BUILDING_MAX_LEVEL = 3;
 /** Ausbau erst mit dieser Forschung (Stufe ≥ 1). */
 export const BUILDING_UPGRADE_REQUIRES: ResearchId = 'nexiumSynthesis';
 
-/** Dauer eines Ausbaus in Ticks (bezahlt beim Start, ein Ausbau je Typ gleichzeitig). */
+/** Dauer eines Ausbaus in Ticks (bezahlt beim Start, je Imperium nur ein Ausbau gleichzeitig, Phase 151). */
 export const BUILDING_UPGRADE_TICKS = 24;
 
 /**

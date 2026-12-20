@@ -413,11 +413,15 @@ test('Ausbaustufen: gesperrt ohne Nexium-Synthese, Ausbau mit Kosten, Laufzeit, 
   await expect(scouts.getByRole('cell').nth(3)).toHaveText('zählt ×1,5');
   await expect(scouts.getByRole('cell').nth(4)).toHaveText('–');
   await expect(panel(page, 'Im Bau')).toContainText('Ausbau Späher-Station → Stufe 2');
-  // Docks parallel über die Warteschlange
+  // nur ein Ausbau gleichzeitig (Phase 151): Docks sind gesperrt und warten in der Warteschlange
+  const docks = upgrades.getByRole('row', { name: /^Dock/ });
+  await expect(docks.getByRole('button', { name: 'Ausbauen' })).toBeDisabled();
+  await expect(docks).toContainText('Es läuft bereits ein Ausbau');
   await upgrades.getByRole('row', { name: /^Dock/ }).getByRole('button', { name: 'Einreihen' }).click();
   await expect(panel(page, 'Warteschlange: Ausbau')).toContainText('Ausbau Dock');
 
   await ticks(page, 24);
+  await expect(docks).toContainText('Ausbau auf Stufe 2 läuft');
   await expect(scouts.getByRole('cell').nth(1)).toHaveText('2 / 3');
   await expect(scouts.getByRole('cell').nth(2)).toHaveText('zählt ×1,5');
   // Neubau kostet jetzt zusätzlich Nexium, die Stufe steht am Namen

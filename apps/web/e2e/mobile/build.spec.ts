@@ -316,6 +316,7 @@ forEachWidth((width) => {
     await upgrades.scrollIntoViewIfNeeded();
     await upgrades.getByRole('row', { name: /^Späher-Station/ }).getByRole('button', { name: 'Ausbauen' }).tap();
     await expect(upgrades).toContainText('Ausbau auf Stufe 2 läuft');
+    await expect(upgrades.getByRole('row', { name: /^Dock/ })).toContainText('Es läuft bereits ein Ausbau');
     await expectMobileLayout(page, width, 'Ausbaustufen');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-146-ausbaustufen.png`);
   });

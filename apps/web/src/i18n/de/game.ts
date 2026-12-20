@@ -248,7 +248,7 @@ export const reasons = {
   BUILDING_NOT_UPGRADABLE: 'Diese Einrichtung hat keine Ausbaustufen',
   BUILDING_UPGRADE_LOCKED: 'Ausbaustufen brauchen zuerst Nexium-Synthese',
   BUILDING_MAX_LEVEL: 'Höchste Ausbaustufe erreicht',
-  UPGRADE_IN_PROGRESS: 'Dieser Typ wird bereits ausgebaut',
+  UPGRADE_IN_PROGRESS: 'Es läuft bereits ein Ausbau',
   SHIP_LOCKED: 'Dieses Spezialschiff braucht zuerst die Forschung Sonderprojekte',
   SPECIAL_SHIP_LIMIT: 'Mehr Spezialschiffe erlaubt deine Quadrantenzahl nicht (1 je 50 Quadranten)',
   RESEARCH_NOT_FOR_RACE: 'Diese Forschung steht deiner Rasse nicht zur Verfügung',

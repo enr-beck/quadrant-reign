@@ -12,6 +12,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - `npm run simulate -- --set` accepts the roots `aiPursuit` (`AI_PURSUIT`) and `spyLossMin` (`SPY_LOSS_MIN_FACTOR`; `1` for every mission restores the old loss rule).
 
 ### Changed
+- **Only one facility upgrade at a time** (Phase 151, player feedback): `UPGRADE_BUILDING` is rejected with `UPGRADE_IN_PROGRESS` while any upgrade runs, not only one of the same type (`hasRunningUpgrade`). Queued upgrades run one after another (`getQueueTimes` adds up their durations) and hold back only later upgrades. The AI follows the same rule and saves for its next upgrade meanwhile. Parallel upgrades in existing saves finish normally.
 - **Spy losses depend on the balance of power** (Phase 150): the loss rates (5% on success, 30% on failure) are multiplied by spy defense ÷ spy attack of the mission, at most 1 (`getSpyLossFactor`). Recon has no lower limit, theft and sabotage keep at least 10% of the rates (`SPY_LOSS_MIN_FACTOR`, so 0.5% / 3%). A failed mission still costs at least one spy; race bonuses and Operations Reserve apply as before, and intercepted missions follow the same factor. The espionage calculator, the hint in the spy form, the help (all eight languages) and the gameplay guide are updated. Protocol and save format are unchanged.
 
 ## [0.107.0] - 2026-12-19

@@ -171,7 +171,7 @@ export interface QueueTime {
   /**
    * Frühestes Ende in Ticks ab jetzt. Ein Tick zählt zuerst die laufenden Aufträge weiter und startet danach Einträge
    * der Warteschlange, frühestens also am Ende des nächsten Ticks. Forschung läuft nacheinander: mit laufender Forschung
-   * beginnt der erste Eintrag nach deren Restzeit, jeder weitere nach dem vorigen. Gebäude, Schiffe und Quadranten
+   * beginnt der erste Eintrag nach deren Restzeit, jeder weitere nach dem vorigen; Ausbauten ebenso (Phase 151). Gebäude, Schiffe und Quadranten
    * laufen parallel, jeder Eintrag kann schon im nächsten Tick starten. Wartet ein Eintrag auf Ressourcen, wird es später.
    */
   finishIn: number;
@@ -194,10 +194,12 @@ function queuedDuration(empire: Empire, entry: QueueEntry): number {
 
 /** Dauer und frühestes Ende je Eintrag einer Art (gleiche Reihenfolge wie queueOf). */
 export function getQueueTimes(empire: Empire, kind: QueueKind): QueueTime[] {
-  let elapsed = empire.activeResearch ? empire.activeResearch.ticksLeft : 1;
+  const sequential = kind === 'research' || kind === 'upgrade';
+  // Restzeit des laufenden Auftrags; ältere Spielstände können noch mehrere Ausbauten gleichzeitig haben
+  let elapsed = kind === 'upgrade' ? Math.max(1, ...(empire.upgradeQueue ?? []).map((o) => o.ticksLeft)) : (empire.activeResearch?.ticksLeft ?? 1);
   return queueOf(empire, kind).map((entry) => {
     const duration = queuedDuration(empire, entry);
-    if (kind !== 'research') return { duration, finishIn: 1 + duration };
+    if (!sequential) return { duration, finishIn: 1 + duration };
     elapsed += duration;
     return { duration, finishIn: elapsed };
   });

@@ -348,7 +348,7 @@ export const quadrants = {
     running: (level: N) => `Ausbau auf Stufe ${level} läuft`,
     entry: (building: string, level: N) => `Ausbau ${building} → Stufe ${level}`,
     badge: (level: N) => `Stufe ${level}`,
-    note: (ticks: N) => `Ein Ausbau kostet Nexium je vorhandener Einrichtung (auch im Bau) und dauert ${ticks} Ticks. Verdichtete Einrichtungen zählen beim Anteil mehrfach; die volle Wirkung bleibt gleich, du brauchst nur weniger Quadranten. Jede später gebaute Einrichtung eines ausgebauten Typs kostet den Aufschlag in Nexium.`,
+    note: (ticks: N) => `Ein Ausbau kostet Nexium je vorhandener Einrichtung (auch im Bau) und dauert ${ticks} Ticks; es läuft immer nur ein Ausbau. Verdichtete Einrichtungen zählen beim Anteil mehrfach; die volle Wirkung bleibt gleich, du brauchst nur weniger Quadranten. Jede später gebaute Einrichtung eines ausgebauten Typs kostet den Aufschlag in Nexium.`,
   },
   annexTitle: 'Quadranten annektieren',
   annexCount: 'Anzahl Quadranten',

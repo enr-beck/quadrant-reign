@@ -93,6 +93,7 @@ import {
   getBuildingUpgradeCost,
   getNextBuildingLevel,
   getRunningUpgrade,
+  hasRunningUpgrade,
   getCreditsPerTick,
   getFleetTravelTicks,
   getFreeQuadrants,
@@ -842,6 +843,8 @@ export function aiChooseUpgrade(empire: Empire): UpgradableBuildingId | null {
 export function aiUpgrade(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
   if (isNewbieProtected(state, e) || aiRebuilding(state, id, profile)) return state;
+  // Phase 151: nur ein Ausbau gleichzeitig; aiNexiumTarget spart währenddessen schon auf den nächsten
+  if (hasRunningUpgrade(e)) return state;
   const building = aiChooseUpgrade(e);
   if (!building) return state;
   const reserve = aiNexiumReserve(e, profile, state.markets.titanium.referencePrice);

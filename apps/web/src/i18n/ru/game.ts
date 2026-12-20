@@ -241,7 +241,7 @@ export const reasons: Messages['reasons'] = {
   BUILDING_NOT_UPGRADABLE: 'У этого сооружения нет уровней улучшения',
   BUILDING_UPGRADE_LOCKED: 'Для улучшений сначала нужен Синтез нексия',
   BUILDING_MAX_LEVEL: 'Достигнут наивысший уровень улучшения',
-  UPGRADE_IN_PROGRESS: 'Этот тип уже улучшается',
+  UPGRADE_IN_PROGRESS: 'Другое улучшение уже идёт',
   SHIP_LOCKED: 'Для этого особого корабля сначала нужно исследование «Особые проекты»',
   SPECIAL_SHIP_LIMIT: 'Число ваших квадрантов не позволяет больше особых кораблей (1 на 50 квадрантов)',
   RESEARCH_NOT_FOR_RACE: 'Это исследование недоступно вашей расе',

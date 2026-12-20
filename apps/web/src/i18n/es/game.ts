@@ -241,7 +241,7 @@ export const reasons: Messages['reasons'] = {
   BUILDING_NOT_UPGRADABLE: 'Esta instalación no tiene niveles de mejora',
   BUILDING_UPGRADE_LOCKED: 'Las mejoras requieren antes Síntesis de nexio',
   BUILDING_MAX_LEVEL: 'Nivel de mejora máximo alcanzado',
-  UPGRADE_IN_PROGRESS: 'Este tipo ya se está mejorando',
+  UPGRADE_IN_PROGRESS: 'Ya hay una mejora en curso',
   SHIP_LOCKED: 'Esta nave especial necesita antes la investigación Proyectos especiales',
   SPECIAL_SHIP_LIMIT: 'Tu número de cuadrantes no permite más naves especiales (1 por cada 50 cuadrantes)',
   RESEARCH_NOT_FOR_RACE: 'Esta investigación no está disponible para tu raza',

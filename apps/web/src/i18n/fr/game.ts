@@ -241,7 +241,7 @@ export const reasons: Messages['reasons'] = {
   BUILDING_NOT_UPGRADABLE: 'Cette installation n’a pas de niveaux d’amélioration',
   BUILDING_UPGRADE_LOCKED: 'Les améliorations requièrent d’abord la Synthèse de nexium',
   BUILDING_MAX_LEVEL: 'Niveau d’amélioration maximal atteint',
-  UPGRADE_IN_PROGRESS: 'Ce type est déjà en cours d’amélioration',
+  UPGRADE_IN_PROGRESS: 'Une amélioration est déjà en cours',
   SHIP_LOCKED: 'Ce vaisseau spécial requiert d’abord la recherche Projets spéciaux',
   SPECIAL_SHIP_LIMIT: 'Votre nombre de quadrants ne permet plus de vaisseaux spéciaux (1 pour 50 quadrants)',
   RESEARCH_NOT_FOR_RACE: 'Cette recherche n’est pas accessible à votre race',

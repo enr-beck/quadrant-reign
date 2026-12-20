@@ -241,7 +241,7 @@ export const reasons: Messages['reasons'] = {
   BUILDING_NOT_UPGRADABLE: 'Ta budowla nie ma poziomów rozbudowy',
   BUILDING_UPGRADE_LOCKED: 'Rozbudowa wymaga najpierw Syntezy neksium',
   BUILDING_MAX_LEVEL: 'Osiągnięto najwyższy poziom rozbudowy',
-  UPGRADE_IN_PROGRESS: 'Ten typ jest już rozbudowywany',
+  UPGRADE_IN_PROGRESS: 'Trwa już inna rozbudowa',
   SHIP_LOCKED: 'Ten statek specjalny wymaga najpierw badania Projekty specjalne',
   SPECIAL_SHIP_LIMIT: 'Twoja liczba kwadrantów nie pozwala na więcej statków specjalnych (1 na 50 kwadrantów)',
   RESEARCH_NOT_FOR_RACE: 'To badanie nie jest dostępne dla twojej rasy',

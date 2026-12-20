@@ -329,7 +329,7 @@ export const quadrants: Messages['quadrants'] = {
     running: (level: N) => `Geliştirme sürüyor (hedef: seviye ${level})`,
     entry: (building: string, level: N) => `Geliştirme: ${building} → seviye ${level}`,
     badge: (level: N) => `Seviye ${level}`,
-    note: (ticks: N) => `Bir geliştirme, o türdeki her tesis (inşa halindekiler dahil) için neksiyum tutar ve ${ticks} tik sürer. Yoğunlaştırılmış tesisler payda birkaç kez sayılır; tam etki aynı kalır, sadece daha az kadran gerekir. Geliştirilmiş bir türden sonradan inşa edilen her tesis ek ücreti neksiyum olarak öder.`,
+    note: (ticks: N) => `Bir geliştirme, o türdeki her tesis (inşa halindekiler dahil) için neksiyum tutar ve ${ticks} tik sürer; aynı anda yalnızca bir geliştirme yapılır. Yoğunlaştırılmış tesisler payda birkaç kez sayılır; tam etki aynı kalır, sadece daha az kadran gerekir. Geliştirilmiş bir türden sonradan inşa edilen her tesis ek ücreti neksiyum olarak öder.`,
   },
   annexTitle: 'Kadran ilhak et',
   annexCount: 'Kadran sayısı',

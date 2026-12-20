@@ -332,7 +332,7 @@ export const quadrants: Messages['quadrants'] = {
     running: (level: N) => `Trwa rozbudowa do poziomu ${level}`,
     entry: (building: string, level: N) => `Rozbudowa: ${building} → poziom ${level}`,
     badge: (level: N) => `Poziom ${level}`,
-    note: (ticks: N) => `Rozbudowa kosztuje neksium za każdą budowlę tego typu (także w budowie) i trwa ${ticks} ticków. Zagęszczone budowle liczą się w udziale kilkukrotnie; pełny efekt pozostaje taki sam, potrzebujesz tylko mniej kwadrantów. Każda później zbudowana budowla rozbudowanego typu kosztuje dopłatę w neksium.`,
+    note: (ticks: N) => `Rozbudowa kosztuje neksium za każdą budowlę tego typu (także w budowie) i trwa ${ticks} ticków; jednocześnie trwa tylko jedna rozbudowa. Zagęszczone budowle liczą się w udziale kilkukrotnie; pełny efekt pozostaje taki sam, potrzebujesz tylko mniej kwadrantów. Każda później zbudowana budowla rozbudowanego typu kosztuje dopłatę w neksium.`,
   },
   annexTitle: 'Anektuj kwadranty',
   annexCount: 'Liczba kwadrantów',
