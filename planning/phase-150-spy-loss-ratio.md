@@ -25,6 +25,7 @@ Eine Spionagemission kostete fest 5 % der Spione bei Erfolg und 30 % bei Misserf
 
 ## Statuslog
 - 2026-12-19: Umgesetzt. Typecheck und Build grün, Unit-Tests game-core 1166, Server 297, Web 458; Browser-Tests espionage (chromium) und Spionageformular (mobile, iphone) grün.
+- 2026-12-20: Veröffentlicht als v0.108.0 (Tag auf 0146da8; E2E 50620631433 voll grün). Release, Pages, Deploy web und Deploy server grün. /health: version 0.108.0, protocol 55, Tick 764.
   - **A/B** (4 Seeds, 900 Ticks, 20 KI; alte Regel per `--set spyLossMin.recon=1,spyLossMin.theft=1,spyLossMin.sabotage=1`): Zahl und Erfolgsquote der Raubzüge auf KI und die Beute je Raub (Median KI 0,50 Ticks Einkommen) ändern sich um weniger als 5 %. Werte je Rasse schwanken stark, bei 4 Seeds nicht belastbar.
 
 ## Offene Punkte
