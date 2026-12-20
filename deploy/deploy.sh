@@ -10,7 +10,7 @@
 # 4. switch the "current" symlink and restart the services
 # 5. wait for /health with the new version in every world; otherwise switch back to the previous release
 #
-# Worlds (phase 152): the original service $APP plus one $APP@<id> per world that setup-server.sh installed
+# Worlds (phase 153): the original service $APP plus one $APP@<id> per world that setup-server.sh installed
 # (/etc/quadrant-reign/worlds/<id>.env). A world that is in deploy/worlds.json but not installed yet is skipped with a warning.
 # 6. keep the newest releases, delete older ones and the archive
 set -euo pipefail

@@ -30,11 +30,11 @@ export interface OnlineJoinProps {
   defaultUrl: string;
   /** Feld für die Serveradresse zeigen (nur Tests); sonst gilt immer defaultUrl */
   serverSelection: boolean;
-  /** Welten des Spielservers (Phase 152): null solange sie laden, leer bei einem Server ohne Welten */
+  /** Welten des Spielservers (Phase 153): null solange sie laden, leer bei einem Server ohne Welten */
   worlds: WorldEntry[] | null;
   /** Anmelden oder Registrieren */
   onJoin: (request: JoinRequest) => void;
-  /** gespeicherten Zugang fortsetzen; mit Sitzung in der Welt `url` (Phase 152) */
+  /** gespeicherten Zugang fortsetzen; mit Sitzung in der Welt `url` (Phase 153) */
   onResume: (url?: string) => void;
   onForget: () => void;
   onLogout: () => void;
@@ -94,7 +94,7 @@ function OnlineStart({ online, world, url }: { online: OnlineJoinProps; world: W
   const [username, setUsername] = useState(online.savedRecord?.username ?? '');
   const [password, setPassword] = useState('');
   const [typedUrl, setServerUrl] = useState(online.defaultUrl);
-  // Ohne Serverwahl verbindet die Startseite mit der gewählten Welt (Phase 152); mit Serverwahl (Tests) trägt die
+  // Ohne Serverwahl verbindet die Startseite mit der gewählten Welt (Phase 153); mit Serverwahl (Tests) trägt die
   // Wahl einer Welt deren Adresse ins Feld ein
   const serverUrl = online.serverSelection ? typedUrl : url;
   useEffect(() => {
@@ -279,7 +279,7 @@ export function NewGame({
 
   const hint = loadStatus === 'incompatible' ? t.incompatible : loadStatus === 'corrupt' ? t.corrupt : null;
 
-  // Phase 152: gewählte Welt; ohne eigene Wahl die der gespeicherten Anmeldung, sonst die erste der Liste
+  // Phase 153: gewählte Welt; ohne eigene Wahl die der gespeicherten Anmeldung, sonst die erste der Liste
   const worlds = online.worlds ?? [];
   const savedWorld = worldForUrl(worlds, online.savedRecord?.url);
   const [chosenWorld, setChosenWorld] = useState<string | null>(null);
@@ -350,7 +350,7 @@ export function NewGame({
             />
           )}
           <OnlineStart online={online} world={world} url={worldTarget} />
-          {/* Phase 88: laufende und beendete Seasons des Servers (seit Phase 152 der gewählten Welt), ohne Anmeldung */}
+          {/* Phase 88: laufende und beendete Seasons des Servers (seit Phase 153 der gewählten Welt), ohne Anmeldung */}
           <SeasonOverview key={worldTarget} serverUrl={worldTarget} title={world ? t.worlds.seasonsOf(world.name) : undefined} />
         </>
       ) : (

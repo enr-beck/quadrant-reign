@@ -51,7 +51,7 @@ function log(message: string): void {
 async function main(): Promise<void> {
   const envConfig = readConfig(process.env);
   const version = serverVersion();
-  // Spielwelt dieses Prozesses (Phase 152); Fehler in der Weltdatei brechen den Start ab
+  // Spielwelt dieses Prozesses (Phase 153); Fehler in der Weltdatei brechen den Start ab
   const worlds = worldSetup(envConfig.worldsFile ? resolve(envConfig.worldsFile) : null, envConfig.worldId);
   const dataFile = resolve(envConfig.dataFile);
 
@@ -213,7 +213,7 @@ async function main(): Promise<void> {
     keep: config.backupKeep,
     sources: () => [
       snapshotSource(() => room.snapshot()),
-      // Phase 152: eine gemeinsame Kontendatenbank sichert nur eine Welt (BACKUP_ACCOUNTS)
+      // Phase 153: eine gemeinsame Kontendatenbank sichert nur eine Welt (BACKUP_ACCOUNTS)
       ...(config.backupAccounts ? [sqliteSource('accounts.db', accountsFile)] : []),
       sqliteSource('feedback.db', feedbackFile),
       sqliteSource('hostility.db', hostilityFile),

@@ -19,7 +19,7 @@ import { loadSnapshot } from './storage';
 const USAGE = 'Aufruf: npm run backup [-- list | -- restore <name|latest> [--game-only] [--with-settings]]';
 const RESTORE_FLAGS = new Set(['--game-only', '--with-settings']);
 
-/** `backupAccounts` fehlt = true (Phase 152: false bei Welten, die die Kontendatenbank einer anderen Welt mitbenutzen) */
+/** `backupAccounts` fehlt = true (Phase 153: false bei Welten, die die Kontendatenbank einer anderen Welt mitbenutzen) */
 type FileConfig = Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'feedbackFile' | 'hostilityFile' | 'chatFile' | 'seasonsFile' | 'settingsFile'> & Partial<Pick<ServerConfig, 'backupAccounts'>>;
 
 /** Die Dateien eines Sets aus den Dateien auf der Platte. */
@@ -91,7 +91,7 @@ function restoreCommand(args: readonly string[], config: ServerConfig, now: numb
     if (gameOnly) out('Konten, Feedback, Chat und Season-Archiv bleiben auf dem aktuellen Stand (--game-only).');
     if (!withSettings) out('Server-Einstellungen bleiben auf dem aktuellen Stand (zurückspielen mit --with-settings).');
     if (config.worldsFile !== null && result.replaced.includes('accounts.db')) {
-      out('Die Kontendatenbank gilt für alle Welten (Phase 152): laufende Welten danach ebenfalls neu starten, sonst schreiben sie in die alte Datei.');
+      out('Die Kontendatenbank gilt für alle Welten (Phase 153): laufende Welten danach ebenfalls neu starten, sonst schreiben sie in die alte Datei.');
     }
     if (result.before) {
       out(`Vorheriger Stand gesichert: ${result.before.name} (die neuesten ${config.backupKeepBeforeRestore} dieser Art bleiben)`);

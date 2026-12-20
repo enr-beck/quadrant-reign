@@ -398,7 +398,7 @@ describe('Automatischer Start der nächsten Season (Phase 125)', () => {
   });
 });
 
-describe('Spielwelten in der öffentlichen Übersicht (Phase 152)', () => {
+describe('Spielwelten in der öffentlichen Übersicht (Phase 153)', () => {
   it('ohne Weltkonfiguration: world null, keine Liste', async () => {
     await start();
     const guest = await connect();

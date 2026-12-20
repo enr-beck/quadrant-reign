@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchSeasonsInfo, type SeasonsInfoOutcome } from './seasonsInfo';
 import { worldEntries, type WorldEntry } from './worlds';
 
-/** Weltliste des Spielservers (Phase 152): `null` solange sie lädt; leer bei einem Server ohne Welten oder ohne Antwort. */
+/** Weltliste des Spielservers (Phase 153): `null` solange sie lädt; leer bei einem Server ohne Welten oder ohne Antwort. */
 export function useWorlds(serverUrl: string | null): WorldEntry[] | null {
   const [worlds, setWorlds] = useState<WorldEntry[] | null>(null);
   useEffect(() => {

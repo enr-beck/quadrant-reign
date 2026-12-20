@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { readConfig } from '../src/config';
 import { loadWorlds, parseWorlds, worldSetup } from '../src/worlds';
 
-// Spielwelten (Phase 152): Weltdatei und Welt dieses Prozesses
+// Spielwelten (Phase 153): Weltdatei und Welt dieses Prozesses
 const DEPLOY_WORLDS = resolve(__dirname, '../../../deploy/worlds.json');
 
 const world = (id: string, extra: Record<string, unknown> = {}) => ({ id, name: id.toUpperCase(), path: `/w/${id}`, port: 9000 + id.length, ...extra });

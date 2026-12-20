@@ -4,7 +4,7 @@ import type { WorldEntry } from '../game/worlds';
 import { useI18n } from '../i18n/I18nContext';
 
 /**
- * Weltauswahl im Online-Bereich der Startseite (Phase 152): je Welt Name, Tempo, Spielerzahl und Ende der laufenden
+ * Weltauswahl im Online-Bereich der Startseite (Phase 153): je Welt Name, Tempo, Spielerzahl und Ende der laufenden
  * Season, in der Reihenfolge des Servers. Die gewählte Welt bestimmt, wohin Anmelden und Fortsetzen verbinden.
  */
 export function WorldPicker({

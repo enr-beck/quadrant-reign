@@ -33,13 +33,13 @@ describe('Season-Übersicht der Startseite (Phase 88)', () => {
     expect(parseClientMessage(query)).toEqual({ type: 'SEASONS_INFO_QUERY', requestId: 1 });
     f.socket.onmessage!({ data: 'kein json' });
     f.socket.onmessage!({ data: JSON.stringify({ type: 'SEASONS_INFO', requestId: 1, current, past: [] }) });
-    // ein Server ohne Weltkonfiguration (oder älter als Phase 152): keine Welten
+    // ein Server ohne Weltkonfiguration (oder älter als Phase 153): keine Welten
     await expect(p).resolves.toEqual({ ok: true, current, past: [], world: null, worlds: [] });
     expect(url).toBe('ws://server');
     expect(f.isClosed()).toBe(true);
   });
 
-  it('liefert die Welten des Servers mit (Phase 152)', async () => {
+  it('liefert die Welten des Servers mit (Phase 153)', async () => {
     const f = fakeSocket();
     const p = fetchSeasonsInfo('ws://server', { createSocket: () => f.socket });
     f.socket.onopen!();

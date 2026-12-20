@@ -43,17 +43,17 @@ export interface ServerConfig {
   seed: number | null;
   /** Konten mit Admin-Rechten (Benutzernamen); leer = kein Admin */
   adminAccounts: string[];
-  /** Datei der Kontendatenbank (SQLite); mehrere Welten teilen sich eine (Phase 152) */
+  /** Datei der Kontendatenbank (SQLite); mehrere Welten teilen sich eine (Phase 153) */
   accountsFile: string;
   /**
-   * Kontendatenbank in die Sicherungen dieser Welt aufnehmen (Phase 152, BACKUP_ACCOUNTS). Teilen sich mehrere Welten
+   * Kontendatenbank in die Sicherungen dieser Welt aufnehmen (Phase 153, BACKUP_ACCOUNTS). Teilen sich mehrere Welten
    * eine Kontendatenbank, sichert und spielt sie nur eine Welt zurück, damit ein Wiederherstellen einer Welt nicht die
    * Konten aller Welten zurücksetzt.
    */
   backupAccounts: boolean;
-  /** Liste aller Spielwelten (Phase 152, WORLDS_FILE); null = Server ohne Weltkonfiguration */
+  /** Liste aller Spielwelten (Phase 153, WORLDS_FILE); null = Server ohne Weltkonfiguration */
   worldsFile: string | null;
-  /** Welt dieses Prozesses (Phase 152, WORLD_ID); nur zusammen mit worldsFile */
+  /** Welt dieses Prozesses (Phase 153, WORLD_ID); nur zusammen mit worldsFile */
   worldId: string | null;
   /** Datei der Feedback-Datenbank (SQLite) */
   feedbackFile: string;

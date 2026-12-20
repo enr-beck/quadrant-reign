@@ -1,5 +1,5 @@
 /**
- * Spielwelten (Phase 152): Jede Welt läuft als eigener Serverprozess mit eigenem Port, Datenordner und eigener Tickzeit.
+ * Spielwelten (Phase 153): Jede Welt läuft als eigener Serverprozess mit eigenem Port, Datenordner und eigener Tickzeit.
  * Die gemeinsame Liste steht in einer JSON-Datei (WORLDS_FILE, im Betrieb `deploy/worlds.json`); jeder Prozess kennt seine
  * Welt über WORLD_ID. Die Liste ist Betriebskonfiguration, kein Balancing.
  *

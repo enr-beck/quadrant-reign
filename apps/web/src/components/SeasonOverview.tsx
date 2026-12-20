@@ -8,7 +8,7 @@ import { useI18n } from '../i18n/I18nContext';
  * Öffentliche Season-Übersicht im Online-Bereich der Startseite (Phase 88): laufende Season des Servers
  * und beendete Seasons. Fragt den Server einmal über eine kurze eigene Verbindung ab, ohne Anmeldung.
  */
-export function SeasonOverview({ serverUrl, title }: { serverUrl: string; /** Überschrift statt „Season-Übersicht“ (Phase 152: mit Weltnamen) */ title?: string }) {
+export function SeasonOverview({ serverUrl, title }: { serverUrl: string; /** Überschrift statt „Season-Übersicht“ (Phase 153: mit Weltnamen) */ title?: string }) {
   const { m, fmt, fmtDateTime } = useI18n();
   const t = m.newGame.seasons;
   const [info, setInfo] = useState<SeasonsInfoOutcome | null>(null);

@@ -59,9 +59,9 @@ export interface ServerContext {
   seasons: SeasonAdminOptions | null;
   /** Serverversion (`unknown` ohne Angabe) */
   version: string;
-  /** Welt dieses Servers (Phase 152); null ohne Weltkonfiguration */
+  /** Welt dieses Servers (Phase 153); null ohne Weltkonfiguration */
   world: WorldInfo | null;
-  /** alle Welten in Anzeigereihenfolge (Phase 152); leer ohne Weltkonfiguration */
+  /** alle Welten in Anzeigereihenfolge (Phase 153); leer ohne Weltkonfiguration */
   worlds: WorldInfo[];
   /** aktuelle Tickdauer; Admins können sie zur Laufzeit ändern (Phase 100) */
   tickIntervalMs: () => number;

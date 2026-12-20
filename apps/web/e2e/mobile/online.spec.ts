@@ -10,7 +10,7 @@ import { expectMobileLayout, forEachWidth } from './helpers';
 test.describe.configure({ mode: 'parallel' });
 
 forEachWidth((width) => {
-  test('Weltauswahl passt auf den Bildschirm (Phase 152)', async ({ page }) => {
+  test('Weltauswahl passt auf den Bildschirm (Phase 153)', async ({ page }) => {
     await routeWorlds(page);
     await resetStorage(page);
     await page.getByRole('button', { name: 'Online' }).tap();

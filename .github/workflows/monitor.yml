@@ -1,4 +1,4 @@
-# Watches the live game server every 15 minutes via the /health endpoint of every world (phase 152: deploy/worlds.json,
+# Watches the live game server every 15 minutes via the /health endpoint of every world (phase 153: deploy/worlds.json,
 # the path of a world is relative to the server address). A world answering 404 is not installed on the server yet
 # (setup-server.sh not re-run) and only gives a warning.
 # Fails (and GitHub sends a failure mail) when the server is unreachable, the tick loop has stalled

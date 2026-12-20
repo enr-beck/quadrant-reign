@@ -131,7 +131,7 @@ test('Online: schnelle Klicks gehen nacheinander an den Server, Ablehnung als Hi
   await expect(toast).toHaveCount(0);
 });
 
-test('Online: Welt wählen, beitreten und die Welt wechseln (Phase 152)', async ({ page }) => {
+test('Online: Welt wählen, beitreten und die Welt wechseln (Phase 153)', async ({ page }) => {
   await routeWorlds(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Online' }).click();

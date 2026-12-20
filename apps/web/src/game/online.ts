@@ -69,7 +69,7 @@ export function serverSelectionEnabled(env: { VITE_SERVER_SELECTION?: string }):
 /**
  * Gespeicherte Anmeldung nur für den festen Server: Ohne Serverwahl gehört eine Anmeldung bei einem anderen Server
  * (z. B. einem früheren Tunnel) nicht mehr zum Spiel – sonst würde der Client dorthin weiter verbinden.
- * Seit Phase 152 zählt jede Welt des festen Servers dazu (gleicher Rechner, anderer Pfad).
+ * Seit Phase 153 zählt jede Welt des festen Servers dazu (gleicher Rechner, anderer Pfad).
  */
 export function recordForServer(record: OnlineRecord | null, fixedUrl: string | null): OnlineRecord | null {
   return record && fixedUrl !== null && record.url !== fixedUrl && !sameServer(record.url, fixedUrl) ? null : record;

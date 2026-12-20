@@ -4,7 +4,7 @@
 #   sudo bash setup-server.sh <site> <allowed-origin> <deploy-public-key-file> [<game-site>] [<worlds-file>]
 #   sudo bash setup-server.sh 5-222-85-223.sslip.io https://enr-beck.github.io deploy_key.pub
 #
-# Worlds (phase 152): every game world is its own service with its own port, data and tick duration; all worlds share
+# Worlds (phase 153): every game world is its own service with its own port, data and tick duration; all worlds share
 # the accounts. <worlds-file> (default: worlds.json next to this script, i.e. deploy/worlds.json) lists them. The world
 # on port $PORT (path /) is the original service $APP.service with the data in $DATA_DIR; every other world runs as
 # $APP@<id>.service with its data in $DATA_DIR/worlds/<id> and its settings in $CONF_DIR/worlds/<id>.env (created
@@ -128,7 +128,7 @@ fi
 chown root:"$SERVICE_USER" "$CONF_DIR/env"
 chmod 640 "$CONF_DIR/env"
 
-step "Worlds (phase 152) from $WORLDS_SOURCE"
+step "Worlds (phase 153) from $WORLDS_SOURCE"
 # The servers read the list of the active release (names, paths); this copy only decides which services exist.
 install -o root -g root -m 644 "$WORLDS_SOURCE" "$CONF_DIR/worlds.json"
 # "<id> <port> <path> <tickSeconds or ->" per world, checked like the game server does (apps/server/src/worlds.ts)
@@ -153,7 +153,7 @@ while read -r id port path tick; do
   if [ ! -f "$CONF_DIR/worlds/$id.env" ]; then
     # Overrides $CONF_DIR/env for this world; ACCOUNTS_FILE and ADMIN_ACCOUNTS stay shared
     {
-      echo "# World $id (phase 152) – overrides $CONF_DIR/env; restart $APP@$id after a change"
+      echo "# World $id (phase 153) – overrides $CONF_DIR/env; restart $APP@$id after a change"
       echo "WORLD_ID=$id"
       echo "PORT=$port"
       echo "DATA_FILE=$dir/game.json"
@@ -176,7 +176,7 @@ cat > /usr/local/bin/$APP-backup <<EOF
 #!/bin/sh
 # Backup CLI of the active release: $APP-backup [--world <id>] [list | restore <name> ...]
 set -e
-# --world <id> (phase 152): another world than $MAIN_WORLD
+# --world <id> (phase 153): another world than $MAIN_WORLD
 WORLD=
 if [ "\${1:-}" = "--world" ]; then WORLD=\${2:?missing world}; shift 2; fi
 set -a
@@ -196,7 +196,7 @@ cat > /usr/local/bin/$APP-season <<EOF
 #!/bin/sh
 # Season archive CLI of the active release: $APP-season [--world <id>] [archive | end [--keep-reports] | drop-reports [matchId] | races [matchId] | list]
 set -e
-# --world <id> (phase 152): another world than $MAIN_WORLD
+# --world <id> (phase 153): another world than $MAIN_WORLD
 WORLD=
 if [ "\${1:-}" = "--world" ]; then WORLD=\${2:?missing world}; shift 2; fi
 set -a
@@ -298,7 +298,7 @@ fi
 # and must not loosen anything, since browsers enforce both policies. Hashed files in /assets/ never change;
 # everything else (index.html, sw.js, version.json, manifest) is revalidated so a new version shows up at once.
 # Removing a header (-Server) defers the block.
-# Phase 152: every world except $MAIN_WORLD under its path (WebSocket and /health), prefix removed for the server.
+# Phase 153: every world except $MAIN_WORLD under its path (WebSocket and /health), prefix removed for the server.
 # Listed before the generic routes: Caddy keeps named matchers in the order written.
 WORLD_ROUTES=$(echo "$WORLD_LINES" | awk -v m="$MAIN_WORLD" '$1 != m {
   printf "\t@world_%s path %s %s/*\n\thandle @world_%s {\n\t\turi strip_prefix %s\n\t\treverse_proxy 127.0.0.1:%s\n\t}\n", $1, $3, $3, $1, $3, $2

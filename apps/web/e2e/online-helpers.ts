@@ -121,7 +121,7 @@ export async function routeSeason(page: Page, patch: Record<string, unknown>): P
 }
 
 /**
- * Spielwelten (Phase 152): Der Testserver hat keine Weltkonfiguration. Diese Route beantwortet SEASONS_INFO_QUERY mit
+ * Spielwelten (Phase 153): Der Testserver hat keine Weltkonfiguration. Diese Route beantwortet SEASONS_INFO_QUERY mit
  * zwei Welten, Vega (`/w/vega`, 60 min je Tick) und Prisma (`/`, 2 s); beide Adressen führen zum selben Testserver,
  * der den Pfad nicht beachtet. Alles andere geht zum Server.
  */

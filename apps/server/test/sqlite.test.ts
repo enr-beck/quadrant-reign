@@ -67,7 +67,7 @@ describe('SqliteStore', () => {
     }
   });
 
-  it('zwei Prozesse (Verbindungen) teilen sich eine Datei: warten statt SQLITE_BUSY (Phase 152)', () => {
+  it('zwei Prozesse (Verbindungen) teilen sich eine Datei: warten statt SQLITE_BUSY (Phase 153)', () => {
     dir = mkdtempSync(join(tmpdir(), 'qr-sqlite-'));
     const file = join(dir, 'shared.db');
     const a = new TestStore(openDatabase(file));

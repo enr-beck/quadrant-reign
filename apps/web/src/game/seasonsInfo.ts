@@ -8,7 +8,7 @@ import type { SocketLike } from './feedback';
 /** So lange wartet die Abfrage höchstens auf die Antwort */
 export const SEASONS_INFO_TIMEOUT_MS = 10_000;
 
-/** `world`/`worlds` seit Phase 152; ein älterer Server ohne Weltkonfiguration liefert sie nicht (dann null bzw. leer). */
+/** `world`/`worlds` seit Phase 153; ein älterer Server ohne Weltkonfiguration liefert sie nicht (dann null bzw. leer). */
 export type SeasonsInfoOutcome = { ok: true; current: PublicSeason; past: PublicSeason[]; world: WorldInfo | null; worlds: WorldInfo[] } | { ok: false };
 
 /** Kein Server, Fehler, keine Antwort oder Zeitüberschreitung: `{ ok: false }`. */

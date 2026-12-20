@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-/** So lange wartet ein Zugriff höchstens, solange ein anderer Prozess in dieselbe Datenbank schreibt (Phase 152) */
+/** So lange wartet ein Zugriff höchstens, solange ein anderer Prozess in dieselbe Datenbank schreibt (Phase 153) */
 export const SQLITE_BUSY_TIMEOUT_MS = 2000;
 
 export interface OpenDatabaseOptions {
@@ -20,7 +20,7 @@ export function openDatabase(file: string, options: OpenDatabaseOptions = {}): D
   const db = new DatabaseSync(file);
   if (options.foreignKeys) db.exec('PRAGMA foreign_keys = ON;');
   if (file !== ':memory:') {
-    // Phase 152: Mehrere Welten (Prozesse) teilen sich die Kontendatenbank. Schreibt gerade ein anderer Prozess,
+    // Phase 153: Mehrere Welten (Prozesse) teilen sich die Kontendatenbank. Schreibt gerade ein anderer Prozess,
     // kurz warten statt sofort mit SQLITE_BUSY abzubrechen (Schreibvorgänge dort dauern nur Millisekunden).
     db.exec(`PRAGMA busy_timeout = ${SQLITE_BUSY_TIMEOUT_MS};`);
     db.exec('PRAGMA journal_mode = WAL;');
@@ -52,7 +52,7 @@ export abstract class SqliteStore {
 
   /** Führt `work` in einer Transaktion aus; bei einem Fehler wird alles zurückgenommen. */
   protected transaction<T>(work: () => T): T {
-    // IMMEDIATE: Schreibsperre gleich zu Beginn, damit busy_timeout greift, wenn ein anderer Prozess schreibt (Phase 152)
+    // IMMEDIATE: Schreibsperre gleich zu Beginn, damit busy_timeout greift, wenn ein anderer Prozess schreibt (Phase 153)
     this.db.exec('BEGIN IMMEDIATE');
     try {
       const result = work();

@@ -60,7 +60,7 @@ export interface HealthDetails {
 export interface HealthReport {
   status: 'ok' | 'stalled';
   version: string;
-  /** Kennung der Welt (Phase 152); null ohne Weltkonfiguration */
+  /** Kennung der Welt (Phase 153); null ohne Weltkonfiguration */
   world: string | null;
   protocol: number;
   tick: number;
@@ -111,9 +111,9 @@ export interface GameServerOptions {
   onChange?: (room: GameRoom) => void;
   /** Version für /health */
   version?: string;
-  /** Welt dieses Servers (Phase 152); ohne Angabe keine Weltkonfiguration */
+  /** Welt dieses Servers (Phase 153); ohne Angabe keine Weltkonfiguration */
   world?: WorldInfo | null;
-  /** alle Welten in Anzeigereihenfolge (Phase 152), für die öffentliche Übersicht */
+  /** alle Welten in Anzeigereihenfolge (Phase 153), für die öffentliche Übersicht */
   worlds?: WorldInfo[];
   /**
    * Vorgabe für das Ende der Season (SEASON_END_AT, ms seit 1970): gilt beim Start nur, wenn die Partie noch kein

@@ -142,7 +142,7 @@ export const app: Messages['app'] = {
   leave: 'Покинуть игру',
   logout: 'Выйти',
   logoutTitle: (name: string) => `Выйти из аккаунта ${name}`,
-  /** Phase 152: Menüpunkt, der zur Weltauswahl führt */
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
   switchWorld: (world: string) => `Сменить мир (${world})`,
   newGame: 'Новая игра',
   confirmNewGame: 'Отменить текущую игру и начать новую?',

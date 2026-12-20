@@ -1,5 +1,5 @@
 /**
- * Spielwelten (Phase 152) ohne React: Jede Welt ist ein eigener Serverprozess unter einem Pfad des Spielservers
+ * Spielwelten (Phase 153) ohne React: Jede Welt ist ein eigener Serverprozess unter einem Pfad des Spielservers
  * (`/` = die Adresse des Spielservers selbst, sonst z. B. `/w/vega`). Alle Welten eines Servers teilen sich die Konten,
  * eine Sitzung gilt deshalb in jeder Welt desselben Servers.
  */

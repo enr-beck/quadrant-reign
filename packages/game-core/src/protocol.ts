@@ -227,7 +227,7 @@ export interface PublicStanding {
 }
 
 /**
- * Spielwelt (Phase 152): Jede Welt ist ein eigener Serverprozess mit eigener Tickzeit und eigenen Seasons.
+ * Spielwelt (Phase 153): Jede Welt ist ein eigener Serverprozess mit eigener Tickzeit und eigenen Seasons.
  * `path` ist die Adresse relativ zur Adresse des Spielservers (`/` = dieselbe, z. B. `/w/vega`). Die Reihenfolge der
  * Liste ist die Anzeigereihenfolge. Der Name ist ein Eigenname und wird nicht übersetzt.
  */
@@ -714,9 +714,9 @@ export type ServerMessage =
       requestId: number;
       current: PublicSeason;
       past: PublicSeason[];
-      /** Welt dieses Servers (Phase 152); null bei einem Server ohne Weltkonfiguration */
+      /** Welt dieses Servers (Phase 153); null bei einem Server ohne Weltkonfiguration */
       world: WorldInfo | null;
-      /** alle Welten in Anzeigereihenfolge (Phase 152); leer ohne Weltkonfiguration */
+      /** alle Welten in Anzeigereihenfolge (Phase 153); leer ohne Weltkonfiguration */
       worlds: WorldInfo[];
     }
   /** Antwort auf ACCOUNT_SEASONS_QUERY (Phase 125): beendete Seasons des Kontos, neueste zuerst; `available` false ohne Archiv */

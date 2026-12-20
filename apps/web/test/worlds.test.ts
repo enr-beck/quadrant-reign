@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sameServer, worldEntries, worldForUrl, worldUrl } from '../src/game/worlds';
 
-// Spielwelten (Phase 152): Adressen der Welten eines Servers
+// Spielwelten (Phase 153): Adressen der Welten eines Servers
 const SERVER = 'wss://5-222-85-223.sslip.io';
 
 describe('Adressen der Welten', () => {

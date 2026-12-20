@@ -57,7 +57,7 @@ export interface OnlineController {
   account: AccountApi | null;
   /** Anmelden, Registrieren oder Imperium ohne Konto per Token */
   join: (request: JoinRequest) => void;
-  /** Mit gespeichertem Zugang wieder verbinden (Sitzung, sonst Token); mit Sitzung auch in eine andere Welt (`url`, Phase 152) */
+  /** Mit gespeichertem Zugang wieder verbinden (Sitzung, sonst Token); mit Sitzung auch in eine andere Welt (`url`, Phase 153) */
   resume: (url?: string) => void;
   /** Angemeldet ohne Imperium: neues gründen */
   createEmpire: (name: string, race: RaceId, emblem: Emblem) => void;
@@ -111,7 +111,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
 
   /**
    * Gespeicherter Zugang für diesen Server (ein Token eines anderen Servers gilt hier nicht). Die Sitzung eines Kontos
-   * gilt seit Phase 152 in jeder Welt desselben Servers (gemeinsame Konten); Token und Imperium gehören zur Welt.
+   * gilt seit Phase 153 in jeder Welt desselben Servers (gemeinsame Konten); Token und Imperium gehören zur Welt.
    */
   const recordFor = (url: string): OnlineRecord => {
     const saved = savedRef.current;
@@ -265,7 +265,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
   const resume = useCallback(
     (url?: string) => {
       const record = savedRef.current;
-      // Phase 152: mit der Sitzung auch in eine andere Welt desselben Servers
+      // Phase 153: mit der Sitzung auch in eine andere Welt desselben Servers
       const target = url !== undefined && record?.session && sameServer(record.url, url) ? url : record?.url;
       if (record?.session && target) join({ url: target, session: record.session });
       else if (record?.token) join({ url: record.url, token: record.token });

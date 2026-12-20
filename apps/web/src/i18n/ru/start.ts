@@ -41,7 +41,7 @@ export const newGame: Messages['newGame'] = {
     everyMinutes: (n: N) => `${n} мин`,
     tickChanged: (value: string) => `${value} (изменено)`,
   },
-  /** Phase 152: Auswahl der Spielwelt; Weltnamen sind Eigennamen und kommen vom Server */
+  /** Phase 153: Auswahl der Spielwelt; Weltnamen sind Eigennamen und kommen vom Server */
   worlds: {
     title: 'Выбери мир',
     intro: 'У каждого мира свой темп и свои сезоны. Твоя учётная запись действует во всех мирах; в каждом ты основываешь отдельную империю.',

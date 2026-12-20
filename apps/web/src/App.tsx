@@ -142,7 +142,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const { m, fmt, lang } = i18n;
   const local = useLocalGame();
   const online = useOnlineGame(SERVER_SELECTION ? null : DEFAULT_SERVER_URL);
-  // Phase 152: Welten des festen Spielservers (Weltauswahl auf der Startseite, „Welt wechseln“ im Menü)
+  // Phase 153: Welten des festen Spielservers (Weltauswahl auf der Startseite, „Welt wechseln“ im Menü)
   const worlds = useWorlds(DEFAULT_SERVER_URL);
   const currentWorld = worldForUrl(worlds ?? [], online.state.request?.url ?? online.savedRecord?.url);
   // Der Reiter steht nur in der Adresse: Lesezeichen, Zurück-Taste und Neuladen führen in denselben Reiter
@@ -447,7 +447,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
                   {game.online ? (
                     <>
                       {currentWorld && (worlds?.length ?? 0) > 1 && (
-                        // Phase 152: zurück zur Weltauswahl; die Anmeldung bleibt und gilt in jeder Welt
+                        // Phase 153: zurück zur Weltauswahl; die Anmeldung bleibt und gilt in jeder Welt
                         <button
                           onClick={() => {
                             clear();

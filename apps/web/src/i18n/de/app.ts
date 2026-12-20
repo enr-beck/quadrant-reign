@@ -143,7 +143,7 @@ export const app = {
   leave: 'Partie verlassen',
   logout: 'Abmelden',
   logoutTitle: (name: string) => `Als ${name} abmelden`,
-  /** Phase 152: Menüpunkt, der zur Weltauswahl führt */
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
   switchWorld: (world: string) => `Welt wechseln (${world})`,
   newGame: 'Neues Spiel',
   confirmNewGame: 'Aktuelles Spiel verwerfen und ein neues beginnen?',
