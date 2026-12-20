@@ -76,6 +76,7 @@ Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jed
   - `documentation`: nur Doku-Änderungen
   - `refactor`: Umbau ohne Verhaltensänderung
   - `dependencies`: Updates von Abhängigkeiten
+  - `test`: ausschließlich oder hauptsächlich Tests (neue Abdeckung, Reparatur, Umbau); nicht, wenn Tests nur eine Funktion oder einen Bugfix begleiten
   - `chore`: Wartung, Build, CI, Konfiguration
 - **Nur vorhandene Labels verwenden:** vorher mit `gh label list` prüfen. Fehlt ein passendes Label, beim User nachfragen, statt eins zu erfinden.
 - **Labels lassen sich nicht setzen** (z. B. fehlende Rechte): den Pull Request trotzdem erstellen und es dem User sagen.
