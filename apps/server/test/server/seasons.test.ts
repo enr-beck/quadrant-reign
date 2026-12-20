@@ -422,4 +422,22 @@ describe('Spielwelten in der öffentlichen Übersicht (Phase 153)', () => {
     expect(msg.worlds).toEqual(worlds);
     expect(msg.current.tickSeconds).toBe(60);
   });
+
+  it('nennt mit Sitzung das Imperium des Kontos, ohne anzumelden', async () => {
+    await start();
+    const player = await connect();
+    await player.join('Weltenbummler');
+    const noEmpire = await connect();
+    await noEmpire.auth('Ohneimperium');
+    const ask = async (session?: string) => {
+      const guest = await connect();
+      const info = guest.next('SEASONS_INFO');
+      guest.send({ type: 'SEASONS_INFO_QUERY', requestId: 3, ...(session === undefined ? {} : { session }) });
+      return info;
+    };
+    expect((await ask(player.session!)).empire).toBe('Weltenbummler');
+    expect((await ask(noEmpire.session!)).empire).toBeNull();
+    expect((await ask('ausgedacht')).empire).toBeNull();
+    expect(await ask()).not.toHaveProperty('empire');
+  });
 });

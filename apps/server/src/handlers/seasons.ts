@@ -1,7 +1,15 @@
 /** Season-Übersicht, Season-Details und Zwischenstand archivieren für Admins (Phase 70); öffentliche Übersicht (Phase 88). */
 import { archiveCurrent, currentSeason, publicSeasons, seasonDetail, toSeasonSummary } from '../seasonAdmin';
 import type { ValidationResult } from '@quadrant-reign/game-core';
-import type { HandlerTable } from './context';
+import type { HandlerTable, ServerContext } from './context';
+
+/** Name des Imperiums, das zum Konto der Sitzung gehört, oder null (keine gültige Sitzung, kein Imperium). */
+function accountEmpireName(ctx: ServerContext, session: string): string | null {
+  const auth = ctx.auth.resume(session, ctx.now());
+  if (!auth.ok) return null;
+  const id = ctx.room.accountEmpire(auth.account.id);
+  return id === null ? null : (ctx.room.state.empires[id]?.name ?? null);
+}
 
 const DAY_MS = 86_400_000;
 /** Betriebsgrenze: so weit in der Zukunft darf ein angekündigtes Ende höchstens liegen (Tippfehler im Jahr abfangen). */
@@ -81,7 +89,9 @@ export const seasonHandlers: HandlerTable<
         ctx.log(`Fehler beim Lesen des Season-Archivs: ${String(error)}`);
         result = info(null);
       }
-      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result, world: ctx.world, worlds: ctx.worlds });
+      // Phase 153: mit Sitzung das Imperium des Kontos in dieser Welt (Weltauswahl im Spielmenü); meldet nicht an
+      const extra = msg.session === undefined ? {} : { empire: accountEmpireName(ctx, msg.session) };
+      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result, world: ctx.world, worlds: ctx.worlds, ...extra });
     },
   },
 

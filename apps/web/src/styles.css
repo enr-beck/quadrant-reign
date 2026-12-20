@@ -162,6 +162,8 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 }
 .app-menu-panel .settings-menu { flex-direction: column; align-items: stretch; }
 .app-menu-panel .settings-menu select { width: 100%; }
+.app-menu-panel .world-switch { display: flex; }
+.app-menu-panel .world-switch select { width: 100%; }
 .app-menu-panel > button { text-align: left; }
 .content { padding-top: 1rem; }
 /* Hülle der aktiven Ansicht (Markierung für nachgeladene Reiter), ohne eigene Box */

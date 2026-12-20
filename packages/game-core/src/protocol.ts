@@ -525,7 +525,11 @@ export type ClientMessage =
   /** Admin: laufende Partie und archivierte Seasons (Phase 70). Antwort ADMIN_SEASONS. */
   | { type: 'ADMIN_SEASONS_QUERY'; requestId: number }
   /** Öffentliche Season-Übersicht für die Startseite; ohne Anmeldung und Beitritt (Phase 88). Antwort SEASONS_INFO. */
-  | { type: 'SEASONS_INFO_QUERY'; requestId: number }
+  /**
+   * Mit `session` (Phase 153) meldet die Antwort zusätzlich das Imperium dieses Kontos in dieser Welt (`empire`), für die
+   * Weltauswahl im Spielmenü. Die Abfrage meldet dabei nicht an.
+   */
+  | { type: 'SEASONS_INFO_QUERY'; requestId: number; session?: string }
   /** Admin: Rangliste, Rassen-Auswertung und Verlauf einer Season (auch der laufenden Partie). Antwort ADMIN_SEASON. */
   | { type: 'ADMIN_SEASON_QUERY'; requestId: number; matchId: string }
   /** Admin: Zwischenstand der laufenden Partie archivieren (wie `npm run season -- archive`). Antwort ADMIN_SEASON_ARCHIVED. */
@@ -718,6 +722,11 @@ export type ServerMessage =
       world: WorldInfo | null;
       /** alle Welten in Anzeigereihenfolge (Phase 153); leer ohne Weltkonfiguration */
       worlds: WorldInfo[];
+      /**
+       * Nur bei einer Abfrage mit `session` (Phase 153): Name des Imperiums dieses Kontos in dieser Welt, null ohne
+       * Imperium oder bei einer ungültigen Sitzung
+       */
+      empire?: string | null;
     }
   /** Antwort auf ACCOUNT_SEASONS_QUERY (Phase 125): beendete Seasons des Kontos, neueste zuerst; `available` false ohne Archiv */
   | { type: 'ACCOUNT_SEASONS'; requestId: number; available: boolean; seasons: AccountSeason[] }
@@ -1111,7 +1120,9 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         ? { type: 'ADMIN_SETTING_SET', requestId: value.requestId, key: value.key, value: value.value }
         : null;
     case 'SEASONS_INFO_QUERY':
-      return isFiniteNumber(value.requestId) ? { type: 'SEASONS_INFO_QUERY', requestId: value.requestId } : null;
+      if (!isFiniteNumber(value.requestId)) return null;
+      if (value.session === undefined) return { type: 'SEASONS_INFO_QUERY', requestId: value.requestId };
+      return isString(value.session) ? { type: 'SEASONS_INFO_QUERY', requestId: value.requestId, session: value.session } : null;
     case 'ADMIN_SEASON_QUERY':
       return isFiniteNumber(value.requestId) && isString(value.matchId) && value.matchId.length > 0 && value.matchId.length <= MAX_MATCH_ID_LENGTH
         ? { type: 'ADMIN_SEASON_QUERY', requestId: value.requestId, matchId: value.matchId }

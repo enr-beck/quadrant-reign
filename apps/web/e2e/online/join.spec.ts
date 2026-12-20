@@ -147,16 +147,19 @@ test('Online: Welt wählen, beitreten und die Welt wechseln (Phase 153)', async 
   await page.screenshot({ path: 'e2e-screenshots/43-online-welten.png', fullPage: true });
 
   await registerOnline(page, { empire: 'Weltenbummler' });
-  // Menü: zurück zur Weltauswahl, die Anmeldung bleibt
+  // Menü: Auswahl der Welten mit eigenem Imperium (beide Testwelten sind derselbe Server, also beide)
   await openMenu(page);
-  await page.getByRole('button', { name: 'Welt wechseln (Vega)' }).click();
-  await expect(cards.nth(0)).toContainText('deine Welt');
-  await expect(page.getByRole('button', { name: 'In Vega fortsetzen' })).toBeVisible();
-  // Andere Welt wählen und mit derselben Anmeldung fortsetzen
-  await cards.nth(1).click();
-  await expect(page.getByRole('heading', { name: 'Season-Übersicht: Prisma' })).toBeVisible();
-  await page.getByRole('button', { name: 'In Prisma fortsetzen' }).click();
+  const worldSelect = page.getByRole('combobox', { name: 'Welt', exact: true });
+  await expect(worldSelect).toHaveValue('ws://localhost:8788/w/vega');
+  await expect(worldSelect.locator('option')).toHaveText(['Welt: Vega', 'Welt: Prisma', 'Andere Welt wählen …']);
+  await page.screenshot({ path: 'e2e-screenshots/43-online-welt-menue.png' });
+  // Wechsel direkt mit derselben Anmeldung
+  await worldSelect.selectOption({ label: 'Welt: Prisma' });
   await expect(page.getByText('● online')).toBeVisible();
   await openMenu(page);
-  await expect(page.getByRole('button', { name: 'Welt wechseln (Prisma)' })).toBeVisible();
+  await expect(worldSelect).toHaveValue('ws://localhost:8788');
+  // Letzte Option: zurück zur Weltauswahl, die Anmeldung bleibt
+  await worldSelect.selectOption({ label: 'Andere Welt wählen …' });
+  await expect(cards.nth(1)).toContainText('deine Welt');
+  await expect(page.getByRole('button', { name: 'In Prisma fortsetzen' })).toBeVisible();
 });

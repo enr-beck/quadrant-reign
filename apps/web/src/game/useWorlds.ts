@@ -40,3 +40,26 @@ export function useWorldSeasons(worlds: readonly WorldEntry[]): Record<string, S
   }, [key]);
   return infos;
 }
+
+/**
+ * Imperien des Kontos je Welt (Phase 153, Weltauswahl im Spielmenü): je Adresse der Name des Imperiums oder null,
+ * fehlend solange die Abfrage läuft oder wenn die Welt nicht antwortet.
+ */
+export function useWorldEmpires(worlds: readonly WorldEntry[], session: string | null): Record<string, string | null> {
+  const [empires, setEmpires] = useState<Record<string, string | null>>({});
+  const key = worlds.map((w) => w.url).join(' ');
+  useEffect(() => {
+    let active = true;
+    setEmpires({});
+    if (session === null) return;
+    for (const w of worlds) {
+      void fetchSeasonsInfo(w.url, { session }).then((info) => {
+        if (active && info.ok) setEmpires((all) => ({ ...all, [w.url]: info.empire ?? null }));
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [key, session]);
+  return empires;
+}

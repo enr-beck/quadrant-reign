@@ -110,6 +110,12 @@ describe('parseAction', () => {
 });
 
 describe('parseClientMessage', () => {
+  it('SEASONS_INFO_QUERY mit optionaler Sitzung (Phase 153)', () => {
+    expect(parseClientMessage({ type: 'SEASONS_INFO_QUERY', requestId: 1 })).toEqual({ type: 'SEASONS_INFO_QUERY', requestId: 1 });
+    expect(parseClientMessage({ type: 'SEASONS_INFO_QUERY', requestId: 1, session: 'abc' })).toEqual({ type: 'SEASONS_INFO_QUERY', requestId: 1, session: 'abc' });
+    expect(parseClientMessage({ type: 'SEASONS_INFO_QUERY', requestId: 1, session: 5 })).toBeNull();
+  });
+
   it('liest JOIN mit und ohne Token', () => {
     expect(parseClientMessage({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'X', race: 'terran' })).toEqual({
       type: 'JOIN',

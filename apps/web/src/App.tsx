@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppMenu } from './components/AppMenu';
+import { WorldSwitch } from './components/WorldSwitch';
 import { IconText, type IconName } from './components/Icon';
 import { AwayPanel } from './components/AwayPanel';
 import { FeedbackButton } from './components/FeedbackDialog';
@@ -142,7 +143,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const { m, fmt, lang } = i18n;
   const local = useLocalGame();
   const online = useOnlineGame(SERVER_SELECTION ? null : DEFAULT_SERVER_URL);
-  // Phase 153: Welten des festen Spielservers (Weltauswahl auf der Startseite, „Welt wechseln“ im Menü)
+  // Phase 153: Welten des festen Spielservers (Weltauswahl auf der Startseite, Weltauswahl im Menü)
   const worlds = useWorlds(DEFAULT_SERVER_URL);
   const currentWorld = worldForUrl(worlds ?? [], online.state.request?.url ?? online.savedRecord?.url);
   // Der Reiter steht nur in der Adresse: Lesezeichen, Zurück-Taste und Neuladen führen in denselben Reiter
@@ -446,16 +447,23 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
                   ))}
                   {game.online ? (
                     <>
-                      {currentWorld && (worlds?.length ?? 0) > 1 && (
-                        // Phase 153: zurück zur Weltauswahl; die Anmeldung bleibt und gilt in jeder Welt
-                        <button
-                          onClick={() => {
+                      {currentWorld && worlds && worlds.length > 1 && (
+                        // Phase 153: Welten mit eigenem Imperium; die Anmeldung bleibt und gilt in jeder Welt
+                        <WorldSwitch
+                          worlds={worlds}
+                          current={currentWorld}
+                          session={online.savedRecord?.session ?? null}
+                          onSwitch={(url) => {
+                            close();
+                            clear();
+                            online.leave();
+                            online.resume(url);
+                          }}
+                          onPicker={() => {
                             clear();
                             online.leave();
                           }}
-                        >
-                          {m.app.switchWorld(currentWorld.name)}
-                        </button>
+                        />
                       )}
                       <button
                         className="danger"

@@ -123,7 +123,7 @@ export async function routeSeason(page: Page, patch: Record<string, unknown>): P
 /**
  * Spielwelten (Phase 153): Der Testserver hat keine Weltkonfiguration. Diese Route beantwortet SEASONS_INFO_QUERY mit
  * zwei Welten, Vega (`/w/vega`, 60 min je Tick) und Prisma (`/`, 2 s); beide Adressen führen zum selben Testserver,
- * der den Pfad nicht beachtet. Alles andere geht zum Server.
+ * der den Pfad nicht beachtet. Ein Imperium gibt es deshalb in beiden Welten. Alles andere geht unverändert durch.
  */
 export async function routeWorlds(page: Page): Promise<void> {
   const worlds = [
@@ -134,12 +134,13 @@ export async function routeWorlds(page: Page): Promise<void> {
   await page.routeWebSocket(/:8788/, (ws) => {
     const vega = ws.url().includes('/w/vega');
     const server = ws.connectToServer();
-    ws.onMessage((data) => {
-      if (typeof data === 'string' && data.includes('"SEASONS_INFO_QUERY"')) {
-        const { requestId } = JSON.parse(data) as { requestId: number };
+    // Die Übersicht kommt vom echten Server (mit Sitzung samt Imperium des Kontos); Season und Welten werden ersetzt.
+    server.onMessage((data) => {
+      if (typeof data === 'string' && data.startsWith('{"type":"SEASONS_INFO"')) {
+        const msg = JSON.parse(data) as Record<string, unknown>;
         const current = { ...season, tickSeconds: vega ? 3600 : 2 };
-        ws.send(JSON.stringify({ type: 'SEASONS_INFO', requestId, current, past: [], world: worlds[vega ? 0 : 1], worlds }));
-      } else server.send(data);
+        ws.send(JSON.stringify({ ...msg, current, past: [], world: worlds[vega ? 0 : 1], worlds }));
+      } else ws.send(data);
     });
   });
 }

@@ -51,6 +51,17 @@ describe('Season-Übersicht der Startseite (Phase 88)', () => {
     await expect(p).resolves.toEqual({ ok: true, current, past: [], world: worlds[1], worlds });
   });
 
+  it('fragt mit Sitzung auch nach dem Imperium des Kontos (Phase 153)', async () => {
+    for (const [answer, empire] of [['Weltenbummler', 'Weltenbummler'], [null, null], [undefined, null]] as const) {
+      const f = fakeSocket();
+      const p = fetchSeasonsInfo('ws://server', { createSocket: () => f.socket, session: 'geheim' });
+      f.socket.onopen!();
+      expect(parseClientMessage(JSON.parse(f.sent[0]!) as unknown)).toEqual({ type: 'SEASONS_INFO_QUERY', requestId: 1, session: 'geheim' });
+      f.socket.onmessage!({ data: JSON.stringify({ type: 'SEASONS_INFO', requestId: 1, current, past: [], world: null, worlds: [], empire: answer }) });
+      await expect(p).resolves.toMatchObject({ ok: true, empire });
+    }
+  });
+
   it('Fehler, Verbindungsabbruch und Zeitüberschreitung: ok false', async () => {
     const a = fakeSocket();
     const pa = fetchSeasonsInfo('ws://server', { createSocket: () => a.socket });
