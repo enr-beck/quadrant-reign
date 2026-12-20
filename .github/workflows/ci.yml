@@ -13,15 +13,9 @@ on:
       - 'package-lock.json'
       - 'tsconfig*.json'
       - '.github/workflows/ci.yml'
+  # No paths filter on pull requests: a required check that is skipped never reports, so the PR could not merge
+  # (or would count as passed). Every PR runs the full CI.
   pull_request:
-    paths:
-      - 'apps/**'
-      - 'packages/**'
-      - 'docs/gameplay*.md'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'tsconfig*.json'
-      - '.github/**'
   workflow_dispatch:
 
 permissions:
