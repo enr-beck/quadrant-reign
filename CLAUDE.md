@@ -67,3 +67,15 @@ Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jed
      `news.test.ts` prüft, dass alle Stellen übereinstimmen.
    - **Veröffentlichen:** GitHub Pages baut nur bei einem Versions-Tag `v0.<n>.<m>` (muss zur Version in `package.json` passen). Minor-Tags (`v0.<n>.0`) deployen zusätzlich den Spielserver auf Hetzner (`.github/workflows/deploy-server.yml`, Skripte in `deploy/`). Jeder Versions-Tag erzeugt außerdem ein GitHub-Release (`.github/workflows/release.yml`); sein Text ist der CHANGELOG-Abschnitt der Version plus die Abschnitte älterer Versionen ohne eigenen Tag (`npm run --silent changelog -w apps/server -- <version> --tagged "<tags>"`). Normale Pushes auf `master` veröffentlichen nicht. Tags nur setzen und pushen, wenn der User es verlangt.
    - **Sprache der Projektdokumente:** `README.md`, `CHANGELOG.md` und Commit-Messages sind auf Englisch. Die Planungsdateien unter `planning/` bleiben auf Deutsch.
+
+## Pull Requests
+- **Label ist Pflicht:** Jeder Pull Request bekommt beim Erstellen mindestens ein passendes Label über `gh pr create --label ...`.
+- **Auswahl nach Art der Änderung**, bei gemischten Änderungen mehrere Labels:
+  - `bug`: Fehlerbehebung
+  - `enhancement`: neue Funktion oder Verbesserung
+  - `documentation`: nur Doku-Änderungen
+  - `refactor`: Umbau ohne Verhaltensänderung
+  - `dependencies`: Updates von Abhängigkeiten
+  - `chore`: Wartung, Build, CI, Konfiguration
+- **Nur vorhandene Labels verwenden:** vorher mit `gh label list` prüfen. Fehlt ein passendes Label, beim User nachfragen, statt eins zu erfinden.
+- **Labels lassen sich nicht setzen** (z. B. fehlende Rechte): den Pull Request trotzdem erstellen und es dem User sagen.
