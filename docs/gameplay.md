@@ -37,7 +37,7 @@ In single-player you also choose the number of AI opponents and, if you like, a 
 
 The command center is your home screen:
 
-- **Status bar** (top): tick, credits, titanium and (once you have some) nexium with the change per tick, quadrants, ship capacity and newbie protection. Tap a resource to see where the change comes from.
+- **Status bar** (top): tick, credits, titanium and (once you have some) nexium with the change per tick, quadrants, ship capacity and newbie protection. Tap a resource to see where the change comes from. On a smartphone, resources and quadrants stay at the top while you scroll, and in single-player the tick is shown on the button for the next tick.
 - **Missions:** the first missions guide you through the game one after another as a tutorial; after that several can be open at once. Every mission pays a reward, and *Go there* opens the matching view.
 - **Empire overview, orders in progress and fleet movements**
 - **Recent events:** finished buildings and ships, trades, battles, espionage

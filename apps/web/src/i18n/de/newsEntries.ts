@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.109.1': {
+    title: 'Mehr Platz auf dem Smartphone',
+    items: [
+      changed('Der Kopf braucht auf dem Smartphone nur noch gut halb so viel Platz. Der Knopf für den nächsten Tick zeigt dort zugleich den aktuellen Tick.'),
+      changed('Rohstoffe und Quadranten bleiben auf dem Smartphone beim Scrollen oben sichtbar.'),
+    ],
+  },
   '0.109.0': {
     title: 'Manipulationsversuche fallen auf',
     items: [

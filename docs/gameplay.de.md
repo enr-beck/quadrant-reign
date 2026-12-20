@@ -37,7 +37,7 @@ Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen 
 
 Die Kommandozentrale ist deine Startansicht:
 
-- **Statusleiste** (oben): Tick, Credits, Titanium und (sobald du es hast) Nexium mit der Änderung je Tick, Quadranten, Schiffskapazität und Anfängerschutz. Tippe auf einen Rohstoff, um zu sehen, woher die Änderung kommt.
+- **Statusleiste** (oben): Tick, Credits, Titanium und (sobald du es hast) Nexium mit der Änderung je Tick, Quadranten, Schiffskapazität und Anfängerschutz. Tippe auf einen Rohstoff, um zu sehen, woher die Änderung kommt. Auf dem Smartphone bleiben Rohstoffe und Quadranten beim Scrollen oben stehen, und der Tick steht im Einzelspiel im Knopf für den nächsten Tick.
 - **Aufträge:** Die ersten Aufträge führen als Tutorial einer nach dem anderen durch das Spiel, danach können mehrere gleichzeitig offen sein. Jeder Auftrag bringt eine Belohnung, und *Hingehen* öffnet die passende Ansicht.
 - **Imperium, Aufträge in Arbeit und Flottenbewegungen**
 - **Letzte Ereignisse:** fertige Gebäude und Schiffe, Handel, Kämpfe, Spionage

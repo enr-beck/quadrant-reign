@@ -305,7 +305,7 @@ export const status: Messages['status'] = {
     total: (n: string) => `Tur başına değişim: ${n}`,
   },
   nextTickButton: 'Sonraki tur ▸',
-  auto: 'Otomatik',
+  auto: 'Oto.',
   autoOff: 'kapalı',
   seconds: (n: N) => `${n} sn`,
   nextTick: 'Sonraki tur',

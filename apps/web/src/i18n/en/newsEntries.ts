@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.109.1': {
+    title: 'More room on smartphones',
+    items: [
+      changed('The header takes up little more than half the space it used to on smartphones. The button for the next tick also shows the current tick there.'),
+      changed('Resources and quadrants stay visible at the top while you scroll on smartphones.'),
+    ],
+  },
   '0.109.0': {
     title: 'Tampering attempts get noticed',
     items: [

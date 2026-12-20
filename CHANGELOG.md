@@ -4,6 +4,12 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.109.1] - 2026-12-20
+
+### Changed
+- **Compact header on smartphones** (up to 720 px): about 200 px instead of 360 px high. The game title is hidden in the game, the values take two rows instead of up to four, and the tick button shows the current tick (“◷ 96 ▸”). Newbie protection only shows the tick it ends at and is hidden without protection; the online state is a dot while connected. Screen readers still get the full texts. The desktop layout is unchanged.
+- **Resources stay visible on smartphones**: the row with credits, titanium, nexium and quadrants sticks to the top while scrolling (below an update banner); jump targets keep clear of it (`--status-resources-height`).
+
 ## [0.109.0] - 2026-12-20
 
 ### Added
