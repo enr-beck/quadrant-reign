@@ -26,6 +26,8 @@ describe('Weltdatei', () => {
     ]);
     // Prisma ist die bisherige Welt: Port des bisherigen Dienstes
     expect(worlds.find((w) => w.id === 'prisma')?.port).toBe(8787);
+    // Phase 157: die Produktivwelten bekommen Versionen nur nach Freigabe, Prisma jeden Minor-Tag
+    expect(worlds.map((w) => [w.id, w.channel])).toEqual([['vega', 'stable'], ['altair', 'stable'], ['prisma', 'edge']]);
   });
 
   it('lehnt fehlerhafte Einträge mit Hinweis ab', () => {
@@ -40,15 +42,17 @@ describe('Weltdatei', () => {
     expect(() => parseWorlds({ worlds: [world('vega', { tickSeconds: 0 })] })).toThrow('ungültige tickSeconds');
     expect(() => parseWorlds({ worlds: [world('vega', { opensAt: '2027-01-10T18:00' })] })).toThrow('ungültiges opensAt');
     expect(() => parseWorlds({ worlds: [world('vega', { opensAt: 5 })] })).toThrow('ungültiges opensAt');
+    expect(() => parseWorlds({ worlds: [world('vega', { channel: 'live' })] })).toThrow('ungültiger channel');
+    expect(() => parseWorlds({ worlds: [world('vega', { channel: null })] })).toThrow('ungültiger channel');
     expect(() => parseWorlds({ worlds: [world('vega'), world('vega', { port: 1 })] })).toThrow('Eintrag 2: id vega doppelt');
     expect(() => parseWorlds({ worlds: [world('vega'), world('rigel', { path: '/w/vega' })] })).toThrow('path /w/vega doppelt');
     expect(() => parseWorlds({ worlds: [world('vega', { port: 1 }), world('rigel', { port: 1 })] })).toThrow('port 1 doppelt');
   });
 
-  it('übernimmt gültige Einträge; tickSeconds und opensAt sind optional, der Name wird getrimmt', () => {
-    expect(parseWorlds({ worlds: [world('vega', { name: ' Vega ', tickSeconds: 60, opensAt: '2027-01-10T18:00:00+01:00' }), { id: 'prisma', name: 'Prisma', path: '/', port: 8787 }] })).toEqual([
-      { id: 'vega', name: 'Vega', path: '/w/vega', port: 9004, tickSeconds: 60, opensAt: Date.UTC(2027, 0, 10, 17) },
-      { id: 'prisma', name: 'Prisma', path: '/', port: 8787, tickSeconds: null, opensAt: null },
+  it('übernimmt gültige Einträge; tickSeconds, opensAt und channel sind optional, der Name wird getrimmt', () => {
+    expect(parseWorlds({ worlds: [world('vega', { name: ' Vega ', tickSeconds: 60, channel: 'stable', opensAt: '2027-01-10T18:00:00+01:00' }), { id: 'prisma', name: 'Prisma', path: '/', port: 8787 }] })).toEqual([
+      { id: 'vega', name: 'Vega', path: '/w/vega', port: 9004, tickSeconds: 60, opensAt: Date.UTC(2027, 0, 10, 17), channel: 'stable' },
+      { id: 'prisma', name: 'Prisma', path: '/', port: 8787, tickSeconds: null, opensAt: null, channel: 'edge' },
     ]);
   });
 });

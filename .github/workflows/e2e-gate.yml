@@ -7,12 +7,18 @@
 # (up to 30 minutes).
 # No matching run (e.g. a run was cancelled): start a full one, then re-run the failed release:
 #   gh workflow run e2e.yml
-# Manual runs of the calling workflows (not a tag) skip the gate.
+# Manual runs of the calling workflows (not a tag) skip the gate, unless the caller passes a commit (input sha).
 # Test the gate itself for any commit: gh workflow run e2e-gate.yml -f sha=<commit>
 name: E2E gate
 
 on:
   workflow_call:
+    inputs:
+      sha:
+        description: 'Commit to check instead of the tagged one (deploy-server.yml: tag chosen in a manual run, phase 157)'
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
     inputs:
       sha:

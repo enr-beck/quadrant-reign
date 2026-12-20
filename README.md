@@ -327,7 +327,15 @@ curl -sI https://<ip-with-dashes>.sslip.io/health   # check the headers
 
 To go back, move `Caddyfile.bak` back and reload again.
 
-**Automatic deployment:** [`.github/workflows/deploy-server.yml`](.github/workflows/deploy-server.yml) deploys the server on **minor version tags** (`v0.39.0`, …) and on manual runs (`gh workflow run deploy-server.yml`). Patch tags only publish the web interface; the server keeps running. Repository settings:
+**Automatic deployment:** [`.github/workflows/deploy-server.yml`](.github/workflows/deploy-server.yml) deploys the server. Every world has a `channel` in `deploy/worlds.json` (phase 157): **edge** worlds (Prisma) get every **minor version tag** (`v0.39.0`, …) automatically, **stable** worlds (the live worlds Vega and Altair) only when a version is released for them by hand:
+
+```sh
+gh workflow run deploy-server.yml -f target=stable                  # newest version tag to the stable worlds
+gh workflow run deploy-server.yml -f target=stable -f tag=v0.39.0   # a chosen tag, also an older one to go back
+gh workflow run deploy-server.yml -f target=all                     # newest tag to every world
+```
+
+Patch tags only publish the web interface; no world is restarted unless a manual run deploys them. There is only one web interface (newest tag) for all worlds, so a version that changes `PROTOCOL_VERSION` takes the stable worlds along with its edge deployment, with a warning; other `game-core` changes (costs, rules the client computes itself) only produce a warning, because the stable worlds then run other rules than the web interface shows. Stable deployments use the environment `game-server-stable`, which can require an approval in the repository settings. Every deployment needs a full green E2E run for the tag's commit. Repository settings:
 
 | Name | Kind | Content |
 |---|---|---|
@@ -339,11 +347,12 @@ To go back, move `Caddyfile.bak` back and reload again.
 [`deploy/deploy.sh`](deploy/deploy.sh) runs on the server:
 1. unpacks the release to `/opt/quadrant-reign/releases/<version>-<time>` and installs it with `npm ci --omit=dev`
 2. checks that the server loads
-3. backs up the running game of every installed world
-4. switches the `current` symlink and restarts the services
-5. waits up to 60 seconds for `/health` of every world to report the new version; otherwise it switches back to the previous release
+3. chooses the worlds of the target (`edge`, `stable` or `all`, see above)
+4. backs up their running games
+5. switches their `current` symlinks (`/opt/quadrant-reign/current` for the original service, `/opt/quadrant-reign/worlds/<id>/current` for the others) and restarts them
+6. waits up to 60 seconds for `/health` of every chosen world to report the new version; otherwise it switches them back to their previous release
 
-The newest 3 releases stay.
+The newest 3 releases stay, and every release a world still runs. `bash deploy/test-deploy.sh` (in CI) checks the choice of worlds, the protocol guard, the rollback and the cleanup with stubbed system commands. Servers set up before phase 157 need `setup-server.sh` once more (own symlink per world); until then all worlds move together and the deployment warns.
 
 **Operation** (as root on the server):
 

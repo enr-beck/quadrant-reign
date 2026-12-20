@@ -33,11 +33,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 
 | Nr | Phase | Detailplan |
 |---|---|---|
-| 1–137 | abgeschlossen bzw. verworfen, Index mit Links in [phases-done.md](phases-done.md#phasenindex-1137) | |
-| 138 | Datenschutz, Impressum, Web-Client auf Hetzner ✅ (0.100.0) | [phase-138-privacy-imprint.md](phase-138-privacy-imprint.md) |
-| 139 | Flotten-Rücklage der KI ✅ (0.101.0) | [phase-139-ai-home-fleet-reserve.md](phase-139-ai-home-fleet-reserve.md) |
-| 140 | Schattenkurier: Beute je Kurier und KI-Einsatz ✅ (0.102.0) | [phase-140-shadow-courier.md](phase-140-shadow-courier.md) |
-| 141 | Sechs weitere Sprachen (fr, es, pl, pt, tr, ru) ✅ (0.103.0) | [phase-141-more-languages.md](phase-141-more-languages.md) |
+| 1–141 | abgeschlossen bzw. verworfen, Index mit Links in [phases-done.md](phases-done.md#phasenindex-1141) | |
 | 142 | KI stellt überbotene Marktangebote neu ein ✅ (0.103.0) | [phase-142-ai-market-requote.md](phase-142-ai-market-requote.md) |
 | 143 | KI-Aufbauphase im Anfängerschutz ✅ (0.103.0) | [phase-143-ai-buildup.md](phase-143-ai-buildup.md) |
 | 144 | KI-Wiederaufbau-Plan und Aufklärung zum Angriff ✅ (0.104.0) | [phase-144-ai-rebuild-plan.md](phase-144-ai-rebuild-plan.md) |
@@ -52,8 +48,9 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 153 | Mehrere Welten mit eigener Tickzeit ✅ (0.110.0) | [phase-153-parallel-worlds.md](phase-153-parallel-worlds.md) |
 | 155 | Kommandozentrale: Panels über mehrere Zeilen ✅ (0.110.0) | [phase-155-overview-panel-rows.md](phase-155-overview-panel-rows.md) |
 | 156 | Kein Fehlalarm der Überwachung vor Weltöffnung ✅ (0.111.0) | [phase-156-monitor-before-opening.md](phase-156-monitor-before-opening.md) |
+| 157 | Produktivwelten nur nach Freigabe deployen 🚧 | [phase-157-stable-worlds.md](phase-157-stable-worlds.md) |
 
-Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1137) verschieben (Überschrift dort mitziehen).
+Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1141) verschieben (Überschrift dort mitziehen).
 
 ### Aktuelles Ziel: neue Season (Reset der Live-Runde)
 

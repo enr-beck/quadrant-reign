@@ -8,6 +8,8 @@
  * danach im Admin-Bereich der Welt änderbar); der Spielserver liest daraus nur `id`, `name`, `path` und `opensAt`.
  * Optional `opensAt` (Phase 153, ISO-Zeitpunkt mit Zeitzone, z. B. "2027-01-10T18:00:00+01:00"): Eröffnung einer neu
  * angelegten Welt; gilt nur beim ersten Start (neuer Spielstand), danach im Admin-Bereich änderbar.
+ * Optional `channel` (Phase 157): `"edge"` (Vorgabe) bekommt jeden Minor-Tag automatisch, `"stable"` nur nach manueller
+ * Freigabe (`deploy-server.yml` mit target stable/all); liest nur das Deploy-Skript.
  */
 import { readFileSync } from 'node:fs';
 import type { WorldInfo } from '@quadrant-reign/game-core';
@@ -16,6 +18,9 @@ import type { WorldInfo } from '@quadrant-reign/game-core';
 const WORLD_ID_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
 /** Pfad einer Welt: `/` oder `/w/<id>`-artig, ohne Abfrage und ohne / am Ende */
 const WORLD_PATH_PATTERN = /^\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/;
+/** Deploy-Kanäle einer Welt (Phase 157) */
+export const WORLD_CHANNELS = ['edge', 'stable'] as const;
+export type WorldChannel = (typeof WORLD_CHANNELS)[number];
 /** Höchstlänge des Weltnamens (Anzeige auf der Startseite) */
 export const MAX_WORLD_NAME_LENGTH = 32;
 
@@ -25,6 +30,8 @@ export interface WorldConfig extends WorldInfo {
   tickSeconds: number | null;
   /** Eröffnung einer neu angelegten Welt (ms seit 1970); null = sofort offen */
   opensAt: number | null;
+  /** Deploy-Kanal: edge = jeder Minor-Tag, stable = nur nach Freigabe */
+  channel: WorldChannel;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -40,7 +47,7 @@ export function parseWorlds(value: unknown): WorldConfig[] {
   for (const [i, raw] of value.worlds.entries()) {
     const where = `Weltdatei, Eintrag ${i + 1}`;
     if (!isRecord(raw)) throw new Error(`${where}: kein Objekt`);
-    const { id, name, path, port, tickSeconds, opensAt } = raw;
+    const { id, name, path, port, tickSeconds, opensAt, channel } = raw;
     if (typeof id !== 'string' || !WORLD_ID_PATTERN.test(id)) throw new Error(`${where}: ungültige id (Kleinbuchstaben, Ziffern, -)`);
     if (typeof name !== 'string' || name.trim() === '' || name.length > MAX_WORLD_NAME_LENGTH) {
       throw new Error(`${where}: ungültiger name (1–${MAX_WORLD_NAME_LENGTH} Zeichen)`);
@@ -54,12 +61,15 @@ export function parseWorlds(value: unknown): WorldConfig[] {
     if (opensAt !== undefined && opensAt !== null && !Number.isFinite(opening)) {
       throw new Error(`${where}: ungültiges opensAt (ISO-Zeitpunkt mit Zeitzone, z. B. 2027-01-10T18:00:00+01:00)`);
     }
+    if (channel !== undefined && !WORLD_CHANNELS.includes(channel as WorldChannel)) {
+      throw new Error(`${where}: ungültiger channel (${WORLD_CHANNELS.join(' oder ')})`);
+    }
     for (const other of worlds) {
       if (other.id === id) throw new Error(`${where}: id ${id} doppelt`);
       if (other.path === path) throw new Error(`${where}: path ${path} doppelt`);
       if (other.port === port) throw new Error(`${where}: port ${port} doppelt`);
     }
-    worlds.push({ id, name: name.trim(), path, port, tickSeconds: typeof tickSeconds === 'number' ? tickSeconds : null, opensAt: Number.isFinite(opening) ? opening : null });
+    worlds.push({ id, name: name.trim(), path, port, tickSeconds: typeof tickSeconds === 'number' ? tickSeconds : null, opensAt: Number.isFinite(opening) ? opening : null, channel: (channel as WorldChannel | undefined) ?? 'edge' });
   }
   return worlds;
 }

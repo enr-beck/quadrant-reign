@@ -1,4 +1,4 @@
-# Fast checks on every push to master and on pull requests (e.g. Dependabot): typecheck, unit tests, web build and the architecture rules from CLAUDE.md.
+# Fast checks on every push to master and on pull requests (e.g. Dependabot): typecheck, unit tests, web build, the architecture rules from CLAUDE.md and a dry run of deploy/deploy.sh.
 # Takes about two minutes, so errors show up long before a release tag. Manual run: gh workflow run ci.yml
 name: CI
 
@@ -12,6 +12,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig*.json'
+      - 'deploy/**'
       - '.github/workflows/ci.yml'
   pull_request:
     paths:
@@ -21,6 +22,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig*.json'
+      - 'deploy/**'
       - '.github/**'
   workflow_dispatch:
 
@@ -66,6 +68,9 @@ jobs:
             echo "::error::Rename the phase plan file to a three-digit number, e.g. planning/phase-101-<name>.md"
             exit 1
           fi
+      - name: Deploy script chooses the right worlds (dry run)
+        # Phase 157: edge/stable/all, protocol guard, rollback and cleanup of deploy/deploy.sh with stubbed system commands
+        run: bash deploy/test-deploy.sh
 
   checks:
     name: Typecheck, unit tests, build
