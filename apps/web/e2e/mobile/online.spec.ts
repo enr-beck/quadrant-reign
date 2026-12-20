@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { E2E_PASSWORD, registerOnline, rememberOlderSeason } from '../online-helpers';
+import { E2E_PASSWORD, registerOnline, rememberOlderSeason, routeWorlds } from '../online-helpers';
 import { openTab, resetStorage } from '../nav';
 import { expectMobileLayout, forEachWidth } from './helpers';
 
@@ -10,6 +10,21 @@ import { expectMobileLayout, forEachWidth } from './helpers';
 test.describe.configure({ mode: 'parallel' });
 
 forEachWidth((width) => {
+  test('Weltauswahl passt auf den Bildschirm (Phase 152)', async ({ page }) => {
+    await routeWorlds(page);
+    await resetStorage(page);
+    await page.getByRole('button', { name: 'Online' }).tap();
+    const cards = page.getByTestId('world-card');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.nth(0)).toContainText('Tick alle 60 min');
+    await expect(cards.nth(1)).toContainText('Tick alle 2 s');
+    await expectMobileLayout(page, width, 'Weltauswahl');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-welten.png`, fullPage: true });
+    await cards.nth(1).tap();
+    await expect(cards.nth(1)).toHaveClass(/selected/);
+    await expect(page.getByRole('heading', { name: 'Season-Übersicht: Prisma' })).toBeVisible();
+  });
+
   test('Chat passt auf den Bildschirm', async ({ page }) => {
     await resetStorage(page);
     await registerOnline(page, { empire: `Funk ${width}`, touch: true });

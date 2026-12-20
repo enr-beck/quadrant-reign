@@ -355,6 +355,8 @@ In the *Alliance* tab you found an alliance with a name and tag for up to five p
 
 An online game is a **season**. The game masters announce its end; then the ranking becomes the final standings, and a new season with a new galaxy begins. If a victory condition is switched on, the season ends early once an empire holds a large share of all points long enough. Your ranks are in the *Account* tab under *My seasons*.
 
+The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. *Switch world* in the menu takes you back to the choice.
+
 ## While you were away
 
 When you come back after at least three ticks – after reloading, when opening the online game or when switching back to the tab – a summary appears above the tab: how often you were attacked and how many attacks you repelled, a new revenge right, your own attacks, espionage against you and your spy reports, finished facilities, ships and research levels, rank and points before and after, and the latest reports as links. If construction or research has stalled, a button leads straight there. *Got it* closes the summary.

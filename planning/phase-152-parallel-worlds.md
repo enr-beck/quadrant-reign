@@ -1,6 +1,6 @@
 # Phase 152: Mehrere Welten mit eigener Tickzeit
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 Planung abgeschlossen, Umsetzung offen (Backlog „Welten mit eigenem Tempo / Turbo-Seasons“, User 2026-12-13)
+> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt 2026-12-20, Version 0.109.0 (noch nicht getaggt; nach dem Deploy setup-server.sh erneut ausführen) (Backlog „Welten mit eigenem Tempo / Turbo-Seasons“, User 2026-12-13)
 
 ## Ausgangslage
 - Ein Serverprozess führt genau einen Spielstand: `server.ts` bekommt einen `GameRoom` (`room.ts`), dazu je eine Datei für Spielstand (`data/game.json`), Chat (`chat.db`), Konten (`accounts.db`), Season-Archiv (`seasons.db`), Angriffsprotokoll/Berichte und Einstellungen (`settings.json`).
@@ -29,25 +29,33 @@ Alle Entscheidungen getroffen (User, 2026-12-20):
 7. **Chat und Allianzen:** ✅ wie empfohlen (User, 2026-12-20). je Welt getrennt (**Empfehlung**, folgt aus (B)) oder ein weltübergreifender Kanal zusätzlich.
 8. **Admin-Bereich:** ✅ wie empfohlen (User, 2026-12-20). je Welt eigener Admin-Bereich mit Weltauswahl (**Empfehlung**) oder eine Gesamtübersicht über alle Welten (Hall of Fame/Feedback zentral).
 
-- **Version:** Server, Protokoll und Spielstand betroffen. 0.108.0 ist noch nicht getaggt; nach der Regel kommt die Phase in die dann offene Version. Bei (B) wird die Umsetzung voraussichtlich in mehrere Schritte geteilt.
+- **Version:** 0.109.0 (Minor: Server, Protokoll 56, Deploy); 0.108.0 wurde während der Umsetzung getaggt.
 
 ## Arbeitspakete
-Reihenfolge der Umsetzung (je Schritt Tests und `/verify`):
-- [ ] Weltkonfiguration (z. B. `deploy/worlds.json`: ID, Name, Reihenfolge, Port, Datenordner, Start-Tickzeit); Prisma = bestehender Datenordner, damit die laufende Season ohne Umzug weiterläuft
-- [ ] Server: Konfiguration je Welt (Welt-ID, Name, Datenordner, Port), gemeinsame `accounts.db` für mehrere Prozesse (SQLite WAL, Sperren prüfen), Welt-ID in Season-Archiv und `/health`
-- [ ] Öffentliche Weltliste (Erweiterung der Season-Übersicht aus Phase 88): Endpunkt, der alle Welten mit Tempo, Spielerzahl, Start/Ende liefert
-- [ ] Deploy: systemd-Vorlage je Welt, nginx-Weiterleitung, Sicherungen je Welt (`deploy/`, `deploy-server.yml`)
-- [ ] Web: Weltauswahl auf der Startseite, Welt-Umschalter, gespeicherte Sitzung je Welt; Texte in allen Sprachen
-- [ ] Hall of Fame / „Meine Seasons“ je Welt
-- [ ] Tests: Server (`apps/server/test/server/seasons.test.ts` u. a.), Browser-Tests Desktop und Smartphone (`e2e/online/join.spec.ts`, `e2e/mobile/online.spec.ts`)
-- [ ] Hilfe und Spielanleitung (Welten, Tempo)
-- [ ] Version, CHANGELOG, Neuigkeiten (`/release`)
+- [x] Weltkonfiguration `deploy/worlds.json` (ID, Name, Pfad, Port, Start-Tickzeit; Reihenfolge = Anzeige): Vega `/w/vega` 8790 3600 s, Altair `/w/altair` 8791 1800 s, Prisma `/` 8787 (bisheriger Dienst und Datenordner, Tickzeit bleibt)
+- [x] Server: `WORLDS_FILE`/`WORLD_ID` (`apps/server/src/worlds.ts`, Prüfung beim Start), Welt in `SEASONS_INFO` (`world`, `worlds`) und `/health` (`world`); Protokoll 55 → 56
+- [x] Gemeinsame `accounts.db`: `busy_timeout` 2 s, `BEGIN IMMEDIATE`; `BACKUP_ACCOUNTS=false` in allen Welten außer Prisma (Sicherung/Wiederherstellen ohne Konten); Hinweis beim Wiederherstellen der Konten
+- [x] Deploy: `setup-server.sh` legt `quadrant-reign@<id>`-Dienste, `/etc/quadrant-reign/worlds/<id>.env` (einmalig), Datenordner `/var/lib/quadrant-reign/worlds/<id>` und Caddy-Routen `/w/<id>` an; `deploy.sh` sichert, startet und prüft alle installierten Welten (Rollback aller); `--world <id>` für `quadrant-reign-backup`/`-season`; Überwachung (`monitor.yml`) je Welt, 404 = noch nicht installiert (Warnung)
+- [x] Web: Weltauswahl (`WorldPicker`) auf der Startseite mit Tempo, Spielern, Season-Ende; Anmelden/Fortsetzen in der gewählten Welt; Sitzung gilt in allen Welten desselben Servers; „Welt wechseln (…)“ im Menü; Season-Übersicht und Hall of Fame der gewählten Welt; Texte in allen 8 Sprachen
+- [x] Hall of Fame / „Meine Seasons“ je Welt: ergibt sich aus dem eigenen `seasons.db` jeder Welt (Startseite zeigt die gewählte Welt, Konto-Reiter die verbundene)
+- [x] Tests: `worlds.test.ts`, `sqlite.test.ts`, `backup.test.ts`, `server/seasons.test.ts`, `server/connection.test.ts` (Server); `worlds.test.ts`, `online.test.ts`, `seasonsInfo.test.ts` (Web); Browser-Tests `e2e/online/join.spec.ts` „Welt wählen …“ und `e2e/mobile/online.spec.ts` „Weltauswahl …“ (Route `routeWorlds` täuscht zwei Welten auf dem Testserver vor)
+- [x] Hilfe (online, 8 Sprachen) und Spielanleitung `docs/gameplay*.md`
+- [x] Version 0.109.0, CHANGELOG, Neuigkeiten
 
 ## Statuslog
 - 2026-12-20: Phase angelegt, offene Entscheidungen 1–8 an den User.
 - 2026-12-20: Entscheidung 1: ein Prozess je Welt.
 - 2026-12-20: Entscheidungen 2, 4, 5, 7, 8 wie empfohlen; 3: Dev-Welt plus 60- und 30-Minuten-Welt; 6 präzisiert und bestätigt; Namen Vega (60 min), Altair (30 min), Prisma (Dev) in dieser Reihenfolge.
+- 2026-12-20: Umsetzung. v0.108.0 wurde während der Arbeit getaggt, die Phase bekommt deshalb 0.109.0. Typecheck grün; Unit-Tests game-core 1168, Server 307 + neue, Web 463 + neue grün; Web-Build grün; Browser-Tests `e2e/online/{join,season,accounts}.spec.ts` (chromium, 16) und „Weltauswahl“ (mobile 412/360) grün, `iphone` nur auf GitHub (kein WebKit in der Cloud-Sitzung). Screenshots der Anleitung: in der Cloud-Sitzung weichen alle Bilder durch andere Schriftdarstellung ab, deshalb verworfen; die Anleitung zeigt keine geänderte Ansicht (Startbildschirm im Einzelspieler-Modus).
+
+## Implementierungsnotizen
+- Ein Server ohne `WORLDS_FILE` verhält sich wie bisher; die Web-Oberfläche zeigt die Weltauswahl nur, wenn der Server Welten meldet (älterer Server: keine Auswahl).
+- Die Weltliste fragt das Web beim feststehenden Server (`VITE_GAME_SERVER_URL`, = Prisma) ab, die Daten je Welt bei der jeweiligen Welt. Fällt Prisma aus, fehlt die Auswahl; Spieler mit gespeicherter Anmeldung verbinden trotzdem mit ihrer Welt.
+- Gelöschte Konten: Imperien in anderen Welten übernimmt die KI beim nächsten Start dieser Welt (`releaseDeletedAccounts` beim Start, wie nach dem Zurückspielen nur des Spielstands).
 
 ## Offene Punkte
-- Wie viel Arbeitsspeicher braucht ein Serverprozess live, passt eine zweite Welt auf den Hetzner-Server?
+- **Nach dem Deploy von 0.109.0 (User, als root):** `deploy/setup-server.sh` mit `deploy/worlds.json` erneut ausführen (neue Dienste, Caddy-Routen, Sudo-Regel), z. B. `scp deploy/setup-server.sh deploy/worlds.json deploy_key.pub root@<ip>:/root/` und `ssh root@<ip> bash /root/setup-server.sh 5-222-85-223.sslip.io <origin> /root/deploy_key.pub`. Danach `curl https://5-222-85-223.sslip.io/w/vega/health` und `/w/altair/health`.
+- Arbeitsspeicher: Der Hetzner-Server hat 1 GB RAM plus 1 GB Swap; drei Prozesse statt einem. Nach dem Start `systemctl status quadrant-reign quadrant-reign@vega quadrant-reign@altair` (Speicher) beobachten; neue Welten starten klein (wenige Imperien), Prisma ist der größte Spielstand.
+- Gelöschte Konten in anderen Welten erst beim nächsten Neustart freigeben; ggf. später regelmäßig prüfen.
+- Datenexport im Konto enthält nur das Imperium der verbundenen Welt.
 - Rassenbalance hängt vom Tempo ab (lange Flüge bei langen Ticks): erst beobachten, dann ggf. Folgephase für Balancing je Welt.

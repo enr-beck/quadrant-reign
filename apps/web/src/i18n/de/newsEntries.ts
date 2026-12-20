@@ -5,6 +5,14 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.109.0': {
+    title: 'Mehrere Welten mit eigenem Tempo',
+    items: [
+      added('Es gibt jetzt mehrere Welten mit eigenem Tempo: Vega mit einer Stunde je Tick, Altair mit 30 Minuten und Prisma, die bisherige Welt. Jede Welt hat ihre eigene Galaxie, Seasons, Chat und Hall of Fame.'),
+      added('Auf der Startseite wählst du die Welt und siehst je Welt Tempo, Spielerzahl und Ende der Season. Dein Konto gilt in allen Welten; in jeder gründest du ein eigenes Imperium.'),
+      added('„Welt wechseln“ im Menü führt zurück zur Weltauswahl, ohne dass du dich neu anmelden musst.'),
+    ],
+  },
   '0.108.0': {
     title: 'Weniger Spionageverluste bei Übermacht, wachsamere KI',
     items: [

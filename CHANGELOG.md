@@ -4,6 +4,21 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.109.0] - 2026-12-20
+
+### Added
+- **Several game worlds with their own tick duration** (Phase 152): every world is its own server process with its own port, data files, seasons, chat, Hall of Fame and admin area; all worlds share the accounts. [`deploy/worlds.json`](deploy/worlds.json) lists them in display order with id, name, path, port and start tick duration: **Vega** (`/w/vega`, port 8790, 60 min per tick), **Altair** (`/w/altair`, port 8791, 30 min) and **Prisma** (`/`, port 8787, the existing world and service, its tick duration unchanged). World names are proper names and are not translated.
+- Server: `WORLDS_FILE` and `WORLD_ID` tell a server its world (`apps/server/src/worlds.ts`, checked at start: unique id, path and port, name 1–32 characters). `SEASONS_INFO` carries `world` and `worlds` (new `WorldInfo` with `id`, `name`, `path`), `/health` names the `world`. Without `WORLDS_FILE` a server works as before (`world: null`, `worlds: []`).
+- Shared accounts: SQLite databases are opened with `busy_timeout` (2 s) and transactions start with `BEGIN IMMEDIATE`, so several processes can write `accounts.db`. `BACKUP_ACCOUNTS=false` keeps the shared accounts out of a world's backups and restores; only the original world backs them up. A restore that replaces `accounts.db` in a world setup reminds to restart the other worlds.
+- Start page: **world choice** (`WorldPicker`) with one card per world showing tick duration, players and the planned end of its season; the chosen world decides where login, registration and “Continue in …” connect. The season overview and Hall of Fame below show the chosen world. Logged in without an empire in the chosen world, picking another world reconnects there with the same session.
+- Menu: **“Switch world (…)”** leaves the game and returns to the world choice; the session works in every world of the same server (`recordForServer`, `recordFor` and `resume(url)` accept other paths on the same host). Texts in all eight languages; help and gameplay guide explain worlds.
+
+### Changed
+- `deploy/setup-server.sh` installs a hardened `quadrant-reign@<id>` service per additional world with `/etc/quadrant-reign/worlds/<id>.env` (created once; port, data folder `/var/lib/quadrant-reign/worlds/<id>`, start tick duration, `BACKUP_ACCOUNTS=false`), adds `WORLDS_FILE`/`WORLD_ID` to the main configuration and Caddy routes for `wss://<site>/w/<id>` and `/w/<id>/health`. It takes the worlds file as an optional fifth argument (default `worlds.json` next to the script). `quadrant-reign-backup` and `quadrant-reign-season` take `--world <id>`.
+- `deploy/deploy.sh` backs up, restarts and health-checks every installed world and rolls all of them back if one fails; a world in `worlds.json` that is not installed yet only gives a warning.
+- The server monitor (`monitor.yml`) checks `/health` of every world; a world answering 404 is not installed yet and only gives a warning.
+- Protocol version 55 → 56 (older clients do not know the world fields).
+
 ## [0.108.0] - 2026-12-20
 
 ### Added

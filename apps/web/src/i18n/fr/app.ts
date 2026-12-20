@@ -139,6 +139,8 @@ export const app: Messages['app'] = {
   leave: 'Quitter la partie',
   logout: 'Déconnexion',
   logoutTitle: (name: string) => `Déconnecter ${name}`,
+  /** Phase 152: Menüpunkt, der zur Weltauswahl führt */
+  switchWorld: (world: string) => `Changer de monde (${world})`,
   newGame: 'Nouvelle partie',
   confirmNewGame: 'Abandonner la partie en cours et en commencer une nouvelle ?',
 };

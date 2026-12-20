@@ -21,6 +21,8 @@ import { useThreatNotice } from './game/threatNotice';
 import { useAway } from './game/useAway';
 import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
+import { useWorlds } from './game/useWorlds';
+import { worldForUrl } from './game/worlds';
 import type { FeedbackContext } from '@quadrant-reign/game-core';
 import { I18nContext, useI18n } from './i18n/I18nContext';
 import { useLanguageI18n } from './i18n/useLanguageI18n';
@@ -140,6 +142,9 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const { m, fmt, lang } = i18n;
   const local = useLocalGame();
   const online = useOnlineGame(SERVER_SELECTION ? null : DEFAULT_SERVER_URL);
+  // Phase 152: Welten des festen Spielservers (Weltauswahl auf der Startseite, „Welt wechseln“ im Menü)
+  const worlds = useWorlds(DEFAULT_SERVER_URL);
+  const currentWorld = worldForUrl(worlds ?? [], online.state.request?.url ?? online.savedRecord?.url);
   // Der Reiter steht nur in der Adresse: Lesezeichen, Zurück-Taste und Neuladen führen in denselben Reiter
   const { route, hash, go, clear } = useRoute();
   const tab: TabId = route.kind === 'tab' ? route.tab : 'overview';
@@ -293,6 +298,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           savedRecord: online.savedRecord,
           defaultUrl: online.savedRecord?.url ?? DEFAULT_SERVER_URL,
           serverSelection: SERVER_SELECTION,
+          worlds,
           onJoin: online.join,
           onResume: online.resume,
           onForget: online.forget,
@@ -440,6 +446,17 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
                   ))}
                   {game.online ? (
                     <>
+                      {currentWorld && (worlds?.length ?? 0) > 1 && (
+                        // Phase 152: zurück zur Weltauswahl; die Anmeldung bleibt und gilt in jeder Welt
+                        <button
+                          onClick={() => {
+                            clear();
+                            online.leave();
+                          }}
+                        >
+                          {m.app.switchWorld(currentWorld.name)}
+                        </button>
+                      )}
                       <button
                         className="danger"
                         onClick={() => {

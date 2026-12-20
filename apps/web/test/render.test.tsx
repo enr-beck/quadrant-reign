@@ -143,6 +143,7 @@ const onlineProps = (overrides: Partial<OnlineJoinProps> = {}): OnlineJoinProps 
   savedRecord: null,
   defaultUrl: 'ws://localhost:8787',
   serverSelection: true,
+  worlds: [],
   onJoin: () => {},
   onResume: () => {},
   onForget: () => {},

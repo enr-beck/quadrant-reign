@@ -355,6 +355,8 @@ Im Reiter *Allianz* gründest du mit Name und Kürzel eine Allianz für bis zu f
 
 Eine Online-Partie ist eine **Season**. Die Spielleitung kündigt ihr Ende an; danach zählt die Rangliste als Endstand, und eine neue Season mit neuer Galaxie beginnt. Ist eine Siegbedingung eingeschaltet, endet die Season vorzeitig, sobald ein Imperium lange genug einen großen Teil aller Punkte hält. Deine Plätze stehen im Reiter *Konto* unter *Meine Seasons*.
 
+Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. *Welt wechseln* im Menü führt zurück zur Auswahl.
+
 ## Während du weg warst
 
 Kommst du nach mindestens drei Ticks zurück – nach dem Neuladen, beim Öffnen der Online-Partie oder wenn du zum Tab zurückwechselst –, steht über dem Reiter eine Zusammenfassung: wie oft du angegriffen wurdest und wie viele Angriffe du abgewehrt hast, ein neues Racherecht, deine eigenen Angriffe, Spionage gegen dich und deine Spionageberichte, fertige Einrichtungen, Schiffe und Forschungsstufen, Platz und Punkte vorher und nachher sowie die neuesten Berichte als Links. Steht der Bau oder die Forschung still, führt ein Knopf direkt dorthin. *Verstanden* schließt die Zusammenfassung.

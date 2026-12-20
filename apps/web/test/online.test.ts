@@ -387,4 +387,10 @@ describe('fester Spielserver', () => {
     expect(recordForServer(record, null)).toBe(record);
     expect(recordForServer(null, 'wss://5-222-85-223.sslip.io')).toBeNull();
   });
+
+  it('eine Anmeldung in einer anderen Welt desselben Servers bleibt (Phase 152)', () => {
+    const vega = { ...record, url: 'wss://5-222-85-223.sslip.io/w/vega' };
+    expect(recordForServer(vega, 'wss://5-222-85-223.sslip.io')).toBe(vega);
+    expect(recordForServer({ ...record, url: 'ws://5-222-85-223.sslip.io/w/vega' }, 'wss://5-222-85-223.sslip.io')).toBeNull();
+  });
 });

@@ -3,6 +3,14 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.109.0': {
+    title: 'Several worlds with their own pace',
+    items: [
+      added('There are now several worlds with their own pace: Vega with one hour per tick, Altair with 30 minutes and Prisma, the existing world. Each world has its own galaxy, seasons, chat and Hall of Fame.'),
+      added('On the start page you choose the world and see the pace, number of players and end of the season for each. Your account works in all worlds; in each one you found a separate empire.'),
+      added('“Switch world” in the menu takes you back to the world choice without logging in again.'),
+    ],
+  },
   '0.108.0': {
     title: 'Fewer spy losses when superior, more alert AI',
     items: [

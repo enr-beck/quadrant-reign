@@ -139,6 +139,8 @@ export const app: Messages['app'] = {
   leave: 'Oyundan çık',
   logout: 'Çıkış yap',
   logoutTitle: (name: string) => `Çıkış yap (${name})`,
+  /** Phase 152: Menüpunkt, der zur Weltauswahl führt */
+  switchWorld: (world: string) => `Dünya değiştir (${world})`,
   newGame: 'Yeni oyun',
   confirmNewGame: 'Mevcut oyun silinip yenisi başlatılsın mı?',
 };

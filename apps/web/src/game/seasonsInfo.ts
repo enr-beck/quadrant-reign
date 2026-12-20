@@ -2,13 +2,14 @@
  * Öffentliche Season-Übersicht für die Startseite (Phase 88): eine kurze eigene Verbindung zum Spielserver,
  * die nur SEASONS_INFO_QUERY schickt und nach der Antwort wieder schließt – ohne Anmeldung und Beitritt.
  */
-import { parseServerMessage, type PublicSeason } from '@quadrant-reign/game-core';
+import { parseServerMessage, type PublicSeason, type WorldInfo } from '@quadrant-reign/game-core';
 import type { SocketLike } from './feedback';
 
 /** So lange wartet die Abfrage höchstens auf die Antwort */
 export const SEASONS_INFO_TIMEOUT_MS = 10_000;
 
-export type SeasonsInfoOutcome = { ok: true; current: PublicSeason; past: PublicSeason[] } | { ok: false };
+/** `world`/`worlds` seit Phase 152; ein älterer Server ohne Weltkonfiguration liefert sie nicht (dann null bzw. leer). */
+export type SeasonsInfoOutcome = { ok: true; current: PublicSeason; past: PublicSeason[]; world: WorldInfo | null; worlds: WorldInfo[] } | { ok: false };
 
 /** Kein Server, Fehler, keine Antwort oder Zeitüberschreitung: `{ ok: false }`. */
 export function fetchSeasonsInfo(
@@ -48,7 +49,9 @@ export function fetchSeasonsInfo(
         return;
       }
       const msg = parseServerMessage(raw);
-      if (msg?.type === 'SEASONS_INFO') finish({ ok: true, current: msg.current, past: msg.past });
+      if (msg?.type === 'SEASONS_INFO') {
+        finish({ ok: true, current: msg.current, past: msg.past, world: msg.world ?? null, worlds: Array.isArray(msg.worlds) ? msg.worlds : [] });
+      }
       else if (msg?.type === 'ERROR') finish({ ok: false });
     };
     s.onerror = () => finish({ ok: false });

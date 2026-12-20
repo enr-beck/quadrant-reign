@@ -119,3 +119,27 @@ export async function routeSeason(page: Page, patch: Record<string, unknown>): P
   });
   return { push: (season) => game?.send(JSON.stringify({ type: 'SEASON_UPDATE', season })) };
 }
+
+/**
+ * Spielwelten (Phase 152): Der Testserver hat keine Weltkonfiguration. Diese Route beantwortet SEASONS_INFO_QUERY mit
+ * zwei Welten, Vega (`/w/vega`, 60 min je Tick) und Prisma (`/`, 2 s); beide Adressen führen zum selben Testserver,
+ * der den Pfad nicht beachtet. Alles andere geht zum Server.
+ */
+export async function routeWorlds(page: Page): Promise<void> {
+  const worlds = [
+    { id: 'vega', name: 'Vega', path: '/w/vega' },
+    { id: 'prisma', name: 'Prisma', path: '/' },
+  ];
+  const season = { startedAt: Date.UTC(2026, 11, 1), endedAt: null, plannedEndAt: Date.UTC(2030, 0, 1), tick: 10, tickChanged: false, humans: 2, empires: 12, standings: [] };
+  await page.routeWebSocket(/:8788/, (ws) => {
+    const vega = ws.url().includes('/w/vega');
+    const server = ws.connectToServer();
+    ws.onMessage((data) => {
+      if (typeof data === 'string' && data.includes('"SEASONS_INFO_QUERY"')) {
+        const { requestId } = JSON.parse(data) as { requestId: number };
+        const current = { ...season, tickSeconds: vega ? 3600 : 2 };
+        ws.send(JSON.stringify({ type: 'SEASONS_INFO', requestId, current, past: [], world: worlds[vega ? 0 : 1], worlds }));
+      } else server.send(data);
+    });
+  });
+}

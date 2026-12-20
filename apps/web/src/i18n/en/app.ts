@@ -139,6 +139,8 @@ export const app: Messages['app'] = {
   leave: 'Leave game',
   logout: 'Log out',
   logoutTitle: (name: string) => `Log out as ${name}`,
+  /** Phase 152: Menüpunkt, der zur Weltauswahl führt */
+  switchWorld: (world: string) => `Switch world (${world})`,
   newGame: 'New game',
   confirmNewGame: 'Discard the current game and start a new one?',
 };
