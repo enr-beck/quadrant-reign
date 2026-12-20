@@ -48,6 +48,7 @@ export const newGame: Messages['newGame'] = {
     loading: 'loading …',
     failed: 'not reachable',
     tickEvery: (value: string) => `tick every ${value}`,
+    notes: { prisma: 'Dev world (test): the tick time varies and can change at short notice.' },
     playersCount: (n: N) => `${n} players`,
     endsAt: (at: string) => `ends ${at}`,
     ended: 'season ended',

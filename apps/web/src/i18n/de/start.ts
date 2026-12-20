@@ -49,6 +49,8 @@ export const newGame = {
     loading: 'lädt …',
     failed: 'nicht erreichbar',
     tickEvery: (value: string) => `Tick alle ${value}`,
+    /** Hinweis auf der Karte einer Welt, nach Welt-ID aus `deploy/worlds.json` (0.110.1) */
+    notes: { prisma: 'Dev-Welt (Test): Die Tickzeit ist variabel und kann sich kurzfristig ändern.' } as Record<string, string>,
     playersCount: (n: N) => `${n} Spieler`,
     endsAt: (at: string) => `Ende ${at}`,
     ended: 'Season beendet',

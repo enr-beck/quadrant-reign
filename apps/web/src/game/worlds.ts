@@ -4,6 +4,7 @@
  * eine Sitzung gilt deshalb in jeder Welt desselben Servers.
  */
 import type { WorldInfo } from '@quadrant-reign/game-core';
+import type { SeasonsInfoOutcome } from './seasonsInfo';
 
 /** Welt samt Adresse ihres Servers */
 export interface WorldEntry extends WorldInfo {
@@ -36,6 +37,18 @@ export function sameServer(a: string, b: string): boolean {
 /** Welten mit ihren Adressen, in Anzeigereihenfolge. */
 export function worldEntries(serverUrl: string, worlds: readonly WorldInfo[]): WorldEntry[] {
   return worlds.map((w) => ({ id: w.id, name: w.name, path: w.path, url: worldUrl(serverUrl, w.path) }));
+}
+
+/**
+ * Vorauswahl ohne eigene Wahl und ohne gespeicherte Anmeldung (0.110.1): die erste Welt der Liste, die nicht noch auf ihre
+ * Eröffnung wartet. Solange eine Welt nicht geantwortet hat, gilt sie als offen; ist keine offen, die erste der Liste.
+ */
+export function defaultWorld(worlds: readonly WorldEntry[], infos: Readonly<Record<string, SeasonsInfoOutcome>>): WorldEntry | null {
+  const waiting = (w: WorldEntry) => {
+    const info = infos[w.url];
+    return info?.ok === true && info.current.opensAt !== undefined;
+  };
+  return worlds.find((w) => !waiting(w)) ?? worlds[0] ?? null;
 }
 
 /** Welt zu einer Adresse (z. B. der gespeicherten Anmeldung); Adressen werden ohne / am Ende verglichen. */

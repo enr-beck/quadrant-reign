@@ -5,7 +5,8 @@ import { EmblemEditor, randomEmblem } from '../components/EmblemEditor';
 import { NewSeasonNotice } from '../components/NewSeasonNotice';
 import { SeasonOverview } from '../components/SeasonOverview';
 import { WorldPicker } from '../components/WorldPicker';
-import { worldForUrl, type WorldEntry } from '../game/worlds';
+import { defaultWorld, worldForUrl, type WorldEntry } from '../game/worlds';
+import { useWorldSeasons } from '../game/useWorlds';
 import { StartHero } from '../components/StartHero';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
@@ -246,6 +247,9 @@ function OnlineStart({ online, world, url }: { online: OnlineJoinProps; world: W
   );
 }
 
+/** Im Einzelspieler-Reiter werden keine Welten abgefragt */
+const NO_WORLDS: readonly WorldEntry[] = [];
+
 export function NewGame({
   onStart,
   loadStatus,
@@ -279,11 +283,12 @@ export function NewGame({
 
   const hint = loadStatus === 'incompatible' ? t.incompatible : loadStatus === 'corrupt' ? t.corrupt : null;
 
-  // Phase 153: gewählte Welt; ohne eigene Wahl die der gespeicherten Anmeldung, sonst die erste der Liste
+  // Phase 153: gewählte Welt; ohne eigene Wahl die der gespeicherten Anmeldung, sonst die erste geöffnete der Liste
   const worlds = online.worlds ?? [];
   const savedWorld = worldForUrl(worlds, online.savedRecord?.url);
   const [chosenWorld, setChosenWorld] = useState<string | null>(null);
-  const world = worlds.find((w) => w.id === chosenWorld) ?? savedWorld ?? worlds[0] ?? null;
+  const worldInfos = useWorldSeasons(mode === 'online' ? worlds : NO_WORLDS);
+  const world = worlds.find((w) => w.id === chosenWorld) ?? savedWorld ?? defaultWorld(worlds, worldInfos);
   const worldTarget = world?.url ?? online.defaultUrl;
   const chooseWorld = (next: WorldEntry) => {
     setChosenWorld(next.id);
@@ -343,6 +348,7 @@ export function NewGame({
           {world && (
             <WorldPicker
               worlds={worlds}
+              infos={worldInfos}
               selected={world}
               currentUrl={savedWorld?.url ?? null}
               onSelect={chooseWorld}

@@ -48,6 +48,7 @@ export const newGame: Messages['newGame'] = {
     loading: 'загрузка …',
     failed: 'недоступен',
     tickEvery: (value: string) => `тик каждые ${value}`,
+    notes: { prisma: 'Мир для разработки (тестовый): длительность тика непостоянна и может измениться в любой момент.' },
     playersCount: (n: N) => `игроков: ${n}`,
     endsAt: (at: string) => `конец ${at}`,
     ended: 'сезон завершён',

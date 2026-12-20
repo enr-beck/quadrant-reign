@@ -12,6 +12,9 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ### Changed
 - The buttons of a queue entry are one shared component (`QueueButtons`).
+- Start page: the world choice preselects the first world that is already open (`defaultWorld` in `apps/web/src/game/worlds.ts`) instead of the first in the list. The world of a saved login still comes first.
+- World choice: the card of Prisma says that it is the dev (test) world and that its tick time varies (`newGame.worlds.notes` by world id, all languages).
+- World choice: Vega, Altair and Prisma each have their own color and star motif (`WorldArt`, by world id; other worlds keep the neutral card). Colors come from theme variables; “Graphics: Off” hides the motifs.
 
 ## [0.110.0] - 2026-12-20
 

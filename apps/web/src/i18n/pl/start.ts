@@ -48,6 +48,7 @@ export const newGame: Messages['newGame'] = {
     loading: 'wczytywanie …',
     failed: 'niedostępny',
     tickEvery: (value: string) => `tick co ${value}`,
+    notes: { prisma: 'Świat deweloperski (testowy): czas ticku jest zmienny i może się zmienić w każdej chwili.' },
     playersCount: (n: N) => `graczy: ${n}`,
     endsAt: (at: string) => `koniec ${at}`,
     ended: 'sezon zakończony',

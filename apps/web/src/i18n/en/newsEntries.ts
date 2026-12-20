@@ -7,6 +7,9 @@ export const newsEntries: NewsEntries = {
     title: 'Sort queues faster',
     items: [
       added('In every queue you can now move an entry to the top (⤒) or to the bottom (⤓) with one click, also in Quadrants, Shipyard and Research.'),
+      changed('The start page now preselects a world that is already open.'),
+      changed('The world choice marks Prisma as the dev (test) world: its tick time can change at short notice.'),
+      changed('Each world has its own color and motif in the world choice.'),
     ],
   },
   '0.110.0': {

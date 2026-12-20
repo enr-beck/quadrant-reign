@@ -48,6 +48,7 @@ export const newGame: Messages['newGame'] = {
     loading: 'yükleniyor …',
     failed: 'ulaşılamıyor',
     tickEvery: (value: string) => `her ${value} bir tick`,
+    notes: { prisma: 'Geliştirme dünyası (test): tur süresi değişkendir ve kısa sürede değişebilir.' },
     playersCount: (n: N) => `${n} oyuncu`,
     endsAt: (at: string) => `bitiş ${at}`,
     ended: 'sezon bitti',

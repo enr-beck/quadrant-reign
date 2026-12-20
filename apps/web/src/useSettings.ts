@@ -74,3 +74,9 @@ export function useSettingsContext() {
   if (!ctx) throw new Error('useSettingsContext: kein SettingsContext');
   return ctx;
 }
+
+/** Kleiner Schmuck ohne eigenen Platzbedarf (0.110.1, Weltkarten): auch auf dem Smartphone, nur bei „Grafiken: Aus“ nicht. */
+export function useDecorations(): boolean {
+  const ctx = useContext(SettingsContext);
+  return ctx?.settings.illustrations !== false;
+}

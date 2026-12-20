@@ -138,6 +138,11 @@ test('Online: Eine noch nicht eröffnete Welt zeigt ihren Termin (Phase 153)', a
   const vega = page.getByTestId('world-card').nth(0);
   await expect(vega).toContainText('öffnet am 10.1.2027, 18:00');
   await expect(vega).not.toContainText('Spieler');
+  // Vorgewählt ist die erste geöffnete Welt (0.110.1), Vega lässt sich trotzdem wählen
+  await expect(page.getByTestId('world-card').nth(1)).toHaveClass(/selected/);
+  await expect(page.getByRole('heading', { name: 'Season-Übersicht: Prisma' })).toBeVisible();
+  await expect(page.getByTestId('world-not-open')).toHaveCount(0);
+  await vega.click();
   await expect(page.getByTestId('world-not-open')).toHaveText('Vega öffnet am 10.1.2027, 18:00. Bis dahin kannst du dort noch kein Imperium gründen.');
   await page.getByTestId('world-card').nth(1).click();
   await expect(page.getByTestId('world-not-open')).toHaveCount(0);
@@ -154,6 +159,15 @@ test('Online: Welt wählen, beitreten und die Welt wechseln (Phase 153)', async 
   await expect(cards.nth(0)).toContainText('Tick alle 60 min');
   await expect(cards.nth(1)).toContainText('Prisma');
   await expect(cards.nth(1)).toContainText('2 Spieler');
+  // Prisma ist als Dev-Welt gekennzeichnet, die anderen nicht (0.110.1)
+  await expect(cards.nth(1)).toContainText('Dev-Welt (Test): Die Tickzeit ist variabel');
+  await expect(cards.nth(0)).not.toContainText('Dev-Welt');
+  // Eigenes Motiv je Welt, ohne Grafiken nur die Farbe (0.110.1)
+  const graphics = page.getByRole('combobox', { name: 'Zusatzgrafiken für Gebäude und Schiffe' });
+  await expect(page.getByTestId('world-art')).toHaveCount(2);
+  await graphics.selectOption('off');
+  await expect(page.getByTestId('world-art')).toHaveCount(0);
+  await graphics.selectOption('auto');
   await expect(page.getByLabel('Server')).toHaveValue('ws://localhost:8788/w/vega');
   await expect(page.getByRole('heading', { name: 'Season-Übersicht: Vega' })).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/43-online-welten.png', fullPage: true });

@@ -1,7 +1,9 @@
 import type { PublicSeason } from '@quadrant-reign/game-core';
-import { useWorldSeasons } from '../game/useWorlds';
+import type { SeasonsInfoOutcome } from '../game/seasonsInfo';
 import type { WorldEntry } from '../game/worlds';
 import { useI18n } from '../i18n/I18nContext';
+import { useDecorations } from '../useSettings';
+import { WorldArt } from './WorldArt';
 
 /**
  * Weltauswahl im Online-Bereich der Startseite (Phase 153): je Welt Name, Tempo, Spielerzahl und Ende der laufenden
@@ -9,12 +11,15 @@ import { useI18n } from '../i18n/I18nContext';
  */
 export function WorldPicker({
   worlds,
+  infos,
   selected,
   currentUrl,
   onSelect,
   disabled = false,
 }: {
   worlds: readonly WorldEntry[];
+  /** Season-Übersicht je Adresse (`useWorldSeasons`); fehlt, solange die Welt nicht geantwortet hat */
+  infos: Readonly<Record<string, SeasonsInfoOutcome>>;
   selected: WorldEntry;
   /** Welt der gespeicherten Anmeldung („deine Welt“), sonst null */
   currentUrl: string | null;
@@ -24,7 +29,7 @@ export function WorldPicker({
   const { m, fmt, fmtDateTime } = useI18n();
   const t = m.newGame.worlds;
   const s = m.newGame.seasons;
-  const infos = useWorldSeasons(worlds);
+  const decorations = useDecorations();
 
   const tickLength = (seconds: number | null) =>
     seconds === null ? s.unknown : seconds >= 60 && seconds % 60 === 0 ? s.everyMinutes(fmt(seconds / 60)) : s.everySeconds(fmt(seconds));
@@ -53,6 +58,7 @@ export function WorldPicker({
           return (
             <label key={w.id} className={checked ? 'world-card selected' : 'world-card'} data-testid="world-card" data-world={w.id}>
               <input type="radio" name="world" value={w.id} checked={checked} onChange={() => onSelect(w)} />
+              {decorations && <WorldArt world={w.id} />}
               <span className="world-name">
                 <strong>{w.name}</strong>
                 {currentUrl !== null && w.url === currentUrl && <span className="badge">{t.current}</span>}
@@ -62,6 +68,7 @@ export function WorldPicker({
                   {line}
                 </span>
               ))}
+              {t.notes[w.id] !== undefined && <span className="small world-note">{t.notes[w.id]}</span>}
             </label>
           );
         })}

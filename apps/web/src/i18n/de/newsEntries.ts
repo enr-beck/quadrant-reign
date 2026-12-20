@@ -9,6 +9,9 @@ export const newsEntries = {
     title: 'Warteschlangen schneller sortieren',
     items: [
       added('In allen Warteschlangen setzt du einen Eintrag jetzt mit einem Klick ganz nach oben (⤒) oder ganz nach unten (⤓), auch in Quadranten, Werft und Forschung.'),
+      changed('Auf der Startseite ist jetzt eine Welt vorausgewählt, die schon geöffnet ist.'),
+      changed('Prisma ist in der Weltauswahl als Dev-Welt (Test) gekennzeichnet: Ihre Tickzeit kann sich kurzfristig ändern.'),
+      changed('Jede Welt hat in der Auswahl eine eigene Farbe und ein eigenes Motiv.'),
     ],
   },
   '0.110.0': {
