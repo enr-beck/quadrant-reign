@@ -9,6 +9,9 @@ Larger changes and everything that affects the server (server code, protocol, sa
 ### Added
 - The live worlds Vega and Altair no longer get every version (phase 157). Each world has a `channel` in `deploy/worlds.json`: minor tags deploy only the `edge` world Prisma; the `stable` worlds get a version when it is released for them (`gh workflow run deploy-server.yml -f target=stable [-f tag=v…]`, also to go back to an older tag). Every world runs from its own release symlink, and backups, health checks and rollback cover only the worlds that are switched. Because all worlds share one web interface, a version that changes the protocol takes the stable worlds along; other `game-core` changes produce a warning. `deploy/test-deploy.sh` checks the deploy script in CI with stubbed system commands. The server needs `setup-server.sh` once more.
 
+### Changed
+- More varied screenshots in the guide and the README: the start screen is split into the introduction, the race selection and the emblem editor (one image was over 3,000 px tall), and new images show the combat calculator, the queue and four color themes. In the demo game behind the screenshots the player's attack now wins, and the shipyard and the queue have orders.
+
 ### Fixed
 - `/health` no longer reports `stalled` (HTTP 503) for a world that has not opened yet (phase 156). Ticks pause on purpose until `opensAt`, but the check only made an exception for an ended season, so the “Server monitor” workflow failed for Altair and would have failed for Vega. Once the world is open, missing ticks raise the alarm as before.
 

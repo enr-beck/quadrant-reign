@@ -11,11 +11,21 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 
 **Play:** [quadrant-reign.5-222-85-223.sslip.io](https://quadrant-reign.5-222-85-223.sslip.io/) (single-player without an account, online with a username and password).
 
-![Command center at tick 100: mission, empire overview, events and the history chart](docs/screenshots/en/02-command-center.webp)
+![Command center: mission, empire overview, events and the history chart](docs/screenshots/en/02-command-center.webp)
 
 <p>
   <img src="docs/screenshots/en/07-market.webp" alt="Market with price chart" width="49%">
   <img src="docs/screenshots/en/09-ranking.webp" alt="Ranking with the empire treemap" width="49%">
+</p>
+
+<p>
+  <img src="docs/screenshots/en/08-galaxy.webp" alt="Galaxy with reachable targets and an open attack form" width="49%">
+  <img src="docs/screenshots/en/10-reports.webp" alt="Combat report of a won attack" width="49%">
+</p>
+
+<p>
+  <img src="docs/screenshots/en/18-themes.webp" alt="The command center in four of the ten color themes" width="74%">
+  <img src="docs/screenshots/en/12-mobile-command-center.webp" alt="Command center on a smartphone" width="24%">
 </p>
 
 [**How the game plays**](docs/gameplay.md) ([Deutsch](docs/gameplay.de.md)): a tour of every view with screenshots. The game shows the same guide under “How to play”.

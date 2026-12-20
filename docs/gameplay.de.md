@@ -6,11 +6,11 @@
 
 Quadrant Reign ist ein tick-basiertes Weltraum-Strategiespiel. Die Zeit vergeht in **Ticks**. Im Einzelspiel drückst du *Nächster Tick* (auf dem Smartphone zeigt der Knopf den aktuellen Tick) oder schaltest den Auto-Tick ein; auf einem Server vergeht alle paar Sekunden ein Tick. In jedem Tick produziert dein Imperium Ressourcen, und Bau, Forschung und Flotten rücken einen Schritt weiter. Zwischen den Ticks gibst du deine Befehle.
 
-Die Screenshots zeigen ein Einzelspiel bei Tick 100: das terranische Imperium *Nova Dominion* gegen vier KI-Imperien.
+Die Screenshots zeigen ein Einzelspiel nach etwa 130 Ticks: das terranische Imperium *Nova Dominion* gegen vier KI-Imperien.
 
 ## Ein Spiel beginnen
 
-![Startbildschirm mit Rassenwahl](screenshots/de/01-start.webp)
+![Startbildschirm mit kurzer Einführung](screenshots/de/01-start.webp)
 
 Gib deinem Imperium einen Namen und wähle eine von zehn Rassen. Jede Rasse hat eigene Boni und eigene Schiffe:
 
@@ -26,6 +26,8 @@ Gib deinem Imperium einen Namen und wähle eine von zehn Rassen. Jede Rasse hat 
 - **Umbriten:** schnelle Flotten und eine starke Spionageabwehr
 
 Alle Boni und Schiffe stehen weiter unten im Abschnitt „Rassen und ihre Schiffe“.
+
+![Wappen-Editor mit Formen, Mustern, Symbolen und Farben](screenshots/de/15-emblem.webp)
 
 Außerdem gestaltest du das **Wappen** deines Imperiums aus Form, Muster, Symbol und drei Farben oder würfelst eins aus. Es steht in Rangliste, Galaxie, Berichten und Chat neben deinem Namen und gilt für die ganze Partie.
 
@@ -83,6 +85,8 @@ Jede Rasse hat vier Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe kost
 Dazu kommt ein **Spezialschiff** je Rasse mit einer eigenen Fähigkeit (siehe die Rassen unten). Die Forschung Sonderprojekte schaltet es frei; es kostet zusätzlich Nexium, belegt 5 Plätze Kapazität, und je volle 50 Quadranten ist eines erlaubt (mindestens eines).
 
 ## Rassen und ihre Schiffe
+
+![Rassenwahl mit Schiffen und Boni aller zehn Rassen](screenshots/de/14-races.webp)
 
 Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Was die Boni bewirken:
 
@@ -316,6 +320,8 @@ Der Forschungsbaum hat drei Ebenen. Höhere Ebenen kosten mehr, dauern länger u
 
 ## Warteschlangen
 
+![Warteschlange mit laufenden Aufträgen und drei geplanten Aufträgen](screenshots/de/17-queue.webp)
+
 Einrichtungen, Schiffe, Quadranten und Forschung stehen in einer gemeinsamen Warteschlange (Reiter *Warteschlange*), je Art mit bis zu 10 Einträgen. *Einreihen* neben *Bauen*, *Annektieren* oder *Starten* stellt einen Auftrag ans Ende, statt ihn sofort zu beginnen. Am Ende jedes Ticks geht das Spiel die Liste von oben nach unten durch und startet jeden Eintrag, für den Ressourcen, freie Quadranten und Schiffskapazität reichen; erst dann wird bezahlt, zu den üblichen Kosten und Bauzeiten. *Streng* (Standard): Fehlen einem Eintrag Credits, Titanium oder Nexium, wartet alles darunter; wartet er nur auf Platz, Kapazität, die laufende Forschung oder einen laufenden Ausbau, warten nur spätere Einträge seiner Art. *Erstes machbares*: Jeder Eintrag startet, sobald er machbar ist. Die Reihenfolge änderst du, indem du einen Eintrag am Griff ⠿ an eine neue Stelle ziehst (mit Maus oder Finger) oder mit den Pfeilen (⤒ ganz nach oben, ⤓ ganz nach unten); ✕ entfernt einen Eintrag. Eine eingereihte Forschung beginnt, sobald die laufende fertig ist.
 
 ## Markt
@@ -334,6 +340,8 @@ Die Galaxie listet die anderen Imperien. Ausspionieren oder angreifen darfst du 
 
 - **Spionage:** Aufklärung zeigt die Stärke eines Ziels, Diebstahl und Sabotage schaden ihm. Der Erfolg hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab; eine gescheiterte Mission kostet Spione und verrät dem Ziel den Absender sowie die geschickten und getöteten Spione. Je schwächer die Spionageabwehr des Ziels gegenüber deinem Angriff, desto weniger Spione verlierst du; nur Diebstahl und Sabotage kosten immer einen kleinen Teil. Auf Missionen gehen deine Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen. Spione brauchen zwei Ticks bis zum Ziel und ebenso lange zurück; den Bericht bekommst du bei Ankunft, und solange sie unterwegs sind, fehlen sie bei deiner Spionageabwehr. Ein vollständiger Bericht zeigt auch die Flotten des Ziels, die gerade unterwegs sind; fliegt eine davon auf dich oder deine Allianz zu, warnt ein Hinweis.
 - **Angriff:** Wähle Schiffe und entsende eine Flotte. Sie fliegt zum Ziel, kämpft bei der Ankunft, und die Überlebenden kehren heim. Auf dem Hinflug lässt sie sich zurückrufen (auch Spione); der Rückweg dauert so lange wie der bisherige Flug, Racherecht und Angriffssperre bleiben verbraucht. Ein gewonnener Kampf erobert Quadranten, höchstens so viele, wie du selbst hast.
+
+![Kampfrechner mit dem Gegner aus einem Aufklärungsbericht, der Mindestflotte und der Siegchance](screenshots/de/16-calculator.webp)
 
 Vor einem Angriff hilft der **Kampfrechner**: Übernimm den Gegner aus einem Aufklärungsbericht oder gib ihn selbst ein. Er zeigt Siegchance, zu erwartende Verluste und wie viele Schiffe für einen sicheren Sieg fehlen, rechnet heimkehrende Flotten des Gegners mit und übernimmt die Flotte ins Angriffsformular. Oben schaltest du auf *Spionage* um: Dann zeigt er Erfolgschance, Berichtsstufe, Verluste und Beute einer Mission.
 
@@ -385,5 +393,5 @@ Die Oberfläche passt sich schmalen Bildschirmen an: Tabellen werden zu Karten, 
 <!-- app:skip -->
 ## Über die Screenshots
 
-Die Screenshots sind erzeugt, nicht von Hand gemacht. `npm run screenshots` simuliert mit dem Spielkern eine Partie: 75 Ticks lang steuert die KI das eigene Imperium, danach 25 Ticks ein Skript. Anschließend öffnet es jede Ansicht im Browser und speichert die Bilder in `docs/screenshots/en/` und `docs/screenshots/de/`, einmal je Sprache der Oberfläche. Nach Änderungen an der Oberfläche erneut ausführen, damit die Bilder aktuell bleiben. Vorher `npm run dev` beenden: Der Lauf startet einen eigenen Webserver.
+Die Screenshots sind erzeugt, nicht von Hand gemacht. `npm run screenshots` simuliert mit dem Spielkern eine Partie: Etwa 130 Ticks lang steuert die KI das eigene Imperium; ein Skript startet einen Angriff, der gewinnt, und gibt kurz vor Schluss Bau-, Schiffs-, Forschungs- und Warteschlangenaufträge. Anschließend öffnet es jede Ansicht im Browser und speichert die Bilder in `docs/screenshots/en/` und `docs/screenshots/de/`, einmal je Sprache der Oberfläche. Nach Änderungen an der Oberfläche erneut ausführen, damit die Bilder aktuell bleiben. Vorher `npm run dev` beenden: Der Lauf startet einen eigenen Webserver.
 <!-- /app:skip -->
