@@ -4,7 +4,7 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.108.0] - 2026-12-19
+## [0.108.0] - 2026-12-20
 
 ### Added
 - **AI reacts to runaway rivals** (Phase 149): an AI empire recognizes a non-allied empire that pulls away in quadrants (`getRunawayRivals` in `game-core/src/aiRivals.ts`, values `AI_PURSUIT`: more points than the AI but at most 2× as many, at least 1.25× the quadrants, a quadrant ratio at least 1.1× the score ratio, grown by at least 10% within 48 ticks and faster than the AI). It then annexes with the expansion rush values (`AI_RUSH_*`), picks the rival first for recon, theft and sabotage (sabotage even if the rival is no threat) and attacks it right after revenge targets, provided `attackMargin` is reached. Humans and AI count alike as rivals.
