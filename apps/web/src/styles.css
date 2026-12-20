@@ -1122,7 +1122,8 @@ tr[data-empire]:focus { outline: none; }
 .delete-account > summary { cursor: pointer; padding: 0.6rem 0; }
 
 /* Kommandozentrale: Einstellungen je Panel (Phase 122) */
-.overview-slot .panel-head > h2 { margin-right: auto; }
+/* Mit Hilfe-Icon schiebt dessen eigener Außenabstand den Rest nach rechts, sonst stünde es mittig (0.108.1) */
+.overview-slot .panel-head > h2:not(:has(~ .help-link)) { margin-right: auto; }
 .panel-settings { display: grid; gap: 0.6rem; margin: 0 0 0.8rem; padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: 4px; background: var(--bg-row); }
 .panel-setting { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; }
 .panel-setting > .dim.small { min-width: 6rem; }

@@ -302,13 +302,15 @@ describe('Schutzmaßnahmen', () => {
   });
 
   it('trennt Verbindungen, die nicht rechtzeitig beitreten', async () => {
-    await start(60_000, { joinTimeoutMs: 50 });
-    const idle = await connect();
+    // Die Frist zählt ab dem Verbinden: jede Verbindung meldet sich sofort an, mit Reserve für langsame Rechner
+    await start(60_000, { joinTimeoutMs: 1000 });
     const joined = await connect();
-    const authenticated = await connect();
     await joined.join('Alpha');
     // Angemeldete Verbindungen dürfen sich mit dem Beitritt Zeit lassen (Imperium gründen)
+    const authenticated = await connect();
     await authenticated.auth('Beta');
+    // Zuletzt verbunden: Läuft ihre Frist ab, ist die der beiden anderen schon vorbei
+    const idle = await connect();
     expect(await idle.closed()).toBe(CLOSE_CODE_POLICY);
     await new Promise((r) => setTimeout(r, 100));
     expect(joined.closeCode).toBeNull();

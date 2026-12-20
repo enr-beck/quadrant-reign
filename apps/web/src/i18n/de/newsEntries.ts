@@ -13,6 +13,12 @@ export const newsEntries = {
       added('„Welt wechseln“ im Menü führt zurück zur Weltauswahl, ohne dass du dich neu anmelden musst.'),
     ],
   },
+  '0.108.1': {
+    title: 'Hilfe-Icon wieder am richtigen Platz',
+    items: [
+      fixed('Das Hilfe-Icon im Panel „Aufträge“ der Kommandozentrale steht wieder direkt hinter der Überschrift.'),
+    ],
+  },
   '0.108.0': {
     title: 'Weniger Spionageverluste bei Übermacht, wachsamere KI',
     items: [

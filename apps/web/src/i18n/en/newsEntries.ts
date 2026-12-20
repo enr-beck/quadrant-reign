@@ -11,6 +11,12 @@ export const newsEntries: NewsEntries = {
       added('“Switch world” in the menu takes you back to the world choice without logging in again.'),
     ],
   },
+  '0.108.1': {
+    title: 'Help icon back in its place',
+    items: [
+      fixed('The help icon in the missions panel of the command center is right next to the heading again.'),
+    ],
+  },
   '0.108.0': {
     title: 'Fewer spy losses when superior, more alert AI',
     items: [

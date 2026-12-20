@@ -19,6 +19,11 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - The server monitor (`monitor.yml`) checks `/health` of every world; a world answering 404 is not installed yet and only gives a warning.
 - Protocol version 55 → 56 (older clients do not know the world fields).
 
+## [0.108.1] - 2026-12-20
+
+### Fixed
+- **Help icon in the command center** (player feedback): the “?” of the missions panel sat in the middle of the panel header instead of right after the title. Heading and `.help-link` both had `margin-right: auto` and shared the free space; inside `.overview-slot` the heading now only gets it when no help link follows.
+
 ## [0.108.0] - 2026-12-20
 
 ### Added
