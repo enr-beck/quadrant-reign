@@ -35,6 +35,7 @@ Seit 0.57.1/0.60.3 gibt es Text-, Ton- und System-Benachrichtigungen, aber nur, 
 - 2026-12-21: Phase angelegt.
 - 2026-12-21: Umgesetzt (game-core, Server mit eigener push.db, Client, Service Worker, 8 Sprachen, Datenschutz). Typecheck grün, `npm test` 149 Dateien / 1979 Tests grün, Web-Build ok; Playwright chromium (Einstellungen, Onlinespiel mit Konto) und mobile (412/360 px) grün; iphone/WebKit läuft auf GitHub. v0.111.0 inzwischen getaggt → Version 0.112.0.
 - 2026-12-21: als v0.112.0 veröffentlicht (Tag auf 5d87c72, Release-Sitzung): Prisma läuft 0.112.0; Vega/Altair bleiben bis zur Freigabe auf 0.111.0 (Phase 157, Freigabe zum Test abgelehnt). Stand der Phase hier nicht geändert (wird ggf. parallel bearbeitet).
+- 2026-12-22: Fix: Server-Test „Direktnachricht an ein Konto ohne Verbindung“ schlug seit ws 8.23.3 (Dependabot, 8bf259c) immer fehl. Ursache im Server: `accountConnected` zählte eine schließende Verbindung (Close-Frame erhalten, `close` noch nicht ausgelöst, readyState CLOSING) als verbunden → kein Push, obwohl `send` ihr nichts mehr schickt. Jetzt nur `OPEN`. Typecheck grün, `npm test` 149 Dateien / 1981 Tests grün. Noch ohne eigene Version (Server-Änderung → nächste Version beim Release).
 
 ## Offene Punkte
 - Antippen öffnet die zuletzt gespielte Welt; kommt der Push aus einer anderen Welt, muss der Spieler selbst wechseln (der Text nennt die Welt).
