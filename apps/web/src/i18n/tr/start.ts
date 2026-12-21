@@ -50,6 +50,8 @@ export const newGame: Messages['newGame'] = {
     tickEvery: (value: string) => `her ${value} bir tick`,
     notes: { prisma: 'Geliştirme dünyası (test): tur süresi değişkendir ve kısa sürede değişebilir.' },
     playersCount: (n: N) => `${n} oyuncu`,
+    /** Version des Servers der Welt (Phase 157) */
+    version: (v: string) => `Sürüm ${v}`,
     endsAt: (at: string) => `bitiş ${at}`,
     ended: 'sezon bitti',
     current: 'senin dünyan',

@@ -1,15 +1,21 @@
-# Deploys the game server to the Hetzner server.
-# Worlds have a channel in deploy/worlds.json (phase 157): edge (Prisma) gets every minor version tag (v0.39.0, …)
-# automatically; stable (the live worlds Vega and Altair) only when released by hand:
+# Deploys the game server to the Hetzner server (the steps of one deployment: deploy-server-run.yml).
+# Worlds have a channel in deploy/worlds.json (phase 157): edge (the dev world Prisma) gets every minor version tag
+# (v0.39.0, …) automatically; stable (the live worlds Vega and Altair) only when released by hand:
 #   gh workflow run deploy-server.yml -f target=stable                 # newest version tag to the stable worlds
-#   gh workflow run deploy-server.yml -f target=stable -f tag=v0.39.0  # a chosen tag (also older, e.g. to go back)
+#   gh workflow run deploy-server.yml -f target=stable -f ref=v0.39.0  # a chosen tag (also older, e.g. to go back)
 #   gh workflow run deploy-server.yml -f target=all                    # newest tag to every world
+#   gh workflow run deploy-server.yml -f target=edge -f ref=master     # untagged state (branch or commit) to Prisma only
 # Patch tags (v0.39.1, …) only change the web interface and deploy no world on their own; a manual run can deploy them.
-# If a version changes PROTOCOL_VERSION, the stable worlds come along with the edge deployment (deploy/deploy.sh),
-# because the one web interface would otherwise lock their players out.
-# Every deployment needs a full green E2E run for the tag's commit (e2e-gate.yml).
-# Environments: game-server (edge), game-server-stable (stable, all) – protection rules such as required
-# reviewers can be set per environment in the repository settings.
+# Environments: game-server (edge, no approval) and game-server-stable (stable, all): it requires an approval
+# (required reviewers, since 2026-12-21), so a stable run waits under "Review deployments" until it is approved.
+# Protocol change: if an edge deployment of a tag changes PROTOCOL_VERSION, the stable worlds lock their players out
+# (one web interface, newest tag) until they get the version too. deploy.sh does not switch them; the job stable-follow
+# deploys the same tag to them and waits for the approval like a manual stable run. Rejecting it keeps them on the old
+# version (their players then need a web interface of that version). A waiting run blocks later deployments
+# (concurrency): approve or reject it.
+# Tags need a full green E2E run for their commit (e2e-gate.yml). Branches and commits skip the gate and go to edge
+# only; if their protocol differs from the newest tag (the web interface), the run warns that Prisma's players are
+# locked out until a matching web interface is published.
 #
 # Repository settings (Settings → Secrets and variables → Actions):
 #   variable DEPLOY_HOST          server address, e.g. 5.222.85.223
@@ -28,8 +34,8 @@ on:
         type: choice
         options: [stable, edge, all]
         default: stable
-      tag:
-        description: 'Version tag, e.g. v0.112.0 (empty: newest version tag)'
+      ref:
+        description: 'Version tag, e.g. v0.112.0 (empty: newest version tag); with target edge also a branch or commit'
         type: string
         required: false
         default: ''
@@ -43,91 +49,77 @@ concurrency:
 
 jobs:
   resolve:
-    name: Tag and worlds
+    name: Commit and worlds
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.pick.outputs.tag }}
       sha: ${{ steps.pick.outputs.sha }}
       target: ${{ steps.pick.outputs.target }}
+      environment: ${{ steps.pick.outputs.environment }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: pick
         env:
-          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_REF: ${{ inputs.ref }}
           INPUT_TARGET: ${{ inputs.target }}
         run: |
+          protocol() { git show "$1:packages/game-core/src/protocol.ts" | sed -n 's/^export const PROTOCOL_VERSION = \([0-9]*\);.*/\1/p'; }
+          newest=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
           if [ "$GITHUB_REF_TYPE" = tag ]; then
-            tag=$GITHUB_REF_NAME; target=edge
+            ref=$GITHUB_REF_NAME; target=edge
           else
-            tag=${INPUT_TAG:-$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)}
-            target=${INPUT_TARGET:-stable}
+            ref=${INPUT_REF:-$newest}; target=${INPUT_TARGET:-stable}
           fi
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$tag' is not a version tag (v0.<n>.<m>)"; exit 1; }
-          sha=$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}") || { echo "::error::tag $tag does not exist"; exit 1; }
-          echo "Deploy $tag ($sha) to the $target worlds" | tee -a "$GITHUB_STEP_SUMMARY"
-          { echo "tag=$tag"; echo "sha=$sha"; echo "target=$target"; } >> "$GITHUB_OUTPUT"
+          if [[ "$ref" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            sha=$(git rev-parse --verify --quiet "refs/tags/$ref^{commit}") || { echo "::error::tag $ref does not exist"; exit 1; }
+            tag=$ref
+          else
+            # Branch or commit: only to the dev world, never to the live worlds
+            [ "$target" = edge ] || { echo "::error::'$ref' is not a version tag (v0.<n>.<m>) – only tags go to the $target worlds; use target edge for a branch or commit"; exit 1; }
+            sha=$(git rev-parse --verify --quiet "origin/$ref^{commit}" || git rev-parse --verify --quiet "$ref^{commit}") || { echo "::error::no branch or commit $ref"; exit 1; }
+            tag=
+            if [ "$(protocol "$sha")" != "$(protocol "$newest")" ]; then
+              echo "::warning::$ref has protocol $(protocol "$sha"), the web interface ($newest) $(protocol "$newest") – Prisma's players are locked out until a matching web interface is published"
+            fi
+          fi
+          if [ "$target" = edge ]; then environment=game-server; else environment=game-server-stable; fi
+          echo "Deploy $ref ($sha) to the $target worlds (environment $environment)" | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "tag=$tag"; echo "sha=$sha"; echo "target=$target"; echo "environment=$environment"; } >> "$GITHUB_OUTPUT"
 
   e2e-gate:
     needs: resolve
     uses: ./.github/workflows/e2e-gate.yml
     with:
-      sha: ${{ needs.resolve.outputs.sha }}
+      # Tags only; an empty commit skips the gate (branch or commit to the dev world)
+      sha: ${{ needs.resolve.outputs.tag != '' && needs.resolve.outputs.sha || '' }}
     permissions:
       actions: read
       contents: read
 
   deploy:
     needs: [resolve, e2e-gate]
-    runs-on: ubuntu-latest
-    # Erscheint dadurch unter "Deployments" im Repository (wie GitHub Pages); stable hat eine eigene Umgebung
-    environment:
-      name: ${{ needs.resolve.outputs.target == 'edge' && 'game-server' || 'game-server-stable' }}
-      url: https://5-222-85-223.sslip.io
-    env:
-      TAG: ${{ needs.resolve.outputs.tag }}
-      TARGET: ${{ needs.resolve.outputs.target }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      # The deploy script of this workflow run, not the tag's: older tags have one without targets that would switch every world
-      - name: Check out the tag
-        run: |
-          cp deploy/deploy.sh "$RUNNER_TEMP/deploy.sh"
-          git checkout --quiet --detach "refs/tags/$TAG"
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - name: Tag matches package version
-        run: |
-          expected="v$(node -p "require('./package.json').version")"
-          if [ "$TAG" != "$expected" ]; then
-            echo "::error::Tag $TAG does not match package.json version $expected"
-            exit 1
-          fi
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - name: Package release
-        run: |
-          echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
-          git archive --format=tar.gz -o release.tgz HEAD
-      - name: SSH key and host key
-        env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-        run: |
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-      - name: Upload and deploy
-        env:
-          HOST: deploy@${{ vars.DEPLOY_HOST }}
-        run: |
-          archive="incoming/release-$VERSION-$(git rev-parse --short=8 HEAD).tgz"
-          scp -q -o StrictHostKeyChecking=yes release.tgz "$HOST:$archive"
-          ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$VERSION" "$archive" "$TARGET" < "$RUNNER_TEMP/deploy.sh"
+    uses: ./.github/workflows/deploy-server-run.yml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+      tag: ${{ needs.resolve.outputs.tag }}
+      target: ${{ needs.resolve.outputs.target }}
+      environment: ${{ needs.resolve.outputs.environment }}
+    secrets: inherit
+    permissions:
+      contents: read
+
+  # Protocol change of a tag: the stable worlds follow after the approval (see the header)
+  stable-follow:
+    needs: [resolve, deploy]
+    if: needs.deploy.outputs.stable_behind != '' && needs.resolve.outputs.tag != ''
+    uses: ./.github/workflows/deploy-server-run.yml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+      tag: ${{ needs.resolve.outputs.tag }}
+      target: stable
+      environment: game-server-stable
+    secrets: inherit
+    permissions:
+      contents: read

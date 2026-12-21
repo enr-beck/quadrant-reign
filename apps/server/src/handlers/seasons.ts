@@ -111,7 +111,7 @@ export const seasonHandlers: HandlerTable<
       }
       // Phase 153: mit Sitzung das Imperium des Kontos in dieser Welt (Weltauswahl im Spielmenü); meldet nicht an
       const extra = msg.session === undefined ? {} : { empire: accountEmpireName(ctx, msg.session) };
-      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result, world: ctx.world, worlds: ctx.worlds, ...extra });
+      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result, world: ctx.world, worlds: ctx.worlds, serverVersion: ctx.version, ...extra });
     },
   },
 

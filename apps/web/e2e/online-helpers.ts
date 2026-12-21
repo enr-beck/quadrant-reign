@@ -140,7 +140,8 @@ export async function routeWorlds(page: Page, options: { vegaOpensAt?: number } 
         const msg = JSON.parse(data) as Record<string, unknown>;
         const opening = vega && options.vegaOpensAt !== undefined ? { opensAt: options.vegaOpensAt } : {};
         const current = { ...season, tickSeconds: vega ? 3600 : 2, ...opening };
-        ws.send(JSON.stringify({ ...msg, current, past: [], world: worlds[vega ? 0 : 1], worlds }));
+        // Phase 157: die Welten laufen auf verschiedenen Versionen
+        ws.send(JSON.stringify({ ...msg, current, past: [], world: worlds[vega ? 0 : 1], worlds, serverVersion: vega ? '0.111.0' : '0.112.0' }));
       } else ws.send(data);
     });
   });

@@ -18,6 +18,8 @@ export type SeasonsInfoOutcome =
       worlds: WorldInfo[];
       /** nur bei einer Abfrage mit Sitzung: Imperium des Kontos in dieser Welt, null ohne (Phase 153) */
       empire?: string | null;
+      /** Version des Servers dieser Welt (Phase 157); null bei älteren Servern oder ohne Angabe */
+      serverVersion: string | null;
     }
   | { ok: false };
 
@@ -62,7 +64,8 @@ export function fetchSeasonsInfo(
       if (msg?.type === 'SEASONS_INFO') {
         const worlds = Array.isArray(msg.worlds) ? msg.worlds : [];
         const empire = options.session === undefined ? {} : { empire: typeof msg.empire === 'string' ? msg.empire : null };
-        finish({ ok: true, current: msg.current, past: msg.past, world: msg.world ?? null, worlds, ...empire });
+        const serverVersion = typeof msg.serverVersion === 'string' && msg.serverVersion !== 'unknown' ? msg.serverVersion : null;
+        finish({ ok: true, current: msg.current, past: msg.past, world: msg.world ?? null, worlds, serverVersion, ...empire });
       }
       else if (msg?.type === 'ERROR') finish({ ok: false });
     };

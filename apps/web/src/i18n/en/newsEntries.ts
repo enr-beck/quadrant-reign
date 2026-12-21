@@ -9,6 +9,7 @@ export const newsEntries: NewsEntries = {
       added('Push notifications: with an account, the game now tells you about attacks, your own battles and direct messages even while it is closed, from every world where you have an empire. Turn them on under “Settings”, where the new “Push” column lets you pick more events. On iPhone and iPad this works in the installed app.'),
       added('If you neither play nor log in for three days, your empire becomes dormant: it cannot be attacked or spied on, but it produces nothing either. It wakes up as soon as you log in again. Galaxy and ranking mark dormant empires with the label “dormant”.'),
       added('Late joiners get a mission of their own: a defense power of 100 per quadrant, so the starting capital goes into defense before newbie protection ends.'),
+      added('The world choice shows which version of the game every world runs. The worlds do not always get new versions at the same time.'),
       changed('The guide now also shows the online game: choosing a world, an alliance with its profile and the alliance chat.'),
     ],
   },

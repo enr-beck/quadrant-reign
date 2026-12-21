@@ -7,7 +7,7 @@ import { WorldArt } from './WorldArt';
 
 /**
  * Weltauswahl im Online-Bereich der Startseite (Phase 153): je Welt Name, Tempo, Spielerzahl und Ende der laufenden
- * Season, in der Reihenfolge des Servers. Die gewählte Welt bestimmt, wohin Anmelden und Fortsetzen verbinden.
+ * Season sowie die Version ihres Servers (Phase 157), in der Reihenfolge des Servers. Die gewählte Welt bestimmt, wohin Anmelden und Fortsetzen verbinden.
  */
 export function WorldPicker({
   worlds,
@@ -54,6 +54,8 @@ export function WorldPicker({
         {worlds.map((w) => {
           const info = infos[w.url];
           const lines = info === undefined ? [t.loading] : info.ok ? details(info.current).filter((l): l is string => l !== null) : [t.failed];
+          // Phase 157: Welten können auf verschiedenen Versionen laufen
+          if (info?.ok && info.serverVersion !== null) lines.push(t.version(info.serverVersion));
           const checked = w.url === selected.url;
           return (
             <label key={w.id} className={checked ? 'world-card selected' : 'world-card'} data-testid="world-card" data-world={w.id}>

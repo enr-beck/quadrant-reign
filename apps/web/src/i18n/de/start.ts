@@ -52,6 +52,8 @@ export const newGame = {
     /** Hinweis auf der Karte einer Welt, nach Welt-ID aus `deploy/worlds.json` (0.110.1) */
     notes: { prisma: 'Dev-Welt (Test): Die Tickzeit ist variabel und kann sich kurzfristig ändern.' } as Record<string, string>,
     playersCount: (n: N) => `${n} Spieler`,
+    /** Version des Servers der Welt (Phase 157) */
+    version: (v: string) => `Version ${v}`,
     endsAt: (at: string) => `Ende ${at}`,
     ended: 'Season beendet',
     current: 'deine Welt',
