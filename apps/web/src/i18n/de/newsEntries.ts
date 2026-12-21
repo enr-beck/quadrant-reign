@@ -10,6 +10,7 @@ export const newsEntries = {
     items: [
       added('Push-Meldungen: Mit Konto meldet dir das Spiel Angriffe, eigene Kämpfe und Direktnachrichten jetzt auch, wenn es geschlossen ist, aus jeder Welt, in der du ein Imperium hast. Einschalten unter „Einstellungen“; dort wählst du in der neuen Spalte „Push“ auch weitere Ereignisse. Auf iPhone und iPad geht das in der installierten App.'),
       changed('Spionage-Salven begrenzt: Auf dasselbe Ziel schickst du je Tick höchstens drei Raub- und Sabotage-Missionen zusammen, auch mit gespeicherten Aktionen. Aufklärung und andere Ziele bleiben frei.'),
+      changed('Die Spielanleitung zeigt jetzt auch das Online-Spiel: die Wahl der Welt, eine Allianz mit ihrem Profil und den Allianz-Chat.'),
     ],
   },
   '0.111.0': {

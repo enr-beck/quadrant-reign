@@ -11,6 +11,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ### Changed
 - Spy volleys are limited (phase 159): an empire may launch at most 3 theft and sabotage missions combined against the same target per tick (`SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK`); recon does not count, recalled missions free their slot. Stored spy actions (operations reserve up to +30) could previously strip up to 79 % of a target's unprotected stock or combat fleet in a single tick. New rejection reason `SPY_TARGET_LIMIT_REACHED`; the count comes from the outbound spy fleets, so the save format is unchanged.
+- The guide shows the online game: new screenshots of the world choice with the season overview, an alliance with three members and its profile, and the alliance chat (20 images instead of 17). `npm run screenshots` now starts its own game server (port 8792, data in the temp folder) where three accounts per language found an alliance and write in its chat. The world choice is simulated by a WebSocket route, because the local server runs a single world; chat times, the tick countdown and the rolled emblems are fixed, so repeated runs produce identical images.
 
 ## [0.111.0] - 2026-12-20
 
