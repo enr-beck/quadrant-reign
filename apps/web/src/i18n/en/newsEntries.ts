@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.112.0': {
+    title: 'Push notifications while the game is closed',
+    items: [
+      added('Push notifications: with an account, the game now tells you about attacks, your own battles and direct messages even while it is closed, from every world where you have an empire. Turn them on under “Settings”, where the new “Push” column lets you pick more events. On iPhone and iPad this works in the installed app.'),
+    ],
+  },
   '0.111.0': {
     title: 'More reliable server monitoring',
     items: [

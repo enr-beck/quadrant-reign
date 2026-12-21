@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Prywatność',
   imprintLink: 'Nota prawna',
   versionLabel: (version: string) => `Wersja ${version}`,
-  updated: 'Stan na 20 grudnia 2026',
+  updated: 'Stan na 21 grudnia 2026',
   backToStart: 'Powrót do startu',
   backToGame: 'Powrót do gry',
   loading: 'Wczytywanie danych …',
@@ -47,6 +47,14 @@ export const legal: Messages['legal'] = {
         ],
       },
       {
+        title: 'Powiadomienia push',
+        paragraphs: [
+          'Jeśli włączysz powiadomienia push w ustawieniach, twoja przeglądarka tworzy subskrypcję w usłudze push swojego producenta (np. Google Firebase Cloud Messaging w Chrome i Edge na Androidzie, Mozilla w Firefoksie, Apple w Safari, Microsoft w Edge na Windows). Serwer zapisuje adres tej subskrypcji wraz z jej kluczami, twoim kontem, twoim zalogowaniem na urządzeniu oraz wybranymi rodzajami zdarzeń i ich tekstami. Podstawą prawną jest art. 6 ust. 1 lit. a RODO (twoja zgoda wyrażona przez włączenie).',
+          'Gdy wybrane zdarzenie nastąpi, kiedy nie jesteś połączony, serwer wysyła zaszyfrowaną wiadomość do usługi push, która dostarcza ją na twoje urządzenie. Usługa push widzi adres subskrypcji, czas i rozmiar, ale nie treść. Część dostawców ma siedzibę w USA; przekazanie opiera się na ramach ochrony danych UE-USA (Data Privacy Framework).',
+          'Subskrypcja jest usuwana, gdy wyłączysz push, usuniesz konto lub usługa push zgłosi ją jako nieważną; wygasa też wraz z końcem zalogowania (wylogowanie, zmiana hasła, po 30 dniach bez użycia). Zgodę możesz w każdej chwili wycofać w ustawieniach gry lub przeglądarki.',
+        ],
+      },
+      {
         title: 'Czat, zgłoszenia i raporty bitewne',
         paragraphs: [
           'Wiadomości czatu są widoczne dla odbiorców w danym kanale. Są usuwane po 90 dniach, także po zakończeniu sezonu. Jeśli zgłosisz wiadomość, obsługa gry widzi zgłoszenie wraz z kontekstem; zgłoszenia są usuwane 90 dni po ich dokonaniu.',
@@ -76,6 +84,7 @@ export const legal: Messages['legal'] = {
         title: 'Odbiorcy',
         paragraphs: [
           'Dane nie są sprzedawane ani przekazywane osobom trzecim. Jedynym odbiorcą jest dostawca hostingu jako podmiot przetwarzający. Nie ma zautomatyzowanego podejmowania decyzji ani profilowania.',
+          'Jeśli włączysz powiadomienia push, dodatkowo usługa push twojej przeglądarki otrzymuje zaszyfrowane wiadomości (zob. „Powiadomienia push”).',
         ],
       },
       {

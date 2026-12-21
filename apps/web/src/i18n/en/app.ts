@@ -1,4 +1,5 @@
 /** App frame: online play, account, settings, notifications, status, emblem, feedback, update, install. Part of the English texts, assembled in ../en.ts. */
+import type { PushKind } from '@quadrant-reign/game-core';
 import type { Messages } from '../de.ts';
 
 type N = string;
@@ -48,6 +49,8 @@ export const online: Messages['online'] = {
   REACTION_LIMIT: 'No more different reactions on this message – remove one first',
   ACCOUNT_DELETED: 'The account was deleted. If it had an empire, the AI now plays it.',
   SEASON_ENDED: 'This season has ended. The world stays frozen until the next season.',
+  PUSH_UNAVAILABLE: 'This server does not send push notifications',
+  PUSH_INVALID: "This browser's push service is not supported",
 };
 
 export const away: Messages['away'] = {
@@ -287,6 +290,33 @@ export const notify: Messages['notify'] = {
   volume: 'Volume',
   testSound: 'Test sound',
   browserHint: 'Browsers only play sounds after you have clicked or tapped the page once. Notifications only appear while the game is open.',
+  /** Web-Push (Phase 158) */
+  pushHeader: 'Push',
+  pushFor: (kind: string) => `Push notification for: ${kind}`,
+  pushNotForKind: 'No push notification for this',
+  /** Text der Push-Meldung je Art; {name} = Absender einer Direktnachricht */
+  pushBodies: {
+    attacked: 'Attack, espionage or an incoming fleet at your empire. Tap for details.',
+    combat: 'A battle of your fleet has been decided. Tap for the report.',
+    espionage: 'A spy report has arrived.',
+    construction: 'Facilities, ships, research or quadrants are complete.',
+    missions: 'A mission has been completed or is new.',
+    market: 'A market offer was traded or has expired.',
+    messages: '{name} sent you a message.',
+  } satisfies Record<PushKind, string>,
+  pushTitle: 'Push notifications',
+  pushIntro: 'Push notifications arrive even when the game is closed, from every world where you have an empire. While you are connected, you get the notices above instead. Choose the events in the “Push” column. They are delivered through your browser’s push service (e.g. Google, Mozilla, Apple).',
+  pushEnable: 'Turn on push on this device',
+  pushDisable: 'Turn off push on this device',
+  pushOff: 'Push is off on this device.',
+  pushPending: 'Setting up push …',
+  pushActive: 'Push is active on this device.',
+  pushError: 'Push could not be set up.',
+  pushOnlineOnly: 'Push notifications are only available in online games with an account.',
+  pushAccountOnly: 'Push notifications are only available with an account.',
+  pushUnavailable: 'This server does not send push notifications.',
+  pushIosInstall: 'On iPhone and iPad, push notifications only work in the installed app (iOS 16.4 or later): choose “Add to Home Screen” in the share menu, then open the game from there.',
+  pushUnsupported: 'This browser cannot receive push notifications.',
 };
 
 export const status: Messages['status'] = {

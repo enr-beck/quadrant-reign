@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.112.0] - 2026-12-21
+
+### Added
+- Push notifications (phase 158): with an account, online games can notify you even while the game is closed, from every world where you have an empire and only while you are not connected. Turn push on per device under Settings and choose the events in the new "Push" column (attacks, your own battles and direct messages by default; reactions never). Web Push with VAPID and `aes128gcm` encryption is implemented with `node:crypto` (no new dependency). Subscriptions and the VAPID keys live in their own `push.db` next to the accounts database (`PUSH_FILE`, shared by all worlds, backed up with the accounts), so worlds on an older server version keep running. A subscription belongs to the login session and lapses with it; only known push services are accepted, at most 10 subscriptions per account and one notification per kind and minute. The texts come from the client in its language. New settings `PUSH_ENABLED` and `PUSH_SUBJECT` (default: first https origin from `ALLOWED_ORIGINS`). Protocol version 57, data export format 6 (lists push subscriptions without their secret address), privacy policy updated.
+
 ## [0.111.0] - 2026-12-20
 
 ### Added

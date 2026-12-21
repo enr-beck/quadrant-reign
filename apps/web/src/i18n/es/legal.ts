@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Privacidad',
   imprintLink: 'Aviso legal',
   versionLabel: (version: string) => `Versión ${version}`,
-  updated: 'Versión del 20 de diciembre de 2026',
+  updated: 'Versión del 21 de diciembre de 2026',
   backToStart: 'Volver al inicio',
   backToGame: 'Volver al juego',
   loading: 'Cargando datos …',
@@ -47,6 +47,14 @@ export const legal: Messages['legal'] = {
         ],
       },
       {
+        title: 'Notificaciones push',
+        paragraphs: [
+          'Si activas las notificaciones push en los ajustes, tu navegador crea una suscripción en el servicio push de su fabricante (p. ej. Google Firebase Cloud Messaging en Chrome y Edge para Android, Mozilla en Firefox, Apple en Safari, Microsoft en Edge para Windows). El servidor guarda la dirección de esta suscripción con sus claves, tu cuenta, tu inicio de sesión en el dispositivo y los tipos de evento elegidos con sus textos. La base jurídica es el art. 6.1.a del RGPD (tu consentimiento al activarlo).',
+          'Cuando ocurre un evento elegido mientras no estás conectado, el servidor envía un mensaje cifrado al servicio push, que lo entrega a tu dispositivo. El servicio push ve la dirección de la suscripción, la hora y el tamaño, pero no el contenido. Algunos proveedores tienen su sede en EE. UU.; la transferencia se basa en el Marco de Privacidad de Datos UE-EE. UU.',
+          'La suscripción se elimina cuando desactivas el push, eliminas tu cuenta o el servicio push la declara no válida; además caduca al terminar tu sesión (cerrar sesión, cambiar la contraseña, tras 30 días sin uso). Puedes retirar tu consentimiento en cualquier momento en los ajustes del juego o del navegador.',
+        ],
+      },
+      {
         title: 'Chat, denuncias e informes de batalla',
         paragraphs: [
           'Los mensajes de chat son visibles para los destinatarios del canal correspondiente. Se borran a los 90 días, también después de que termine una temporada. Si denuncias un mensaje, el equipo del juego ve la denuncia con su contexto; las denuncias se borran 90 días después de realizarse.',
@@ -76,6 +84,7 @@ export const legal: Messages['legal'] = {
         title: 'Destinatarios',
         paragraphs: [
           'Los datos no se venden ni se ceden a terceros. El único destinatario es el proveedor de alojamiento como encargado del tratamiento. No hay decisiones automatizadas ni elaboración de perfiles.',
+          'Si has activado las notificaciones push, el servicio push de tu navegador recibe además los mensajes cifrados (véase «Notificaciones push»).',
         ],
       },
       {

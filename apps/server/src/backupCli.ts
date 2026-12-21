@@ -20,13 +20,14 @@ const USAGE = 'Aufruf: npm run backup [-- list | -- restore <name|latest> [--gam
 const RESTORE_FLAGS = new Set(['--game-only', '--with-settings']);
 
 /** `backupAccounts` fehlt = true (Phase 153: false bei Welten, die die Kontendatenbank einer anderen Welt mitbenutzen) */
-type FileConfig = Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'feedbackFile' | 'hostilityFile' | 'chatFile' | 'seasonsFile' | 'settingsFile'> & Partial<Pick<ServerConfig, 'backupAccounts'>>;
+type FileConfig = Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'pushFile' | 'feedbackFile' | 'hostilityFile' | 'chatFile' | 'seasonsFile' | 'settingsFile'> & Partial<Pick<ServerConfig, 'backupAccounts'>>;
 
 /** Die Dateien eines Sets aus den Dateien auf der Platte. */
 export function fileSources(config: FileConfig): BackupSource[] {
   return [
     snapshotFileSource(resolve(config.dataFile)),
-    ...(config.backupAccounts === false ? [] : [sqliteSource('accounts.db', resolve(config.accountsFile))]),
+    // Phase 158: Push-Abos gehören zu den Konten und werden mit ihnen gesichert
+    ...(config.backupAccounts === false ? [] : [sqliteSource('accounts.db', resolve(config.accountsFile)), sqliteSource('push.db', resolve(config.pushFile))]),
     sqliteSource('feedback.db', resolve(config.feedbackFile)),
     sqliteSource('hostility.db', resolve(config.hostilityFile)),
     sqliteSource('chat.db', resolve(config.chatFile)),
@@ -43,12 +44,13 @@ export function restoreTargets(config: FileConfig, gameOnly: boolean, withSettin
   const targets: RestoreTarget[] = [
     { name: 'game.json', file: resolve(config.dataFile), kind: 'snapshot' },
     { name: 'accounts.db', file: resolve(config.accountsFile), kind: 'sqlite' },
+    { name: 'push.db', file: resolve(config.pushFile), kind: 'sqlite' },
     { name: 'feedback.db', file: resolve(config.feedbackFile), kind: 'sqlite' },
     { name: 'hostility.db', file: resolve(config.hostilityFile), kind: 'sqlite' },
     { name: 'chat.db', file: resolve(config.chatFile), kind: 'sqlite' },
     { name: 'seasons.db', file: resolve(config.seasonsFile), kind: 'sqlite' },
   ];
-  const own = config.backupAccounts === false ? targets.filter((t) => t.name !== 'accounts.db') : targets;
+  const own = config.backupAccounts === false ? targets.filter((t) => t.name !== 'accounts.db' && t.name !== 'push.db') : targets;
   const chosen = gameOnly ? own.filter((t) => t.name === 'game.json' || t.name === 'hostility.db') : own;
   return withSettings ? [...chosen, { name: SETTINGS_SET_FILE, file: resolve(config.settingsFile), kind: 'settings' }] : chosen;
 }

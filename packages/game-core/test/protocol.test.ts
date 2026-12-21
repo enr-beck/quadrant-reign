@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateAction } from '../src/actions';
-import { MAX_EMPIRE_NAME_LENGTH } from '../src/constants';
+import { MAX_EMPIRE_NAME_LENGTH, PUSH_BODY_MAX_LENGTH, PUSH_ENDPOINT_MAX_LENGTH, PUSH_KEY_MAX_LENGTH, PUSH_TITLE_MAX_LENGTH } from '../src/constants';
+import { isPushKind, NOTIFY_KINDS, PUSH_KINDS } from '../src/notify';
 import {
   isValidPassword,
   MAX_CHAT_MESSAGE_LENGTH,
@@ -20,6 +21,8 @@ import {
   HOSTILE_QUERY_MAX_LIMIT,
   REPORT_QUERY_MAX_LIMIT,
   normalizeReportReason,
+  parsePushSubscription,
+  parsePushTexts,
 } from '../src/protocol';
 import { MAX_REPORT_REASON_LENGTH } from '../src/chat';
 import type { PlayerAction } from '../src/types';
@@ -542,5 +545,43 @@ describe('Berichtsarchiv (Phase 66)', () => {
 
   it('die Antwort des Servers ist bekannt', () => {
     expect(parseServerMessage({ type: 'REPORTS_PAGE', requestId: 3, events: [], hasMore: false, available: true })).not.toBeNull();
+  });
+});
+
+describe('Web-Push (Phase 158)', () => {
+  const subscription = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', p256dh: 'BPx-_1', auth: 'aB-_9' };
+  const kinds = { attacked: { title: 'Angriff', body: 'Tippe für den Bericht.', hash: '#reports' }, messages: { title: 'DM', body: '{name} schreibt', hash: '#chat' } };
+
+  it('liest Abo und Texte je Art', () => {
+    expect(parseClientMessage({ type: 'PUSH_SUBSCRIBE', requestId: 1, subscription, kinds, extra: 1 })).toEqual({ type: 'PUSH_SUBSCRIBE', requestId: 1, subscription, kinds });
+    expect(parseClientMessage({ type: 'PUSH_SUBSCRIBE', requestId: 2, subscription, kinds: {} })).toEqual({ type: 'PUSH_SUBSCRIBE', requestId: 2, subscription, kinds: {} });
+    expect(parseClientMessage({ type: 'PUSH_UNSUBSCRIBE', endpoint: subscription.endpoint })).toEqual({ type: 'PUSH_UNSUBSCRIBE', endpoint: subscription.endpoint });
+  });
+
+  it('lehnt kaputte Abos und Texte ab', () => {
+    const bad = [
+      { subscription: { ...subscription, p256dh: 'nicht base64url!' }, kinds },
+      { subscription: { ...subscription, auth: 'x'.repeat(PUSH_KEY_MAX_LENGTH + 1) }, kinds },
+      { subscription: { ...subscription, endpoint: '' }, kinds },
+      { subscription: { ...subscription, endpoint: 'h'.repeat(PUSH_ENDPOINT_MAX_LENGTH + 1) }, kinds },
+      { subscription, kinds: { reactions: kinds.attacked } },
+      { subscription, kinds: { attacked: { ...kinds.attacked, title: ' ' } } },
+      { subscription, kinds: { attacked: { ...kinds.attacked, title: 't'.repeat(PUSH_TITLE_MAX_LENGTH + 1) } } },
+      { subscription, kinds: { attacked: { ...kinds.attacked, body: 'b'.repeat(PUSH_BODY_MAX_LENGTH + 1) } } },
+      { subscription, kinds: { attacked: { ...kinds.attacked, hash: 'https://evil.example' } } },
+      { subscription, kinds: { attacked: { ...kinds.attacked, hash: '#reports?x=<script>' } } },
+      { subscription, kinds: [] },
+    ];
+    for (const b of bad) expect(parseClientMessage({ type: 'PUSH_SUBSCRIBE', requestId: 1, ...b })).toBeNull();
+    expect(parsePushSubscription(subscription)).toEqual(subscription);
+    expect(parsePushTexts({ combat: { title: 'Kampf', body: '', hash: '#reports' } })).toEqual({ combat: { title: 'Kampf', body: '', hash: '#reports' } });
+    expect(parseClientMessage({ type: 'PUSH_UNSUBSCRIBE', endpoint: 'x'.repeat(PUSH_ENDPOINT_MAX_LENGTH + 1) })).toBeNull();
+  });
+
+  it('Push-Arten: alle Arten außer Reaktionen, Zuordnung der Ereignisse wie im Client', () => {
+    expect(PUSH_KINDS).toEqual(NOTIFY_KINDS.filter((k) => k !== 'reactions'));
+    expect(isPushKind('reactions')).toBe(false);
+    expect(isPushKind('attacked')).toBe(true);
+    expect(parseServerMessage({ type: 'PUSH_RESULT', requestId: 1, result: { ok: true } })).not.toBeNull();
   });
 });

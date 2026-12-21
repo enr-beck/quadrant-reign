@@ -152,3 +152,19 @@ test('Konto ohne Imperium löschen: auf dem Bildschirm „Imperium gründen“ (
 
   await expect(page.getByText(`Angemeldet als ${username}`)).toHaveCount(0);
 });
+
+test('Push-Meldungen: Einstellungen im Onlinespiel mit Konto (Phase 158)', async ({ page }) => {
+  await page.goto('/');
+  await registerOnline(page, { empire: 'Pushreich', race: 'Terraner' });
+  await openMenu(page);
+  await openTab(page, 'Einstellungen');
+  const push = page.getByTestId('push-setting');
+  await expect(push.getByRole('heading', { name: 'Push-Meldungen' })).toBeVisible();
+  // Der Server schickt seinen Schlüssel; der Dev-Server hat keinen Service Worker, also kein Push in diesem Browser
+  await expect(push).toContainText('Dieser Browser kann keine Push-Meldungen empfangen.');
+  await expect(push).toHaveAttribute('data-push', 'unavailable');
+  await expect(page.getByRole('button', { name: 'Push-Meldung bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Push-Meldung bei: Markt' }).click();
+  await expect(page.getByRole('button', { name: 'Push-Meldung bei: Markt' })).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: 'e2e-screenshots/158-push-online.png', fullPage: true });
+});

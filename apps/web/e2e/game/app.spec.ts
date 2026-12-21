@@ -63,6 +63,10 @@ test('Benachrichtigungen: Hinweis zum Kampf, Bericht öffnen, Einstellungen', as
   // Den Spalten-Umschalter gibt es nur auf dem Smartphone (0.90.1)
   await expect(page.getByRole('group', { name: 'Art des Hinweises' })).toBeHidden();
   await expect(page.locator('td[data-label="System"]').first()).toBeVisible();
+  // Phase 158: Spalte „Push“; im Einzelspiel gibt es kein Push, Reaktionen haben nie eins
+  await expect(page.getByRole('button', { name: 'Push-Meldung bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('td[data-label="Push"]').last()).toHaveText('–');
+  await expect(page.getByTestId('push-setting')).toContainText('Push-Meldungen gibt es nur im Onlinespiel mit Konto.');
   const kampf = page.getByRole('button', { name: 'Text bei: Kampf', exact: true });
   await expect(kampf).toHaveAttribute('aria-pressed', 'true');
   await kampf.click();

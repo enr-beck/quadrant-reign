@@ -25,9 +25,11 @@ import {
   type ServerSettingKey,
   type ServerSettingsView,
   type ProtocolErrorCode,
+  type PushSubscriptionData,
+  type PushTexts,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
-import type { AccountResult, AdminEmpireDetail, AdminPasswordReset, AdminSeasonArchived, AdminSeasonDetail, AdminSeasons, ChatResult, HostilePage, ReportsPage } from './online';
+import type { AccountResult, PushResult, AdminEmpireDetail, AdminPasswordReset, AdminSeasonArchived, AdminSeasonDetail, AdminSeasons, ChatResult, HostilePage, ReportsPage } from './online';
 import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
 import { createSession, type NewGameOptions } from './setup';
 
@@ -63,10 +65,23 @@ export interface OnlineInfo {
   adminEmpires: readonly EmpireId[];
   /** nur mit Konto (Imperien ohne Konto haben keine Kontoverwaltung) */
   account: AccountApi | null;
+  /** Web-Push (Phase 158); null ohne Konto oder wenn der Server keine Push-Meldungen schickt */
+  push: PushApi | null;
   /** Berichtsarchiv des Servers (Phase 66) */
   reports: ReportsApi;
   /** angekündigtes bzw. erreichtes Ende der Season (Phase 90) */
   season: SeasonSchedule;
+}
+
+/** Web-Push-Abo dieses Geräts beim Server (Phase 158). */
+export interface PushApi {
+  /** öffentlicher VAPID-Schlüssel des Servers (base64url) */
+  key: string;
+  /** Abo anlegen bzw. die gewählten Arten ändern; liefert die Anfrage-Nummer oder null ohne Verbindung */
+  subscribe: (subscription: PushSubscriptionData, kinds: PushTexts) => number | null;
+  unsubscribe: (endpoint: string) => void;
+  /** Antwort auf das zuletzt geschickte Abo */
+  lastResult: PushResult | null;
 }
 
 /** Ältere eigene Kampf- und Spionageberichte vom Server nachladen. */

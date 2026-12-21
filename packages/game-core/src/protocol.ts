@@ -6,11 +6,13 @@ import { isChatReaction, MAX_REPORT_REASON_LENGTH, parseChannel, type ChatReacti
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import { parseEmblem } from './emblem';
 import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './hostility';
+import { PUSH_BODY_MAX_LENGTH, PUSH_ENDPOINT_MAX_LENGTH, PUSH_HASH_MAX_LENGTH, PUSH_KEY_MAX_LENGTH, PUSH_TITLE_MAX_LENGTH } from './constants';
+import { isPushKind, type PushKind } from './notify';
 import type { VictoryStreak } from './victory';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, BuildingId, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 56;
+export const PROTOCOL_VERSION = 57;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -446,9 +448,9 @@ export type AccountRequestKind = 'changePassword' | 'exportData' | 'deleteAccoun
 export interface AccountExport {
   /**
    * 2: mit Feedback (Phase 28); 3: Chat mit Kanälen, Räume, Blockierliste und Meldungen (Phase 36); 4: mit Berichtsarchiv (Phase 66);
-   * 5: mit eigenen Chat-Reaktionen (Phase 118)
+   * 5: mit eigenen Chat-Reaktionen (Phase 118); 6: mit Push-Abos (Phase 158)
    */
-  format: 5;
+  format: 6;
   /** Serverzeit in ms seit Epoche */
   exportedAt: number;
   account: { username: string; createdAt: number };
@@ -472,6 +474,56 @@ export interface AccountExport {
   reports: GameEvent[];
   /** Feedback, das mit diesem Konto geschickt wurde */
   feedback: { at: number; kind: FeedbackKind; text: string; context: FeedbackContext }[];
+  /** Push-Abos des Kontos (Phase 158): Anlage, Push-Dienst (nur der Rechnername, die Adresse ist geheim) und gewählte Arten */
+  pushSubscriptions: { createdAt: number; service: string; kinds: PushKind[] }[];
+}
+
+// ---------------------------------------------------------------------------
+// Web-Push (Phase 158)
+// ---------------------------------------------------------------------------
+
+/** Push-Abo eines Browsers: Adresse beim Push-Dienst und die beiden Schlüssel (base64url, wie `PushSubscription.toJSON()`). */
+export interface PushSubscriptionData {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+
+/** Titel, Text und Sprungziel (Hash-Adresse) einer Push-Meldung; Platzhalter `{world}`, bei Direktnachrichten auch `{name}`. */
+export interface PushText {
+  title: string;
+  body: string;
+  hash: string;
+}
+
+/** Texte je gewählter Art; eine Art ohne Eintrag kommt nicht als Push. */
+export type PushTexts = Partial<Record<PushKind, PushText>>;
+
+const BASE64URL = /^[A-Za-z0-9_-]+$/;
+const PUSH_HASH = /^#[a-z0-9/-]*$/;
+
+/** Struktur eines Push-Abos (Längen, base64url); ob der Push-Dienst erlaubt ist, prüft der Server. */
+export function parsePushSubscription(value: unknown): PushSubscriptionData | null {
+  if (!isRecord(value)) return null;
+  const { endpoint, p256dh, auth } = value;
+  if (!isString(endpoint) || endpoint.length === 0 || endpoint.length > PUSH_ENDPOINT_MAX_LENGTH) return null;
+  for (const key of [p256dh, auth]) if (!isString(key) || key.length > PUSH_KEY_MAX_LENGTH || !BASE64URL.test(key)) return null;
+  return { endpoint, p256dh: p256dh as string, auth: auth as string };
+}
+
+/** Texte je Art; unbekannte Arten, zu lange Texte oder ein ungültiges Sprungziel machen die ganze Nachricht ungültig. */
+export function parsePushTexts(value: unknown): PushTexts | null {
+  if (!isRecord(value)) return null;
+  const result: PushTexts = {};
+  for (const [kind, raw] of Object.entries(value)) {
+    if (!isPushKind(kind) || !isRecord(raw)) return null;
+    const { title, body, hash } = raw;
+    if (!isString(title) || title.trim() === '' || title.length > PUSH_TITLE_MAX_LENGTH) return null;
+    if (!isString(body) || body.length > PUSH_BODY_MAX_LENGTH) return null;
+    if (!isString(hash) || hash.length > PUSH_HASH_MAX_LENGTH || !PUSH_HASH.test(hash)) return null;
+    result[kind] = { title, body, hash };
+  }
+  return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -518,6 +570,13 @@ export type ClientMessage =
   | { type: 'EXPORT_DATA'; requestId: number }
   /** Konto löschen (angemeldet, mit Passwort); die KI übernimmt das Imperium, der Server schließt die Verbindung. */
   | { type: 'DELETE_ACCOUNT'; requestId: number; password: string }
+  /**
+   * Push-Abo dieses Geräts anlegen oder ändern (Phase 158, angemeldet). `kinds` enthält nur die gewählten Arten, je Art
+   * Titel, Text und Sprungziel in der Sprache des Geräts. Antwort PUSH_RESULT.
+   */
+  | { type: 'PUSH_SUBSCRIBE'; requestId: number; subscription: PushSubscriptionData; kinds: PushTexts }
+  /** Push-Abo dieses Geräts löschen (Phase 158); ohne Antwort */
+  | { type: 'PUSH_UNSUBSCRIBE'; endpoint: string }
   /** Feedback an den Betreiber; auch vor Anmeldung und Beitritt (Einzelspiel). Antwort FEEDBACK_RESULT. */
   | { type: 'FEEDBACK'; requestId: number; kind: FeedbackKind; text: string; context: FeedbackContext }
   /** Admin: Feedback bis einschließlich dieser ID als gelesen markieren */
@@ -648,7 +707,11 @@ export type ProtocolErrorCode =
   /** schon CHAT_REACTIONS_PER_MESSAGE verschiedene Reaktionen auf diese Nachricht (Phase 118) */
   | 'REACTION_LIMIT'
   /** die Season ist beendet: keine neuen Imperien mehr (Phase 90) */
-  | 'SEASON_ENDED';
+  | 'SEASON_ENDED'
+  /** Phase 158: Der Server verschickt keine Push-Meldungen */
+  | 'PUSH_UNAVAILABLE'
+  /** Phase 158: Push-Abo ungültig (unbekannter Push-Dienst, kein https) */
+  | 'PUSH_INVALID';
 
 export type ChatRoomOp = 'create' | 'join' | 'leave';
 
@@ -670,6 +733,8 @@ export type ServerMessage =
       adminEmpires: EmpireId[];
       /** angekündigtes bzw. erreichtes Ende der Season (Phase 90) */
       season: SeasonSchedule;
+      /** Öffentlicher VAPID-Schlüssel für Push-Abos (Phase 158, base64url); fehlt, wenn der Server keine Push-Meldungen schickt */
+      pushKey?: string;
     }
   /**
    * Anmeldung erfolgreich. `session` ist das Geheimnis für spätere Anmeldungen (ersetzt das Passwort);
@@ -722,6 +787,8 @@ export type ServerMessage =
       result: { ok: true } | { ok: false; code: ProtocolErrorCode };
       export?: AccountExport;
     }
+  /** Antwort auf PUSH_SUBSCRIBE (Phase 158) */
+  | { type: 'PUSH_RESULT'; requestId: number; result: { ok: true } | { ok: false; code: ProtocolErrorCode } }
   | { type: 'FEEDBACK_RESULT'; requestId: number; result: { ok: true } | { ok: false; code: ProtocolErrorCode } }
   /** Antwort auf SEASONS_INFO_QUERY (Phase 88): laufende Season und beendete Seasons, neueste zuerst */
   | {
@@ -1074,6 +1141,13 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         : null;
     case 'EXPORT_DATA':
       return isFiniteNumber(value.requestId) ? { type: 'EXPORT_DATA', requestId: value.requestId } : null;
+    case 'PUSH_SUBSCRIBE': {
+      const subscription = parsePushSubscription(value.subscription);
+      const kinds = parsePushTexts(value.kinds);
+      return isFiniteNumber(value.requestId) && subscription && kinds ? { type: 'PUSH_SUBSCRIBE', requestId: value.requestId, subscription, kinds } : null;
+    }
+    case 'PUSH_UNSUBSCRIBE':
+      return isString(value.endpoint) && value.endpoint.length <= PUSH_ENDPOINT_MAX_LENGTH ? { type: 'PUSH_UNSUBSCRIBE', endpoint: value.endpoint } : null;
     case 'DELETE_ACCOUNT':
       return isFiniteNumber(value.requestId) && isString(value.password) ? { type: 'DELETE_ACCOUNT', requestId: value.requestId, password: value.password } : null;
     case 'CHAT_SEND':
@@ -1235,4 +1309,5 @@ const SERVER_MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   ADMIN_SEASON: true,
   ADMIN_SEASON_ARCHIVED: true,
   SEASONS_INFO: true,
+  PUSH_RESULT: true,
 };

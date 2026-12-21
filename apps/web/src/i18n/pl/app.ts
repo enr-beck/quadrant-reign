@@ -1,4 +1,5 @@
 /** App frame: online play, account, settings, notifications, status, emblem, feedback, update, install. Part of the Polish texts, assembled in ../pl.ts. */
+import type { PushKind } from '@quadrant-reign/game-core';
 import type { Messages } from '../de.ts';
 import { pluralizer } from '../plural.ts';
 
@@ -51,6 +52,8 @@ export const online: Messages['online'] = {
   REACTION_LIMIT: 'Brak miejsca na kolejne reakcje pod tą wiadomością – najpierw usuń jedną',
   ACCOUNT_DELETED: 'Konto zostało usunięte. Jeśli miało imperium, gra nim teraz SI.',
   SEASON_ENDED: 'Ten sezon się zakończył. Świat pozostaje zamrożony do następnego sezonu.',
+  PUSH_UNAVAILABLE: 'Ten serwer nie wysyła powiadomień push',
+  PUSH_INVALID: 'Usługa push tej przeglądarki nie jest obsługiwana',
 };
 
 export const away: Messages['away'] = {
@@ -290,6 +293,33 @@ export const notify: Messages['notify'] = {
   volume: 'Głośność',
   testSound: 'Testuj dźwięk',
   browserHint: 'Przeglądarki odtwarzają dźwięki dopiero po jednym kliknięciu lub dotknięciu strony. Powiadomienia pojawiają się tylko, gdy gra jest otwarta.',
+  /** Web-Push (Phase 158) */
+  pushHeader: 'Push',
+  pushFor: (kind: string) => `Powiadomienie push: ${kind}`,
+  pushNotForKind: 'Brak powiadomienia push dla tego zdarzenia',
+  /** Text der Push-Meldung je Art; {name} = Absender einer Direktnachricht */
+  pushBodies: {
+    attacked: 'Atak, szpiegostwo lub nadlatująca flota przy twoim imperium. Dotknij, aby zobaczyć szczegóły.',
+    combat: 'Bitwa twojej floty została rozstrzygnięta. Dotknij, aby zobaczyć raport.',
+    espionage: 'Nadszedł raport szpiegowski.',
+    construction: 'Instalacje, statki, badania lub kwadranty są gotowe.',
+    missions: 'Zadanie zostało wykonane lub jest nowe.',
+    market: 'Oferta rynkowa została zrealizowana lub wygasła.',
+    messages: '{name} napisał(a) do ciebie.',
+  } satisfies Record<PushKind, string>,
+  pushTitle: 'Powiadomienia push',
+  pushIntro: 'Powiadomienia push przychodzą także przy zamkniętej grze, z każdego świata, w którym masz imperium. Dopóki jesteś połączony, zamiast nich widzisz powyższe komunikaty. Zdarzenia wybierasz w kolumnie „Push”. Są dostarczane przez usługę push twojej przeglądarki (np. Google, Mozilla, Apple).',
+  pushEnable: 'Włącz push na tym urządzeniu',
+  pushDisable: 'Wyłącz push na tym urządzeniu',
+  pushOff: 'Push jest wyłączony na tym urządzeniu.',
+  pushPending: 'Konfigurowanie push …',
+  pushActive: 'Push jest aktywny na tym urządzeniu.',
+  pushError: 'Nie udało się skonfigurować push.',
+  pushOnlineOnly: 'Powiadomienia push są dostępne tylko w grze online z kontem.',
+  pushAccountOnly: 'Powiadomienia push są dostępne tylko z kontem.',
+  pushUnavailable: 'Ten serwer nie wysyła powiadomień push.',
+  pushIosInstall: 'Na iPhonie i iPadzie powiadomienia push działają tylko w zainstalowanej aplikacji (iOS 16.4 lub nowszy): wybierz „Do ekranu początkowego” w menu udostępniania, a potem otwórz grę stamtąd.',
+  pushUnsupported: 'Ta przeglądarka nie może odbierać powiadomień push.',
 };
 
 export const status: Messages['status'] = {

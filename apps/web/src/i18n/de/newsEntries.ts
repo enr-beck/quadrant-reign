@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.112.0': {
+    title: 'Push-Meldungen bei geschlossenem Spiel',
+    items: [
+      added('Push-Meldungen: Mit Konto meldet dir das Spiel Angriffe, eigene Kämpfe und Direktnachrichten jetzt auch, wenn es geschlossen ist, aus jeder Welt, in der du ein Imperium hast. Einschalten unter „Einstellungen“; dort wählst du in der neuen Spalte „Push“ auch weitere Ereignisse. Auf iPhone und iPad geht das in der installierten App.'),
+    ],
+  },
   '0.111.0': {
     title: 'Zuverlässigere Server-Überwachung',
     items: [

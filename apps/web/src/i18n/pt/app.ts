@@ -1,4 +1,5 @@
 /** Moldura do app: jogo online, conta, configurações, notificações, status, brasão, feedback, atualização, instalação. Parte dos textos em português, reunidos em ../pt.ts. */
+import type { PushKind } from '@quadrant-reign/game-core';
 import type { Messages } from '../de.ts';
 
 type N = string;
@@ -48,6 +49,8 @@ export const online: Messages['online'] = {
   REACTION_LIMIT: 'Não cabem mais reações diferentes nesta mensagem – remova uma antes',
   ACCOUNT_DELETED: 'A conta foi excluída. Se tinha um império, agora a IA o joga.',
   SEASON_ENDED: 'Esta temporada terminou. O mundo fica congelado até a próxima temporada.',
+  PUSH_UNAVAILABLE: 'Este servidor não envia notificações push',
+  PUSH_INVALID: 'O serviço push deste navegador não é compatível',
 };
 
 export const away: Messages['away'] = {
@@ -287,6 +290,33 @@ export const notify: Messages['notify'] = {
   volume: 'Volume',
   testSound: 'Testar som',
   browserHint: 'Navegadores só tocam sons depois que você clicou ou tocou na página uma vez. As notificações só aparecem com o jogo aberto.',
+  /** Web-Push (Phase 158) */
+  pushHeader: 'Push',
+  pushFor: (kind: string) => `Notificação push para: ${kind}`,
+  pushNotForKind: 'Não há notificação push para isto',
+  /** Text der Push-Meldung je Art; {name} = Absender einer Direktnachricht */
+  pushBodies: {
+    attacked: 'Ataque, espionagem ou uma frota a caminho do seu império. Toque para ver os detalhes.',
+    combat: 'Uma batalha da sua frota foi decidida. Toque para ver o relatório.',
+    espionage: 'Chegou um relatório de espionagem.',
+    construction: 'Instalações, naves, pesquisas ou quadrantes concluídos.',
+    missions: 'Uma missão foi cumprida ou é nova.',
+    market: 'Uma oferta do mercado foi negociada ou expirou.',
+    messages: '{name} escreveu para você.',
+  } satisfies Record<PushKind, string>,
+  pushTitle: 'Notificações push',
+  pushIntro: 'As notificações push chegam mesmo com o jogo fechado, de cada mundo onde você tem um império. Enquanto você está conectado, recebe os avisos acima no lugar delas. Escolha os eventos na coluna “Push”. Elas são entregues pelo serviço push do seu navegador (p. ex. Google, Mozilla, Apple).',
+  pushEnable: 'Ativar push neste dispositivo',
+  pushDisable: 'Desativar push neste dispositivo',
+  pushOff: 'O push está desativado neste dispositivo.',
+  pushPending: 'Configurando o push …',
+  pushActive: 'O push está ativo neste dispositivo.',
+  pushError: 'Não foi possível configurar o push.',
+  pushOnlineOnly: 'Notificações push só existem no jogo online com conta.',
+  pushAccountOnly: 'Notificações push só existem com conta.',
+  pushUnavailable: 'Este servidor não envia notificações push.',
+  pushIosInstall: 'No iPhone e no iPad, as notificações push só funcionam no app instalado (iOS 16.4 ou posterior): escolha “Adicionar à Tela de Início” no menu Compartilhar e abra o jogo por lá.',
+  pushUnsupported: 'Este navegador não pode receber notificações push.',
 };
 
 export const status: Messages['status'] = {

@@ -188,3 +188,18 @@ export const EMBLEM_LOW_CONTRAST_PAIRS: readonly (readonly [number, number])[] =
 
 /** Höchstlänge der eigenen Notizen in Zeichen (Phase 121) */
 export const EMPIRE_NOTES_MAX_LENGTH = 2000;
+
+// ---------------------------------------------------------------------------------------------------------------
+// Web-Push (Phase 158): Grenzen der Abo-Daten, die ein Client schickt
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Höchstlänge der Push-Adresse (Endpoint) in Zeichen */
+export const PUSH_ENDPOINT_MAX_LENGTH = 1000;
+/** Höchstlänge der Schlüssel eines Abos (base64url; p256dh hat 87, auth 22 Zeichen) */
+export const PUSH_KEY_MAX_LENGTH = 200;
+/** Höchstlänge des Titels einer Push-Meldung in Zeichen (vor dem Einsetzen der Welt) */
+export const PUSH_TITLE_MAX_LENGTH = 80;
+/** Höchstlänge des Texts einer Push-Meldung in Zeichen (vor dem Einsetzen von Welt bzw. Name) */
+export const PUSH_BODY_MAX_LENGTH = 200;
+/** Höchstlänge des Sprungziels (Hash-Adresse wie `#reports`) */
+export const PUSH_HASH_MAX_LENGTH = 40;

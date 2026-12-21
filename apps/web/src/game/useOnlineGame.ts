@@ -36,7 +36,7 @@ import {
 import { EMPTY_CHAT_PREFS, keepOwnAlliance, loadChatPrefs, markChannelSeen, saveChatPrefs, totalUnread, unreadByChannel, type ChatPrefs } from './chat';
 import { noteSeason } from './seasonSeen';
 import { sameServer } from './worlds';
-import { browserStorage, type AccountApi, type AdminApi, type ChatApi, type GameApi, type ReportsQuery } from './useGame';
+import { browserStorage, type AccountApi, type AdminApi, type ChatApi, type GameApi, type PushApi, type ReportsQuery } from './useGame';
 
 /** Ablehnungsgrund, wenn gerade keine Verbindung besteht (nur im Frontend). */
 export { NOT_CONNECTED };
@@ -585,6 +585,22 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     };
   }, [chatMessages, chatHistorySeq, chatOlder, chatOlderLoaded, chatRooms, chatBlocked, chatResult, chatSendError, chatPrefs, chatSelf, sendChat, reactChat, sendRequest, updateChatPrefs]);
 
+  const { pushKey, pushResult } = state;
+  const push = useMemo<PushApi | null>(
+    () =>
+      pushKey && username
+        ? {
+            key: pushKey,
+            subscribe: (subscription, kinds) => sendRequest((requestId) => ({ type: 'PUSH_SUBSCRIBE', requestId, subscription, kinds }), 'session'),
+            unsubscribe: (endpoint) => {
+              send(socketRef.current, { type: 'PUSH_UNSUBSCRIBE', endpoint } satisfies ClientMessage);
+            },
+            lastResult: pushResult,
+          }
+        : null,
+    [pushKey, pushResult, username, sendRequest],
+  );
+
   const live = state.phase === 'joined' || state.phase === 'reconnecting';
   const game = useMemo<GameApi | null>(
     () =>
@@ -606,12 +622,13 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               admin,
               adminEmpires: state.adminEmpires,
               account,
+              push,
               reports,
               season: state.season,
             },
           }
         : null,
-    [live, state, check, dispatch, dismissNotice, chat, admin, account, reports],
+    [live, state, check, dispatch, dismissNotice, chat, admin, account, push, reports],
   );
 
   return { game, state, savedRecord, account, join, resume, createEmpire, linkEmpire, leave, logout, forget, sendFeedback, newSeason, dismissNewSeason };

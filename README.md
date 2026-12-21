@@ -124,6 +124,9 @@ The server is configured through environment variables. The full list is in [`ap
 | `SESSION_DAYS` | `30` | days a login stays valid without use |
 | `WORLDS_FILE` / `WORLD_ID` | none | game worlds (phase 153): JSON list of all worlds (`deploy/worlds.json`) and the id of this server's world; each world is its own server process with its own port, data files and tick duration, all worlds share one `ACCOUNTS_FILE` |
 | `BACKUP_ACCOUNTS` | `true` | include `accounts.db` in this world's backups; `false` for every world but one when the accounts are shared, so restoring one world never resets the accounts of all |
+| `PUSH_ENABLED` | `true` | web push notifications (phase 158); `false` = no subscriptions and no notifications |
+| `PUSH_FILE` | `push.db` next to `ACCOUNTS_FILE` | SQLite database with push subscriptions and the VAPID keys (created on first start, shared by all worlds, backed up with the accounts) |
+| `PUSH_SUBJECT` | first https entry of `ALLOWED_ORIGINS` | contact sent to the push services in the VAPID token (`mailto:…` or `https://…`) |
 | `ADMIN_ACCOUNTS` | none | comma-separated usernames (case-insensitive) whose empires see the “Admin” tab and may change any empire; the only way to grant admin rights |
 | `ACCOUNTS_PER_IP_PER_HOUR` / `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` | `5` / `20` | new accounts and failed logins per IP address |
 | `FEEDBACK_FILE` | `data/feedback.db` | SQLite database with player feedback |

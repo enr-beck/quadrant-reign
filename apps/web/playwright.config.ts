@@ -37,6 +37,9 @@ const ADMIN_DATA_FILE = join(DATA_DIR, `admin-${Date.now()}.json`);
 /** Konten der Testserver: eigene temporäre Datenbanken, nie die echte data/accounts.db */
 const ACCOUNTS_FILE = join(DATA_DIR, `accounts-${Date.now()}.db`);
 const ADMIN_ACCOUNTS_FILE = join(DATA_DIR, `admin-accounts-${Date.now()}.db`);
+// Phase 158: Push-Abos und VAPID-Schlüssel je Testserver getrennt
+const PUSH_FILE = join(DATA_DIR, `push-${Date.now()}.db`);
+const ADMIN_PUSH_FILE = join(DATA_DIR, `admin-push-${Date.now()}.db`);
 /** Feedback der Testserver: ebenfalls temporär, nie die echte data/feedback.db */
 const FEEDBACK_FILE = join(DATA_DIR, `feedback-${Date.now()}.db`);
 const ADMIN_FEEDBACK_FILE = join(DATA_DIR, `admin-feedback-${Date.now()}.db`);
@@ -134,6 +137,7 @@ export default defineConfig({
         // Alle Browser-Tests treten von derselben Adresse bei
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
         ACCOUNTS_FILE,
+        PUSH_FILE,
         FEEDBACK_FILE,
         HOSTILITY_FILE,
         CHAT_FILE,
@@ -160,6 +164,7 @@ export default defineConfig({
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
         TEST_ALL_ADMINS: '1',
         ACCOUNTS_FILE: ADMIN_ACCOUNTS_FILE,
+        PUSH_FILE: ADMIN_PUSH_FILE,
         FEEDBACK_FILE: ADMIN_FEEDBACK_FILE,
         HOSTILITY_FILE: ADMIN_HOSTILITY_FILE,
         CHAT_FILE: ADMIN_CHAT_FILE,

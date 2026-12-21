@@ -129,6 +129,7 @@ function api(
             admin,
             adminEmpires: [],
             account,
+            push: null,
             reports: { pages: [], query: () => null },
             season: { endsAt: null, endedAt: null },
           }

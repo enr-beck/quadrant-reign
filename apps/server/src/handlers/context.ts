@@ -8,6 +8,7 @@ import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage, WorldIn
 import type { Account, AuthService } from '../accounts';
 import type { FeedbackStore } from '../feedback';
 import type { HostilityStore } from '../hostility';
+import type { PushService } from '../push';
 import type { RequestLog } from '../requestLog';
 import type { GameRoom } from '../room';
 import type { SeasonAdminOptions } from '../seasonAdmin';
@@ -56,6 +57,10 @@ export interface ServerContext {
   feedback: FeedbackStore | null;
   /** ohne Datenbank bleiben Protokoll und Berichtsarchiv leer */
   hostility: HostilityStore | null;
+  /** Web-Push (Phase 158); null = Server ohne Push */
+  push: PushService | null;
+  /** Hat das Konto gerade eine Verbindung zu dieser Welt (beigetreten)? Dann kein Push. */
+  accountConnected: (accountId: number) => boolean;
   /** ohne Archiv meldet die Season-Übersicht `available: false` */
   seasons: SeasonAdminOptions | null;
   /** Serverversion (`unknown` ohne Angabe) */

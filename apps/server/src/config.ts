@@ -51,6 +51,12 @@ export interface ServerConfig {
    * Konten aller Welten zurücksetzt.
    */
   backupAccounts: boolean;
+  /** Web-Push an (Phase 158, PUSH_ENABLED); aus = keine Abos und keine Meldungen */
+  pushEnabled: boolean;
+  /** Datei der Push-Abos und VAPID-Schlüssel (Phase 158, PUSH_FILE); ohne Angabe `push.db` neben der Kontendatenbank (von allen Welten geteilt) */
+  pushFile: string;
+  /** Absender im VAPID-Token (Phase 158, PUSH_SUBJECT: `mailto:…` oder https-Adresse); null = erster https-Eintrag aus ALLOWED_ORIGINS */
+  pushSubject: string | null;
   /** Liste aller Spielwelten (Phase 153, WORLDS_FILE); null = Server ohne Weltkonfiguration */
   worldsFile: string | null;
   /** Welt dieses Prozesses (Phase 153, WORLD_ID); nur zusammen mit worldsFile */
@@ -119,6 +125,9 @@ export const DEFAULT_CONFIG: ServerConfig = {
   adminAccounts: [],
   accountsFile: 'data/accounts.db',
   backupAccounts: true,
+  pushEnabled: true,
+  pushFile: join('data', 'push.db'),
+  pushSubject: null,
   worldsFile: null,
   worldId: null,
   feedbackFile: 'data/feedback.db',
@@ -240,6 +249,21 @@ function tlsFrom(env: Record<string, string | undefined>): TlsFiles | null {
   return { certFile, keyFile };
 }
 
+function pushSubjectFrom(value: string | undefined): string | null {
+  const subject = value?.trim();
+  if (!subject) return null;
+  if (!/^mailto:\S+@\S+$/.test(subject) && !/^https:\/\/\S+$/.test(subject)) throw new Error(`Ungültiger Wert für PUSH_SUBJECT: "${subject}" (mailto:… oder https://…)`);
+  return subject;
+}
+
+/** Absender für Web-Push (Phase 158): PUSH_SUBJECT oder der erste https-Ursprung aus ALLOWED_ORIGINS; null, wenn keiner passt. */
+export function pushSubjectFor(config: Pick<ServerConfig, 'pushSubject' | 'security'>): string | null {
+  if (config.pushSubject) return config.pushSubject;
+  const origins = config.security.allowedOrigins;
+  if (!Array.isArray(origins)) return null;
+  return (origins as readonly string[]).find((o) => o.startsWith('https://')) ?? null;
+}
+
 export function readConfig(env: Record<string, string | undefined>): ServerConfig {
   const d = DEFAULT_SECURITY;
   const setting = (key: ServerSettingKey) => {
@@ -265,6 +289,9 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     adminAccounts: adminAccountsFrom(env.ADMIN_ACCOUNTS),
     accountsFile: env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile,
     backupAccounts: boolFrom(env.BACKUP_ACCOUNTS, DEFAULT_CONFIG.backupAccounts, 'BACKUP_ACCOUNTS'),
+    pushEnabled: boolFrom(env.PUSH_ENABLED, DEFAULT_CONFIG.pushEnabled, 'PUSH_ENABLED'),
+    pushFile: env.PUSH_FILE?.trim() || join(dirname(env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile), 'push.db'),
+    pushSubject: pushSubjectFrom(env.PUSH_SUBJECT),
     worldsFile: env.WORLDS_FILE?.trim() || DEFAULT_CONFIG.worldsFile,
     worldId: env.WORLD_ID?.trim() || DEFAULT_CONFIG.worldId,
     feedbackFile: env.FEEDBACK_FILE?.trim() || DEFAULT_CONFIG.feedbackFile,

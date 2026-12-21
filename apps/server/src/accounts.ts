@@ -91,6 +91,11 @@ export class AccountStore extends SqliteStore {
     return { id: row.id, username: row.username };
   }
 
+  /** Ist die Sitzung (Hash des Tokens) noch gültig? Ohne Verlängerung (Phase 158: Push-Abos hängen an der Sitzung). */
+  hasSession(tokenHash: string, now: number): boolean {
+    return this.db.prepare('SELECT 1 AS ok FROM sessions WHERE token_hash = ? AND expires_at > ?').get(tokenHash, now) !== undefined;
+  }
+
   deleteSession(tokenHash: string): void {
     this.db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
   }
@@ -158,6 +163,11 @@ export class AuthService {
     private readonly options: AuthOptions,
   ) {
     this.createToken = options.createToken ?? (() => randomBytes(32).toString('base64url'));
+  }
+
+  /** Ist die Sitzung mit diesem Token-Hash noch gültig (Phase 158)? */
+  sessionValid(tokenHash: string, now: number): boolean {
+    return this.store.hasSession(tokenHash, now);
   }
 
   private startSession(account: Account, now: number): string {

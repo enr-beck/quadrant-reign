@@ -14,7 +14,7 @@ export const legal = {
   privacyLink: 'Datenschutz',
   imprintLink: 'Impressum',
   versionLabel: (version: string) => `Version ${version}`,
-  updated: 'Stand: 20. Dezember 2026',
+  updated: 'Stand: 21. Dezember 2026',
   backToStart: 'Zurück zum Start',
   backToGame: 'Zurück zum Spiel',
   loading: 'Angaben werden geladen …',
@@ -56,6 +56,14 @@ export const legal = {
         ],
       },
       {
+        title: 'Push-Meldungen',
+        paragraphs: [
+          'Schaltest du in den Einstellungen Push-Meldungen ein, legt dein Browser beim Push-Dienst seines Herstellers ein Abo an (z. B. Google Firebase Cloud Messaging bei Chrome und Edge auf Android, Mozilla bei Firefox, Apple bei Safari, Microsoft bei Edge unter Windows). Der Server speichert die Adresse dieses Abos mit seinen Schlüsseln, deinem Konto, deiner Anmeldung auf dem Gerät und den gewählten Ereignisarten samt ihren Texten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO (deine Einwilligung durch das Einschalten).',
+          'Tritt ein gewähltes Ereignis ein, während du nicht verbunden bist, schickt der Server eine verschlüsselte Meldung an den Push-Dienst, der sie an dein Gerät zustellt. Der Push-Dienst sieht dabei die Abo-Adresse, Zeitpunkt und Größe, aber nicht den Inhalt. Die Anbieter sitzen teils in den USA; die Übermittlung stützt sich auf das EU-US Data Privacy Framework.',
+          'Das Abo wird gelöscht, wenn du Push ausschaltest, dein Konto löschst oder der Push-Dienst das Abo als ungültig meldet; es verfällt außerdem mit dem Ende der Anmeldung (Abmelden, Passwortänderung, nach 30 Tagen ohne Nutzung). Den Widerruf kannst du jederzeit in den Einstellungen des Spiels oder des Browsers erklären.',
+        ],
+      },
+      {
         title: 'Chat, Meldungen und Berichte',
         paragraphs: [
           'Chatnachrichten sehen die Empfänger im jeweiligen Kanal. Sie werden nach 90 Tagen gelöscht, auch nach dem Ende einer Season. Meldest du eine Nachricht, sieht die Spielleitung die Meldung mit dem Zusammenhang; Meldungen werden 90 Tage nach Eingang gelöscht.',
@@ -85,6 +93,7 @@ export const legal = {
         title: 'Empfänger',
         paragraphs: [
           'Die Daten werden nicht verkauft und nicht an Dritte weitergegeben. Empfänger ist nur der Hosting-Anbieter als Auftragsverarbeiter. Es findet keine automatisierte Entscheidungsfindung und kein Profiling statt.',
+          'Hast du Push-Meldungen eingeschaltet, erhält zusätzlich der Push-Dienst deines Browsers die verschlüsselten Meldungen (siehe „Push-Meldungen“).',
         ],
       },
       {

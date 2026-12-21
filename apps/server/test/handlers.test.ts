@@ -10,6 +10,8 @@ describe('Verteiltabelle der Client-Nachrichten', () => {
       CHANGE_PASSWORD: 'none',
       DELETE_ACCOUNT: 'none',
       EXPORT_DATA: 'none',
+      PUSH_SUBSCRIBE: 'none',
+      PUSH_UNSUBSCRIBE: 'none',
       JOIN: 'none',
       FEEDBACK: 'none',
       // Phase 88: öffentliche Season-Übersicht der Startseite

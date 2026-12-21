@@ -136,6 +136,12 @@ export type OnlinePhase =
   /** abgebrochen; Grund in error */
   | 'failed';
 
+/** Antwort auf ein Push-Abo (Phase 158) */
+export interface PushResult {
+  requestId: number;
+  result: { ok: true } | { ok: false; code: ProtocolErrorCode };
+}
+
 export interface OnlineState {
   phase: OnlinePhase;
   request: JoinRequest | null;
@@ -213,6 +219,10 @@ export interface OnlineState {
   adminSettings: ServerSettingsView | null;
   /** letztes Übergangspasswort aus „Passwort zurücksetzen“ (nur Admins, Phase 112) */
   adminPasswordReset: AdminPasswordReset | null;
+  /** öffentlicher VAPID-Schlüssel des Servers (Phase 158); null = Server ohne Push oder ohne Konto */
+  pushKey: string | null;
+  /** Antwort auf das zuletzt geschickte Push-Abo (Phase 158) */
+  pushResult: PushResult | null;
   /** angekündigtes bzw. erreichtes Ende der Season (Phase 90) */
   season: SeasonSchedule;
   /** Phase 125: Start der laufenden Season (aus AUTH_OK bzw. der Season); null, solange unbekannt */
@@ -324,6 +334,8 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminSeasonArchived: null,
   adminSettings: null,
   adminPasswordReset: null,
+  pushKey: null,
+  pushResult: null,
   season: { endsAt: null, endedAt: null },
   seasonStartedAt: null,
   reportsPages: [],
@@ -415,6 +427,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             adminEmpires: msg.adminEmpires,
             season: msg.season,
             seasonStartedAt: msg.season.startedAt ?? state.seasonStartedAt,
+            pushKey: msg.pushKey ?? null,
+            pushResult: null,
             adminView: msg.admin ? state.adminView : null,
             adminLog: msg.admin ? state.adminLog : [],
             adminEmpireAccounts: msg.admin ? state.adminEmpireAccounts : {},
@@ -484,6 +498,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return { ...state, accountResult: { requestId: msg.requestId, request: msg.request, result: msg.result } };
         case 'FEEDBACK_RESULT':
           return { ...state, feedbackResult: { requestId: msg.requestId, result: msg.result } };
+        case 'PUSH_RESULT':
+          return { ...state, pushResult: { requestId: msg.requestId, result: msg.result } };
         case 'ACCOUNT_SEASONS':
           return { ...state, accountSeasons: { requestId: msg.requestId, available: msg.available, seasons: msg.seasons } };
         case 'SEASONS_INFO':

@@ -13,11 +13,16 @@
  *   würde er den Cache unter noch laufenden Seiten löschen, und nachgeladene Teile der alten Fassung fehlten.
  * - Klick auf eine System-Benachrichtigung (0.60.3): offenes Fenster nach vorn holen und per Nachricht `NAVIGATE` den
  *   Reiter öffnen; ist keins offen, ein neues mit der Adresse öffnen.
+ * - Web-Push (Phase 158): Meldung des Servers (JSON mit Titel, Text, Sprungziel, Tag; Texte kommen vom Client in seiner
+ *   Sprache) als Benachrichtigung zeigen; Antippen wie oben.
  */
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { NAVIGATE_MESSAGE, SKIP_WAITING_MESSAGE } from '../src/swMessages.ts';
+
+/** Symbol der Push-Meldungen (wie die System-Benachrichtigungen in src/systemNotify.ts) */
+const PUSH_ICON = './icons/icon-192.png';
 
 /** Diese Dateien gehen nicht in den Vorab-Cache (Anleitungsbilder laden bei Bedarf, version.json nie aus dem Cache). */
 export function isPrecached(file: string): boolean {
@@ -43,6 +48,27 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === ${JSON.stringify(SKIP_WAITING_MESSAGE)}) void self.skipWaiting();
+});
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = typeof data.title === 'string' ? data.title : '';
+  if (!title) return;
+  const tag = typeof data.tag === 'string' && data.tag ? data.tag : undefined;
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: typeof data.body === 'string' ? data.body : '',
+      tag,
+      renotify: tag !== undefined,
+      icon: ${JSON.stringify(PUSH_ICON)},
+      data: { hash: typeof data.hash === 'string' ? data.hash : '' },
+    }),
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {

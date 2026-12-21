@@ -3,10 +3,10 @@
  * Hinweis auslösen, wie sie je Tick zusammengefasst werden und wie die Einstellungen gespeichert sind.
  * Nur Anzeige – ob ein Ereignis feindlich ist, entscheidet game-core (isIncomingHostile).
  */
-import { isIncomingHostile, type ChatMessage, type ChatReactionId, type EmpireId, type GameEvent } from '@quadrant-reign/game-core';
+import { isPushKind, notifyKindOf, NOTIFY_KINDS, type ChatMessage, type ChatReactionId, type EmpireId, type GameEvent, type NotifyKind } from '@quadrant-reign/game-core';
 
-export const NOTIFY_KINDS = ['attacked', 'combat', 'espionage', 'construction', 'missions', 'market', 'messages', 'reactions'] as const;
-export type NotifyKind = (typeof NOTIFY_KINDS)[number];
+// Phase 158: Arten und Zuordnung liegen in game-core, weil der Server dieselbe für Web-Push braucht
+export { NOTIFY_KINDS, notifyKindOf, type NotifyKind };
 
 /** Klang eines Hinweises: Gefahr, Erfolg oder neutral. */
 export type NotifyTone = 'alert' | 'good' | 'info';
@@ -33,6 +33,8 @@ export interface NotifyChannel {
   system: boolean;
   /** gewählter Klang (0.63.2); unbekannte gespeicherte Werte gelten als "auto" */
   tone: NotifyToneChoice;
+  /** Web-Push bei geschlossener App (Phase 158; wirkt nur mit `push` an und nicht bei Reaktionen) */
+  push: boolean;
 }
 
 export interface NotificationSettings {
@@ -41,6 +43,8 @@ export interface NotificationSettings {
   volume: number;
   /** schaltet alle Töne ab, Texte bleiben */
   muted: boolean;
+  /** Push-Meldungen auf diesem Gerät (Phase 158); erst nach der Erlaubnis des Browsers und nur online mit Konto */
+  push: boolean;
 }
 
 /**
@@ -49,17 +53,18 @@ export interface NotificationSettings {
  */
 export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
   kinds: {
-    attacked: { text: true, sound: true, system: true, tone: 'auto' },
-    combat: { text: true, sound: false, system: true, tone: 'auto' },
-    espionage: { text: true, sound: false, system: false, tone: 'auto' },
-    construction: { text: false, sound: false, system: false, tone: 'auto' },
-    missions: { text: true, sound: false, system: false, tone: 'auto' },
-    market: { text: true, sound: false, system: false, tone: 'auto' },
-    messages: { text: true, sound: true, system: true, tone: 'auto' },
-    reactions: { text: true, sound: false, system: false, tone: 'auto' },
+    attacked: { text: true, sound: true, system: true, tone: 'auto', push: true },
+    combat: { text: true, sound: false, system: true, tone: 'auto', push: true },
+    espionage: { text: true, sound: false, system: false, tone: 'auto', push: false },
+    construction: { text: false, sound: false, system: false, tone: 'auto', push: false },
+    missions: { text: true, sound: false, system: false, tone: 'auto', push: false },
+    market: { text: true, sound: false, system: false, tone: 'auto', push: false },
+    messages: { text: true, sound: true, system: true, tone: 'auto', push: true },
+    reactions: { text: true, sound: false, system: false, tone: 'auto', push: false },
   },
   volume: 0.5,
   muted: false,
+  push: false,
 };
 
 /** Liest gespeicherte Einstellungen; Fehlendes oder Ungültiges nimmt die Voreinstellung. */
@@ -76,36 +81,16 @@ export function parseNotificationSettings(raw: unknown): NotificationSettings {
       sound: typeof c.sound === 'boolean' ? c.sound : def.sound,
       system: typeof c.system === 'boolean' ? c.system : def.system,
       tone: isNotifyToneChoice(c.tone) ? c.tone : def.tone,
+      push: isPushKind(kind) && typeof c.push === 'boolean' ? c.push : def.push,
     };
   }
   const volume = typeof obj.volume === 'number' && Number.isFinite(obj.volume) ? Math.min(1, Math.max(0, obj.volume)) : DEFAULT_NOTIFICATIONS.volume;
-  return { kinds, volume, muted: typeof obj.muted === 'boolean' ? obj.muted : DEFAULT_NOTIFICATIONS.muted };
-}
-
-/** Art eines Ereignisses für die Benachrichtigung; null = nie melden (z. B. eigene Aufträge, Flottenstart). */
-export function notifyKindOf(event: GameEvent): NotifyKind | null {
-  // Phase 128: entdeckte Flotte im Anflug meldet sich wie ein Angriff
-  if (isIncomingHostile(event) || event.type === 'THREAT_SPOTTED') return 'attacked';
-  switch (event.type) {
-    case 'COMBAT':
-      return 'combat';
-    case 'SPY_REPORT':
-      return 'espionage';
-    case 'BUILDING_COMPLETED':
-    case 'BUILDING_UPGRADED':
-    case 'SHIPS_COMPLETED':
-    case 'RESEARCH_COMPLETED':
-    case 'QUADRANTS_ARRIVED':
-      return 'construction';
-    case 'MISSION_COMPLETED':
-    case 'MISSION_UNLOCKED':
-      return 'missions';
-    case 'MARKET_FILL':
-    case 'MARKET_EXPIRED':
-      return 'market';
-    default:
-      return null;
-  }
+  return {
+    kinds,
+    volume,
+    muted: typeof obj.muted === 'boolean' ? obj.muted : DEFAULT_NOTIFICATIONS.muted,
+    push: typeof obj.push === 'boolean' ? obj.push : DEFAULT_NOTIFICATIONS.push,
+  };
 }
 
 /** Klang je Ereignis: Angriffe und verlorene Kämpfe warnen, Gewonnenes klingt freundlich. */
