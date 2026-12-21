@@ -90,6 +90,7 @@ deploy() { # deploy <version> <protocol> <game-core content> [target]
   STATUS=0
   bash "$REPO/deploy/deploy.sh" "$1" "$WORK/release-$1.tgz" ${4:+"$4"} > "$WORK/out" 2>&1 || STATUS=$?
   # shown without the workflow command, so GitHub does not turn the expected warnings into annotations of the CI run
+  cp "$WORK/out" "$WORK/out-$1"
   grep -E '::(warning|error)::' "$WORK/out" | sed -E 's/^::(warning|error)::/       \1: /' || true
   sleep 1 # release folders are named by the second
 }
@@ -122,14 +123,17 @@ check "  Prisma untouched" not_logged "restart quadrant-reign 0.4.0"
 check "  releases nobody runs any more are cleaned up" bash -c '! compgen -G "$0/releases/0.1.0-*" > /dev/null && ! compgen -G "$0/releases/0.2.0-*" > /dev/null' "$A"
 
 deploy 0.5.0 57 e
-check "protocol change: the stable worlds come along" runs vega 0.5.0
+check "protocol change: Prisma gets 0.5.0" runs prisma 0.5.0
+check "  the stable worlds wait for their own (approved) deployment" runs vega 0.4.0
 check "  with a warning" grep -q 'runs protocol 56, 0.5.0 has 57' "$WORK/out"
+check "  and named for deploy-server.yml" grep -qx 'STABLE_BEHIND=vega altair' "$WORK/out"
+check "an edge deployment without protocol change names none" bash -c 'grep -qx "STABLE_BEHIND=" "$0"' "$WORK/out-0.3.0"
 
 touch "$R/state/broken-quadrant-reign@vega-0.6.0"
 deploy 0.6.0 57 f all
 check "a failing world fails the deployment" test "$STATUS" != 0
 check "  and every chosen world goes back" runs prisma 0.5.0
-check "  Vega too" runs vega 0.5.0
+check "  Vega too" runs vega 0.4.0
 check "  the failed release is removed" bash -c '! compgen -G "$0/releases/0.6.0-*" > /dev/null' "$A"
 
 deploy 0.7.0 57 g nightly

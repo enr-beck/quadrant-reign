@@ -805,6 +805,8 @@ export type ServerMessage =
        * Imperium oder bei einer ungültigen Sitzung
        */
       empire?: string | null;
+      /** Version des Servers dieser Welt (Phase 157: Welten können auf verschiedenen Versionen laufen); fehlt bei älteren Servern */
+      serverVersion?: string;
     }
   /** Antwort auf ACCOUNT_SEASONS_QUERY (Phase 125): beendete Seasons des Kontos, neueste zuerst; `available` false ohne Archiv */
   | { type: 'ACCOUNT_SEASONS'; requestId: number; available: boolean; seasons: AccountSeason[] }

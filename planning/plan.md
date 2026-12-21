@@ -48,7 +48,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 153 | Mehrere Welten mit eigener Tickzeit ✅ (0.110.0) | [phase-153-parallel-worlds.md](phase-153-parallel-worlds.md) |
 | 155 | Kommandozentrale: Panels über mehrere Zeilen ✅ (0.110.0) | [phase-155-overview-panel-rows.md](phase-155-overview-panel-rows.md) |
 | 156 | Kein Fehlalarm der Überwachung vor Weltöffnung ✅ (0.111.0) | [phase-156-monitor-before-opening.md](phase-156-monitor-before-opening.md) |
-| 157 | Produktivwelten nur nach Freigabe deployen ✅ (0.111.0) | [phase-157-stable-worlds.md](phase-157-stable-worlds.md) |
+| 157 | Produktivwelten nur nach Freigabe deployen ✅ (0.111.0, Nachtrag 0.112.0) | [phase-157-stable-worlds.md](phase-157-stable-worlds.md) |
 | 158 | Web-Push-Benachrichtigungen 🚧 (0.112.0) | [phase-158-web-push.md](phase-158-web-push.md) |
 | 159 | Spionage-Salven auf ein Ziel begrenzen ✅ (0.112.0) | [phase-159-spy-volley-limit.md](phase-159-spy-volley-limit.md) |
 

@@ -202,6 +202,9 @@ test('Online: Welt wählen, beitreten und die Welt wechseln (Phase 153)', async 
   await expect(cards.nth(0)).toContainText('Tick alle 60 min');
   await expect(cards.nth(1)).toContainText('Prisma');
   await expect(cards.nth(1)).toContainText('2 Spieler');
+  // Version des Servers je Welt (Phase 157)
+  await expect(cards.nth(0)).toContainText('Version 0.111.0');
+  await expect(cards.nth(1)).toContainText('Version 0.112.0');
   // Prisma ist als Dev-Welt gekennzeichnet, die anderen nicht (0.110.1)
   await expect(cards.nth(1)).toContainText('Dev-Welt (Test): Die Tickzeit ist variabel');
   await expect(cards.nth(0)).not.toContainText('Dev-Welt');
