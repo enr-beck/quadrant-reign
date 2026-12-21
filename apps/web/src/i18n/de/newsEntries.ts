@@ -9,6 +9,7 @@ export const newsEntries = {
     title: 'Push-Meldungen bei geschlossenem Spiel',
     items: [
       added('Push-Meldungen: Mit Konto meldet dir das Spiel Angriffe, eigene Kämpfe und Direktnachrichten jetzt auch, wenn es geschlossen ist, aus jeder Welt, in der du ein Imperium hast. Einschalten unter „Einstellungen“; dort wählst du in der neuen Spalte „Push“ auch weitere Ereignisse. Auf iPhone und iPad geht das in der installierten App.'),
+      added('In der Weltauswahl steht bei jeder Welt, welche Version des Spiels dort läuft. Die Welten bekommen neue Versionen nicht immer gleichzeitig.'),
       changed('Die Spielanleitung zeigt jetzt auch das Online-Spiel: die Wahl der Welt, eine Allianz mit ihrem Profil und den Allianz-Chat.'),
     ],
   },

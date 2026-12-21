@@ -515,3 +515,13 @@ describe('Eröffnung einer Welt (Phase 153)', () => {
     await expect.poll(() => room.state.tick, { timeout: 3000 }).toBeGreaterThan(0);
   });
 });
+
+describe('Öffentliche Season-Übersicht: Version der Welt (Phase 157)', () => {
+  it('nennt die Version des Servers, damit die Weltauswahl sie zeigen kann', async () => {
+    await start(60_000, {}, { version: '0.42.1' });
+    const guest = await connect();
+    const info = guest.next('SEASONS_INFO');
+    guest.send({ type: 'SEASONS_INFO_QUERY', requestId: 1 });
+    expect((await info).serverVersion).toBe('0.42.1');
+  });
+});

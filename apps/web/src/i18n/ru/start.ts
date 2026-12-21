@@ -50,6 +50,8 @@ export const newGame: Messages['newGame'] = {
     tickEvery: (value: string) => `тик каждые ${value}`,
     notes: { prisma: 'Мир для разработки (тестовый): длительность тика непостоянна и может измениться в любой момент.' },
     playersCount: (n: N) => `игроков: ${n}`,
+    /** Version des Servers der Welt (Phase 157) */
+    version: (v: string) => `Версия ${v}`,
     endsAt: (at: string) => `конец ${at}`,
     ended: 'сезон завершён',
     current: 'твой мир',

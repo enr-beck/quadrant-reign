@@ -20,7 +20,9 @@
 # that unit (the $APP@ unit still uses $APP_DIR/current), all worlds share one link and move together.
 #
 # Protocol guard: there is only one web interface (deploy-web.yml, newest tag). If an edge deployment changes
-# PROTOCOL_VERSION, stable worlds on the old protocol would lock everyone out – they come along, with a warning.
+# PROTOCOL_VERSION, stable worlds on the old protocol lock their players out until they get the version too. They are not
+# switched here (that needs the approval of the environment game-server-stable): the last line "STABLE_BEHIND=<ids>"
+# names them, and deploy-server.yml then starts a stable deployment that waits for the approval.
 # Other changes in packages/game-core (costs, rules the client computes itself) are only reported as a warning.
 set -euo pipefail
 
@@ -108,6 +110,7 @@ for i in "${!UNITS[@]}"; do
 done
 
 NEW_PROTOCOL=$(protocol_of "$RELEASE")
+BEHIND=() # stable worlds on another protocol after an edge deployment
 for i in "${!UNITS[@]}"; do
   is_selected "$i" && continue
   running=$(readlink -f "${LINKS[$i]}" 2>/dev/null || true)
@@ -121,8 +124,8 @@ for i in "${!UNITS[@]}"; do
   [ -n "$running" ] && [ -d "$running" ] || continue
   old_protocol=$(protocol_of "$running")
   if [ "$TARGET" = edge ] && [ -n "$old_protocol" ] && [ "$old_protocol" != "$NEW_PROTOCOL" ]; then
-    warn "${IDS[$i]} (stable) runs protocol $old_protocol, $VERSION has $NEW_PROTOCOL – the web interface of this version would lock its players out, so it comes along"
-    SELECTED+=("$i"); continue
+    warn "${IDS[$i]} (stable) runs protocol $old_protocol, $VERSION has $NEW_PROTOCOL – the web interface of this version locks its players out until a stable deployment follows"
+    BEHIND+=("${IDS[$i]}"); continue
   fi
   # diff exits with 1 when the folders differ; only the number of lines counts
   changed=$( (diff -rq "$running/packages/game-core/src" "$RELEASE/packages/game-core/src" 2>/dev/null || true) | wc -l)
@@ -213,3 +216,5 @@ ls -1dt "$APP_DIR"/releases/*/ | tail -n +$((KEEP_RELEASES + 1)) | while read -r
   echo "$IN_USE" | grep -qxF "$(readlink -f "$old")" || rm -rf "$old"
 done
 ls -1t "$APP_DIR/releases"
+# Read by deploy-server.yml: stable worlds that need the version (protocol) – empty if none
+echo "STABLE_BEHIND=${BEHIND[*]}"

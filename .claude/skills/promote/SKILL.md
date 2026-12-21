@@ -29,7 +29,7 @@ Immer per `AskUserQuestion` fragen, nie ohne ausdrückliches Ja deployen (betrif
 
 ## 3. Deploy starten und verfolgen
 ```bash
-gh workflow run deploy-server.yml -f target=stable -f tag=<tag>
+gh workflow run deploy-server.yml -f target=stable -f ref=<tag>
 sleep 5; gh run list --workflow=deploy-server.yml --event=workflow_dispatch --limit 1 --json databaseId,status,createdAt
 gh run watch <id> --exit-status 2>&1 | tail -15
 ```

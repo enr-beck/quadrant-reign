@@ -50,6 +50,8 @@ export const newGame: Messages['newGame'] = {
     tickEvery: (value: string) => `tick cada ${value}`,
     notes: { prisma: 'Mundo de desarrollo (pruebas): la duración del tick es variable y puede cambiar en cualquier momento.' },
     playersCount: (n: N) => `${n} jugadores`,
+    /** Version des Servers der Welt (Phase 157) */
+    version: (v: string) => `Versión ${v}`,
     endsAt: (at: string) => `termina ${at}`,
     ended: 'temporada terminada',
     current: 'tu mundo',

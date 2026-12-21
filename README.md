@@ -344,11 +344,12 @@ To go back, move `Caddyfile.bak` back and reload again.
 
 ```sh
 gh workflow run deploy-server.yml -f target=stable                  # newest version tag to the stable worlds
-gh workflow run deploy-server.yml -f target=stable -f tag=v0.39.0   # a chosen tag, also an older one to go back
+gh workflow run deploy-server.yml -f target=stable -f ref=v0.39.0   # a chosen tag, also an older one to go back
 gh workflow run deploy-server.yml -f target=all                     # newest tag to every world
+gh workflow run deploy-server.yml -f target=edge -f ref=master      # untagged state (branch or commit) to Prisma only
 ```
 
-Patch tags only publish the web interface; no world is restarted unless a manual run deploys them. There is only one web interface (newest tag) for all worlds, so a version that changes `PROTOCOL_VERSION` takes the stable worlds along with its edge deployment, with a warning; other `game-core` changes (costs, rules the client computes itself) only produce a warning, because the stable worlds then run other rules than the web interface shows. Stable deployments (`target=stable` or `all`) use the environment `game-server-stable`, which requires an approval (required reviewers, since 2026-12-21): the run waits until it is approved under Actions → the run → “Review deployments”, also in the GitHub app. Edge deployments (`game-server`) need none. Every deployment needs a full green E2E run for the tag's commit. Repository settings:
+Patch tags only publish the web interface; no world is restarted unless a manual run deploys them. There is only one web interface (newest tag) for all worlds, so a tag that changes `PROTOCOL_VERSION` locks the players of the stable worlds out until they get it too: its edge deployment does not switch them, but the same run then starts a stable deployment (job `stable-follow`) that waits for the approval below; rejecting it keeps them on the old version. Branches and commits go to Prisma only, without the E2E gate, and the run warns if their protocol differs from the web interface; other `game-core` changes (costs, rules the client computes itself) only produce a warning, because the stable worlds then run other rules than the web interface shows. Stable deployments (`target=stable` or `all`) use the environment `game-server-stable`, which requires an approval (required reviewers, since 2026-12-21): the run waits until it is approved under Actions → the run → “Review deployments”, also in the GitHub app. Edge deployments (`game-server`) need none. Every deployment needs a full green E2E run for the tag's commit. Repository settings:
 
 | Name | Kind | Content |
 |---|---|---|

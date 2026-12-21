@@ -1,0 +1,94 @@
+# One deployment of the game server to the chosen worlds, called by deploy-server.yml (phase 157): checks, packages and
+# uploads the commit, runs deploy/deploy.sh on the server. The environment decides on the approval: game-server (edge)
+# needs none, game-server-stable (stable, all) waits until it is approved under "Review deployments".
+# Output stable_behind: stable worlds that an edge deployment left on another protocol (deploy.sh, "STABLE_BEHIND=").
+name: Deploy server (run)
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: 'Full commit hash to deploy'
+        type: string
+        required: true
+      tag:
+        description: 'Version tag of the commit; empty for a branch or commit (edge only)'
+        type: string
+        default: ''
+      target:
+        description: 'edge, stable or all (deploy/deploy.sh)'
+        type: string
+        required: true
+      environment:
+        description: 'game-server or game-server-stable'
+        type: string
+        required: true
+    outputs:
+      stable_behind:
+        description: 'Stable worlds on another protocol after an edge deployment (space-separated ids)'
+        value: ${{ jobs.deploy.outputs.stable_behind }}
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy (${{ inputs.target }})
+    runs-on: ubuntu-latest
+    # Erscheint dadurch unter "Deployments" im Repository (wie GitHub Pages)
+    environment:
+      name: ${{ inputs.environment }}
+      url: https://5-222-85-223.sslip.io
+    outputs:
+      stable_behind: ${{ steps.upload.outputs.stable_behind }}
+    env:
+      SHA: ${{ inputs.sha }}
+      TAG: ${{ inputs.tag }}
+      TARGET: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # The deploy script of this workflow run, not the commit's: older tags have one without targets that would switch every world
+      - name: Check out the commit
+        run: |
+          cp deploy/deploy.sh "$RUNNER_TEMP/deploy.sh"
+          git checkout --quiet --detach "$SHA"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Tag matches package version
+        if: inputs.tag != ''
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$expected" ]; then
+            echo "::error::Tag $TAG does not match package.json version $expected"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Package release
+        run: |
+          echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+          git archive --format=tar.gz -o release.tgz HEAD
+      - name: SSH key and host key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Upload and deploy
+        id: upload
+        env:
+          HOST: deploy@${{ vars.DEPLOY_HOST }}
+        run: |
+          set -o pipefail
+          archive="incoming/release-$VERSION-${SHA::8}.tgz"
+          scp -q -o StrictHostKeyChecking=yes release.tgz "$HOST:$archive"
+          ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$VERSION" "$archive" "$TARGET" < "$RUNNER_TEMP/deploy.sh" | tee "$RUNNER_TEMP/deploy.log"
+          echo "stable_behind=$(sed -n 's/^STABLE_BEHIND=//p' "$RUNNER_TEMP/deploy.log" | tail -n 1)" >> "$GITHUB_OUTPUT"
