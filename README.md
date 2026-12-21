@@ -348,7 +348,7 @@ gh workflow run deploy-server.yml -f target=stable -f tag=v0.39.0   # a chosen t
 gh workflow run deploy-server.yml -f target=all                     # newest tag to every world
 ```
 
-Patch tags only publish the web interface; no world is restarted unless a manual run deploys them. There is only one web interface (newest tag) for all worlds, so a version that changes `PROTOCOL_VERSION` takes the stable worlds along with its edge deployment, with a warning; other `game-core` changes (costs, rules the client computes itself) only produce a warning, because the stable worlds then run other rules than the web interface shows. Stable deployments use the environment `game-server-stable`, which can require an approval in the repository settings. Every deployment needs a full green E2E run for the tag's commit. Repository settings:
+Patch tags only publish the web interface; no world is restarted unless a manual run deploys them. There is only one web interface (newest tag) for all worlds, so a version that changes `PROTOCOL_VERSION` takes the stable worlds along with its edge deployment, with a warning; other `game-core` changes (costs, rules the client computes itself) only produce a warning, because the stable worlds then run other rules than the web interface shows. Stable deployments (`target=stable` or `all`) use the environment `game-server-stable`, which requires an approval (required reviewers, since 2026-12-21): the run waits until it is approved under Actions → the run → “Review deployments”, also in the GitHub app. Edge deployments (`game-server`) need none. Every deployment needs a full green E2E run for the tag's commit. Repository settings:
 
 | Name | Kind | Content |
 |---|---|---|

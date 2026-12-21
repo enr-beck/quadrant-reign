@@ -53,4 +53,4 @@ Empfehlung: 1 + 2 (dieselbe Prüflogik, im Skill einmal beschrieben). **Umgesetz
 
 ## Offene Punkte
 - ~~Server-Umstellung~~ erledigt 2026-12-21. ~~Workflow-Syntax~~ durch Tag- und manuellen Lauf bestätigt.
-- Optional: In der Umgebung `game-server-stable` eine Pflicht-Freigabe („Required reviewers“) einrichten, falls stable-Deploys zusätzlich in GitHub bestätigt werden sollen.
+- ~~Pflicht-Freigabe für `game-server-stable`~~ eingerichtet 2026-12-21 (User): Required reviewers = enr-beck, Selbstfreigabe erlaubt (`gh api -X PUT repos/{owner}/{repo}/environments/game-server-stable`). Der Skill `/promote` gibt nie selbst frei.

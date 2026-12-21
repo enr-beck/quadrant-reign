@@ -33,7 +33,11 @@ gh workflow run deploy-server.yml -f target=stable -f tag=<tag>
 sleep 5; gh run list --workflow=deploy-server.yml --event=workflow_dispatch --limit 1 --json databaseId,status,createdAt
 gh run watch <id> --exit-status 2>&1 | tail -15
 ```
-Die Run-ID muss nicht leer und der Lauf frisch sein (`createdAt` gerade eben). Das E2E-Gate kann bis 30 min auf einen laufenden E2E warten; bricht es ab (kein voller grüner Lauf für den Commit des Tags), dem User den Hinweis aus dem Log nennen (`gh run view <id> --log-failed | tail -30`), nicht selbst `e2e.yml` starten, ohne zu fragen.
+Die Run-ID muss nicht leer und der Lauf frisch sein (`createdAt` gerade eben).
+
+**Freigabe in GitHub (seit 2026-12-21):** Die Umgebung `game-server-stable` verlangt eine Freigabe durch den User. Nach dem E2E-Gate wartet der Job `deploy` (`gh run view <id> --json jobs -q '.jobs[] | .name + " " + .status'` zeigt `waiting`). Dem User den Link des Laufs nennen (Actions → Lauf → „Review deployments“, auch in der GitHub-App) und auf die Freigabe warten (`gh run watch`). **Nie selbst freigeben** (kein `gh api …/pending_deployments`), auch nicht nach dem Ja in Schritt 2: Die Freigabe ist die Bestätigung des Users außerhalb von Claude.
+
+Das E2E-Gate kann bis 30 min auf einen laufenden E2E warten; bricht es ab (kein voller grüner Lauf für den Commit des Tags), dem User den Hinweis aus dem Log nennen (`gh run view <id> --log-failed | tail -30`), nicht selbst `e2e.yml` starten, ohne zu fragen.
 
 Scheitert der Deploy, hat `deploy.sh` die Welten schon auf ihr vorheriges Release zurückgestellt: Log zeigen (`gh run view <id> --log-failed | grep -E "::|healthy|Roll" | tail -20`) und mit `server-ops` weiter untersuchen.
 

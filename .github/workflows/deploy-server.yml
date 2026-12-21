@@ -8,8 +8,8 @@
 # If a version changes PROTOCOL_VERSION, the stable worlds come along with the edge deployment (deploy/deploy.sh),
 # because the one web interface would otherwise lock their players out.
 # Every deployment needs a full green E2E run for the tag's commit (e2e-gate.yml).
-# Environments: game-server (edge), game-server-stable (stable, all) – protection rules such as required
-# reviewers can be set per environment in the repository settings.
+# Environments: game-server (edge, no approval) and game-server-stable (stable, all): it requires an approval
+# (required reviewers, since 2026-12-21), so a stable run waits under "Review deployments" until it is approved.
 #
 # Repository settings (Settings → Secrets and variables → Actions):
 #   variable DEPLOY_HOST          server address, e.g. 5.222.85.223
