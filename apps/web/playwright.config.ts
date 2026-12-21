@@ -130,7 +130,7 @@ export default defineConfig({
         TICK_SECONDS: String(GAME_SERVER_TICK_SECONDS),
         DATA_FILE,
         AI_OPPONENTS: '3',
-        MAX_PLAYERS: '32',
+        MAX_PLAYERS: '48',
         SEED: '5',
         // Phase 88: geplantes Ende für die Season-Übersicht auf der Startseite (nur Anzeige)
         SEASON_END_AT: '2030-01-01T12:00:00+01:00',
