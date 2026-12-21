@@ -359,9 +359,15 @@ Reports collect everything that happened to your empire. Filter by combat, espio
 
 ## Online: alliances and seasons
 
+![Alliance with three members, profile and the list of all alliances](screenshots/en/20-alliance.webp)
+
 In the *Alliance* tab you found an alliance with a name and tag for up to five players or join one: open alliances directly, others by application or invitation. Members do not attack or spy on each other, have their own chat channel, learn about attacks on members and share recon reports. The member list shows race, quadrants and who was active last; a founder inactive for a long time is replaced. AI empires form alliances among themselves.
 
+![Alliance chat with messages from three members](screenshots/en/21-chat.webp)
+
 An online game is a **season**. The game masters announce its end; then the ranking becomes the final standings, and a new season with a new galaxy begins. If a victory condition is switched on, the season ends early once an empire holds a large share of all points long enough. Your ranks are in the *Account* tab under *My seasons*.
+
+![World choice with three worlds and the season overview of the selected one](screenshots/en/19-online-worlds.webp)
 
 The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World* field next to the tick display switches straight to another world where you have an empire; *Choose another world …* takes you back to the choice. A new world can open at a set time; until then the start page shows *opens …*, and at the opening everyone starts at the same time.
 
@@ -393,5 +399,5 @@ The interface adapts to narrow screens: tables become cards, the tabs scroll sid
 <!-- app:skip -->
 ## About the screenshots
 
-The screenshots are generated, not hand-made. `npm run screenshots` simulates a game with the game core: the AI runs the player's empire for about 130 ticks; a script launches an attack that wins, and places build, ship, research and queue orders shortly before the end. The script then opens every view in a browser and saves the images to `docs/screenshots/en/` and `docs/screenshots/de/`, once per interface language. Run it again after changing the interface to keep the images current. Stop `npm run dev` first: the run starts its own web server.
+The screenshots are generated, not hand-made. `npm run screenshots` simulates a game with the game core: the AI runs the player's empire for about 130 ticks; a script launches an attack that wins, and places build, ship, research and queue orders shortly before the end. The script then opens every view in a browser and saves the images to `docs/screenshots/en/` and `docs/screenshots/de/`, once per interface language. For the online images a separate game server starts with three accounts that found an alliance and write in its chat; the world choice is simulated, because the local server runs only one world. Run it again after changing the interface to keep the images current. Stop `npm run dev` first: the run starts its own web server.
 <!-- /app:skip -->

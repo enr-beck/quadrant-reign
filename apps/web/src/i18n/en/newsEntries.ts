@@ -7,6 +7,7 @@ export const newsEntries: NewsEntries = {
     title: 'Push notifications while the game is closed',
     items: [
       added('Push notifications: with an account, the game now tells you about attacks, your own battles and direct messages even while it is closed, from every world where you have an empire. Turn them on under “Settings”, where the new “Push” column lets you pick more events. On iPhone and iPad this works in the installed app.'),
+      changed('The guide now also shows the online game: choosing a world, an alliance with its profile and the alliance chat.'),
     ],
   },
   '0.111.0': {
