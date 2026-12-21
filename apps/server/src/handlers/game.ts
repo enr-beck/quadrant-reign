@@ -46,6 +46,7 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
         admin,
         adminEmpires: ctx.adminEmpires(),
         season: room.season,
+        ...(ctx.push && account ? { pushKey: ctx.push.publicKey } : {}),
       });
       ctx.sendChatState(socket, result.empireId, true);
       if (admin) {

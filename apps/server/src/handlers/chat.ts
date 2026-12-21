@@ -1,7 +1,21 @@
 /** Chat: Nachrichten, Räume, Blockieren und Melden. */
 import type { WebSocket } from 'ws';
-import type { ProtocolErrorCode } from '@quadrant-reign/game-core';
+import { dmPartner, type ChatMessage, type EmpireId, type ProtocolErrorCode } from '@quadrant-reign/game-core';
 import type { HandlerTable, ServerContext } from './context';
+
+/** Direktnachricht an ein Konto ohne Verbindung zu dieser Welt: Push (Phase 158), sofern der Empfänger die Nachricht sehen darf. */
+function pushDirectMessage(ctx: ServerContext, sender: EmpireId, message: ChatMessage): void {
+  if (!ctx.push) return;
+  const partner = dmPartner(message.channel, sender);
+  if (partner === null || !ctx.room.chat.canSee(partner, message)) return;
+  const owner = ctx.room.accountEmpires().find((e) => e.empireId === partner);
+  if (!owner || ctx.accountConnected(owner.accountId)) return;
+  try {
+    ctx.push.notify(owner.accountId, 'messages', { name: message.name });
+  } catch (error) {
+    ctx.log(`Fehler beim Push einer Direktnachricht: ${String(error)}`);
+  }
+}
 
 function chatResult(
   ctx: ServerContext,
@@ -24,6 +38,7 @@ export const chatHandlers: HandlerTable<'CHAT_SEND' | 'CHAT_ROOM' | 'CHAT_OLDER'
       for (const [other, otherConn] of ctx.clients) {
         if (otherConn.empireId !== null && room.chat.canSee(otherConn.empireId, result.message)) ctx.send(other, { type: 'CHAT_MESSAGE', message: result.message });
       }
+      pushDirectMessage(ctx, conn.empireId, result.message);
     },
   },
 

@@ -17,6 +17,7 @@ import { createContext } from './handlers/createContext';
 import type { Connection } from './handlers/context';
 import { dispatch, knownMessageType } from './handlers';
 import type { HostilityStore } from './hostility';
+import type { PushService } from './push';
 import { RequestLog } from './requestLog';
 import type { GameRoom } from './room';
 import { DEFAULT_CONFIG } from './config';
@@ -104,6 +105,8 @@ export interface GameServerOptions {
   feedback?: FeedbackStore;
   /** Protokoll der Angriffe und Spionage; ohne Angabe bleibt die Abfrage leer */
   hostility?: HostilityStore;
+  /** Web-Push (Phase 158); ohne Angabe keine Push-Meldungen */
+  push?: PushService;
   /** Season-Archiv für die Admin-Ansicht (Phase 70); ohne Angabe meldet die Übersicht `available: false` */
   seasons?: SeasonAdminOptions;
   /** Konten (Benutzernamen) mit Admin-Rechten; ohne Angabe keine */
@@ -184,12 +187,15 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     log(`Season-Ende aus SEASON_END_AT übernommen: ${new Date(presetEnd).toISOString()}`);
   }
 
+  // Phase 158: Ereignisse vor dem Start nicht als Push nachmelden
+  options.push?.reset(room.state);
   const requestLog = new RequestLog(security, log);
   const ctx = createContext({
     room,
     auth: options.auth,
     feedback: options.feedback ?? null,
     hostility: options.hostility ?? null,
+    push: options.push ?? null,
     seasons: options.seasons ?? null,
     version: options.version ?? 'unknown',
     world: options.world ?? null,

@@ -34,6 +34,7 @@ import { SettingsContext, useIllustrations, useSettings, useSettingsContext } fr
 import { Toasts } from './components/Toasts';
 import { useBackgroundAlerts } from './game/useBackgroundAlerts';
 import { useNotifications } from './game/useNotifications';
+import { usePushSync } from './game/pushSync';
 import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, MENU_TABS, ONLINE_ONLY_TABS, TAB_GROUPS, TAB_IDS, tabGroupOf, type Navigate, type TabGroupId, type TabId } from './tabs';
 // Kontoansicht nicht nachgeladen: Der Startbildschirm braucht ihr Löschformular ohnehin
 import { Account } from './views/Account';
@@ -174,6 +175,8 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const racePattern = illustrations && settings.racePattern;
   const background = useBackgroundAlerts(i18n, settings.notifications, game?.online?.chat.unreadTotal ?? 0);
   const notifications = useNotifications(game, settings.notifications, route.kind === 'tab' && route.tab === 'chat', background.onBatch);
+  // Phase 158: Push-Abo dieses Geräts mit dem Server abgleichen (Auswahl und Sprache)
+  usePushSync(game?.online ?? null, settings.notifications, i18n.m);
   // Zuletzt offener Reiter je Gruppe: ein Klick auf die Gruppe führt dorthin zurück
   const [lastTab, setLastTab] = useState<Partial<Record<TabGroupId, TabId>>>({});
   useEffect(() => {

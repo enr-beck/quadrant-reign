@@ -10,6 +10,7 @@ import { chatHandlers } from './chat';
 import type { ClientMessageType, Connection, Handler, HandlerTable, JoinedConnection, ServerContext } from './context';
 import { feedbackHandlers } from './feedback';
 import { gameHandlers } from './game';
+import { pushHandlers } from './push';
 import { reportHandlers } from './reports';
 import { seasonHandlers } from './seasons';
 import { settingsHandlers } from './settings';
@@ -23,6 +24,7 @@ export const HANDLERS: HandlerTable<ClientMessageType> = {
   ...seasonHandlers,
   ...settingsHandlers,
   ...reportHandlers,
+  ...pushHandlers,
 };
 
 /** Typ einer ungültigen Nachricht fürs Protokoll, nur wenn es ihn gibt: fremder Text darf nicht ins Protokoll. */

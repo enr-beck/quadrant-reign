@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Confidentialité',
   imprintLink: 'Mentions légales',
   versionLabel: (version: string) => `Version ${version}`,
-  updated: 'Version du 20 décembre 2026',
+  updated: 'Version du 21 décembre 2026',
   backToStart: 'Retour à l’accueil',
   backToGame: 'Retour au jeu',
   loading: 'Chargement des informations …',
@@ -47,6 +47,14 @@ export const legal: Messages['legal'] = {
         ],
       },
       {
+        title: 'Notifications push',
+        paragraphs: [
+          'Si tu actives les notifications push dans les paramètres, ton navigateur crée un abonnement auprès du service push de son éditeur (p. ex. Google Firebase Cloud Messaging pour Chrome et Edge sur Android, Mozilla pour Firefox, Apple pour Safari, Microsoft pour Edge sous Windows). Le serveur enregistre l’adresse de cet abonnement avec ses clés, ton compte, ta connexion sur l’appareil et les types d’événements choisis avec leurs textes. La base juridique est l’art. 6, par. 1, point a du RGPD (ton consentement par l’activation).',
+          'Lorsqu’un événement choisi se produit pendant que tu n’es pas connecté, le serveur envoie un message chiffré au service push, qui le remet à ton appareil. Le service push voit l’adresse de l’abonnement, l’heure et la taille, mais pas le contenu. Certains fournisseurs sont établis aux États-Unis ; le transfert repose sur le cadre de protection des données UE-États-Unis (Data Privacy Framework).',
+          'L’abonnement est supprimé lorsque tu désactives le push, supprimes ton compte ou que le service push le signale comme invalide ; il expire aussi à la fin de ta connexion (déconnexion, changement de mot de passe, après 30 jours sans utilisation). Tu peux retirer ton consentement à tout moment dans les paramètres du jeu ou du navigateur.',
+        ],
+      },
+      {
         title: 'Chat, signalements et rapports de combat',
         paragraphs: [
           'Les messages du chat sont visibles par les destinataires du canal concerné. Ils sont supprimés après 90 jours, y compris après la fin d’une saison. Si vous signalez un message, l’équipe du jeu voit le signalement avec son contexte ; les signalements sont supprimés 90 jours après avoir été faits.',
@@ -76,6 +84,7 @@ export const legal: Messages['legal'] = {
         title: 'Destinataires',
         paragraphs: [
           'Les données ne sont ni vendues ni transmises à des tiers. Le seul destinataire est l’hébergeur en tant que sous-traitant. Il n’y a aucune prise de décision automatisée ni aucun profilage.',
+          'Si tu as activé les notifications push, le service push de ton navigateur reçoit en plus les messages chiffrés (voir « Notifications push »).',
         ],
       },
       {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isPushKind } from '@quadrant-reign/game-core';
 import { InstallPanel } from '../components/InstallPanel';
 import { Panel } from '../components/ui';
 import {
@@ -11,20 +12,22 @@ import {
   type NotifyKind,
   type NotifyTone,
 } from '../game/notifications';
+import { usePushSyncStatus } from '../game/pushSync';
 import { playTone } from '../game/sound';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
+import { pushSupport } from '../push';
 import { notificationPermission, requestNotificationPermission, type PermissionState } from '../systemNotify';
 import { DEFAULT_UI_SCALE, UI_SCALES } from '../settings';
 import { useSettingsContext } from '../useSettings';
 
 /** Einstellungen (0.57.1): Text- und Tonbenachrichtigungen je Ereignisart, Lautstärke und „alles stumm“; App installieren und Speicher (0.60.2). */
 /** Spalten der Benachrichtigungen, zwischen denen der Umschalter auf dem Smartphone wechselt (0.90.1) */
-const NOTIFY_COLUMNS = ['text', 'sound', 'system'] as const;
+const NOTIFY_COLUMNS = ['text', 'sound', 'system', 'push'] as const;
 type NotifyColumn = (typeof NOTIFY_COLUMNS)[number];
 
-export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: string }) {
+export function SettingsView({ game }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const { m, fmtPct } = useI18n();
   const t = m.notify;
   const { settings, setSettings } = useSettingsContext();
@@ -42,7 +45,7 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
         <div className="filters mobile-switch" role="group" aria-label={t.columnLabel}>
           {NOTIFY_COLUMNS.map((col) => (
             <button key={col} type="button" className={col === shownColumn ? 'active' : undefined} aria-pressed={col === shownColumn} onClick={() => setShownColumn(col)}>
-              {col === 'text' ? t.textHeader : col === 'sound' ? t.soundHeader : t.systemHeader}
+              {col === 'text' ? t.textHeader : col === 'sound' ? t.soundHeader : col === 'system' ? t.systemHeader : t.pushHeader}
             </button>
           ))}
         </div>
@@ -53,6 +56,7 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
               <th>{t.textHeader}</th>
               <th>{t.soundHeader}</th>
               <th>{t.systemHeader}</th>
+              <th>{t.pushHeader}</th>
             </tr>
           </thead>
           <tbody>
@@ -96,6 +100,15 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
                 <td data-label={t.systemHeader} className={hiddenUnless('system')}>
                   <Toggle on={n.kinds[kind].system} label={t.systemFor(t.kinds[kind])} onChange={(system) => setChannel(kind, { system })} />
                 </td>
+                <td data-label={t.pushHeader} className={hiddenUnless('push')}>
+                  {isPushKind(kind) ? (
+                    <Toggle on={n.kinds[kind].push} label={t.pushFor(t.kinds[kind])} onChange={(push) => setChannel(kind, { push })} />
+                  ) : (
+                    <span className="dim" title={t.pushNotForKind}>
+                      –
+                    </span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -125,6 +138,7 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
         <p className="dim small">{t.toneHint}</p>
         <p className="dim small">{t.browserHint}</p>
         <SystemPermission />
+        <PushSetting game={game} settings={n} update={update} />
       </Panel>
       <DisplayPanel />
       <InstallPanel />
@@ -233,6 +247,64 @@ function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange:
     <button type="button" className={on ? 'toggle active' : 'toggle'} aria-pressed={on} aria-label={label} title={label} onClick={() => onChange(!on)}>
       <span aria-hidden="true">{on ? '☑' : '☐'}</span> {on ? m.notify.on : m.notify.off}
     </button>
+  );
+}
+
+/**
+ * Web-Push auf diesem Gerät (Phase 158): an- und ausschalten und der Stand. Push gibt es nur online mit Konto, mit
+ * Service Worker (installierbare App) und mit Erlaubnis des Browsers; auf iPhone und iPad nur in der installierten App.
+ */
+function PushSetting({ game, settings, update }: { game: GameApi; settings: NotificationSettings; update: (next: NotificationSettings) => void }) {
+  const { m } = useI18n();
+  const t = m.notify;
+  const sync = usePushSyncStatus();
+  const [permission, setPermission] = useState<PermissionState>(notificationPermission);
+  const online = game.online;
+  const support = pushSupport();
+  const lastError = online?.push?.lastResult?.result.ok === false ? online.push.lastResult.result.code : null;
+
+  let note: string | null = null;
+  if (!online) note = t.pushOnlineOnly;
+  else if (!online.account) note = t.pushAccountOnly;
+  else if (!online.push) note = t.pushUnavailable;
+  else if (support === 'ios-install') note = t.pushIosInstall;
+  else if (support === 'unsupported') note = t.pushUnsupported;
+  else if (permission === 'denied') note = t.permissionDenied;
+  const available = note === null;
+
+  const enable = async () => {
+    const granted = permission === 'granted' ? permission : await requestNotificationPermission();
+    setPermission(granted);
+    if (granted === 'granted') update({ ...settings, push: true });
+  };
+
+  const status = !settings.push ? t.pushOff : sync === 'active' ? t.pushActive : sync === 'error' ? t.pushError : t.pushPending;
+  return (
+    <div className="notify-push" data-testid="push-setting" data-push={available ? (settings.push ? sync : 'off') : 'unavailable'}>
+      <h3>{t.pushTitle}</h3>
+      <p>{t.pushIntro}</p>
+      {note !== null ? (
+        <p className="dim">{note}</p>
+      ) : (
+        <>
+          <p className={settings.push && sync === 'active' ? 'good' : sync === 'error' && settings.push ? 'bad' : 'dim'}>
+            {status}
+            {settings.push && sync === 'error' && lastError ? ` (${m.online[lastError]})` : ''}
+          </p>
+          <p>
+            {settings.push ? (
+              <button type="button" onClick={() => update({ ...settings, push: false })}>
+                {t.pushDisable}
+              </button>
+            ) : (
+              <button type="button" className="primary" onClick={() => void enable()}>
+                {t.pushEnable}
+              </button>
+            )}
+          </p>
+        </>
+      )}
+    </div>
   );
 }
 

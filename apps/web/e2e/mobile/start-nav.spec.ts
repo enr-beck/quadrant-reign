@@ -90,7 +90,7 @@ forEachWidth((width) => {
     await battle.getByRole('button', { name: 'Hinweis schließen' }).tap();
     await openMenu(page, 'tap');
     await openTab(page, 'Einstellungen', 'tap');
-    // Spalten-Umschalter (0.90.1): je Karte nur Text, Ton oder System
+    // Spalten-Umschalter (0.90.1): je Karte nur Text, Ton, System oder Push (Phase 158)
     const columns = page.getByRole('group', { name: 'Art des Hinweises' });
     await expect(columns.getByRole('button', { name: 'Text' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('td[data-label="Text"]').first()).toBeVisible();
@@ -100,6 +100,11 @@ forEachWidth((width) => {
     await expect(page.locator('td[data-label="Text"]').first()).toBeHidden();
     await expect(page.getByRole('button', { name: 'Ton bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('combobox', { name: 'Klang bei: Angriff auf dich' })).toBeVisible();
+    // Phase 158: vierte Spalte „Push“
+    await columns.getByRole('button', { name: 'Push' }).tap();
+    await expect(page.locator('td[data-label="Push"]').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Push-Meldung bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
+    await expectMobileLayout(page, width, 'Einstellungen Push');
     const app = page.locator('.install-panel');
     await app.scrollIntoViewIfNeeded();
     // WebKit mit iPhone-Profil: Anleitung für den Home-Bildschirm; Chromium ohne Installationsangebot: Hinweis aufs Browsermenü

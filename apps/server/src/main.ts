@@ -11,6 +11,7 @@
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED
  *   Chat:       CHAT_FILE, CHAT_KEEP_DAYS, CHAT_HISTORY (Nachrichten je Kanal beim Beitritt), CHAT_ROOMS_PER_PLAYER, CHAT_REPORTS_PER_HOUR
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
+ *   Web-Push:   PUSH_ENABLED, PUSH_FILE (Standard push.db neben ACCOUNTS_FILE), PUSH_SUBJECT (Absender, sonst erster https-Eintrag aus ALLOWED_ORIGINS)
  *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
  *   Protokoll:  HOSTILITY_FILE, HOSTILITY_KEEP_DAYS (Angriffe und Spionage für die Spielleitung)
  *   Seasons:    SEASONS_FILE, SEASON_SAMPLE_TICKS (Messpunkte je Imperium im Season-Archiv),
@@ -32,16 +33,18 @@ import { dirname, resolve } from 'node:path';
 import { AccountStore, AuthService } from './accounts';
 import { BackupService, settingsSource, snapshotSource, sqliteSource } from './backup';
 import { ChatStore } from './chat';
-import { backupDirFor, readConfig } from './config';
+import { backupDirFor, pushSubjectFor, readConfig } from './config';
 import { FeedbackStore } from './feedback';
 import { DAY_MS, HostilityStore } from './hostility';
 import { acquireLock, describeHolder, lockFileFor } from './lock';
 import { GameRoom, type RoomOptions } from './room';
+import { PushService, PushStore } from './push';
 import { rawDirFor, SeasonStore } from './seasons';
 import { startGameServer, type SaveStats } from './server';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
 import { ServerSettings, settingDefaults } from './settings';
 import { serverVersion } from './version';
+import { createPushSender } from './webPush';
 import { worldSetup } from './worlds';
 
 function log(message: string): void {
@@ -140,6 +143,24 @@ async function main(): Promise<void> {
     save(room);
     log(`Imperien ohne Konto an die KI übergeben: ${orphaned.map((o) => `${o.empireId} (Konto #${o.accountId})`).join(', ')}`);
   }
+  // Web-Push (Phase 158): eigene Datenbank neben den Konten, von allen Welten geteilt
+  const pushFile = resolve(config.pushFile);
+  const pushStore = config.pushEnabled ? PushStore.open(pushFile) : null;
+  const pushSubject = pushSubjectFor(config) ?? 'mailto:quadrant-reign@localhost';
+  let push: PushService | undefined;
+  if (pushStore) {
+    const keys = pushStore.vapidKeys(Date.now());
+    push = new PushService({
+      store: pushStore,
+      sender: createPushSender({ keys, subject: pushSubject }),
+      keys,
+      worldName: worlds.world?.name ?? null,
+      sessionValid: (hash) => auth.sessionValid(hash, Date.now()),
+      log,
+    });
+    log(`Push-Datenbank: ${pushFile} (${pushStore.count()} Abos, Absender ${pushSubject})`);
+    if (!pushSubjectFor(config)) log('WARNUNG: Kein PUSH_SUBJECT und kein https-Eintrag in ALLOWED_ORIGINS – manche Push-Dienste (Apple) lehnen Meldungen dann ab');
+  } else log('Web-Push ist aus (PUSH_ENABLED=false)');
   const feedbackFile = resolve(config.feedbackFile);
   const feedback = FeedbackStore.open(feedbackFile);
   log(`Feedback-Datenbank: ${feedbackFile} (${feedback.unreadCount()} ungelesen)`);
@@ -221,6 +242,8 @@ async function main(): Promise<void> {
       snapshotSource(() => room.snapshot()),
       // Phase 153: eine gemeinsame Kontendatenbank sichert nur eine Welt (BACKUP_ACCOUNTS)
       ...(config.backupAccounts ? [sqliteSource('accounts.db', accountsFile)] : []),
+      // Phase 158: Push-Abos gehören zu den Konten
+      ...(config.backupAccounts && pushStore ? [sqliteSource('push.db', pushFile)] : []),
       sqliteSource('feedback.db', feedbackFile),
       sqliteSource('hostility.db', hostilityFile),
       sqliteSource('chat.db', chatFile),
@@ -268,6 +291,7 @@ async function main(): Promise<void> {
     auth,
     feedback,
     hostility,
+    ...(push ? { push } : {}),
     seasons: seasonOptions,
     settings,
     seasonEndAt: config.seasonEndAt,
@@ -302,6 +326,7 @@ async function main(): Promise<void> {
     clearInterval(pruneTimer);
     void server.close().then(() => {
       accounts.close();
+      pushStore?.close();
       feedback.close();
       hostility.close();
       chat.close();

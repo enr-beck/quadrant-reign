@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Privacy',
   imprintLink: 'Imprint',
   versionLabel: (version: string) => `Version ${version}`,
-  updated: 'As of 20 December 2026',
+  updated: 'As of 21 December 2026',
   backToStart: 'Back to start',
   backToGame: 'Back to the game',
   loading: 'Loading details …',
@@ -47,6 +47,14 @@ export const legal: Messages['legal'] = {
         ],
       },
       {
+        title: 'Push notifications',
+        paragraphs: [
+          'If you turn on push notifications in the settings, your browser creates a subscription with its vendor’s push service (e.g. Google Firebase Cloud Messaging for Chrome and Edge on Android, Mozilla for Firefox, Apple for Safari, Microsoft for Edge on Windows). The server stores the address of this subscription with its keys, your account, your login on the device and the chosen event types including their texts. The legal basis is Art. 6(1)(a) GDPR (your consent by turning it on).',
+          'When a chosen event happens while you are not connected, the server sends an encrypted message to the push service, which delivers it to your device. The push service sees the subscription address, time and size, but not the content. Some providers are based in the USA; the transfer is based on the EU-US Data Privacy Framework.',
+          'The subscription is deleted when you turn off push, delete your account or the push service reports it as invalid; it also lapses when your login ends (logging out, changing your password, after 30 days without use). You can withdraw your consent at any time in the game’s or the browser’s settings.',
+        ],
+      },
+      {
         title: 'Chat, reports and battle reports',
         paragraphs: [
           'Chat messages are visible to the recipients in the respective channel. They are deleted after 90 days, also after a season has ended. If you report a message, the game staff see the report with its context; reports are deleted 90 days after they were made.',
@@ -76,6 +84,7 @@ export const legal: Messages['legal'] = {
         title: 'Recipients',
         paragraphs: [
           'The data is not sold and not passed on to third parties. The only recipient is the hosting provider as processor. There is no automated decision-making and no profiling.',
+          'If you have turned on push notifications, your browser’s push service additionally receives the encrypted messages (see “Push notifications”).',
         ],
       },
       {
