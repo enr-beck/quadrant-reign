@@ -303,7 +303,7 @@ function summarizeLate(runs: readonly RunResult[]): Partial<Record<LateGroup, La
     const firstAfter = (attack: boolean) =>
       joined.flatMap((x) => {
         const ticks = hits(x, attack).map((a) => a.tick);
-        return ticks.length > 0 ? [Math.min(...ticks) - x.tick] : [];
+        return ticks.length > 0 ? [ticks.reduce((m, t) => Math.min(m, t)) - x.tick] : [];
       });
     const attacked = firstAfter(true);
     const end = (x: (typeof joined)[number]) => x.r.final.empires[x.id]!;
@@ -352,7 +352,7 @@ export function summarizeSimulation(
     };
     const first = (attack: boolean) => {
       const ticks = runs.flatMap((r) => r.actions.filter((a) => r.groupOf[a.targetId] === group && (a.kind === 'attack') === attack).map((a) => a.tick));
-      return ticks.length > 0 ? Math.min(...ticks) : null;
+      return ticks.length > 0 ? ticks.reduce((m, t) => Math.min(m, t)) : null;
     };
     return { attacksPer100: per100(false), spyPer100: per100(true), firstAttack: first(true), firstSpy: first(false) };
   });
