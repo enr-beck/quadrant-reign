@@ -2,10 +2,10 @@
  * Spionageaktionen als Vorrat (Phase 52): Jeder Tick füllt den Vorrat um die Rate auf, höchstens bis zur Obergrenze;
  * jede Mission verbraucht eine ganze Aktion. Ohne Forschung entspricht das der festen Zahl an Aktionen je Tick.
  */
-import { BASE_SPY_ACTIONS_PER_TICK, RACES, RESEARCH } from './constants';
+import { BASE_SPY_ACTIONS_PER_TICK, RACES, RESEARCH, SPY_HOSTILE_MISSIONS } from './constants';
 import { ceilSafe, floorSafe, roundSafe, tidyFraction as tidy } from './math';
 import { getResearchEffect } from './research';
-import type { Empire } from './types';
+import type { Empire, EmpireId, SpyMission } from './types';
 
 type SpyActionEmpire = Pick<Empire, 'race' | 'research'>;
 
@@ -54,4 +54,19 @@ export function destroySpyActions(
   if (share <= 0) return { spyActions: empire.spyActions, destroyed: 0 };
   const destroyed = Math.min(getAvailableSpyActions(empire), roundSafe(getAvailableSpyActions(empire) * share));
   return { spyActions: tidy(empire.spyActions - destroyed), destroyed };
+}
+
+/** Phase 159: Zählt Raub und Sabotage, aber nicht Aufklärung, auf das Limit je Ziel und Tick. */
+export function isHostileSpyMission(mission: SpyMission): boolean {
+  return SPY_HOSTILE_MISSIONS.includes(mission);
+}
+
+/**
+ * Phase 159: Raub-/Sabotage-Missionen, die dieses Imperium im angegebenen Tick auf das Ziel losgeschickt hat und die noch
+ * unterwegs sind (zurückgerufene zählen nicht, weil sie das Ziel nie erreichen).
+ */
+export function countHostileSpyLaunches(empire: Pick<Empire, 'fleets'>, targetId: EmpireId, tick: number): number {
+  return empire.fleets.filter(
+    (f) => f.targetId === targetId && f.phase === 'outbound' && f.mission !== undefined && isHostileSpyMission(f.mission) && f.launch?.tick === tick,
+  ).length;
 }

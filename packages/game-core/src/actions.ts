@@ -1,10 +1,11 @@
 import { applyAllianceAction, checkAllianceAction } from './alliances';
-import { getAvailableSpyActions, spendSpyAction } from './spyActions';
+import { countHostileSpyLaunches, getAvailableSpyActions, isHostileSpyMission, spendSpyAction } from './spyActions';
 import {
   BUILDINGS,
   EMPIRE_NOTES_MAX_LENGTH,
   RESEARCH,
   SHIPS,
+  SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK,
   SPY_MISSION_FACTORS,
   SPY_TRAVEL_TICKS,
 } from './constants';
@@ -180,6 +181,9 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       const allowed = checkSpyRules(ctx, action.targetId);
       if (!allowed.ok) return allowed;
       if (getAvailableSpyActions(empire) < 1) return fail(REASONS.NO_SPY_ACTIONS_LEFT);
+      if (isHostileSpyMission(action.mission) && countHostileSpyLaunches(empire, action.targetId, ctx.tick) >= SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK) {
+        return fail(REASONS.SPY_TARGET_LIMIT_REACHED);
+      }
       return OK;
     }
     case 'PLACE_ORDER':

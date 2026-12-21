@@ -288,6 +288,7 @@ export const reasons = {
   NOT_ENOUGH_SPIES: 'Nicht genug Spionageschiffe',
   NOT_A_SPY_AGENT: 'Nur Spionageschiffe mit Spionageangriff gehen auf Missionen',
   NO_SPY_ACTIONS_LEFT: 'Keine Spionageaktion mehr in diesem Tick',
+  SPY_TARGET_LIMIT_REACHED: 'Höchstzahl an Raub- und Sabotage-Missionen auf dieses Ziel in diesem Tick erreicht',
   UNKNOWN_FLEET: 'Diese Flotte gibt es nicht (mehr)',
   FLEET_NOT_OUTBOUND: 'Die Flotte ist schon auf dem Rückflug',
   INVALID_VALUE: 'Nur ganze Zahlen ab 0 (Quadranten ab 1) bis 1 Billion',

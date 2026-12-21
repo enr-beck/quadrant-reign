@@ -425,6 +425,7 @@ export const help: Messages['help'] = {
       ],
       facts: (v: HelpValues) => [
         ['Espionage actions per tick', v.spyActions],
+        ['Theft and sabotage per target and tick', `at most ${v.spyTargetLimit}`],
         ['Flight time', `${v.spyTravel} ticks each way`],
         ['Your flight time now', v.mySpy && `${v.mySpy} ticks`],
         ['Success chance', `${v.spyMin} to ${v.spyMax}`],
@@ -434,6 +435,7 @@ export const help: Messages['help'] = {
         "Recon shows the target's quadrants, facilities and resources, and with enough superiority also its ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
         "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies, and the target learns who it was and how many spies of each type were sent and killed. Successful theft and sabotage stay anonymous and successful recon goes unnoticed – unless the target's trace analysis research identifies the sender.",
         `You get ${v.spyActions} spy action(s) per tick, some races one more; each mission uses one. Unused actions are lost unless the operations reserve research makes room: ${v.reserveActions} stored actions per level, and failed enemy spies lose ${v.reserveLosses} more per level. Rapid deployment adds ${v.rapidActions} actions per tick and level; fractions add up to whole actions. For each mission you choose how many of your spy ships with spy attack go along, several types together; their spy attack adds up and losses hit the types proportionally.`,
+        `You can send at most ${v.spyTargetLimit} theft and sabotage missions combined to the same target per tick, even with stored actions. Recon does not count, and you can still send missions to other targets in the same tick.`,
         `How much a recon report contains depends on the ratio of your spy attack to the target's spy defense: below ${v.reconExtended} only quadrants, facilities and resources (basic), from ${v.reconExtended} also the ships at home (extended), from ${v.reconFull} the research as well and the target's fleets currently underway, with destination, ships and arrival (full). If one of them is heading for you or a member of your alliance, an “Enemy fleet incoming!” warning appears. More spies, cloaking fields and intelligence centers therefore also give you more detailed reports.`,
         'The AI, too, only knows your empire from its recon reports, its combat reports and your public score. Strong spy defense therefore also protects you from targeted attacks: whoever cannot scout you has to guess your strength. If an AI attack on you fails, it remembers for a while that you were at least that strong.',
         `Spies take ${v.spyTravel} ticks to reach the target. The mission is carried out on arrival, and that is when you get the report and the loot of a theft. The survivors take as long to return. While they are away, they do not count towards your espionage defense. Your missions are listed under fleet movements; the target only notices the spies when they arrive.`,

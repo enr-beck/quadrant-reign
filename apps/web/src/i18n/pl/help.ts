@@ -425,6 +425,7 @@ export const help: Messages['help'] = {
       ],
       facts: (v: HelpValues) => [
         ['Akcje szpiegowskie na tick', v.spyActions],
+        ['Kradzież i sabotaż na cel i tick', `najwyżej ${v.spyTargetLimit}`],
         ['Czas lotu', `${v.spyTravel} t w każdą stronę`],
         ['Twój obecny czas lotu', v.mySpy && `${v.mySpy} t`],
         ['Szansa powodzenia', `od ${v.spyMin} do ${v.spyMax}`],
@@ -434,6 +435,7 @@ export const help: Messages['help'] = {
         'Zwiad pokazuje kwadranty, budowle i surowce celu, a przy wystarczającej przewadze także jego statki i badania. Kradzież zabiera część jego kredytów i tytanu. Sabotaż niszczy statki bojowe.',
         'Szansa powodzenia zależy od twojego ataku szpiegowskiego wobec obrony szpiegowskiej celu. Kradzież i sabotaż są trudniejsze niż zwiad. Przy porażce tracisz więcej szpiegów, a cel dowiaduje się, kto to był i ilu szpiegów każdego typu wysłano i zabito. Udane kradzieże i sabotaże pozostają anonimowe, a udany zwiad przechodzi niezauważony – chyba że badanie Analiza śladów celu zidentyfikuje nadawcę.',
         `Dostajesz akcje szpiegowskie na tick (${v.spyActions}), niektóre rasy o jedną więcej; każda misja zużywa jedną. Niewykorzystane akcje przepadają, chyba że badanie Rezerwa operacyjna zrobi miejsce: ${v.reserveActions} zapisanych akcji na poziom, a nieudani wrodzy szpiedzy tracą o ${v.reserveLosses} więcej na poziom. Szybkie rozmieszczenie dodaje ${v.rapidActions} akcji na tick i poziom; ułamki sumują się do pełnych akcji. Przy każdej misji wybierasz, ile twoich statków szpiegowskich z atakiem szpiegowskim leci, także kilka typów razem; ich atak szpiegowski się sumuje, a straty rozkładają się proporcjonalnie na typy.`,
+        `Liczba misji kradzieży i sabotażu łącznie na ten sam cel w jednym ticku jest ograniczona (${v.spyTargetLimit}), także przy zapisanych akcjach. Zwiad się nie liczy, a na inne cele możesz wysyłać misje w tym samym ticku.`,
         `Ile zawiera raport zwiadu, zależy od stosunku twojego ataku szpiegowskiego do obrony szpiegowskiej celu: poniżej ${v.reconExtended} tylko kwadranty, budowle i surowce (podstawowy), od ${v.reconExtended} także statki w domu (rozszerzony), od ${v.reconFull} dodatkowo badania i floty celu będące w drodze, z celem, statkami i przybyciem (pełny). Jeśli któraś z nich leci do ciebie lub członka twojego sojuszu, pojawia się ostrzeżenie „Nadlatuje wroga flota!”. Więcej szpiegów, pola maskujące i centra wywiadu dają więc też dokładniejsze raporty.`,
         'Także SI zna twoje imperium tylko z raportów zwiadu, raportów z walk i twojego publicznego wyniku. Silna obrona szpiegowska chroni cię więc również przed celowanymi atakami: kto nie może cię rozpoznać, musi zgadywać twoją siłę. Jeśli atak SI na ciebie się nie uda, SI pamięta przez jakiś czas, że byłeś co najmniej tak silny.',
         `Szpiedzy lecą do celu ${v.spyTravel} t. Misja jest wykonywana po dotarciu i wtedy dostajesz raport i łup z kradzieży. Ocaleni wracają tyle samo. Gdy są poza domem, nie liczą się do twojej obrony szpiegowskiej. Twoje misje są widoczne w ruchach flot; cel zauważa szpiegów dopiero po ich przybyciu.`,

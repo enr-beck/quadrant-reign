@@ -425,6 +425,7 @@ export const help: Messages['help'] = {
       ],
       facts: (v: HelpValues) => [
         ['Tur başına casusluk eylemi', v.spyActions],
+        ['Hedef ve tur başına soygun ve sabotaj', `en fazla ${v.spyTargetLimit}`],
         ['Uçuş süresi', `her yön için ${v.spyTravel} tur`],
         ['Şu anki uçuş süren', v.mySpy && `${v.mySpy} tur`],
         ['Başarı şansı', `${v.spyMin} – ${v.spyMax}`],
@@ -434,6 +435,7 @@ export const help: Messages['help'] = {
         'Keşif hedefin kadranlarını, tesislerini ve kaynaklarını, yeterli üstünlükle gemilerini ve araştırmasını da gösterir. Hırsızlık kredi ve titanyumunun bir kısmını çalar. Sabotaj savaş gemilerini yok eder.',
         'Başarı şansı, casus saldırının hedefin casus savunmasına karşı durumuna bağlıdır. Hırsızlık ve sabotaj keşiften zordur. Başarısızlıkta daha çok casus kaybedersin ve hedef kim olduğunu, her türden kaç casus gönderildiğini ve öldürüldüğünü öğrenir. Başarılı hırsızlık ve sabotaj anonim kalır, başarılı keşif fark edilmez – hedefin iz analizi araştırması göndericiyi belirlemedikçe.',
         `Tur başına ${v.spyActions} casusluk eylemi alırsın, bazı ırklar bir fazla; her görev bir tane kullanır. Kullanılmayan eylemler, operasyon rezervi araştırması yer açmadıkça kaybolur: seviye başına ${v.reserveActions} biriktirilmiş eylem, başarısız düşman casusları da seviye başına ${v.reserveLosses} daha fazla kaybeder. Hızlı konuşlanma tur ve seviye başına ${v.rapidActions} eylem ekler; kesirler toplanarak tam eyleme dönüşür. Her görev için casus saldırısı olan casus gemilerinden kaçının gideceğini seçersin, birkaç tür birlikte; casus saldırıları toplanır ve kayıplar türlere orantılı düşer.`,
+        `Aynı hedefe tur başına toplam en fazla ${v.spyTargetLimit} soygun ve sabotaj görevi gönderebilirsin, biriktirilmiş eylemlerle bile. Keşif sayılmaz ve aynı turda başka hedeflere görev göndermeye devam edebilirsin.`,
         `Bir keşif raporunun ne içerdiği, casus saldırının hedefin casus savunmasına oranına bağlıdır: ${v.reconExtended} altında yalnızca kadranlar, tesisler ve kaynaklar (temel), ${v.reconExtended} itibarıyla evdeki gemiler de (genişletilmiş), ${v.reconFull} itibarıyla araştırma ve hedefin şu an yoldaki filoları da, hedef, gemiler ve varışla (tam). Bunlardan biri sana veya ittifakının bir üyesine doğru geliyorsa “Düşman filosu geliyor!” uyarısı belirir. Daha çok casus, gizlenme alanları ve istihbarat merkezleri bu yüzden daha ayrıntılı raporlar da verir.`,
         'YZ de imparatorluğunu yalnızca keşif raporlarından, savaş raporlarından ve kamuya açık puanından tanır. Güçlü casus savunması bu yüzden seni hedefli saldırılardan da korur: seni keşfedemeyen gücünü tahmin etmek zorundadır. Bir YZ saldırısı sana karşı başarısız olursa, bir süre en az o kadar güçlü olduğunu hatırlar.',
         `Casuslar hedefe ${v.spyTravel} turda ulaşır. Görev varışta gerçekleşir; raporu ve hırsızlık ganimetini o zaman alırsın. Hayatta kalanlar aynı sürede döner. Dışarıdayken casus savunmana sayılmazlar. Görevlerin filo hareketleri altında listelenir; hedef casusları ancak vardıklarında fark eder.`,

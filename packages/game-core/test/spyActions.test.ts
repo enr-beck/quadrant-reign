@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
-import { OPERATIONS_RESERVE_ENEMY_SPY_LOSSES, RESEARCH, STATE_VERSION } from '../src/constants';
+import { OPERATIONS_RESERVE_ENEMY_SPY_LOSSES, RESEARCH, SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK, STATE_VERSION } from '../src/constants';
 import { getSpyLosses, getSpyShipType } from '../src/espionage';
 import { REASONS } from '../src/reasons';
 import {
+  countHostileSpyLaunches,
   getAvailableSpyActions,
   getSpyActionCapacity,
   getSpyActionsPerTick,
+  isHostileSpyMission,
   refillSpyActions,
   spendSpyAction,
 } from '../src/spyActions';
 import { migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
-import type { Empire, GameState, PlayerAction, RaceId } from '../src/types';
+import type { Empire, GameState, PlayerAction, RaceId, SpyMission } from '../src/types';
 import { makeEmpire, testGame } from './helpers';
 
 const A = 'empire-01';
@@ -121,5 +123,66 @@ describe('Spionage-Aktionspool (Phase 52)', () => {
     expect(migrated.empires[B]!.spyActions).toBe(0);
     expect(migrated.empires[A]).not.toHaveProperty('spyActionsUsed');
     expect(migrated.empires[A]!.research).toEqual(s.empires[A]!.research);
+  });
+});
+
+describe('Spionage-Salven je Ziel begrenzen (Phase 159)', () => {
+  const C = 'empire-03';
+  const LIMIT = SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK;
+  function game(): GameState {
+    const s = testGame({ players: ['terran', 'terran:ai', 'terran:ai'], protectionOver: true });
+    return updateEmpire(s, A, (e) => ({
+      ...e,
+      spyActions: 20,
+      research: { ...e.research, operationsReserve: 10 },
+      ships: { [getSpyShipType('terran')]: 100 },
+    }));
+  }
+  const spy = (mission: SpyMission, targetId = B): PlayerAction => ({ type: 'SPY', empireId: A, targetId, mission, spies: { terranNightjar: 1 } });
+  function send(s: GameState, action: PlayerAction): GameState {
+    expect(validateAction(s, action)).toEqual({ ok: true });
+    return applyAction(s, action);
+  }
+
+  it('Raub und Sabotage zusammen höchstens LIMIT-mal je Ziel und Tick', () => {
+    let s = game();
+    s = send(s, spy('theft'));
+    s = send(s, spy('sabotage'));
+    for (let i = 2; i < LIMIT; i++) s = send(s, spy('theft'));
+    expect(countHostileSpyLaunches(s.empires[A]!, B, s.tick)).toBe(LIMIT);
+    expect(validateAction(s, spy('theft'))).toEqual({ ok: false, reason: REASONS.SPY_TARGET_LIMIT_REACHED });
+    expect(validateAction(s, spy('sabotage'))).toEqual({ ok: false, reason: REASONS.SPY_TARGET_LIMIT_REACHED });
+  });
+
+  it('Aufklärung und andere Ziele bleiben frei', () => {
+    let s = game();
+    for (let i = 0; i < LIMIT; i++) s = send(s, spy('theft'));
+    s = send(s, spy('recon'));
+    s = send(s, spy('recon'));
+    s = send(s, spy('theft', C));
+    expect(countHostileSpyLaunches(s.empires[A]!, B, s.tick)).toBe(LIMIT);
+  });
+
+  it('im nächsten Tick geht es wieder, auch während die Spione noch fliegen', () => {
+    let s = game();
+    for (let i = 0; i < LIMIT; i++) s = send(s, spy('theft'));
+    s = advanceTick(s);
+    expect(s.empires[A]!.fleets.some((f) => f.phase === 'outbound')).toBe(true);
+    s = send(s, spy('theft'));
+  });
+
+  it('zurückgerufene Missionen zählen nicht', () => {
+    let s = game();
+    for (let i = 0; i < LIMIT; i++) s = send(s, spy('theft'));
+    const fleetId = s.empires[A]!.fleets[0]!.id;
+    s = send(s, { type: 'RECALL_FLEET', empireId: A, fleetId });
+    s = send(s, spy('theft'));
+    expect(validateAction(s, spy('theft'))).toEqual({ ok: false, reason: REASONS.SPY_TARGET_LIMIT_REACHED });
+  });
+
+  it('isHostileSpyMission: nur Raub und Sabotage', () => {
+    expect(isHostileSpyMission('recon')).toBe(false);
+    expect(isHostileSpyMission('theft')).toBe(true);
+    expect(isHostileSpyMission('sabotage')).toBe(true);
   });
 });

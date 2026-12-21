@@ -7,6 +7,7 @@ export const newsEntries: NewsEntries = {
     title: 'Push notifications while the game is closed',
     items: [
       added('Push notifications: with an account, the game now tells you about attacks, your own battles and direct messages even while it is closed, from every world where you have an empire. Turn them on under “Settings”, where the new “Push” column lets you pick more events. On iPhone and iPad this works in the installed app.'),
+      changed('Spy volleys limited: you can send at most three theft and sabotage missions combined to the same target per tick, even with stored actions. Recon and other targets stay unrestricted.'),
     ],
   },
   '0.111.0': {

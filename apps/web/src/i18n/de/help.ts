@@ -16,7 +16,7 @@ export interface HelpValues {
   tier3Slots: N; masterNexium: N; masterGrowth: N; masterTicks: N; tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N; dismissRefund: N; overCapacityDecay: N;
   bulwarkPerLevel: N; salvagePerLevel: N; carrierPerLevel: N; invasionPerLevel: N;
-  spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; spyTravel: N;
+  spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; spyTravel: N; spyTargetLimit: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
@@ -458,6 +458,7 @@ export const help = {
       ],
       facts: (v: HelpValues): [string, string][] => [
         ['Spionageaktionen je Tick', v.spyActions],
+        ['Raub und Sabotage je Ziel und Tick', `höchstens ${v.spyTargetLimit}`],
         ['Flugzeit', `${v.spyTravel} Ticks je Richtung`],
         ['Deine Flugzeit jetzt', v.mySpy && `${v.mySpy} Ticks`],
         ['Erfolgschance', `${v.spyMin} bis ${v.spyMax}`],
@@ -467,6 +468,7 @@ export const help = {
         'Aufklärung zeigt Quadranten, Einrichtungen und Ressourcen des Ziels, bei genug Überlegenheit auch Schiffe und Forschung. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
         'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war und wie viele Spione je Typ geschickt und getötet wurden. Erfolgreicher Raub und erfolgreiche Sabotage bleiben anonym, erfolgreiche Aufklärung unbemerkt – außer die Forschung Spurenanalyse des Ziels erkennt den Auftraggeber.',
         `Du bekommst ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr; jede Mission verbraucht eine. Nicht genutzte Aktionen verfallen, außer die Forschung Einsatzreserve schafft Platz: je Stufe ${v.reserveActions} gespeicherte Aktionen, dazu verlieren fehlgeschlagene feindliche Spione je Stufe ${v.reserveLosses} mehr. Schnelle Einsatzplanung bringt je Stufe ${v.rapidActions} Aktionen pro Tick dazu; Bruchteile sammeln sich zu ganzen Aktionen. Für jede Mission wählst du, wie viele deiner Spionageschiffe mit Spionageangriff mitfliegen, auch mehrere Typen zusammen; ihr Spionageangriff zählt zusammen, Verluste treffen die Typen anteilig.`,
+        `Auf dasselbe Ziel schickst du je Tick höchstens ${v.spyTargetLimit} Raub- und Sabotage-Missionen zusammen, auch mit gespeicherten Aktionen. Aufklärung zählt nicht dazu, und andere Ziele kannst du im selben Tick weiter ausspionieren.`,
         `Wie viel ein Aufklärungsbericht enthält, hängt vom Verhältnis deines Spionageangriffs zur Spionageabwehr des Ziels ab: unter ${v.reconExtended} nur Quadranten, Einrichtungen und Ressourcen (Basis), ab ${v.reconExtended} zusätzlich die Schiffe daheim (erweitert), ab ${v.reconFull} auch die Forschung und die Flotten des Ziels, die gerade unterwegs sind, mit Ziel, Schiffen und Ankunft (vollständig). Fliegt eine davon auf dich oder ein Mitglied deiner Allianz zu, warnt ein Hinweis „Feindliche Flotte im Anflug!“. Mehr Spione, Tarnfelder und Geheimdienstzentralen bringen also auch genauere Berichte.`,
         'Auch die KI kennt dein Imperium nur aus ihren Aufklärungsberichten, ihren Kampfberichten und deiner öffentlichen Punktzahl. Eine starke Spionageabwehr schützt dich deshalb auch vor gezielten Angriffen: Wer dich nicht aufklären kann, muss deine Stärke schätzen. Scheitert ein Angriff der KI an dir, merkt sie sich eine Weile, dass du mindestens so stark warst.',
         `Spione brauchen ${v.spyTravel} Ticks bis zum Ziel. Erst bei Ankunft wird die Mission ausgeführt: Dann bekommst du den Bericht und bei einem Raub die Beute. Die Überlebenden fliegen ebenso lange zurück. Solange sie unterwegs sind, fehlen sie daheim bei der Spionageabwehr. Deine Missionen stehen bei den Flottenbewegungen; das Ziel bemerkt die Spione erst bei ihrer Ankunft.`,

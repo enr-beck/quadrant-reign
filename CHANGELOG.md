@@ -9,6 +9,9 @@ Larger changes and everything that affects the server (server code, protocol, sa
 ### Added
 - Push notifications (phase 158): with an account, online games can notify you even while the game is closed, from every world where you have an empire and only while you are not connected. Turn push on per device under Settings and choose the events in the new "Push" column (attacks, your own battles and direct messages by default; reactions never). Web Push with VAPID and `aes128gcm` encryption is implemented with `node:crypto` (no new dependency). Subscriptions and the VAPID keys live in their own `push.db` next to the accounts database (`PUSH_FILE`, shared by all worlds, backed up with the accounts), so worlds on an older server version keep running. A subscription belongs to the login session and lapses with it; only known push services are accepted, at most 10 subscriptions per account and one notification per kind and minute. The texts come from the client in its language. New settings `PUSH_ENABLED` and `PUSH_SUBJECT` (default: first https origin from `ALLOWED_ORIGINS`). Protocol version 57, data export format 6 (lists push subscriptions without their secret address), privacy policy updated.
 
+### Changed
+- Spy volleys are limited (phase 159): an empire may launch at most 3 theft and sabotage missions combined against the same target per tick (`SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK`); recon does not count, recalled missions free their slot. Stored spy actions (operations reserve up to +30) could previously strip up to 79 % of a target's unprotected stock or combat fleet in a single tick. New rejection reason `SPY_TARGET_LIMIT_REACHED`; the count comes from the outbound spy fleets, so the save format is unchanged.
+
 ## [0.111.0] - 2026-12-20
 
 ### Added

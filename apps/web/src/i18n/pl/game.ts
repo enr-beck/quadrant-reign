@@ -281,6 +281,7 @@ export const reasons: Messages['reasons'] = {
   NOT_ENOUGH_SPIES: 'Za mało statków szpiegowskich',
   NOT_A_SPY_AGENT: 'Na misje lecą tylko statki szpiegowskie z atakiem szpiegowskim',
   NO_SPY_ACTIONS_LEFT: 'Brak akcji szpiegowskich w tym ticku',
+  SPY_TARGET_LIMIT_REACHED: 'Osiągnięto limit kradzieży i sabotaży na ten cel w tym ticku',
   UNKNOWN_FLEET: 'Ta flota nie istnieje (już)',
   FLEET_NOT_OUTBOUND: 'Flota już wraca',
   INVALID_VALUE: 'Tylko liczby całkowite od 0 (kwadranty od 1) do 1 biliona',
