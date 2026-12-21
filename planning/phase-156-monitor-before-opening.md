@@ -1,6 +1,6 @@
 # Phase 156: Kein Fehlalarm der Überwachung vor der Weltöffnung
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-20 (Version 0.111.0), noch nicht veröffentlicht
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-20, veröffentlicht 2026-12-21 (Version 0.111.0)
 
 ## Ausgangslage
 Der Workflow „Server monitor“ schlug am 2026-12-20 fehl (Lauf 50657137903): `/w/altair/health` meldete `stalled` (HTTP 503). Vega und Altair öffnen erst am 2027-01-01 um 18 Uhr und ticken bis dahin absichtlich nicht (Phase 153); die Statusabfrage kannte nur die Ausnahme „Season beendet“.
@@ -21,6 +21,7 @@ Der Workflow „Server monitor“ schlug am 2026-12-20 fehl (Lauf 50657137903): 
 
 ## Statuslog
 - 2026-12-20: Phase angelegt und umgesetzt; Typecheck, 1.956 Unit-Tests und Web-Build grün (neuer Test schlägt ohne die Korrektur fehl).
+- 2026-12-21: als v0.111.0 veröffentlicht (Tag auf 3058534); `monitor.yml` nach dem Deploy grün (Lauf 50700252917), Vega und Altair melden vor der Eröffnung `ok` statt `stalled`.
 
 ## Offene Punkte
-- Nach dem Deployment: `gh workflow run monitor.yml` starten und prüfen, dass alle Welten grün sind.
+- ~~Nach dem Deployment: `gh workflow run monitor.yml` starten und prüfen, dass alle Welten grün sind.~~ Erledigt 2026-12-21, grün.

@@ -1,6 +1,6 @@
 # Phase 157: Produktivwelten nur nach Freigabe deployen
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Wunsch des Users, 2026-12-20)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt und veröffentlicht 2026-12-21 (Version 0.111.0; Wunsch des Users, 2026-12-20)
 
 ## Ausgangslage
 Seit Phase 153 laufen drei Welten auf dem Hetzner-Server: Prisma (Port 8787, bisheriger Dienst `quadrant-reign`), Vega und Altair (`quadrant-reign@<id>`, Eröffnung 2027-01-01). Alle Dienste starten aus demselben Symlink `/opt/quadrant-reign/current`; jeder Minor-Tag stellt per `deploy/deploy.sh` alle Welten gleichzeitig um und startet sie neu. Vega und Altair sind die Produktivwelten: Sie sollen nicht jede Version sofort bekommen.
@@ -35,7 +35,7 @@ Seit Phase 153 laufen drei Welten auf dem Hetzner-Server: Prisma (Port 8787, bis
 - [x] README (Deployment), Skill `server-ops`
 - [x] CHANGELOG 0.111.0
 - [x] CI auf GitHub: `test-deploy.sh` grün (Lauf 50693290630 für 00a4893, alle Prüfungen ok); erwartete Warnungen werden seitdem ohne `::warning::` ausgegeben, damit GitHub sie nicht als Annotation am CI-Lauf zeigt
-- [ ] Nach dem Deploy von 0.111.0: `setup-server.sh` einmal als root auf dem Server (siehe Offene Punkte)
+- [x] `setup-server.sh` als root auf dem Server (2026-12-21, vor dem Tag; Sicherung der vorherigen Konfiguration in `/root/setup-0.111.0`)
 - [x] Entscheidung des Users (2026-12-21): Vorschläge 1 + 2. `deploy/promote-check.mjs` (Bericht: Versionen aller Welten über `/health`, Protokoll, geänderte game-core-/Server-Dateien, CHANGELOG dazwischen, `verdict:`), Skill `/promote` (`.claude/skills/promote/SKILL.md`), Release-Skill fragt nach jedem Tag (Schritt 1a in „Nach dem Tag“)
 
 ## Vorschläge: Wie wird beim Release entschieden, ob Vega/Altair die Version bekommen?
@@ -49,7 +49,8 @@ Empfehlung: 1 + 2 (dieselbe Prüflogik, im Skill einmal beschrieben). **Umgesetz
 ## Statuslog
 - 2026-12-20: Phase angelegt; Umsetzung Weg 1. Typecheck grün, `npm test` 146 Dateien / 1956 Tests grün (inkl. `worlds.test.ts`, `news.test.ts`); `bash -n` für `deploy.sh`, `setup-server.sh`, `test-deploy.sh` ok; `test-deploy.sh` lokal übersprungen (keine Symlinks unter Git Bash).
 - 2026-12-21: e38005b gepusht; CI für 00a4893 (enthält e38005b) grün, `test-deploy.sh` alle Prüfungen ok. `promote-check.mjs` gegen den Live-Server: alle Welten 0.110.0, Protokoll 56, `verdict: promote` (zu v0.110.2); mit `--tag v0.105.0` `verdict: rollback`. Skills `/promote` und Release-Frage angelegt.
+- 2026-12-21: Release. E2E für 00a4893 scheiterte an der Bildzahl im Anleitungstest (13 → 17 durch neue Screenshots), Korrektur 3058534, voller E2E-Lauf grün (50699206512). `setup-server.sh` auf dem Live-Server (Argumente wie am 2026-12-20, Skript-Diff = Phase 157): Vega und Altair laufen aus `/opt/quadrant-reign/worlds/<id>/current`, Backup-Befehl mit `--world` ok. Tag v0.111.0: Deploy server (edge) stellte nur Prisma um, Vega/Altair blieben auf 0.110.0 (game-core-Warnung, 1 Datei); Deploy web, Release, Pages grün. **Vega/Altair: freigegeben** (Wunsch des Users) per `gh workflow run deploy-server.yml -f target=stable -f tag=v0.111.0` (Lauf 50699980843): beide 0.111.0 healthy, Prisma unberührt; `promote-check.mjs` danach `verdict: up-to-date`, alle Welten `ok`.
 
 ## Offene Punkte
-- **Server-Umstellung:** Nach dem nächsten Server-Deploy `deploy/setup-server.sh` als root erneut ausführen (siehe `planning/learnings.md`, „Neue Befehle in setup-server.sh“): Erst dann laufen Vega und Altair aus eigenen Links. Bis dahin warnt `deploy.sh` und bewegt alle Welten gemeinsam.
-- Workflow-Syntax konnte lokal nicht geprüft werden (kein YAML-Parser); nach dem Push mit `gh workflow view deploy-server.yml` bzw. einem Lauf prüfen.
+- ~~Server-Umstellung~~ erledigt 2026-12-21. ~~Workflow-Syntax~~ durch Tag- und manuellen Lauf bestätigt.
+- Optional: In der Umgebung `game-server-stable` eine Pflicht-Freigabe („Required reviewers“) einrichten, falls stable-Deploys zusätzlich in GitHub bestätigt werden sollen.
