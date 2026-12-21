@@ -363,6 +363,8 @@ Im Reiter *Allianz* gründest du mit Name und Kürzel eine Allianz für bis zu f
 
 Eine Online-Partie ist eine **Season**. Die Spielleitung kündigt ihr Ende an; danach zählt die Rangliste als Endstand, und eine neue Season mit neuer Galaxie beginnt. Ist eine Siegbedingung eingeschaltet, endet die Season vorzeitig, sobald ein Imperium lange genug einen großen Teil aller Punkte hält. Deine Plätze stehen im Reiter *Konto* unter *Meine Seasons*.
 
+Wer einer laufenden Season beitritt, bekommt Quadranten, Kapital zum Bebauen, einen längeren Anfängerschutz und einen eigenen Auftrag: eine Verteidigungskraft je Quadrant, etwa die Angriffskraft einer KI gleicher Größe. Wer sich drei Tage lang weder anmeldet noch etwas tut, dessen Imperium **ruht**: Es kann weder angegriffen noch ausspioniert werden, produziert aber auch nichts, und steht in Galaxie und Rangliste mit dem Etikett *ruht*. Mit der nächsten Anmeldung wacht es sofort auf.
+
 Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld *Welt* neben der Tick-Anzeige direkt zu einer anderen Welt, in der du ein Imperium hast; *Andere Welt wählen …* führt zurück zur Auswahl. Eine neue Welt kann zu einem festen Termin öffnen; bis dahin zeigt die Startseite *öffnet am …*, und zur Eröffnung starten alle gleichzeitig.
 
 ## Während du weg warst

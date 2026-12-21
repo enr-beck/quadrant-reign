@@ -9,7 +9,7 @@ import { createServer as createHttpsServer } from 'node:https';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { randomBytes } from 'node:crypto';
-import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage, type WorldInfo } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_NEW_SEASON, dormantTicksForInterval, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage, type WorldInfo } from '@quadrant-reign/game-core';
 import type { AuthService } from './accounts';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
@@ -178,6 +178,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   const rulesFromSettings = (): GameRules => ({
     aiAllianceMaxMembers: settings.get('aiAllianceMaxMembers'),
     aiAllianceMaxShare: settings.get('aiAllianceMaxShare'),
+    // Phase 160: Ruhen nach DORMANT_AFTER_INACTIVE_HOURS, umgerechnet in Ticks dieser Welt
+    dormantAfterTicks: dormantTicksForInterval(tickIntervalMs),
   });
   // bei jedem Start übernehmen, gespeichert mit dem nächsten Tick
   room.setRules(rulesFromSettings());
@@ -463,6 +465,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     const lastBase = nextTickAt - tickIntervalMs;
     tickIntervalMs = ms;
     nextTickAt = Math.max(now(), lastBase + ms);
+    if (room.setRules(rulesFromSettings())) ctx.changed();
     if (!room.ended && !room.tickChanged) {
       room.markTickChanged();
       ctx.changed();

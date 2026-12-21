@@ -162,6 +162,8 @@ export function addEmpire(state: GameState, setup: PlayerSetup): { state: GameSt
       nexium: 0,
     },
     protectedUntilTick: state.tick + NEWBIE_PROTECTION_TICKS + bonus.protectionTicks,
+    // Ab dem Beitritt zählt die Zeit bis zum Ruhen (Phase 160)
+    ...(setup.isAI ? {} : { lastActionTick: state.tick }),
   };
   const empires = { ...state.empires, [empireId]: empire };
   empires[empireId] = { ...empire, history: [getEmpireSamples(empires, state.tick)[empireId]!] };

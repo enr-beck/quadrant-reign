@@ -263,6 +263,7 @@ export const reasons: Messages['reasons'] = {
   SELF_TARGET: 'Você não pode mirar o seu próprio império',
   ATTACKER_PROTECTED: 'Não é possível durante a proteção de novato',
   TARGET_PROTECTED: 'O alvo está sob proteção de novato',
+  TARGET_DORMANT: 'O alvo está adormecido (jogador inativo há muito tempo)',
   TARGET_TOO_SMALL: 'O alvo é pequeno demais (faixa de tamanho)',
   TARGET_TOO_LARGE: 'O alvo é grande demais (faixa de tamanho)',
   ATTACK_COOLDOWN: 'O alvo foi atacado há pouco (espera)',

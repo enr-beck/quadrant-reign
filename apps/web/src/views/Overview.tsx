@@ -7,6 +7,7 @@ import {
   getMissionProgress,
   getResourceDeltaPerTick,
   getShipProduction,
+  getAvailableMissions,
   MISSIONS,
   OVERVIEW_HISTORY_METRICS,
   TUTORIAL_MISSION_COUNT,
@@ -64,7 +65,7 @@ import { loadSeenTick, saveSeenTick, useOverviewLayout } from '../game/overviewL
  */
 /** Sind alle Aufträge erledigt, bleibt das Panel nur, solange der Abschluss unter „Letzte Ereignisse“ steht. */
 function questPanelVisible(empire: Empire, recent: readonly GameEvent[]): boolean {
-  return empire.missionsDone.length < MISSIONS.length || recent.some((ev) => ev.type === 'MISSION_COMPLETED');
+  return empire.missionsDone.length < getAvailableMissions(empire).length || recent.some((ev) => ev.type === 'MISSION_COMPLETED');
 }
 
 /** Einstellungen (Phase 123): nur der nächste Auftrag (ohne Blättern), Belohnung anzeigen. */
@@ -75,7 +76,8 @@ function QuestPanel({ empire, recent, options, navigate }: { empire: Empire; rec
   const active = getActiveMissions(empire);
   const [selected, setSelected] = useState(0);
   if (!questPanelVisible(empire, recent)) return null;
-  if (empire.missionsDone.length >= MISSIONS.length) {
+  const total = getAvailableMissions(empire).length;
+  if (empire.missionsDone.length >= total) {
     return (
       <Panel title={t.allDoneTitle} className="quest-panel">
         <p className="dim">{t.allDone}</p>
@@ -90,7 +92,7 @@ function QuestPanel({ empire, recent, options, navigate }: { empire: Empire; rec
   return (
     <Panel help="quests"
       className="quest-panel"
-      title={t.title(fmt(empire.missionsDone.length), fmt(MISSIONS.length))}
+      title={t.title(fmt(empire.missionsDone.length), fmt(total))}
       aside={inTutorial ? <span className="tag">{t.tutorial}</span> : undefined}
     >
       {active.length === 0 && <p className="dim">{t.waiting}</p>}

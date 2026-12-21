@@ -263,6 +263,7 @@ export const reasons: Messages['reasons'] = {
   SELF_TARGET: 'No puedes elegir tu propio imperio como objetivo',
   ATTACKER_PROTECTED: 'No es posible durante la protección de novato',
   TARGET_PROTECTED: 'El objetivo tiene protección de novato',
+  TARGET_DORMANT: 'El objetivo está inactivo (jugador ausente desde hace tiempo)',
   TARGET_TOO_SMALL: 'El objetivo es demasiado pequeño (corredor de tamaño)',
   TARGET_TOO_LARGE: 'El objetivo es demasiado grande (corredor de tamaño)',
   ATTACK_COOLDOWN: 'El objetivo fue atacado hace poco (enfriamiento)',

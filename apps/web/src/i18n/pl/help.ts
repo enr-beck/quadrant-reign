@@ -474,6 +474,7 @@ export const help: Messages['help'] = {
         ['Korytarz wielkości', v.corridorMax ? `od ${v.corridorMin} do ${v.corridorMax} twoich kwadrantów` : `od ${v.corridorMin} twoich kwadrantów`],
         ['Odnowienie na cel', `${v.cooldown} t`],
         ['Prawo zemsty', `${v.revengeTicks} t`],
+        ['Uśpione imperia', `po ${v.dormantDays} dniach bez działań`],
         ['Stan ataków żółty / czerwony', `${v.siegeYellow} / ${v.siegeRed} strat`],
         ['Przeciw dwa razy większemu napastnikowi', `${v.sizeDouble} strat`],
       ],
@@ -485,6 +486,7 @@ export const help: Messages['help'] = {
         `Ten sam cel możesz znów zaatakować dopiero ${v.cooldown} t po ostatnim ataku na niego.`,
         `Prawo zemsty: jeśli cię zaatakowano, możesz przez ${v.revengeTicks} t atakować i szpiegować napastnika nawet poza korytarzem wielkości (czyli nawet jeśli jest za mały). Twój pierwszy kontratak zużywa to prawo; ochrona nowicjusza i odnowienie nadal obowiązują.`,
         `Sojusze: członkowie tego samego sojuszu nie mogą się wzajemnie atakować ani szpiegować, także przez ${v.allianceExitProtection} t po odejściu lub usunięciu. Galaktyka pokazuje odnowienie i prawo zemsty jako etykietę obok nazwy; cele bez etykiety można zaatakować od razu.`,
+        `Uśpione imperia: jeśli przez ${v.dormantDays} dni nic nie robisz i się nie logujesz, twoje imperium zostaje uśpione. Nie można go zaatakować ani szpiegować; floty w drodze zawracają. W zamian nic nie produkuje, kończą się tylko rozpoczęte zlecenia. Budzi się od razu po następnym zalogowaniu lub działaniu. Galaktyka i ranking oznaczają je etykietą „uśpione”.`,
         `Stan oblężenia: liczy, jak często imperium przegrało obronę w ostatnich ${v.siegeWindow} t. Biały: nigdy, pełne straty. Żółty: raz, w kolejnej przegranej bitwie traci tylko ${v.siegeYellow} zwykłych kwadrantów i statków. Czerwony: więcej niż raz, tylko ${v.siegeRed}. Odparte ataki się nie liczą. Galaktyka pokazuje stan każdego imperium.`,
         `Ochrona wielkości: jeśli atakuje imperium z większą liczbą kwadrantów, obrońca traci mniej kwadrantów i statków – tym mniej, im większa różnica. Przeciw dwa razy większemu napastnikowi traci tylko ${v.sizeDouble} zwykłych strat. Ochrona wielkości dochodzi do stanu oblężenia; pokazują ją raport z bitwy i kalkulator walki.`,
       ],
@@ -583,6 +585,7 @@ export const help: Messages['help'] = {
         'Galeria sław (ranking i strona startowa) pokazuje zwycięzcę i wynik końcowy każdego zakończonego sezonu. Twoje własne miejsca i punkty są w zakładce „Konto” w „Moje sezony”.',
         'Światy: serwer oferuje kilka światów z własnym tempem, np. godzina lub 30 minut na tick. Każdy świat ma własną galaktykę, sezony, czat i Hall of Fame. Świat wybierasz na stronie startowej; twoje konto działa we wszystkich, a w każdym zakładasz osobne imperium. W grze pole „Świat” obok wskaźnika ticku przenosi cię od razu do innego świata, w którym masz imperium; „Wybierz inny świat …” prowadzi z powrotem do wyboru. Nowy świat może otworzyć się w ustalonym terminie; do tego czasu strona startowa pokazuje „otwarcie …”, a przy otwarciu wszyscy zaczynają jednocześnie.',
         `Dołączenie do trwającej gry daje ci fory: kwadranty do ${v.lateShare} przeciętnego imperium, kapitał na ich zabudowę i dłuższą ochronę nowicjusza: dodatkowo ${v.lateProtectionShare} upłyniętego czasu gry, najwyżej ${v.lateMaxProtection} t.`,
+        `Późno dołączający dostają też własne zlecenie: siłę obrony ${v.lateDefense} na kwadrant, mniej więcej siłę ataku SI twojej wielkości. Kapitał startowy wystarczy; najlepiej zainwestuj go w statki obronne jeszcze podczas ochrony nowicjusza.`,
       ],
     },
     alliances: {

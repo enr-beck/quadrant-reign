@@ -9,6 +9,7 @@ import { RaceLabel } from '../components/RaceEmblem';
 import { ScoreBreakdown } from '../components/ScoreBreakdown';
 import { rankingRowClass } from '../components/rankingRow';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
+import { DormantTag } from '../components/DormantTag';
 import { Num, Panel, ValueTip } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -60,6 +61,7 @@ export function Ranking({ game }: { game: GameApi }) {
                     <AdminTag game={game} empireId={e.id} />
                     {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}
                     {e.siege !== 'white' && <> <SiegeBadge status={e.siege} labelled /></>}
+                    {e.dormant && <DormantTag />}
                   </td>
                   <td data-label={t.race}><RaceLabel race={e.race} /></td>
                   <QuadrantCell quadrants={e.quadrants} />

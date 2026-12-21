@@ -434,7 +434,7 @@ export function researchLevelText(i18n: I18n, id: ResearchId, level: number): st
 /** Zielwert eines Auftrags (für den Titel, z. B. „Baue 5 weitere Weltraumhäfen“). */
 export function missionTarget(goal: MissionGoal): number {
   if ('count' in goal) return goal.count;
-  if (goal.type === 'defensePower' || goal.type === 'spyDefensePower') return goal.power;
+  if (goal.type === 'defensePower' || goal.type === 'spyDefensePower' || goal.type === 'defensePerQuadrant') return goal.power;
   if (goal.type === 'researchMaxLevel') return goal.level;
   return goal.type === 'research' ? goal.level : 1;
 }

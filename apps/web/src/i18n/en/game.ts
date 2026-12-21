@@ -263,6 +263,7 @@ export const reasons: Messages['reasons'] = {
   SELF_TARGET: 'You cannot target your own empire',
   ATTACKER_PROTECTED: 'Not possible during newcomer protection',
   TARGET_PROTECTED: 'Target is under newcomer protection',
+  TARGET_DORMANT: 'Target is dormant (player inactive for a long time)',
   TARGET_TOO_SMALL: 'Target is too small (size corridor)',
   TARGET_TOO_LARGE: 'Target is too large (size corridor)',
   ATTACK_COOLDOWN: 'Target was attacked recently (cooldown)',

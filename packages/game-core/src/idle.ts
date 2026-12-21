@@ -69,12 +69,20 @@ const LATE_JOIN_HINT_MIN_PROTECTED_UNTIL =
   LATE_JOIN_HINT_MIN_JOIN_TICK + NEWBIE_PROTECTION_TICKS + Math.min(LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS, Math.floor(LATE_JOIN_HINT_MIN_JOIN_TICK * LATE_JOIN_PROTECTION_PER_TICK));
 
 /**
+ * Ist das Imperium ein Späteinsteiger (Beitritt ab LATE_JOIN_HINT_MIN_JOIN_TICK)? Der Beitritt steht nicht im Spielstand; er
+ * ergibt sich aus dem Ende des Anfängerschutzes, das bei einem Start mit der Partie nie so spät liegt.
+ */
+export function isLateJoiner(empire: Pick<Empire, 'protectedUntilTick'>): boolean {
+  return empire.protectedUntilTick >= LATE_JOIN_HINT_MIN_PROTECTED_UNTIL;
+}
+
+/**
  * Hinweis für Späteinsteiger, deren Startkapital ungenutzt liegt (0.107.0), sonst null. Der Beitritt steht nicht im
  * Spielstand; er ergibt sich aus dem Ende des Anfängerschutzes, das bei einem Start mit der Partie nie so spät liegt.
  */
 export function getLateJoinHint(empire: Empire, tick: number): LateJoinHint | null {
   const until = empire.protectedUntilTick;
-  if (until < LATE_JOIN_HINT_MIN_PROTECTED_UNTIL || tick >= until + LATE_JOIN_HINT_AFTER_PROTECTION_TICKS) return null;
+  if (!isLateJoiner(empire) || tick >= until + LATE_JOIN_HINT_AFTER_PROTECTION_TICKS) return null;
   const credits = empire.resources.credits;
   if (credits < empire.quadrants * LATE_JOIN_CREDITS_PER_QUADRANT * LATE_JOIN_HINT_CREDITS_SHARE) return null;
   const steps: LateJoinStep[] = [];

@@ -20,6 +20,23 @@ export const LATE_JOIN_HINT_CREDITS_SHARE = 0.25;
 /** … und höchstens so viele Ticks über das Ende des Anfängerschutzes hinaus. */
 export const LATE_JOIN_HINT_AFTER_PROTECTION_TICKS = 96;
 /**
+ * Späteinsteiger-Auftrag (Phase 160): Verteidigungskraft je eigenem Raumquadranten, damit das Startkapital in die Abwehr
+ * fließt. 100 entspricht dem Flottenziel einer KI gleicher Größe (fleetPowerPerQuadrant im Grundprofil) und kostet mit
+ * dem günstigsten Abwehrschiff jeder Rasse weniger als das Zusatzkapital je Quadrant (Unit-Test).
+ */
+export const LATE_JOIN_DEFENSE_PER_QUADRANT = 100;
+/**
+ * Ruhende Imperien (Phase 160): Ein Spieler, der so lange keine eigene Aktion ausgeführt und sich nicht angemeldet hat,
+ * ruht. Ein ruhendes Imperium kann weder angegriffen noch ausspioniert werden (anfliegende Flotten kehren um), produziert
+ * aber auch nichts: keine Rohstoffe, keine Pioniere, keine Brut. Laufende Bauaufträge werden fertig. Die nächste Aktion
+ * oder Anmeldung weckt es sofort. Online rechnet der Server die Stunden je Welt in Ticks um (Regel dormantAfterTicks).
+ */
+export const DORMANT_AFTER_INACTIVE_HOURS = 72;
+/** Ohne Regel im Spielstand (Einzelspiel, Tests): so viele Ticks, entspricht 72 Stunden bei 10-Minuten-Ticks. */
+export const DORMANT_AFTER_INACTIVE_TICKS = 432;
+/** Untergrenze in Ticks, auch bei sehr langen Ticks. */
+export const DORMANT_MIN_TICKS = 24;
+/**
  * Größenkorridor für Angriff und Spionage: Die Raumquadranten des Ziels müssen zwischen MIN und MAX × eigene Quadranten
  * liegen (seit Phase 81; vorher Punkte). Seit Phase 47 ist er nach oben offen (`Infinity`): Größere dürfen immer
  * angegriffen werden. Ein endlicher Wert führt die Obergrenze wieder ein (die Oberfläche zeigt dann wieder einen Bereich).

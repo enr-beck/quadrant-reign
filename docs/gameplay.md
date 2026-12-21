@@ -363,6 +363,8 @@ In the *Alliance* tab you found an alliance with a name and tag for up to five p
 
 An online game is a **season**. The game masters announce its end; then the ranking becomes the final standings, and a new season with a new galaxy begins. If a victory condition is switched on, the season ends early once an empire holds a large share of all points long enough. Your ranks are in the *Account* tab under *My seasons*.
 
+Joining a running season gives you quadrants, capital to build on them, longer newbie protection and a mission of your own: a defense power per quadrant, about the attack power of an AI of the same size. If you neither log in nor act for three days, your empire becomes **dormant**: it can be neither attacked nor spied on, but it produces nothing either, and galaxy and ranking show the label *dormant*. It wakes up as soon as you log in again.
+
 The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World* field next to the tick display switches straight to another world where you have an empire; *Choose another world …* takes you back to the choice. A new world can open at a set time; until then the start page shows *opens …*, and at the opening everyone starts at the same time.
 
 ## While you were away

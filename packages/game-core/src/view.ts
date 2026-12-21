@@ -5,7 +5,7 @@ import { combatBreakdownFor, combatReportFor, needsCombatReportFilter } from './
 import { getEmpireEvents } from './events';
 import { allianceActivityForView, allianceExitsForView, allianceIdsByMember, allianceReportsForView, alliancesForView, getAllianceExits, getAlliances } from './alliances';
 import { getMarketViews } from './market';
-import { toPublicEmpire } from './protection';
+import { getDormantAfterTicks, toPublicEmpire } from './protection';
 import { getSortedEmpireIds } from './state';
 import type { EmpireId, GameEvent, GameState, PlayerView, PublicEmpire } from './types';
 
@@ -29,8 +29,9 @@ export function getPlayerView(state: GameState, playerId: EmpireId): PlayerView 
   if (!self) throw new Error(`getPlayerView: unbekanntes Imperium ${playerId}`);
   const alliances = getAlliances(state);
   const allianceIds = allianceIdsByMember(alliances);
+  const dormantAfter = getDormantAfterTicks(state);
   const empires: Record<EmpireId, PublicEmpire> = {};
-  for (const id of getSortedEmpireIds(state)) empires[id] = toPublicEmpire(state.empires[id]!, state.tick, allianceIds.get(id));
+  for (const id of getSortedEmpireIds(state)) empires[id] = toPublicEmpire(state.empires[id]!, state.tick, allianceIds.get(id), dormantAfter);
   const allianceReports = allianceReportsForView(state, playerId);
   const allianceExits = allianceExitsForView(getAllianceExits(state), playerId, state.tick);
   const allianceActivity = allianceActivityForView(state, playerId);

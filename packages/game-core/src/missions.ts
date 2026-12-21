@@ -10,6 +10,7 @@ import { FIRST_STEPS, MISSIONS, RESEARCH, RESEARCH_IDS, SHIPS, STARTING_BUILDING
 import { floorSafe } from './math';
 import type { EventEntry } from './events';
 import { sumShips } from './ships';
+import { isLateJoiner } from './idle';
 import { updateEmpire } from './state';
 import type { Empire, EmpireId, FirstStepId, GameState, MissionDef, MissionGoal, MissionId } from './types';
 
@@ -25,6 +26,16 @@ export function getMission(id: MissionId): MissionDef {
   return MISSION_BY_ID.get(id)!;
 }
 
+/**
+ * Aufträge, die das Imperium bekommen kann oder bekommen hat (Phase 160): alle außer denen nur für Späteinsteiger, wenn es
+ * keiner ist. Grundlage für „n von m erledigt“.
+ */
+export function getAvailableMissions(empire: Empire): MissionDef[] {
+  return MISSIONS.filter(
+    (m) => !m.requires?.lateJoin || isLateJoiner(empire) || empire.missionsDone.includes(m.id) || empire.missionsActive.includes(m.id),
+  );
+}
+
 /** Aktive Aufträge des Imperiums in der Reihenfolge ihrer Freischaltung. */
 export function getActiveMissions(empire: Empire): MissionDef[] {
   return empire.missionsActive.map(getMission);
@@ -35,6 +46,7 @@ export function isMissionUnlocked(empire: Empire, mission: MissionDef): boolean 
   const req = mission.requires;
   if (!req) return true;
   return (
+    (!req.lateJoin || isLateJoiner(empire)) &&
     (req.missions ?? []).every((id) => empire.missionsDone.includes(id)) &&
     (req.conditions ?? []).every((goal) => getMissionProgress(empire, goal).done)
   );
@@ -95,6 +107,9 @@ export function getMissionProgress(empire: Empire, goal: MissionGoal): MissionPr
       break;
     case 'defensePower':
       [current, target] = [floorSafe(getDefensePower(empire)), goal.power];
+      break;
+    case 'defensePerQuadrant':
+      [current, target] = [floorSafe(getDefensePower(empire)), Math.ceil(empire.quadrants * goal.power)];
       break;
     case 'spyDefensePower':
       [current, target] = [floorSafe(getSpyDefensePower(empire)), goal.power];

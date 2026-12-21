@@ -474,6 +474,7 @@ export const help: Messages['help'] = {
         ['Corridor de taille', v.corridorMax ? `${v.corridorMin} à ${v.corridorMax} de vos quadrants` : `à partir de ${v.corridorMin} de vos quadrants`],
         ['Délai par cible', `${v.cooldown} ticks`],
         ['Droit de revanche', `${v.revengeTicks} ticks`],
+        ['Empires en sommeil', `après ${v.dormantDays} jours sans action`],
         ['Statut d’attaque jaune / rouge', `${v.siegeYellow} / ${v.siegeRed} des pertes`],
         ['Contre un attaquant deux fois plus grand', `${v.sizeDouble} des pertes`],
       ],
@@ -485,6 +486,7 @@ export const help: Messages['help'] = {
         `Vous ne pouvez attaquer à nouveau la même cible que ${v.cooldown} ticks après votre dernière attaque contre elle.`,
         `Droit de revanche : si vous êtes attaqué, vous pouvez attaquer et espionner l’attaquant pendant ${v.revengeTicks} ticks même hors du corridor de taille (c’est-à-dire même s’il est trop petit). Votre première contre-attaque épuise ce droit ; la protection des débutants et le délai restent valables.`,
         `Alliances : les membres d’une même alliance ne peuvent ni s’attaquer ni s’espionner, ni pendant ${v.allianceExitProtection} ticks après un départ ou une exclusion. La galaxie affiche délai et droit de revanche comme étiquette à côté du nom ; les cibles sans étiquette peuvent être attaquées immédiatement.`,
+        `Empires en sommeil : si vous ne faites rien et ne vous connectez pas pendant ${v.dormantDays} jours, votre empire entre en sommeil. Il ne peut être ni attaqué ni espionné ; les flottes en route font demi-tour. En contrepartie, il ne produit plus rien, seules les commandes déjà commencées se terminent. Il se réveille dès votre prochaine connexion ou action. La galaxie et le classement l’indiquent avec l’étiquette « en sommeil ».`,
         `Statut de siège : compte combien de fois un empire a perdu une défense lors des ${v.siegeWindow} derniers ticks. Blanc : jamais, pertes complètes. Jaune : une fois, lors d’une nouvelle bataille perdue il ne perd que ${v.siegeYellow} des quadrants et vaisseaux habituels. Rouge : plus d’une fois, seulement ${v.siegeRed}. Les attaques repoussées ne comptent pas. La galaxie montre le statut de chaque empire.`,
         `Protection de taille : si un empire possédant plus de quadrants attaque, le défenseur perd moins de quadrants et de vaisseaux – d’autant moins que l’écart est grand. Contre un attaquant deux fois plus grand, il ne perd que ${v.sizeDouble} des pertes habituelles. La protection de taille s’ajoute au statut de siège ; le rapport de combat et le simulateur l’indiquent.`,
       ],
@@ -583,6 +585,7 @@ export const help: Messages['help'] = {
         'Le Panthéon (classement et page d’accueil) montre le vainqueur et le classement final de chaque saison terminée. Vos propres rangs et points se trouvent dans l’onglet « Compte » sous « Mes saisons ».',
         'Mondes : le serveur propose plusieurs mondes avec leur propre rythme, par exemple une heure ou 30 minutes par tick. Chaque monde a sa propre galaxie, ses saisons, son chat et son Hall of Fame. Tu choisis le monde sur la page d’accueil ; ton compte vaut pour tous, et dans chacun tu fondes un empire distinct. En jeu, le champ « Monde » à côté de l’affichage du tick te fait passer directement à un autre monde où tu as un empire ; « Choisir un autre monde … » te ramène au choix. Un nouveau monde peut ouvrir à une date fixée ; d’ici là, la page d’accueil affiche « ouvre le … », et à l’ouverture tout le monde commence en même temps.',
         `Rejoindre une partie en cours vous donne une avance : des quadrants jusqu’à ${v.lateShare} de l’empire moyen, du capital pour y construire, et une protection des débutants plus longue : ${v.lateProtectionShare} du temps de jeu écoulé en plus, au plus ${v.lateMaxProtection} ticks.`,
+        `Les retardataires reçoivent en plus une mission propre : une puissance défensive de ${v.lateDefense} par quadrant, à peu près la puissance d’attaque d’une IA de votre taille. Le capital de départ suffit ; investissez-le de préférence dans des vaisseaux défensifs pendant votre protection des débutants.`,
       ],
     },
     alliances: {

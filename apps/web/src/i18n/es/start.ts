@@ -134,6 +134,7 @@ export const quests: Messages['quests'] = {
     researchTier3: { title: () => 'Investiga una tecnología de rango 3', hint: 'El rango 3 ofrece Hiperpropulsión y Administración colonial.' },
     researchLevel10: { title: (n: N) => `Lleva una investigación al nivel ${n}`, hint: 'Cada investigación llega hasta el nivel 10. Céntrate en la que más te ayude.' },
     reach500Quadrants: { title: (n: N) => `Alcanza ${n} cuadrantes`, hint: 'Cuentan la anexión, la conquista y los pioneros. Administración colonial y Logística de colonias te ayudan a crecer.' },
+    lateJoinDefense: { title: (n: N) => `Alcanza un poder defensivo de ${n} por cuadrante`, hint: 'Como jugador tardío recibiste capital inicial. Invierte una parte en naves con mucha defensa antes de que termine tu protección de novato: es más o menos el poder de ataque de los imperios IA de tu tamaño. El objetivo crece con tus cuadrantes.' },
     repelAttack: { title: () => 'Repele un ataque', hint: 'Mantén suficiente defensa en tu sector natal. Los ataques repelidos aparecen en los informes y en las estadísticas.' },
   },
 };

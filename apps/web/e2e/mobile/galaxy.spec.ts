@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { allianceSession, attackedSession, fleetSession, lateJoinSession, loadSession, outboundFleetSession, reconSession, revengeExpiringSession, siegeSession } from '../fixtures';
+import { allianceSession, attackedSession, dormantLateJoinSession, fleetSession, lateJoinSession, loadSession, outboundFleetSession, reconSession, revengeExpiringSession, siegeSession } from '../fixtures';
 import { openTab } from '../nav';
 import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
 
@@ -41,6 +41,17 @@ forEachWidth((width) => {
     await expect(page.getByRole('heading', { name: 'Dein Startkapital wartet' })).toBeVisible();
     await expectMobileLayout(page, width, 'Hinweis Späteinsteiger');
     await page.locator('.late-join-hint').screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-107-spaeteinsteiger.png` });
+  });
+
+  test('Galaxie und Rangliste mit ruhendem Imperium passen auf den Bildschirm (Phase 160)', async ({ page }) => {
+    await loadSession(page, dormantLateJoinSession().session);
+    await openTab(page, 'Galaxie', 'tap');
+    await expect(page.locator('.tag.dormant').first()).toBeVisible();
+    await expectMobileLayout(page, width, 'Galaxie mit ruhendem Imperium');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-160-galaxie-ruht.png`, fullPage: true });
+    await openTab(page, 'Rangliste', 'tap');
+    await expect(page.locator('table.ranking .tag.dormant')).toBeVisible();
+    await expectMobileLayout(page, width, 'Rangliste mit ruhendem Imperium');
   });
 
   test('Galaxie mit Angriffs-Status passt auf den Bildschirm', async ({ page }) => {

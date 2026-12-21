@@ -35,6 +35,7 @@ import {
   type AdminAction,
   type AdminLogEntry,
   type AdminView,
+  markEmpireActive,
   type ChatMessage,
   type EmpireId,
   type GameRules,
@@ -460,7 +461,7 @@ export class GameRoom {
   join(name: string, race: string, token?: string, emblem?: unknown): JoinResult {
     if (token !== undefined) {
       const known = this.byToken(token);
-      return known ? { ok: true, empireId: known.empireId, token, rejoined: true } : { ok: false, code: 'UNKNOWN_TOKEN' };
+      return known ? this.rejoin({ ok: true, empireId: known.empireId, token, rejoined: true }) : { ok: false, code: 'UNKNOWN_TOKEN' };
     }
     const newToken = this.options.createToken();
     const result = this.createEmpire(name, race, { tokenHash: hashToken(newToken) }, emblem);
@@ -483,7 +484,7 @@ export class GameRoom {
    */
   joinAccount(accountId: number, name: string, race: string, token?: string, emblem?: unknown): JoinResult {
     const own = this.accountEmpire(accountId);
-    if (own !== null) return { ok: true, empireId: own, rejoined: true };
+    if (own !== null) return this.rejoin({ ok: true, empireId: own, rejoined: true });
     if (token !== undefined) {
       const hash = hashToken(token);
       const index = this.players.findIndex((p) => p.tokenHash !== null && hashesEqual(p.tokenHash, hash));
@@ -491,9 +492,15 @@ export class GameRoom {
       const player = this.players[index]!;
       if (player.accountId !== undefined) return { ok: false, code: 'ALREADY_LINKED' };
       this.players[index] = { tokenHash: null, empireId: player.empireId, accountId };
-      return { ok: true, empireId: player.empireId, rejoined: true, linked: true };
+      return this.rejoin({ ok: true, empireId: player.empireId, rejoined: true, linked: true });
     }
     return this.createEmpire(name, race, { accountId }, emblem);
+  }
+
+  /** Anmeldung an einem vorhandenen Imperium zählt als Aktivität (Phase 160): ein ruhendes Imperium wacht auf. */
+  private rejoin(result: JoinResult & { ok: true }): JoinResult {
+    if (!this.ended) this.gameState = markEmpireActive(this.gameState, result.empireId);
+    return result;
   }
 
   /**

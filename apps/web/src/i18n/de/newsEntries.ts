@@ -9,6 +9,8 @@ export const newsEntries = {
     title: 'Push-Meldungen bei geschlossenem Spiel',
     items: [
       added('Push-Meldungen: Mit Konto meldet dir das Spiel Angriffe, eigene Kämpfe und Direktnachrichten jetzt auch, wenn es geschlossen ist, aus jeder Welt, in der du ein Imperium hast. Einschalten unter „Einstellungen“; dort wählst du in der neuen Spalte „Push“ auch weitere Ereignisse. Auf iPhone und iPad geht das in der installierten App.'),
+      added('Wer drei Tage lang weder spielt noch sich anmeldet, dessen Imperium ruht: Es kann nicht angegriffen oder ausspioniert werden, produziert aber auch nichts. Mit der nächsten Anmeldung wacht es sofort auf. Galaxie und Rangliste zeigen ruhende Imperien mit dem Etikett „ruht“.'),
+      added('Späteinsteiger bekommen einen eigenen Auftrag: eine Verteidigungskraft von 100 je Quadrant, damit das Startkapital vor dem Ende des Anfängerschutzes in die Abwehr fließt.'),
     ],
   },
   '0.111.0': {

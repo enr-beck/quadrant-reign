@@ -263,6 +263,7 @@ export const reasons: Messages['reasons'] = {
   SELF_TARGET: 'Kendi imparatorluğunu hedef alamazsın',
   ATTACKER_PROTECTED: 'Acemi koruması sırasında mümkün değil',
   TARGET_PROTECTED: 'Hedef acemi koruması altında',
+  TARGET_DORMANT: 'Hedef uykuda (oyuncu uzun süredir etkin değil)',
   TARGET_TOO_SMALL: 'Hedef çok küçük (boyut koridoru)',
   TARGET_TOO_LARGE: 'Hedef çok büyük (boyut koridoru)',
   ATTACK_COOLDOWN: 'Hedefe kısa süre önce saldırıldı (bekleme süresi)',

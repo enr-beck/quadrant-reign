@@ -474,6 +474,7 @@ export const help: Messages['help'] = {
         ['Boyut koridoru', v.corridorMax ? `kadranlarının ${v.corridorMin} – ${v.corridorMax} kadarı` : `kadranlarının en az ${v.corridorMin} kadarı`],
         ['Hedef başına bekleme süresi', `${v.cooldown} tur`],
         ['İntikam hakkı', `${v.revengeTicks} tur`],
+        ['Uykudaki imparatorluklar', `${v.dormantDays} gün işlem yapılmazsa`],
         ['Saldırı durumu sarı / kırmızı', `kayıpların ${v.siegeYellow} / ${v.siegeRed} kadarı`],
         ['İki kat büyük saldırgana karşı', `kayıpların ${v.sizeDouble} kadarı`],
       ],
@@ -485,6 +486,7 @@ export const help: Messages['help'] = {
         `Aynı hedefe ancak ona son saldırından ${v.cooldown} tur sonra yeniden saldırabilirsin.`,
         `İntikam hakkı: saldırıya uğrarsan saldırgana ${v.revengeTicks} tur boyunca boyut koridoru dışında da (yani çok küçük olsa bile) saldırabilir ve onu gözetleyebilirsin. İlk karşı saldırın hakkı kullanır; acemi koruması ve bekleme süresi yine geçerlidir.`,
         `İttifaklar: aynı ittifakın üyeleri birbirine saldıramaz ve birbirini gözetleyemez; ayrılma veya çıkarılmadan sonra ${v.allianceExitProtection} tur boyunca da. Galaksi bekleme süresini ve intikam hakkını adın yanında etiket olarak gösterir; etiketsiz hedeflere hemen saldırılabilir.`,
+        `Uykudaki imparatorluklar: ${v.dormantDays} gün boyunca hiçbir şey yapmaz ve giriş yapmazsan imparatorluğun uykuya geçer. Saldırılamaz ve casusluk yapılamaz; yoldaki filolar geri döner. Buna karşılık hiçbir şey üretmez, yalnızca başlamış siparişler tamamlanır. Bir sonraki girişinde veya işleminde hemen uyanır. Galaksi ve sıralama onu “uykuda” etiketiyle gösterir.`,
         `Kuşatma durumu: bir imparatorluğun son ${v.siegeWindow} turda ne sıklıkla savunma kaybettiğini sayar. Beyaz: hiç, tam kayıp. Sarı: bir kez, kaybedilen yeni bir savaşta olağan kadran ve gemilerin yalnızca ${v.siegeYellow} kadarını kaybeder. Kırmızı: birden fazla, yalnızca ${v.siegeRed}. Püskürtülen saldırılar sayılmaz. Galaksi her imparatorluğun durumunu gösterir.`,
         `Boyut koruması: daha fazla kadranı olan bir imparatorluk saldırırsa savunan daha az kadran ve gemi kaybeder – fark büyüdükçe daha az. İki kat büyük bir saldırgana karşı olağan kayıpların yalnızca ${v.sizeDouble} kadarını kaybeder. Boyut koruması kuşatma durumuna eklenir; savaş raporu ve savaş hesaplayıcı bunu gösterir.`,
       ],
@@ -583,6 +585,7 @@ export const help: Messages['help'] = {
         'Şöhret Salonu (sıralama ve başlangıç sayfası) her biten sezonun kazananını ve son sıralamasını gösterir. Kendi sıraların ve puanların “Hesap” sekmesinde “Sezonlarım” altında.',
         'Dünyalar: Sunucu, kendi hızına sahip birkaç dünya sunar; örneğin tick başına bir saat veya 30 dakika. Her dünyanın kendi galaksisi, sezonları, sohbeti ve Hall of Fame’i vardır. Dünyayı başlangıç sayfasında seçersin; hesabın hepsinde geçerlidir ve her birinde ayrı bir imparatorluk kurarsın. Oyunda tick göstergesinin yanındaki „Dünya” alanı seni doğrudan imparatorluğun olan başka bir dünyaya geçirir; „Başka bir dünya seç …” seçime geri götürür. Yeni bir dünya belirli bir tarihte açılabilir; o zamana kadar başlangıç sayfası „açılış …” gösterir ve açılışta herkes aynı anda başlar.',
         `Süren bir oyuna katılmak sana avantaj sağlar: ortalama imparatorluğun ${v.lateShare} kadarına kadar kadran, üzerine inşa için sermaye ve daha uzun acemi koruması: geçen oyun süresinin ${v.lateProtectionShare} kadarı ek olarak, en fazla ${v.lateMaxProtection} tur.`,
+        `Geç katılanlar ayrıca kendilerine ait bir görev alır: kadran başına ${v.lateDefense} savunma gücü, yaklaşık senin büyüklüğündeki bir YZ’nin saldırı gücü. Başlangıç sermayesi buna yeter; en iyisi acemi korumanın süresi içinde savunma gemilerine yatır.`,
       ],
     },
     alliances: {

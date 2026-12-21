@@ -639,6 +639,8 @@ export const galaxy = {
   race: 'Rasse',
   score: 'Punkte',
   protectedUntil: (n: N) => `Anfängerschutz bis Tick ${n}`,
+  dormant: 'ruht',
+  dormantTitle: 'Spieler länger ohne Aktion: kann weder angegriffen noch ausspioniert werden und produziert nichts, bis er zurückkehrt',
   statusNote: 'Ziele ohne Etikett am Namen sind sofort angreifbar; Einschränkungen wie Wartezeit oder Racherecht stehen als Etikett neben dem Namen.',
   cooldown: (n: N) => `Wartezeit · noch ${n} T`,
   revenge: (n: N) => `Racherecht · noch ${n} T`,

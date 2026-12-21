@@ -1,7 +1,7 @@
 import { expect, test } from '../test';
 import type { Page } from '@playwright/test';
 import { ALLIANCE_MAX_MEMBERS, NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetArrivingSession, fleetSession, lateJoinSession, loadSession, lostAttackSession, reconSession, researchTreeSession } from '../fixtures';
+import { dormantLateJoinSession, fleetArrivingSession, fleetSession, lateJoinSession, loadSession, lostAttackSession, reconSession, researchTreeSession } from '../fixtures';
 import { group, nav, nextTick, openMenu, openTab, tab } from '../nav';
 import { startGame, stat } from './helpers';
 import { de } from '../../src/i18n/de';
@@ -669,4 +669,25 @@ test('Späteinsteiger: Hinweis auf ungenutztes Startkapital führt zu Bau und We
   await openTab(page, 'Kommandozentrale');
   await expect(page.locator('.panel').first()).toBeVisible();
   await expect(hint).toHaveCount(0);
+});
+
+test('Späteinsteiger-Auftrag und ruhende Imperien in Galaxie und Rangliste (Phase 160)', async ({ page }) => {
+  const { session, dormantName } = dormantLateJoinSession();
+  await loadSession(page, session);
+  const quest = page.locator('.panel', { hasText: /Aufträge · \d+ von \d+ erledigt/ });
+  // Neben dem ersten Tutorial-Auftrag; der Zielwert ist je Quadrant, der Fortschritt in absoluten Zahlen
+  await quest.getByRole('button', { name: 'Nächster Auftrag' }).click();
+  await expect(quest).toContainText('Erreiche eine Verteidigungskraft von 100 je Quadrant');
+  await quest.screenshot({ path: 'e2e-screenshots/160-spaeteinsteiger-auftrag.png' });
+
+  await openTab(page, 'Galaxie');
+  const blocked = page.locator('.panel', { hasText: 'Derzeit nicht erreichbar' });
+  const row = blocked.getByRole('row', { name: new RegExp(dormantName) });
+  await expect(row.locator('.tag.dormant')).toHaveText('ruht');
+  await expect(row.locator('.tag.dormant')).toHaveAttribute('title', /kann weder angegriffen noch ausspioniert werden/);
+  await expect(row).toContainText('Ziel ruht (Spieler länger nicht aktiv)');
+  await page.screenshot({ path: 'e2e-screenshots/160-galaxie-ruht.png', fullPage: true });
+
+  await openTab(page, 'Rangliste');
+  await expect(page.getByRole('row', { name: new RegExp(dormantName) }).locator('.tag.dormant')).toHaveText('ruht');
 });

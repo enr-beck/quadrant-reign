@@ -245,11 +245,26 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
   if (!result.ok) {
     throw new Error(`applyAction: ungültige Aktion ${action.type} (${result.reason})`);
   }
-  return markActive(applyValidAction(state, action), action.empireId);
+  return markEmpireActive(applyValidAction(state, action), action.empireId);
 }
 
-/** Phase 134: letzte Aktion eines menschlichen Imperiums merken (Grundlage der Mitgliederübersicht und Gründerübergabe). */
-function markActive(state: GameState, empireId: EmpireId): GameState {
+/**
+ * Startet einen Auftrag der Warteschlange (Phase 160): wie applyAction, zählt aber nicht als Aktivität des Spielers, sonst
+ * würde eine lange Warteschlange ein verlassenes Imperium nie ruhen lassen.
+ */
+export function applyQueuedAction(state: GameState, action: PlayerAction): GameState {
+  const result = validateAction(state, action);
+  if (!result.ok) {
+    throw new Error(`applyQueuedAction: ungültige Aktion ${action.type} (${result.reason})`);
+  }
+  return applyValidAction(state, action);
+}
+
+/**
+ * Phase 134: letzte Aktion eines menschlichen Imperiums merken (Grundlage der Mitgliederübersicht, Gründerübergabe und seit
+ * Phase 160 des Ruhens). Der Server ruft das auch bei der Anmeldung auf, damit schon das Wiederkommen ein Imperium weckt.
+ */
+export function markEmpireActive(state: GameState, empireId: EmpireId): GameState {
   const empire = state.empires[empireId];
   if (!empire || empire.isAI || empire.lastActionTick === state.tick) return state;
   return { ...state, empires: { ...state.empires, [empireId]: { ...empire, lastActionTick: state.tick } } };

@@ -51,6 +51,7 @@ import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell, QuadrantHeader } from '../components/QuadrantCell';
 import { RaceLabel } from '../components/RaceEmblem';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
+import { DormantTag } from '../components/DormantTag';
 import { TickEta } from '../components/TickEta';
 import { Icon } from '../components/Icon';
 import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel, ValueTip } from '../components/ui';
@@ -119,6 +120,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
     // Kurz nach Austritt oder Rauswurf (Phase 124)
     if (isFormerAllyProtected(view.allianceExits ?? [], view.tick, playerId, id)) return m.reasons.TARGET_FORMER_ALLY;
     if (isNewbieProtected(view, e)) return t.protectedUntil(fmt(e.protectedUntilTick));
+    // Ruhende Imperien (Phase 160)
+    if (e.dormant) return m.reasons.TARGET_DORMANT;
     const corridorCheck = checkQuadrantCorridor(ownQuadrants, e.quadrants);
     if (!corridorCheck.ok) return reasonText(i18n, corridorCheck);
     return ownProtected ? t.afterOwnProtection : reasonText(i18n, checkCanSpyInView(view, id));
@@ -140,6 +143,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
         <AdminTag game={game} empireId={id} />
         {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}
         {e.siege !== 'white' && <> <SiegeBadge status={e.siege} labelled /></>}
+        {e.dormant && <DormantTag />}
         {cooldown > 0 && (
           <span className="tag cooldown" title={m.reasons.ATTACK_COOLDOWN}>
             {t.cooldown(fmt(cooldown))}

@@ -17,7 +17,7 @@ export interface HelpValues {
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N; dismissRefund: N; overCapacityDecay: N;
   bulwarkPerLevel: N; salvagePerLevel: N; carrierPerLevel: N; invasionPerLevel: N;
   spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; spyTravel: N;
-  lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
+  lateShare: N; lateProtectionShare: N; lateMaxProtection: N; lateDefense: N; dormantDays: N;
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
   queueMax: N;
@@ -507,6 +507,7 @@ export const help = {
         ['Größenkorridor', v.corridorMax ? `${v.corridorMin} bis ${v.corridorMax} deiner Quadranten` : `ab ${v.corridorMin} deiner Quadranten`],
         ['Wartezeit je Ziel', `${v.cooldown} Ticks`],
         ['Racherecht', `${v.revengeTicks} Ticks`],
+        ['Ruhende Imperien', `nach ${v.dormantDays} Tagen ohne Aktion`],
         ['Angriffs-Status Gelb / Rot', `${v.siegeYellow} / ${v.siegeRed} der Verluste`],
         ['Gegen doppelt so großen Angreifer', `${v.sizeDouble} der Verluste`],
       ],
@@ -518,6 +519,7 @@ export const help = {
         `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.`,
         `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Größenkorridors (also auch, wenn er zu klein ist) angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
         `Allianzen: Mitglieder derselben Allianz können sich weder angreifen noch ausspionieren, nach Austritt oder Rauswurf noch ${v.allianceExitProtection} Ticks lang. Wartezeit und Racherecht siehst du in der Galaxie als Etikett neben dem Namen; Ziele ohne Etikett sind sofort angreifbar.`,
+        `Ruhende Imperien: Wer ${v.dormantDays} Tage lang nichts tut und sich nicht anmeldet, dessen Imperium ruht. Es kann weder angegriffen noch ausspioniert werden; Flotten auf dem Weg dorthin kehren um. Dafür produziert es nichts mehr, nur begonnene Aufträge werden fertig. Mit der nächsten Anmeldung oder Aktion wacht es sofort auf. In Galaxie und Rangliste steht es mit dem Etikett „ruht“.`,
         `Angriffs-Status: Zählt, wie oft ein Imperium in den letzten ${v.siegeWindow} Ticks eine Verteidigung verloren hat. Weiß: keinmal, volle Verluste. Gelb: einmal, bei einem weiteren verlorenen Kampf verliert es nur ${v.siegeYellow} der üblichen Quadranten und Schiffe. Rot: mehrmals, nur noch ${v.siegeRed}. Abgewehrte Angriffe zählen nicht. Die Galaxie zeigt den Status jedes Imperiums.`,
         `Größenschutz: Greift ein Imperium mit mehr Quadranten an, verliert der Verteidiger weniger Quadranten und Schiffe – umso weniger, je größer der Abstand ist. Gegen einen doppelt so großen Angreifer sind es nur ${v.sizeDouble} der üblichen Verluste. Der Größenschutz kommt zum Angriffs-Status hinzu; der Kampfbericht und der Kampfrechner zeigen ihn an.`,
       ],
@@ -616,6 +618,7 @@ export const help = {
         'Die Hall of Fame (Rangliste und Startseite) zeigt für jede beendete Season den Sieger und die Endrangliste. Deine eigenen Plätze und Punkte findest du im Reiter „Konto“ unter „Meine Seasons“.',
         'Welten: Der Server bietet mehrere Welten mit eigenem Tempo, z. B. eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Auf der Startseite wählst du die Welt; dein Konto gilt in allen, und in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld „Welt“ neben der Tick-Anzeige direkt zu einer anderen Welt, in der du ein Imperium hast; „Andere Welt wählen …“ führt zurück zur Auswahl. Eine neue Welt kann zu einem festen Termin öffnen; bis dahin zeigt die Startseite „öffnet am …“, und zur Eröffnung starten alle gleichzeitig.',
         `Wer einer laufenden Partie beitritt, bekommt einen Ausgleich: Quadranten bis zu ${v.lateShare} des Durchschnitts aller Imperien, Kapital zum Bebauen und einen längeren Anfängerschutz. Dazu kommen ${v.lateProtectionShare} der bisherigen Spieldauer, höchstens ${v.lateMaxProtection} Ticks.`,
+        `Späteinsteiger bekommen zusätzlich einen eigenen Auftrag: eine Verteidigungskraft von ${v.lateDefense} je Quadrant, etwa die Angriffskraft einer KI deiner Größe. Das Startkapital reicht dafür; steck es am besten noch im Anfängerschutz in Abwehrschiffe.`,
       ],
     },
     alliances: {

@@ -474,6 +474,7 @@ export const help: Messages['help'] = {
         ['Size corridor', v.corridorMax ? `${v.corridorMin} to ${v.corridorMax} of your quadrants` : `from ${v.corridorMin} of your quadrants`],
         ['Cooldown per target', `${v.cooldown} ticks`],
         ['Right of revenge', `${v.revengeTicks} ticks`],
+        ['Dormant empires', `after ${v.dormantDays} days without action`],
         ['Attack status yellow / red', `${v.siegeYellow} / ${v.siegeRed} of the losses`],
         ['Against an attacker twice your size', `${v.sizeDouble} of the losses`],
       ],
@@ -485,6 +486,7 @@ export const help: Messages['help'] = {
         `You can attack the same target again only ${v.cooldown} ticks after your last attack on it.`,
         `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the size corridor (that is, even if they are too small). Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
         `Alliances: members of the same alliance can neither attack nor spy on each other, and not for ${v.allianceExitProtection} ticks after leaving or being removed. The galaxy shows cooldown and right of revenge as a label next to the name; targets without a label can be attacked right away.`,
+        `Dormant empires: if you do nothing and do not log in for ${v.dormantDays} days, your empire becomes dormant. It can be neither attacked nor spied on; fleets on their way there turn back. In return it produces nothing, only orders already started are finished. It wakes up as soon as you log in or act again. Galaxy and ranking mark it with the label “dormant”.`,
         `Siege status: counts how often an empire lost a defense in the last ${v.siegeWindow} ticks. White: never, full losses. Yellow: once, in a further lost battle it loses only ${v.siegeYellow} of the usual quadrants and ships. Red: more than once, only ${v.siegeRed}. Repelled attacks do not count. The galaxy shows the status of every empire.`,
         `Size protection: if an empire with more quadrants attacks, the defender loses fewer quadrants and ships – the fewer, the bigger the gap. Against an attacker twice its size it loses only ${v.sizeDouble} of the usual losses. Size protection comes on top of the siege status; the combat report and the combat calculator show it.`,
       ],
@@ -583,6 +585,7 @@ export const help: Messages['help'] = {
         'The Hall of Fame (ranking and start page) shows the winner and the final standings of every finished season. Your own ranks and points are in the “Account” tab under “My seasons”.',
         'Worlds: The server offers several worlds with their own pace, for example one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all of them, and in each one you found a separate empire. In the game, the “World” field next to the tick display switches straight to another world where you have an empire; “Choose another world …” takes you back to the choice. A new world can open at a set time; until then the start page shows “opens …”, and at the opening everyone starts at the same time.',
         `Joining a running game gives you a head start: quadrants up to ${v.lateShare} of the average empire, capital to build on them, and longer newbie protection: ${v.lateProtectionShare} of the elapsed game time on top, at most ${v.lateMaxProtection} ticks.`,
+        `Late joiners also get a mission of their own: a defense power of ${v.lateDefense} per quadrant, about the attack power of an AI of your size. The starting capital covers it; best spend it on defensive ships while your newbie protection lasts.`,
       ],
     },
     alliances: {

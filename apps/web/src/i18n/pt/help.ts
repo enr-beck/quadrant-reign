@@ -474,6 +474,7 @@ export const help: Messages['help'] = {
         ['Faixa de tamanho', v.corridorMax ? `${v.corridorMin} a ${v.corridorMax} dos seus quadrantes` : `a partir de ${v.corridorMin} dos seus quadrantes`],
         ['Espera por alvo', `${v.cooldown} ticks`],
         ['Direito de revanche', `${v.revengeTicks} ticks`],
+        ['Impérios adormecidos', `após ${v.dormantDays} dias sem ações`],
         ['Estado de ataque amarelo / vermelho', `${v.siegeYellow} / ${v.siegeRed} das perdas`],
         ['Contra atacante com o dobro do tamanho', `${v.sizeDouble} das perdas`],
       ],
@@ -485,6 +486,7 @@ export const help: Messages['help'] = {
         `Você só pode atacar o mesmo alvo de novo ${v.cooldown} ticks após seu último ataque a ele.`,
         `Direito de revanche: se você for atacado, pode atacar e espionar o atacante por ${v.revengeTicks} ticks mesmo fora da faixa de tamanho (ou seja, mesmo que ele seja pequeno demais). Seu primeiro contra-ataque consome o direito; a proteção de novato e a espera continuam valendo.`,
         `Alianças: membros da mesma aliança não podem atacar nem espionar uns aos outros, nem por ${v.allianceExitProtection} ticks após a saída ou remoção. A galáxia mostra espera e direito de revanche como etiqueta ao lado do nome; alvos sem etiqueta podem ser atacados na hora.`,
+        `Impérios adormecidos: se você não fizer nada nem entrar por ${v.dormantDays} dias, seu império adormece. Ele não pode ser atacado nem espionado; frotas a caminho dão meia-volta. Em troca não produz nada, só terminam os pedidos já iniciados. Ele acorda assim que você entrar ou agir de novo. Galáxia e ranking o marcam com a etiqueta “adormecido”.`,
         `Estado de cerco: conta quantas vezes um império perdeu uma defesa nos últimos ${v.siegeWindow} ticks. Branco: nunca, perdas totais. Amarelo: uma vez; numa nova batalha perdida ele perde só ${v.siegeYellow} dos quadrantes e naves de costume. Vermelho: mais de uma vez, só ${v.siegeRed}. Ataques repelidos não contam. A galáxia mostra o estado de cada império.`,
         `Proteção de tamanho: se um império com mais quadrantes ataca, o defensor perde menos quadrantes e naves – tanto menos quanto maior a diferença. Contra um atacante com o dobro do seu tamanho, ele perde só ${v.sizeDouble} das perdas de costume. A proteção de tamanho se soma ao estado de cerco; o relatório de combate e o simulador de combate a mostram.`,
       ],
@@ -583,6 +585,7 @@ export const help: Messages['help'] = {
         'O Hall da Fama (ranking e página inicial) mostra o vencedor e a classificação final de cada temporada encerrada. Suas próprias posições e pontos ficam na aba “Conta”, em “Minhas temporadas”.',
         'Mundos: o servidor oferece vários mundos com ritmo próprio, por exemplo uma hora ou 30 minutos por tick. Cada mundo tem sua própria galáxia, temporadas, chat e Hall of Fame. Você escolhe o mundo na página inicial; sua conta vale em todos, e em cada um você funda um império separado. No jogo, o campo “Mundo” ao lado do indicador de tick leva você direto a outro mundo onde você tem um império; “Escolher outro mundo …” leva de volta à escolha. Um mundo novo pode abrir em uma data marcada; até lá a página inicial mostra “abre em …”, e na abertura todos começam ao mesmo tempo.',
         `Entrar numa partida em andamento dá a você uma vantagem inicial: quadrantes até ${v.lateShare} do império médio, capital para construir neles e uma proteção de novato mais longa: ${v.lateProtectionShare} do tempo de jogo decorrido a mais, no máximo ${v.lateMaxProtection} ticks.`,
+        `Quem entra depois também recebe uma missão própria: um poder de defesa de ${v.lateDefense} por quadrante, mais ou menos o poder de ataque de uma IA do seu tamanho. O capital inicial basta; o melhor é investi-lo em naves defensivas enquanto durar sua proteção de novato.`,
       ],
     },
     alliances: {
