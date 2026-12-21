@@ -359,11 +359,17 @@ Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf
 
 ## Online: Allianzen und Seasons
 
+![Allianz mit drei Mitgliedern, Profil und der Liste aller Allianzen](screenshots/de/20-alliance.webp)
+
 Im Reiter *Allianz* gründest du mit Name und Kürzel eine Allianz für bis zu fünf Spieler oder trittst einer bei: offenen Allianzen direkt, sonst auf Bewerbung oder Einladung. Mitglieder greifen sich nicht an, spionieren sich nicht aus, haben einen eigenen Kanal im Chat, erfahren von Angriffen auf Mitglieder und teilen Aufklärungsberichte. Die Mitgliederliste zeigt Rasse, Quadranten und wer zuletzt aktiv war; ein lange inaktiver Gründer wird abgelöst. KI-Imperien bilden eigene Allianzen untereinander.
+
+![Allianz-Chat mit Nachrichten von drei Mitgliedern](screenshots/de/21-chat.webp)
 
 Eine Online-Partie ist eine **Season**. Die Spielleitung kündigt ihr Ende an; danach zählt die Rangliste als Endstand, und eine neue Season mit neuer Galaxie beginnt. Ist eine Siegbedingung eingeschaltet, endet die Season vorzeitig, sobald ein Imperium lange genug einen großen Teil aller Punkte hält. Deine Plätze stehen im Reiter *Konto* unter *Meine Seasons*.
 
 Wer einer laufenden Season beitritt, bekommt Quadranten, Kapital zum Bebauen, einen längeren Anfängerschutz und einen eigenen Auftrag: eine Verteidigungskraft je Quadrant, etwa die Angriffskraft einer KI gleicher Größe. Wer sich drei Tage lang weder anmeldet noch etwas tut, dessen Imperium **ruht**: Es kann weder angegriffen noch ausspioniert werden, produziert aber auch nichts, und steht in Galaxie und Rangliste mit dem Etikett *ruht*. Mit der nächsten Anmeldung wacht es sofort auf.
+
+![Weltenwahl mit drei Welten und der Season-Übersicht der gewählten](screenshots/de/19-online-worlds.webp)
 
 Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld *Welt* neben der Tick-Anzeige direkt zu einer anderen Welt, in der du ein Imperium hast; *Andere Welt wählen …* führt zurück zur Auswahl. Eine neue Welt kann zu einem festen Termin öffnen; bis dahin zeigt die Startseite *öffnet am …*, und zur Eröffnung starten alle gleichzeitig.
 
@@ -395,5 +401,5 @@ Die Oberfläche passt sich schmalen Bildschirmen an: Tabellen werden zu Karten, 
 <!-- app:skip -->
 ## Über die Screenshots
 
-Die Screenshots sind erzeugt, nicht von Hand gemacht. `npm run screenshots` simuliert mit dem Spielkern eine Partie: Etwa 130 Ticks lang steuert die KI das eigene Imperium; ein Skript startet einen Angriff, der gewinnt, und gibt kurz vor Schluss Bau-, Schiffs-, Forschungs- und Warteschlangenaufträge. Anschließend öffnet es jede Ansicht im Browser und speichert die Bilder in `docs/screenshots/en/` und `docs/screenshots/de/`, einmal je Sprache der Oberfläche. Nach Änderungen an der Oberfläche erneut ausführen, damit die Bilder aktuell bleiben. Vorher `npm run dev` beenden: Der Lauf startet einen eigenen Webserver.
+Die Screenshots sind erzeugt, nicht von Hand gemacht. `npm run screenshots` simuliert mit dem Spielkern eine Partie: Etwa 130 Ticks lang steuert die KI das eigene Imperium; ein Skript startet einen Angriff, der gewinnt, und gibt kurz vor Schluss Bau-, Schiffs-, Forschungs- und Warteschlangenaufträge. Anschließend öffnet es jede Ansicht im Browser und speichert die Bilder in `docs/screenshots/en/` und `docs/screenshots/de/`, einmal je Sprache der Oberfläche. Für die Online-Bilder startet ein eigener Spielserver mit drei Konten, die eine Allianz gründen und in ihrem Chat schreiben; die Weltenwahl ist nachgestellt, weil der lokale Server nur eine Welt betreibt. Nach Änderungen an der Oberfläche erneut ausführen, damit die Bilder aktuell bleiben. Vorher `npm run dev` beenden: Der Lauf startet einen eigenen Webserver.
 <!-- /app:skip -->

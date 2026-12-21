@@ -11,6 +11,9 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - Dormant empires (phase 160): a player who has neither acted nor logged in for 72 hours becomes dormant. A dormant empire cannot be attacked or spied on (not even with a right of revenge); fleets and spies on their way turn back. It produces nothing (resources, pioneers, ship brood), only orders already started finish. The next action or login wakes it at once. The server converts the 72 hours into ticks per world (`GameRules.dormantAfterTicks`, at least 24 ticks, following admin changes of the tick duration); without the rule (single player) 432 ticks apply. Starting queued orders no longer counts as player activity. Galaxy and ranking show a "dormant" label (`PublicEmpire.dormant`).
 - Late joiners get their own mission `lateJoinDefense` (phase 160): defense power of 100 per quadrant (new goal type `defensePerQuadrant`), reward 100,000 credits; the late-join capital covers its cost for every race. Mission totals count it only for late joiners.
 
+### Changed
+- The guide shows the online game: new screenshots of the world choice with the season overview, an alliance with three members and its profile, and the alliance chat (20 images instead of 17). `npm run screenshots` now starts its own game server (port 8792, data in the temp folder) where three accounts per language found an alliance and write in its chat. The world choice is simulated by a WebSocket route, because the local server runs a single world; chat times, the tick countdown and the rolled emblems are fixed, so repeated runs produce identical images.
+
 ## [0.111.0] - 2026-12-20
 
 ### Added

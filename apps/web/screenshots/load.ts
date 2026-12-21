@@ -15,17 +15,19 @@ import { createDemoSession } from './demoGame';
  * Sonst würfelt z. B. der Startbildschirm bei jedem Lauf ein anderes Wappen (`randomEmblem`), und `01-start.webp`
  * ändert sich ohne echte Änderung der Darstellung. Nur hier im Screenshot-Skript, nicht im Spiel.
  */
+export function seedRandom(seed = 20261213) {
+  let a = seed;
+  Math.random = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export const test = base.extend({
   page: async ({ page }, use) => {
-    await page.addInitScript(() => {
-      let a = 20261213;
-      Math.random = () => {
-        a = (a + 0x6d2b79f5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    });
+    await page.addInitScript(seedRandom, undefined);
     await use(page);
   },
 });
@@ -91,8 +93,8 @@ async function saveWebp(page: Page, png: Buffer | Buffer[], path: string, column
 }
 
 /** Screenshot des sichtbaren Fensters bzw. eines Elements als WebP */
-export async function shoot(page: Page, path: string, target: Page | Locator = page) {
-  await saveWebp(page, await target.screenshot(), path);
+export async function shoot(page: Page, path: string, target: Page | Locator = page, clip?: { x: number; y: number; width: number; height: number }) {
+  await saveWebp(page, await (clip ? page.screenshot({ clip }) : target.screenshot()), path);
 }
 
 /** Mehrere PNG-Aufnahmen als Raster in halber Größe in einem WebP (z. B. dieselbe Ansicht in mehreren Themes) */
