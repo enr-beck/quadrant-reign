@@ -12,7 +12,7 @@ const tickText = (page: Page) => page.locator('.statusbar .stat-tick .value');
 /** Alle Bilder der Anleitung sind geladen (verzögertes Laden: vorher ins Bild scrollen). */
 async function expectImagesLoaded(page: Page) {
   const images = guide(page).locator('img');
-  expect(await images.count()).toBe(13);
+  expect(await images.count()).toBe(17);
   for (let i = 0; i < (await images.count()); i++) {
     const img = images.nth(i);
     await img.scrollIntoViewIfNeeded();
