@@ -3,7 +3,7 @@
 > Übersicht: [plan.md](plan.md). Aus `plan.md` ausgelagert (2026-12-09), damit plan.md klein bleibt. Nur bei Bedarf gezielt lesen (grep nach `### Phase <nr>`).
 
 
-## Phasenindex 1–131
+## Phasenindex 1–141
 
 > Aus der Phasentabelle in `plan.md` ausgelagert (2026-12-15). Kurzfassungen der Phasen 1–60 folgen darunter, ab Phase 61 steht der Stand nur in der jeweiligen Phasen-Datei.
 
@@ -140,6 +140,16 @@
 | 129 | Season-Startdatum, Archiv der Simulationsläufe ✅ (0.98.0) | [phase-129-season-start-sim-archive.md](phase-129-season-start-sim-archive.md) |
 | 130 | `simulate`: Punkte und Vorräte im Zeitverlauf ✅ (0.98.0) | [phase-130-sim-score-stock-progress.md](phase-130-sim-score-stock-progress.md) |
 | 131 | `simulate`: Zusammensetzung und Späteinsteiger ✅ (0.98.0) | [phase-131-sim-composition-late-joiners.md](phase-131-sim-composition-late-joiners.md) |
+| 132 | `simulate`: Was-wäre-wenn mit `--set`, `--ab` ✅ (0.98.0) | [phase-132-sim-what-if-set.md](phase-132-sim-what-if-set.md) |
+| 133 | Mehrere KI-Strategien je Rasse ✅ (0.98.0) | [phase-133-ai-strategies.md](phase-133-ai-strategies.md) |
+| 134 | Allianz-Bewerbungen und Mitgliederübersicht ✅ (0.98.0) | [phase-134-alliance-applications.md](phase-134-alliance-applications.md) |
+| 135 | Spionagerechner, heimkehrende Flotten im Kampfrechner ✅ (0.98.0) | [phase-135-spy-calculator-returning-fleets.md](phase-135-spy-calculator-returning-fleets.md) |
+| 136 | Rückruf macht die Folgen des Starts rückgängig ✅ (0.98.0) | [phase-136-recall-undoes-launch.md](phase-136-recall-undoes-launch.md) |
+| 137 | Ungelesene Rückmeldungen nach CLI-Änderungen aktualisieren ✅ (0.99.0) | [phase-137-feedback-unread-sync.md](phase-137-feedback-unread-sync.md) |
+| 138 | Datenschutz, Impressum, Web-Client auf Hetzner ✅ (0.100.0) | [phase-138-privacy-imprint.md](phase-138-privacy-imprint.md) |
+| 139 | Flotten-Rücklage der KI ✅ (0.101.0) | [phase-139-ai-home-fleet-reserve.md](phase-139-ai-home-fleet-reserve.md) |
+| 140 | Schattenkurier: Beute je Kurier und KI-Einsatz ✅ (0.102.0) | [phase-140-shadow-courier.md](phase-140-shadow-courier.md) |
+| 141 | Sechs weitere Sprachen (fr, es, pl, pt, tr, ru) ✅ (0.103.0) | [phase-141-more-languages.md](phase-141-more-languages.md) |
 
 ## Kurzfassungen
 
@@ -832,3 +842,10 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
   - Meldungen des Servers (Gründe) kommen schon als Codes und sind damit sprachunabhängig.
 - [x] **Forschungsbaum als Grafik** → umgesetzt (Baumansicht 0.53.1, Wirkung und fehlende Voraussetzungen 0.105.0) (offener Punkt aus Phase 8): Heute Tabellen je Ebene; als Grafik mit Linien zwischen Voraussetzungen.
 - [x] **Punkte-Aufschlüsselung je Schiffstyp und Einrichtung** → [Phase 147](phase-147-admin-accounts.md) (0.107.0) (live #34, 2026-12-16): Spieler wünscht eine Übersicht, wie sich die eigenen Punkte zusammensetzen, z. B. je Schiffstyp „Anzahl × Punkte je Schiff = Summe“, ebenso für Einrichtungen und Forschung. Bisher zeigt nur der Tooltip an den eigenen Punkten in der Rangliste die vier Summen (Quadranten, Einrichtungen, Schiffe, Forschung, seit 0.90.0); den hat der Spieler offenbar nicht gefunden bzw. er reicht ihm nicht. Umsetzung: aufklappbarer Abschnitt unter der eigenen Zeile der Rangliste (oder Panel), Daten aus einer detaillierten Variante von `getEmpireScoreParts` (`protection.ts`) inkl. Flotten unterwegs; keine neuen Balancing-Werte. Kleiner Client-Patch.
+- [x] **Welten mit eigenem Tempo / Turbo-Seasons** → [Phase 153](phase-153-parallel-worlds.md) (Betreiber, Chat): Verschiedene Server bzw. Spielwelten mit eigener Tickzeit (z. B. Hardcore/Normal/Easy, wie beim alten Vorbild 15, 30 und 60 Minuten je Tick) oder kurze Partien für einen Abend (z. B. 4 Stunden mit schnellen Ticks).
+  - Die Tickzeit ist schon Serverkonfiguration (`TICK_SECONDS`). Dazu kommen eine Serverauswahl im Web (Name, Tempo, Spielerzahl je Welt) und eventuell je Welt eigene Werte wie Anfängerschutz oder Bauzeiten in Ticks; dafür müsste ein Teil des Balancings je Welt konfigurierbar werden und nicht nur in `constants.ts` stehen.
+  - Mit Konten kann ein Konto in mehreren Welten je ein Imperium haben.
+  - Zu bedenken: Bei langen Ticks dauern Flüge sehr lange, offensive Rassen (Drakoniden) passen dann schlecht; die Rassenbalance hängt vom Tempo ab.
+  - (User, 2026-12-13) Ziel: **mehrere Seasons gleichzeitig mit unterschiedlichen Tickzeiten** auf einem Server. Braucht mehrere laufende Spielstände je Serverprozess (oder je Welt ein Prozess), Weltauswahl beim Beitritt und Season-Archiv/Hall of Fame je Welt.
+- [x] **Kommandozentrale: Panels über mehrere Zeilen** → [Phase 155](phase-155-overview-panel-rows.md) (0.110.0) (User, 2026-12-20)
+- [x] **Bug: „Leerlauf“ lässt sich nach „Ohne Warnung ausblenden“ nicht zurückholen** → [Phase 155](phase-155-overview-panel-rows.md) (0.110.0) (User, 2026-12-20)

@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Dry run of deploy/deploy.sh (phase 157) with stubbed sudo, systemctl, curl, npm and journalctl in a temporary folder:
+# which worlds a target (edge, stable, all) switches, the protocol guard, the rollback and the release cleanup.
+#
+#   bash deploy/test-deploy.sh
+#
+# Needs real symbolic links (Linux, macOS); Git Bash on Windows without them skips the test. Runs in ci.yml.
+set -euo pipefail
+
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+if ! ln -s "$WORK" "$WORK/link-probe" 2>/dev/null || [ "$(readlink -f "$WORK/link-probe")" != "$(readlink -f "$WORK")" ]; then
+  echo "SKIP: no symbolic links here (Git Bash on Windows) – the test runs in ci.yml"
+  exit 0
+fi
+
+R=$WORK/root
+A=$R/opt/quadrant-reign
+BIN=$WORK/bin
+mkdir -p "$BIN" "$A/releases" "$R/etc/quadrant-reign/worlds" "$R/etc/systemd/system" "$R/usr/local/bin" "$R/state"
+export DEPLOY_TEST_ROOT=$R DEPLOY_TEST_HEALTH_WAIT=3
+
+# node: the load check of the server (node --import tsx …) passes, everything else is the real node
+REAL_NODE=$(command -v node)
+printf '#!/usr/bin/env bash\nfor a in "$@"; do [ "$a" = --import ] && exit 0; done\nexec "%s" "$@"\n' "$REAL_NODE" > "$BIN/node"
+printf '#!/bin/sh\nexit 0\n' > "$BIN/npm"
+printf '#!/bin/sh\necho "(log)"\n' > "$BIN/journalctl"
+cat > "$BIN/sudo" <<'EOF'
+#!/usr/bin/env bash
+while [ "${1:-}" = -n ] || [ "${1:-}" = -u ]; do [ "$1" = -u ] && shift; shift; done
+if [ "$(basename "$1")" = quadrant-reign-backup ]; then shift; echo "backup $*" >> "$DEPLOY_TEST_ROOT/state/log"; exit 0; fi
+exec "$@"
+EOF
+# systemctl restart <unit>: reads the unit's release like systemd would and writes its /health answer to state/<port>
+cat > "$BIN/systemctl" <<'EOF'
+#!/usr/bin/env bash
+R=$DEPLOY_TEST_ROOT; A=$R/opt/quadrant-reign
+if [ "$1" = is-active ]; then [ -f "$R/state/active-$3" ]; exit; fi
+unit=$2; id=${unit#quadrant-reign@}
+if [ "$unit" = quadrant-reign ]; then link=$A/current; port=8787
+else
+  port=$(sed -n 's/^PORT=//p' "$R/etc/quadrant-reign/worlds/$id.env")
+  if grep -q 'worlds/%i/current' "$R/etc/systemd/system/quadrant-reign@.service"; then link=$A/worlds/$id/current; else link=$A/current; fi
+fi
+rel=$(readlink -f "$link"); v=$(basename "$rel"); v=${v%%-*}
+status=ok; [ -f "$R/state/broken-$unit-$v" ] && status=broken
+echo "{\"status\":\"$status\",\"version\":\"$v\"}" > "$R/state/$port"
+touch "$R/state/active-$unit"; echo "restart $unit $v" >> "$R/state/log"
+EOF
+cat > "$BIN/curl" <<'EOF'
+#!/usr/bin/env bash
+url=${*: -1}; port=${url#http://127.0.0.1:}; port=${port%%/*}
+cat "$DEPLOY_TEST_ROOT/state/$port" 2>/dev/null || exit 7
+EOF
+chmod +x "$BIN"/*
+export PATH=$BIN:$PATH
+
+printf '#!/bin/sh\n' | tee "$R/usr/local/bin/quadrant-reign-backup" > "$R/usr/local/bin/quadrant-reign-season"
+chmod +x "$R/usr/local/bin/"*
+echo "PORT=8790" > "$R/etc/quadrant-reign/worlds/vega.env"
+echo "PORT=8791" > "$R/etc/quadrant-reign/worlds/altair.env"
+# Unit before phase 157: every world runs from the shared link
+echo "WorkingDirectory=$A/current/apps/server" > "$R/etc/systemd/system/quadrant-reign@.service"
+
+FAILURES=0
+check() { # check <description> <command…>
+  local what=$1; shift
+  if "$@"; then echo "  ok   $what"; else echo "  FAIL $what"; FAILURES=$((FAILURES + 1)); fi
+}
+runs() { # runs <world> <version>: the world's link points to a release of that version
+  local link=$A/current
+  [ "$1" = prisma ] || { grep -q 'worlds/%i/current' "$R/etc/systemd/system/quadrant-reign@.service" && link=$A/worlds/$1/current; }
+  local v; v=$(basename "$(readlink -f "$link")"); [ "${v%%-*}" = "$2" ]
+}
+logged() { grep -qxF "$1" "$R/state/log"; }
+not_logged() { ! grep -qxF "$1" "$R/state/log"; }
+release_kept() { compgen -G "$A/releases/$1-*" > /dev/null; }
+
+STATUS=0
+deploy() { # deploy <version> <protocol> <game-core content> [target]
+  echo; echo "deploy $1 (protocol $2, target ${4:-edge})"
+  local src=$WORK/src-$1
+  mkdir -p "$src/deploy" "$src/packages/game-core/src" "$src/apps/server/src"
+  cp "$REPO/deploy/worlds.json" "$src/deploy/"
+  echo "export const PROTOCOL_VERSION = $2;" > "$src/packages/game-core/src/protocol.ts"
+  echo "$3" > "$src/packages/game-core/src/costs.ts"
+  tar -czf "$WORK/release-$1.tgz" -C "$src" .
+  : > "$R/state/log"
+  STATUS=0
+  bash "$REPO/deploy/deploy.sh" "$1" "$WORK/release-$1.tgz" ${4:+"$4"} > "$WORK/out" 2>&1 || STATUS=$?
+  # shown without the workflow command, so GitHub does not turn the expected warnings into annotations of the CI run
+  cp "$WORK/out" "$WORK/out-$1"
+  grep -E '::(warning|error)::' "$WORK/out" | sed -E 's/^::(warning|error)::/       \1: /' || true
+  sleep 1 # release folders are named by the second
+}
+
+deploy 0.1.0 56 a
+check "before the migration all worlds move together" runs vega 0.1.0
+check "  (deployment succeeded)" test "$STATUS" = 0
+check "  warns that setup-server.sh is missing" grep -q 'still runs every world' "$WORK/out"
+
+# Migration as setup-server.sh does it: own unit links, starting on the release they ran
+echo "WorkingDirectory=$A/worlds/%i/current/apps/server" > "$R/etc/systemd/system/quadrant-reign@.service"
+for id in vega altair; do mkdir -p "$A/worlds/$id"; ln -sfn "$(readlink -f "$A/current")" "$A/worlds/$id/current"; done
+
+deploy 0.2.0 56 b
+check "edge: Prisma gets 0.2.0" runs prisma 0.2.0
+check "edge: Vega and Altair stay on 0.1.0" runs vega 0.1.0
+check "  Altair too" runs altair 0.1.0
+check "  only Prisma is backed up and restarted" not_logged "restart quadrant-reign@vega 0.2.0"
+check "  warns that game-core differs" grep -q 'game-core differs from 0.2.0' "$WORK/out"
+
+deploy 0.3.0 56 c
+deploy 0.4.0 56 d
+check "a release a stable world still runs is never cleaned up" release_kept 0.1.0
+
+deploy 0.4.0 56 d stable
+check "stable: Vega gets 0.4.0" runs vega 0.4.0
+check "  Altair too" runs altair 0.4.0
+check "  backed up before" logged "backup --world vega"
+check "  Prisma untouched" not_logged "restart quadrant-reign 0.4.0"
+check "  releases nobody runs any more are cleaned up" bash -c '! compgen -G "$0/releases/0.1.0-*" > /dev/null && ! compgen -G "$0/releases/0.2.0-*" > /dev/null' "$A"
+
+deploy 0.5.0 57 e
+check "protocol change: Prisma gets 0.5.0" runs prisma 0.5.0
+check "  the stable worlds wait for their own (approved) deployment" runs vega 0.4.0
+check "  with a warning" grep -q 'runs protocol 56, 0.5.0 has 57' "$WORK/out"
+check "  and named for deploy-server.yml" grep -qx 'STABLE_BEHIND=vega altair' "$WORK/out"
+check "an edge deployment without protocol change names none" bash -c 'grep -qx "STABLE_BEHIND=" "$0"' "$WORK/out-0.3.0"
+
+touch "$R/state/broken-quadrant-reign@vega-0.6.0"
+deploy 0.6.0 57 f all
+check "a failing world fails the deployment" test "$STATUS" != 0
+check "  and every chosen world goes back" runs prisma 0.5.0
+check "  Vega too" runs vega 0.4.0
+check "  the failed release is removed" bash -c '! compgen -G "$0/releases/0.6.0-*" > /dev/null' "$A"
+
+deploy 0.7.0 57 g nightly
+check "an unknown target is refused" test "$STATUS" != 0
+
+echo
+if [ "$FAILURES" -gt 0 ]; then echo "$FAILURES check(s) failed"; exit 1; fi
+echo "all checks passed"

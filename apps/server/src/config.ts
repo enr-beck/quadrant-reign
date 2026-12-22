@@ -43,8 +43,24 @@ export interface ServerConfig {
   seed: number | null;
   /** Konten mit Admin-Rechten (Benutzernamen); leer = kein Admin */
   adminAccounts: string[];
-  /** Datei der Kontendatenbank (SQLite) */
+  /** Datei der Kontendatenbank (SQLite); mehrere Welten teilen sich eine (Phase 153) */
   accountsFile: string;
+  /**
+   * Kontendatenbank in die Sicherungen dieser Welt aufnehmen (Phase 153, BACKUP_ACCOUNTS). Teilen sich mehrere Welten
+   * eine Kontendatenbank, sichert und spielt sie nur eine Welt zurück, damit ein Wiederherstellen einer Welt nicht die
+   * Konten aller Welten zurücksetzt.
+   */
+  backupAccounts: boolean;
+  /** Web-Push an (Phase 158, PUSH_ENABLED); aus = keine Abos und keine Meldungen */
+  pushEnabled: boolean;
+  /** Datei der Push-Abos und VAPID-Schlüssel (Phase 158, PUSH_FILE); ohne Angabe `push.db` neben der Kontendatenbank (von allen Welten geteilt) */
+  pushFile: string;
+  /** Absender im VAPID-Token (Phase 158, PUSH_SUBJECT: `mailto:…` oder https-Adresse); null = erster https-Eintrag aus ALLOWED_ORIGINS */
+  pushSubject: string | null;
+  /** Liste aller Spielwelten (Phase 153, WORLDS_FILE); null = Server ohne Weltkonfiguration */
+  worldsFile: string | null;
+  /** Welt dieses Prozesses (Phase 153, WORLD_ID); nur zusammen mit worldsFile */
+  worldId: string | null;
   /** Datei der Feedback-Datenbank (SQLite) */
   feedbackFile: string;
   /** Datei des Protokolls der Angriffe und Spionage (SQLite) */
@@ -108,6 +124,12 @@ export const DEFAULT_CONFIG: ServerConfig = {
   seed: null,
   adminAccounts: [],
   accountsFile: 'data/accounts.db',
+  backupAccounts: true,
+  pushEnabled: true,
+  pushFile: join('data', 'push.db'),
+  pushSubject: null,
+  worldsFile: null,
+  worldId: null,
   feedbackFile: 'data/feedback.db',
   hostilityFile: 'data/hostility.db',
   hostilityKeepDays: 90,
@@ -227,6 +249,21 @@ function tlsFrom(env: Record<string, string | undefined>): TlsFiles | null {
   return { certFile, keyFile };
 }
 
+function pushSubjectFrom(value: string | undefined): string | null {
+  const subject = value?.trim();
+  if (!subject) return null;
+  if (!/^mailto:\S+@\S+$/.test(subject) && !/^https:\/\/\S+$/.test(subject)) throw new Error(`Ungültiger Wert für PUSH_SUBJECT: "${subject}" (mailto:… oder https://…)`);
+  return subject;
+}
+
+/** Absender für Web-Push (Phase 158): PUSH_SUBJECT oder der erste https-Ursprung aus ALLOWED_ORIGINS; null, wenn keiner passt. */
+export function pushSubjectFor(config: Pick<ServerConfig, 'pushSubject' | 'security'>): string | null {
+  if (config.pushSubject) return config.pushSubject;
+  const origins = config.security.allowedOrigins;
+  if (!Array.isArray(origins)) return null;
+  return (origins as readonly string[]).find((o) => o.startsWith('https://')) ?? null;
+}
+
 export function readConfig(env: Record<string, string | undefined>): ServerConfig {
   const d = DEFAULT_SECURITY;
   const setting = (key: ServerSettingKey) => {
@@ -251,6 +288,12 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,
     adminAccounts: adminAccountsFrom(env.ADMIN_ACCOUNTS),
     accountsFile: env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile,
+    backupAccounts: boolFrom(env.BACKUP_ACCOUNTS, DEFAULT_CONFIG.backupAccounts, 'BACKUP_ACCOUNTS'),
+    pushEnabled: boolFrom(env.PUSH_ENABLED, DEFAULT_CONFIG.pushEnabled, 'PUSH_ENABLED'),
+    pushFile: env.PUSH_FILE?.trim() || join(dirname(env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile), 'push.db'),
+    pushSubject: pushSubjectFrom(env.PUSH_SUBJECT),
+    worldsFile: env.WORLDS_FILE?.trim() || DEFAULT_CONFIG.worldsFile,
+    worldId: env.WORLD_ID?.trim() || DEFAULT_CONFIG.worldId,
     feedbackFile: env.FEEDBACK_FILE?.trim() || DEFAULT_CONFIG.feedbackFile,
     hostilityFile: env.HOSTILITY_FILE?.trim() || DEFAULT_CONFIG.hostilityFile,
     hostilityKeepDays: setting('hostilityKeepDays'),
@@ -290,6 +333,9 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
       feedbackPerHour: intFrom(env.FEEDBACK_PER_HOUR, d.feedbackPerHour, 1, 100_000, 'FEEDBACK_PER_HOUR'),
       joinTimeoutMs: intFrom(env.JOIN_TIMEOUT_SECONDS, d.joinTimeoutMs / 1000, 1, 3600, 'JOIN_TIMEOUT_SECONDS') * 1000,
       heartbeatMs: intFrom(env.HEARTBEAT_SECONDS, d.heartbeatMs / 1000, 1, 3600, 'HEARTBEAT_SECONDS') * 1000,
+      requestLogWindowMs: intFrom(env.REQUEST_LOG_WINDOW_SECONDS, d.requestLogWindowMs / 1000, 1, 86_400, 'REQUEST_LOG_WINDOW_SECONDS') * 1000,
+      requestLogRejectedThreshold: intFrom(env.REQUEST_LOG_REJECTED_THRESHOLD, d.requestLogRejectedThreshold, 1, 100_000, 'REQUEST_LOG_REJECTED_THRESHOLD'),
+      requestLogMaxSenders: intFrom(env.REQUEST_LOG_MAX_SENDERS, d.requestLogMaxSenders, 1, 10_000, 'REQUEST_LOG_MAX_SENDERS'),
     },
   };
 }

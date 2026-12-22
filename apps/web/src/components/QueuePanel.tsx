@@ -15,8 +15,9 @@ import { queuedOrderText, reasonText } from '../game/text';
 import type { GameApi } from '../game/useGame';
 import type { I18n } from '../i18n/i18n';
 import { useI18n } from '../i18n/I18nContext';
+import { QueueButtons } from './QueueButtons';
 import { useQueueDrag } from './QueueDrag';
-import { ActionButton, ConfirmAction, Panel } from './ui';
+import { ConfirmAction, Panel } from './ui';
 
 /** Vorschau des nächsten Abarbeitens (Phase 126, planQueue) für die ganze Warteschlange; Prüfung wie beim direkten Auftrag. */
 export function useQueuePlan(game: GameApi): Map<number, QueueStep> {
@@ -112,17 +113,7 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
                   <QueueStepStatus i18n={i18n} step={plan.get(entry.id)} />
                   {times[i] && queueTime(times[i])}
                 </span>
-                <span className="queue-buttons">
-                  <ActionButton game={game} holdPosition={false} className="icon" label={t.up(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'up', sameKind: true }}>
-                    ↑
-                  </ActionButton>
-                  <ActionButton game={game} holdPosition={false} className="icon" label={t.down(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'down', sameKind: true }}>
-                    ↓
-                  </ActionButton>
-                  <ActionButton game={game} holdPosition={false} className="icon danger" label={t.remove(label)} action={{ type: 'QUEUE_REMOVE', empireId: playerId, entryId: entry.id }}>
-                    ✕
-                  </ActionButton>
-                </span>
+                <QueueButtons game={game} entryId={entry.id} label={label} count={entries.length} sameKind />
               </li>
             );
           })}

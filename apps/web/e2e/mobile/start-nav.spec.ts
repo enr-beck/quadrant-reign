@@ -56,7 +56,7 @@ forEachWidth((width) => {
     const tops = await Promise.all(names.map(async (name) => (await group(page, name).boundingBox())!.y));
     expect(new Set(tops.map((y) => Math.round(y))).size, tops.join(', ')).toBe(1);
     // Statusleiste: Icon neben dem Wert, keine eigene Beschriftungszeile mehr
-    const stat = page.locator('.statusbar .stat').nth(1);
+    const stat = page.locator('.status-resources .stat').first();
     const [label, value] = await Promise.all([stat.locator('.label').boundingBox(), stat.locator('.value').boundingBox()]);
     expect(label!.x + label!.width).toBeLessThanOrEqual(value!.x);
     await expectMobileLayout(page, width, 'Icons in Statusleiste und Menü');
@@ -90,7 +90,7 @@ forEachWidth((width) => {
     await battle.getByRole('button', { name: 'Hinweis schließen' }).tap();
     await openMenu(page, 'tap');
     await openTab(page, 'Einstellungen', 'tap');
-    // Spalten-Umschalter (0.90.1): je Karte nur Text, Ton oder System
+    // Spalten-Umschalter (0.90.1): je Karte nur Text, Ton, System oder Push (Phase 158)
     const columns = page.getByRole('group', { name: 'Art des Hinweises' });
     await expect(columns.getByRole('button', { name: 'Text' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('td[data-label="Text"]').first()).toBeVisible();
@@ -100,6 +100,11 @@ forEachWidth((width) => {
     await expect(page.locator('td[data-label="Text"]').first()).toBeHidden();
     await expect(page.getByRole('button', { name: 'Ton bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('combobox', { name: 'Klang bei: Angriff auf dich' })).toBeVisible();
+    // Phase 158: vierte Spalte „Push“
+    await columns.getByRole('button', { name: 'Push' }).tap();
+    await expect(page.locator('td[data-label="Push"]').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Push-Meldung bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
+    await expectMobileLayout(page, width, 'Einstellungen Push');
     const app = page.locator('.install-panel');
     await app.scrollIntoViewIfNeeded();
     // WebKit mit iPhone-Profil: Anleitung für den Home-Bildschirm; Chromium ohne Installationsangebot: Hinweis aufs Browsermenü
@@ -287,11 +292,32 @@ forEachWidth((width) => {
     await values.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-news-values.png` });
   });
 
-  test('Kopfzeile scrollt auf dem Smartphone mit (nur auf dem Desktop fixiert)', async ({ page }) => {
+  test('Kompakter Kopf: Rohstoffe bleiben beim Scrollen oben, der Rest scrollt mit (0.109.1)', async ({ page }) => {
     await startGame(page);
+    const tabs = page.locator('.tabs');
+    const resources = page.locator('.status-resources');
+    await expect(page.locator('.app-head .logo')).toBeHidden();
+    // Kopf samt Menü: vorher rund 360 px
+    const bottom = await tabs.evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
+    expect(bottom).toBeLessThan(220);
+    // Tick-Knopf zeigt den Tick und schaltet weiter
+    const next = page.getByRole('button', { name: /Nächster Tick/ });
+    await expect(next.locator('.status-short')).toHaveText(/0 ▸/);
+    await next.tap();
+    await expect(next.locator('.status-short')).toHaveText(/1 ▸/);
+
     await openTab(page, 'Hilfe', 'tap');
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect(page.locator('.statusbar')).not.toBeInViewport();
+    await expect(tabs).not.toBeInViewport();
+    await expect(resources).toBeInViewport();
+    expect(Math.abs((await resources.boundingBox())!.y)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-109-kopf-fixiert.png` });
+
+    // Sprungziele landen unter der fixierten Zeile
+    await page.goto('/#help/combat');
+    await expect(page.locator('#help-combat')).toBeInViewport();
+    const below = await resources.evaluate((el) => el.getBoundingClientRect().bottom);
+    expect(await page.locator('#help-combat').evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(below - 1);
   });
 
   test('Kommandozentrale anordnen passt auf den Bildschirm (0.91.1)', async ({ page }) => {

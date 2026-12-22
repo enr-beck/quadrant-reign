@@ -135,6 +135,10 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 .app { max-width: 1280px; margin: 0 auto; padding: 0 1rem 2rem; }
 .top { display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .statusbar { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; flex: 1; }
+/* Am Desktop bilden beide Gruppen eine gemeinsame Zeile mit dem Tick vorn; kompakte Fassung siehe „Schmale Bildschirme“ (0.109.1) */
+.status-resources, .status-meta { display: contents; }
+.stat-tick { order: -1; }
+.status-short { display: none; }
 /* Wert mit Icon links daneben (0.63.3); Zuwachs bzw. Zusatz darunter */
 .stat { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.4rem; align-items: center; min-width: 6rem; }
 .stat .label { grid-row: 1; font-size: 1.05rem; line-height: 1; color: var(--dim); display: inline-flex; }
@@ -175,6 +179,24 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
   /* Rassenmuster hinter der Kopfzeile (0.91.3): clip-path schneidet die fensterfeste Ebene auf die Kopfzeile zu */
   .app-head-backdrop { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: inset(0); }
   html { scroll-padding-top: calc(var(--app-head-height, 0px) + var(--banner-height, 0px) + 0.5rem); }
+}
+/* Flacher Kopf am Desktop (0.110.2): alle Werte in einer Zeile, darunter zwei schlanke Menüzeilen */
+@media (min-width: 721px) {
+  .app-head .top { gap: 0.3rem 1.25rem; padding: 0.35rem 0; }
+  .app-head .statusbar { gap: 0.3rem 1.1rem; }
+  .app-head .stat { min-width: 0; column-gap: 0.35rem; line-height: 1.25; white-space: nowrap; }
+  .app-head .stat .label { grid-row: 1 / span 2; }
+  .app-head .controls.online { gap: 0.8rem; }
+  .app-head .world-switch select { max-width: 11rem; text-overflow: ellipsis; }
+  .app-head .tabs { padding: 0.35rem 0; row-gap: 0.3rem; }
+  .app-head .tab-list { padding-top: 0; margin-top: 0; border-top: 0; }
+  /* Reiter der Gruppe ohne Kasten: flacher und klar von den Gruppen darüber zu unterscheiden */
+  .app-head .tab-list button { padding: 0.1rem 0.6rem; background: none; border-color: transparent; border-bottom-width: 2px; border-radius: 0; }
+  .app-head .tab-list button:hover, .app-head .tab-list button.active { border-bottom-color: var(--accent); }
+}
+/* Reicht die Breite nicht für Schriftzug und Werte, entfällt der Schriftzug statt einer weiteren Zeile */
+@media (min-width: 721px) and (max-width: 1240px) {
+  .app-head .logo { display: none; }
 }
 
 .grid { display: grid; gap: 1rem; }
@@ -227,10 +249,16 @@ table.kv.empire-kv td { white-space: nowrap; }
 .grid.overview.editing .overview-slot { outline: 1px dashed var(--accent); outline-offset: 3px; border-radius: 4px; }
 .overview-slot-controls { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; }
 .overview-slot-controls .filters { align-items: center; }
+.overview-auto-hidden { margin: 0; }
+/* Höhe in Zeilen wirkt nur im dreispaltigen Raster (Phase 155), darunter fehlt deshalb auch die Auswahl */
+.overview-slot-controls .overview-rows { display: none; }
 .overview-hidden { margin: 0; padding: 0.9rem 1rem; border: 1px dashed var(--line); border-radius: 4px; }
-.idle-list li[data-warning] { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; flex-wrap: wrap; }
-.idle-list li[data-warning] > span { flex: 1 1 12rem; }
-.idle-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
+.idle-list li[data-warning] { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; }
+.idle-list li[data-warning] > span { flex: 0 1 auto; min-width: 0; }
+.idle-list li[data-warning] > button { flex: none; }
+/* Einzelne Meldung: Knopf direkt hinter dem Text statt am fernen rechten Rand */
+.idle-list li[data-warning]:only-child { justify-content: flex-start; }
+.idle-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
 .forecast-cost .amount { white-space: nowrap; }
 .ranking-excerpt { width: 100%; border-collapse: collapse; }
 .ranking-excerpt th { font-size: 0.75rem; font-weight: normal; text-align: left; color: var(--dim); padding: 0.2rem 0.4rem; }
@@ -251,6 +279,9 @@ table.kv.empire-kv td { white-space: nowrap; }
   .grid.overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid.overview:not(.custom-layout) > [data-panel='quest'] { order: -1; }
   .overview-slot.span-2 { grid-column: span 2; }
+  .overview-slot.rows-2 { grid-row: span 2; }
+  .overview-slot.rows-3 { grid-row: span 3; }
+  .overview-slot-controls .overview-rows { display: flex; }
 }
 /* Imperium dreispaltig, sobald sein Platz breit genug ist (0.91.1: nach Panelbreite statt Fensterbreite, wegen wählbarer Spalten) */
 .overview-slot { container: overview-slot / inline-size; }
@@ -500,6 +531,38 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .race-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--race-color); opacity: 0.14; -webkit-mask-image: var(--race-pattern); mask-image: var(--race-pattern); -webkit-mask-size: var(--race-pattern-size); mask-size: var(--race-pattern-size); -webkit-mask-repeat: repeat; mask-repeat: repeat; }
 .race-umbrite { --race-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M2 3H5M11 6H13M16 2H18M6 11H9M14 13H17M1 16H3M9 17H12M17 18H19' stroke='black'/%3E%3C/svg%3E"); --race-pattern-size: 20px 20px; }
 .race input { position: absolute; opacity: 0; pointer-events: none; }
+/* Weltauswahl auf der Startseite (Phase 153): eine Karte je Welt, nebeneinander soweit Platz ist */
+.world-picker { border: none; padding: 0; margin: 1rem 0; min-width: 0; text-align: left; }
+.world-picker legend { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+.world-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
+.world-card { position: relative; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.7rem 0.8rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.2rem; min-height: 44px; }
+.world-note { color: var(--warn); }
+/* Eigene Farbe je Welt (0.110.1): die Fraktionsfarben sind in jedem Theme lesbar abgestimmt; unbekannte Welten bleiben neutral */
+.world-card[data-world='vega'] { --world-color: var(--race-terran); }
+.world-card[data-world='altair'] { --world-color: var(--race-collective); }
+.world-card[data-world='prisma'] { --world-color: var(--race-nyxari); }
+.world-card { overflow: hidden; border-left: 4px solid var(--world-color, var(--line)); }
+.world-card > span { position: relative; }
+.world-art { position: absolute; top: 0; right: 0; width: min(50%, 10rem); aspect-ratio: 8 / 5; opacity: 0.5; pointer-events: none; mask-image: linear-gradient(to right, transparent, black 60%); }
+.world-card.selected .world-art { opacity: 0.7; }
+.world-art-light { stop-color: var(--world-color); }
+.world-art-dark { stop-color: var(--world-color); stop-opacity: 0.25; }
+.world-halo { fill: none; stroke: var(--world-color); stroke-width: 1; }
+.world-streak { fill: none; stroke: var(--world-color); stroke-width: 2; stroke-linecap: round; opacity: 0.55; }
+.world-beam { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.world-prism { stroke: var(--world-color); stroke-width: 1.5; stroke-linejoin: round; }
+.world-ray { stroke-width: 3; opacity: 0.85; }
+.world-ray-1 { stroke: var(--race-pyrarch); }
+.world-ray-2 { stroke: var(--race-collective); }
+.world-ray-3 { stroke: var(--race-sylph); }
+.world-ray-4 { stroke: var(--race-terran); }
+.world-ray-5 { stroke: var(--race-nyxari); }
+.world-card.selected { border-color: var(--accent); border-left-color: var(--world-color, var(--accent)); box-shadow: 0 0 12px var(--glow-soft); }
+.world-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.world-card input { position: absolute; opacity: 0; pointer-events: none; }
+.world-card .world-name { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.world-card strong { color: var(--world-color, var(--accent-strong)); font-size: 1.1rem; }
+.world-picker:disabled .world-card { cursor: default; opacity: 0.7; }
 .race strong { color: var(--accent-strong); }
 .race em { color: var(--dim); font-style: normal; font-size: 0.85rem; }
 .race ul { margin: 0.3rem 0 0; padding-left: 1rem; font-size: 0.85rem; }
@@ -811,14 +874,36 @@ table.hostile-log td { vertical-align: top; }
   .app { padding: 0 0.6rem 1.5rem; }
   .top { flex-direction: column; align-items: stretch; gap: 0.5rem; padding: 0.5rem 0; }
   .top .logo { text-align: center; }
-  /* drei Spalten bei 100 %; bei großer Darstellungsgröße (0.99.0) entsprechend weniger */
-  .statusbar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr)); gap: 0.5rem 0.75rem; }
+  /* Kompakter Kopf im Spiel (0.109.1): ohne Schriftzug, zwei Wertezeilen. Die Hüllen haben keine eigene Box, damit die
+     Rohstoffzeile an der ganzen Seite haftet und nicht nur am Kopf. */
+  .app-head, .app-head .top, .statusbar { display: contents; }
+  .app-head .logo { display: none; }
+  /* vier Werte in einer Zeile, je nach Inhalt breit; bei großer Darstellungsgröße (0.99.0) brechen sie um */
+  .status-resources {
+    position: sticky; top: var(--banner-height, 0px); z-index: 15; margin: 0 -0.6rem; padding: 0.15rem 0.6rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.4rem;
+    background: var(--bg-panel); border-bottom: 1px solid var(--line);
+  }
+  html { scroll-padding-top: calc(var(--status-resources-height, 0px) + var(--banner-height, 0px) + 0.5rem); }
+  /* Werte mit und ohne Knopf auf gleicher Höhe, Icon mittig neben beiden Zeilen */
+  .status-resources .label { grid-row: 1 / span 2; }
+  .status-resources .value-tip-button { align-content: center; }
+  .status-resources .delta { white-space: nowrap; }
+  .status-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.5rem; padding-top: 0.4rem; }
+  .status-meta .controls { display: contents; }
+  /* Im Einzelspiel steht der Tick im Knopf */
+  .status-meta.local .stat-tick, .stat-unprotected { display: none; }
+  .status-meta.local .controls > * { order: -1; }
+  .status-long { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .status-short { display: inline; white-space: nowrap; }
+  .next-tick, .stat .value, .connection { position: relative; }
+  .stat { column-gap: 0.3rem; }
+  .capacity-max { display: block; font-size: 0.75rem; color: var(--dim); white-space: nowrap; }
   .stat { min-width: 0; }
   .stat .value { font-size: 0.95rem; }
-  .controls { grid-column: 1 / -1; margin-left: 0; flex-wrap: wrap; }
 
   /* Tabs in einer seitlich wischbaren Zeile, Einstellungen darunter */
-  .tabs { row-gap: 0.4rem; }
+  .tabs { row-gap: 0.3rem; padding: 0.4rem 0; }
   .tab-groups { display: contents; }
   .tab-groups button { flex: 1 1 auto; }
   /* Gruppen, Feedback und Menü nur als Icon in einer Zeile (0.63.3); Name bleibt als unsichtbarer Text */
@@ -1111,7 +1196,8 @@ tr[data-empire]:focus { outline: none; }
 .delete-account > summary { cursor: pointer; padding: 0.6rem 0; }
 
 /* Kommandozentrale: Einstellungen je Panel (Phase 122) */
-.overview-slot .panel-head > h2 { margin-right: auto; }
+/* Mit Hilfe-Icon schiebt dessen eigener Außenabstand den Rest nach rechts, sonst stünde es mittig (0.108.1) */
+.overview-slot .panel-head > h2:not(:has(~ .help-link)) { margin-right: auto; }
 .panel-settings { display: grid; gap: 0.6rem; margin: 0 0 0.8rem; padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: 4px; background: var(--bg-row); }
 .panel-setting { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; }
 .panel-setting > .dim.small { min-width: 6rem; }

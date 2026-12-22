@@ -11,11 +11,21 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 
 **Play:** [quadrant-reign.5-222-85-223.sslip.io](https://quadrant-reign.5-222-85-223.sslip.io/) (single-player without an account, online with a username and password).
 
-![Command center at tick 100: mission, empire overview, events and the history chart](docs/screenshots/en/02-command-center.webp)
+![Command center: mission, empire overview, events and the history chart](docs/screenshots/en/02-command-center.webp)
 
 <p>
   <img src="docs/screenshots/en/07-market.webp" alt="Market with price chart" width="49%">
   <img src="docs/screenshots/en/09-ranking.webp" alt="Ranking with the empire treemap" width="49%">
+</p>
+
+<p>
+  <img src="docs/screenshots/en/08-galaxy.webp" alt="Galaxy with reachable targets and an open attack form" width="49%">
+  <img src="docs/screenshots/en/10-reports.webp" alt="Combat report of a won attack" width="49%">
+</p>
+
+<p>
+  <img src="docs/screenshots/en/18-themes.webp" alt="The command center in four of the ten color themes" width="74%">
+  <img src="docs/screenshots/en/12-mobile-command-center.webp" alt="Command center on a smartphone" width="24%">
 </p>
 
 [**How the game plays**](docs/gameplay.md) ([Deutsch](docs/gameplay.de.md)): a tour of every view with screenshots. The game shows the same guide under “How to play”.
@@ -112,6 +122,11 @@ The server is configured through environment variables. The full list is in [`ap
 | `ADMIN_LOG_SIZE` | `200` | admin changes kept in the change log (saved with the game) |
 | `ACCOUNTS_FILE` | `data/accounts.db` | SQLite database with accounts and sessions (password and session hashes only) |
 | `SESSION_DAYS` | `30` | days a login stays valid without use |
+| `WORLDS_FILE` / `WORLD_ID` | none | game worlds (phase 153): JSON list of all worlds (`deploy/worlds.json`) and the id of this server's world; each world is its own server process with its own port, data files and tick duration, all worlds share one `ACCOUNTS_FILE` |
+| `BACKUP_ACCOUNTS` | `true` | include `accounts.db` in this world's backups; `false` for every world but one when the accounts are shared, so restoring one world never resets the accounts of all |
+| `PUSH_ENABLED` | `true` | web push notifications (phase 158); `false` = no subscriptions and no notifications |
+| `PUSH_FILE` | `push.db` next to `ACCOUNTS_FILE` | SQLite database with push subscriptions and the VAPID keys (created on first start, shared by all worlds, backed up with the accounts) |
+| `PUSH_SUBJECT` | first https entry of `ALLOWED_ORIGINS` | contact sent to the push services in the VAPID token (`mailto:…` or `https://…`) |
 | `ADMIN_ACCOUNTS` | none | comma-separated usernames (case-insensitive) whose empires see the “Admin” tab and may change any empire; the only way to grant admin rights |
 | `ACCOUNTS_PER_IP_PER_HOUR` / `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` | `5` / `20` | new accounts and failed logins per IP address |
 | `FEEDBACK_FILE` | `data/feedback.db` | SQLite database with player feedback |
@@ -228,7 +243,7 @@ Then start the server again. Players lose everything that happened after the bac
 - players and connections, uptime
 - the last save (duration, size) and the last backup (time, success)
 
-It contains no names or IP addresses. If no tick succeeded for `HEALTH_STALL_TICKS` tick intervals, it answers with HTTP 503 and `"status": "stalled"`.
+It contains no names or IP addresses. If no tick succeeded for `HEALTH_STALL_TICKS` tick intervals, it answers with HTTP 503 and `"status": "stalled"`. After the end of a season and before the opening of a world (`opensAt`) ticks pause on purpose; the status stays `ok`.
 
 ```sh
 curl http://localhost:8787/health
@@ -299,7 +314,7 @@ The game server runs on a Hetzner Cloud server (Ubuntu) at `wss://5-222-85-223.s
 **One-time setup** of a fresh Ubuntu server, as root (can run again):
 
 ```sh
-scp deploy/setup-server.sh deploy_key.pub root@<ip>:/root/
+scp deploy/setup-server.sh deploy/worlds.json deploy_key.pub root@<ip>:/root/
 ssh root@<ip> bash /root/setup-server.sh <ip-with-dashes>.sslip.io https://<user>.github.io /root/deploy_key.pub
 ```
 
@@ -308,6 +323,8 @@ ssh root@<ip> bash /root/setup-server.sh <ip-with-dashes>.sslip.io https://<user
 - `deploy` is the SSH user for GitHub Actions; it owns the releases in `/opt/quadrant-reign` and may only restart the service and start a backup
 
 The configuration is `/etc/quadrant-reign/env` (same variables as above). The script creates it once and never overwrites it. Restart the service after a change.
+
+**Worlds** (phase 153): [`deploy/worlds.json`](deploy/worlds.json) lists the game worlds in display order, each with id, name, path, port and start tick duration. Every world is its own service with its own data and tick duration; all share the accounts (`ACCOUNTS_FILE`) and the admin accounts. The world on port 8787 with path `/` is the original service `quadrant-reign` with the data in `/var/lib/quadrant-reign`; every other world runs as `quadrant-reign@<id>` with its data in `/var/lib/quadrant-reign/worlds/<id>` and its own settings in `/etc/quadrant-reign/worlds/<id>.env` (created once, overrides `env`; the tick duration from the worlds file applies only at the start, afterwards the world's admin area changes it). Caddy forwards `wss://<site>/w/<id>` and `/w/<id>/health` to the world's port. A new world in the file needs `setup-server.sh` again; deployments then back up, restart and check every installed world. The shared accounts are backed up only by the original world (`BACKUP_ACCOUNTS=false` in the others); after restoring them, restart all worlds. A world can open later: optional `opensAt` in the worlds file (ISO time with zone, e.g. `"2027-01-10T18:00:00+01:00"`) applies when the world is created; afterwards the admin area (Seasons → World opening) sets, moves or cancels it. Until then the start page shows the date, no ticks run and only admin accounts can found empires; at the opening a fresh season starts.
 
 **Security headers:** The Caddyfile written by the script sends HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and a Content-Security-Policy that allows nothing (`default-src 'none'`), because Caddy only serves the WebSocket and `/health`. The web client comes from GitHub Pages, which cannot set headers: its Content-Security-Policy is a `<meta>` tag that the build puts into `index.html` ([`apps/web/build/contentSecurityPolicy.ts`](apps/web/build/contentSecurityPolicy.ts)); it allows only the own origin and the game server from `VITE_GAME_SERVER_URL`. Deployments do not change the Caddyfile. After a change to the Caddy block in the script, either run `setup-server.sh` again as root (it needs `deploy_key.pub` again and also upgrades packages, rewrites the service and the deploy user's `authorized_keys` and reloads SSH), or replace only the Caddyfile:
 
@@ -323,7 +340,16 @@ curl -sI https://<ip-with-dashes>.sslip.io/health   # check the headers
 
 To go back, move `Caddyfile.bak` back and reload again.
 
-**Automatic deployment:** [`.github/workflows/deploy-server.yml`](.github/workflows/deploy-server.yml) deploys the server on **minor version tags** (`v0.39.0`, …) and on manual runs (`gh workflow run deploy-server.yml`). Patch tags only publish the web interface; the server keeps running. Repository settings:
+**Automatic deployment:** [`.github/workflows/deploy-server.yml`](.github/workflows/deploy-server.yml) deploys the server. Every world has a `channel` in `deploy/worlds.json` (phase 157): **edge** worlds (Prisma) get every **minor version tag** (`v0.39.0`, …) automatically, **stable** worlds (the live worlds Vega and Altair) only when a version is released for them by hand:
+
+```sh
+gh workflow run deploy-server.yml -f target=stable                  # newest version tag to the stable worlds
+gh workflow run deploy-server.yml -f target=stable -f ref=v0.39.0   # a chosen tag, also an older one to go back
+gh workflow run deploy-server.yml -f target=all                     # newest tag to every world
+gh workflow run deploy-server.yml -f target=edge -f ref=master      # untagged state (branch or commit) to Prisma only
+```
+
+Patch tags only publish the web interface; no world is restarted unless a manual run deploys them. There is only one web interface (newest tag) for all worlds, so a tag that changes `PROTOCOL_VERSION` locks the players of the stable worlds out until they get it too: its edge deployment does not switch them, but the same run then starts a stable deployment (job `stable-follow`) that waits for the approval below; rejecting it keeps them on the old version; to deploy them later, re-run the failed job of that run (Re-run jobs → Re-run failed jobs) and approve it. Branches and commits go to Prisma only, without the E2E gate, and the run warns if their protocol differs from the web interface; other `game-core` changes (costs, rules the client computes itself) only produce a warning, because the stable worlds then run other rules than the web interface shows. Stable deployments (`target=stable` or `all`) use the environment `game-server-stable`, which requires an approval (required reviewers, since 2026-12-21): the run waits until it is approved under Actions → the run → “Review deployments”, also in the GitHub app. Edge deployments (`game-server`) need none. Every deployment needs a full green E2E run for the tag's commit. Repository settings:
 
 | Name | Kind | Content |
 |---|---|---|
@@ -335,11 +361,12 @@ To go back, move `Caddyfile.bak` back and reload again.
 [`deploy/deploy.sh`](deploy/deploy.sh) runs on the server:
 1. unpacks the release to `/opt/quadrant-reign/releases/<version>-<time>` and installs it with `npm ci --omit=dev`
 2. checks that the server loads
-3. backs up the running game
-4. switches the `current` symlink and restarts the service
-5. waits up to 60 seconds for `/health` to report the new version; otherwise it switches back to the previous release
+3. chooses the worlds of the target (`edge`, `stable` or `all`, see above)
+4. backs up their running games
+5. switches their `current` symlinks (`/opt/quadrant-reign/current` for the original service, `/opt/quadrant-reign/worlds/<id>/current` for the others) and restarts them
+6. waits up to 60 seconds for `/health` of every chosen world to report the new version; otherwise it switches them back to their previous release
 
-The newest 3 releases stay.
+The newest 3 releases stay, and every release a world still runs. `bash deploy/test-deploy.sh` (in CI) checks the choice of worlds, the protocol guard, the rollback and the cleanup with stubbed system commands. Servers set up before phase 157 need `setup-server.sh` once more (own symlink per world); until then all worlds move together and the deployment warns.
 
 **Operation** (as root on the server):
 
@@ -348,6 +375,8 @@ systemctl status quadrant-reign                  # state
 journalctl -u quadrant-reign -f                  # log
 nano /etc/quadrant-reign/env && systemctl restart quadrant-reign   # change settings, e.g. ADMIN_ACCOUNTS
 sudo -u quadrant quadrant-reign-backup list      # backups (same commands as npm run backup)
+systemctl status quadrant-reign@vega             # another world (phase 153)
+sudo -u quadrant quadrant-reign-backup --world vega list   # its backups; quadrant-reign-season takes --world too
 curl https://<ip-with-dashes>.sslip.io/health    # status from outside
 ```
 

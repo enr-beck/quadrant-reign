@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Gizlilik',
   imprintLink: 'Künye',
   versionLabel: (version: string) => `Sürüm ${version}`,
-  updated: '15 Aralık 2026 itibarıyla',
+  updated: '21 Aralık 2026 itibarıyla',
   backToStart: 'Başlangıca dön',
   backToGame: 'Oyuna dön',
   loading: 'Bilgiler yükleniyor …',
@@ -47,6 +47,14 @@ export const legal: Messages['legal'] = {
         ],
       },
       {
+        title: 'Anlık bildirimler (push)',
+        paragraphs: [
+          'Ayarlarda anlık bildirimleri açarsan, tarayıcın üreticisinin push hizmetinde bir abonelik oluşturur (örn. Android’de Chrome ve Edge için Google Firebase Cloud Messaging, Firefox için Mozilla, Safari için Apple, Windows’ta Edge için Microsoft). Sunucu bu aboneliğin adresini anahtarlarıyla, hesabınla, cihazdaki oturumunla ve seçtiğin olay türleriyle (metinleri dahil) birlikte saklar. Hukuki dayanak GVKT (GDPR) md. 6/1-a’dır (açarak verdiğin onay).',
+          'Seçtiğin bir olay sen bağlı değilken gerçekleşirse, sunucu şifreli bir mesajı push hizmetine gönderir; hizmet onu cihazına iletir. Push hizmeti abonelik adresini, zamanı ve boyutu görür, içeriği görmez. Bazı sağlayıcılar ABD’dedir; aktarım AB-ABD Veri Gizliliği Çerçevesi’ne dayanır.',
+          'Push’u kapattığında, hesabını sildiğinde veya push hizmeti aboneliği geçersiz bildirdiğinde abonelik silinir; ayrıca oturumun sona erdiğinde de (çıkış, şifre değişikliği, 30 gün kullanılmama) geçerliliğini yitirir. Onayını istediğin zaman oyunun veya tarayıcının ayarlarından geri alabilirsin.',
+        ],
+      },
+      {
         title: 'Sohbet, şikâyetler ve savaş raporları',
         paragraphs: [
           'Sohbet mesajları ilgili kanaldaki alıcılar tarafından görülebilir. 90 gün sonra, bir sezon bittikten sonra da silinir. Bir mesajı şikâyet edersen oyun ekibi şikâyeti bağlamıyla birlikte görür; şikâyetler yapıldıktan 90 gün sonra silinir.',
@@ -62,7 +70,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Güvenlik ve sunucu kaydı',
         paragraphs: [
-          'Kötüye kullanıma (çok fazla bağlantı, giriş denemesi veya mesaj) karşı korunmak için sunucu IP adresini kısa süreliğine bellekte işler. Kayıt, şifre değişikliği, hesap silme ve reddedilen girişlerde IP adresini ve kullanıcı adını kaydına yazar. Kayıt 14 gün sonra silinir. Hukuki dayanak GDPR m. 6(1)(f)’dir (oyunun güvenliği).',
+          'Kötüye kullanıma (çok fazla bağlantı, giriş denemesi veya mesaj) karşı korunmak için sunucu IP adresini kısa süreliğine bellekte işler. Kayıt, şifre değişikliği, hesap silme ve reddedilen girişlerde IP adresini ve kullanıcı adını kaydına yazar. Şüpheli istekleri de (geçersiz mesajlar, izin verilmeyen veya olağandışı sıklıkta reddedilen oyun eylemleri) türüne ve sayısına göre özetleyerek, kullanıcı adın ve imparatorluğunla ya da giriş yapmadıysan IP adresinle birlikte oraya yazar; içeriklerini saklamaz. Kayıt 14 gün sonra silinir. Hukuki dayanak GDPR m. 6(1)(f)’dir (oyunun güvenliği).',
           'Sunucu oyun verilerini her saat yedekler. Yedekler iki gün sonra silinir; o zamana kadar zaten silinmiş verileri hâlâ içerebilirler. Nadiren yapılan bir yedek geri yüklemesinden önce mevcut durum da yedeklenir ve en geç 14 gün sonra silinir.',
         ],
       },
@@ -76,6 +84,7 @@ export const legal: Messages['legal'] = {
         title: 'Alıcılar',
         paragraphs: [
           'Veriler satılmaz ve üçüncü kişilere aktarılmaz. Tek alıcı, veri işleyen sıfatıyla barındırma sağlayıcısıdır. Otomatik karar verme ve profil oluşturma yoktur.',
+          'Anlık bildirimleri açtıysan, tarayıcının push hizmeti de şifreli mesajları alır (bkz. “Anlık bildirimler”).',
         ],
       },
       {

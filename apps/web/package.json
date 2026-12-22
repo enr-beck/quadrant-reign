@@ -1,6 +1,6 @@
 {
   "name": "@quadrant-reign/web",
-  "version": "0.108.0",
+  "version": "0.112.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,11 +20,11 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
-    "@types/react": "^19.3.3",
+    "@playwright/test": "^1.66.1",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "marked": "^18.4.1",
-    "vite": "^8.4.2"
+    "marked": "^18.4.2",
+    "vite": "^8.4.4"
   }
 }

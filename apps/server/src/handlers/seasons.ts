@@ -1,14 +1,22 @@
 /** Season-Übersicht, Season-Details und Zwischenstand archivieren für Admins (Phase 70); öffentliche Übersicht (Phase 88). */
 import { archiveCurrent, currentSeason, publicSeasons, seasonDetail, toSeasonSummary } from '../seasonAdmin';
 import type { ValidationResult } from '@quadrant-reign/game-core';
-import type { HandlerTable } from './context';
+import type { HandlerTable, ServerContext } from './context';
+
+/** Name des Imperiums, das zum Konto der Sitzung gehört, oder null (keine gültige Sitzung, kein Imperium). */
+function accountEmpireName(ctx: ServerContext, session: string): string | null {
+  const auth = ctx.auth.resume(session, ctx.now());
+  if (!auth.ok) return null;
+  const id = ctx.room.accountEmpire(auth.account.id);
+  return id === null ? null : (ctx.room.state.empires[id]?.name ?? null);
+}
 
 const DAY_MS = 86_400_000;
 /** Betriebsgrenze: so weit in der Zukunft darf ein angekündigtes Ende höchstens liegen (Tippfehler im Jahr abfangen). */
 export const SEASON_END_MAX_DAYS = 366;
 
 export const seasonHandlers: HandlerTable<
-  'SEASONS_INFO_QUERY' | 'ADMIN_SEASONS_QUERY' | 'ADMIN_SEASON_QUERY' | 'ADMIN_SEASON_ARCHIVE' | 'ADMIN_SEASON_SCHEDULE' | 'ADMIN_SEASON_NEW' | 'ACCOUNT_SEASONS_QUERY'
+  'SEASONS_INFO_QUERY' | 'ADMIN_WORLD_OPENING' | 'ADMIN_SEASONS_QUERY' | 'ADMIN_SEASON_QUERY' | 'ADMIN_SEASON_ARCHIVE' | 'ADMIN_SEASON_SCHEDULE' | 'ADMIN_SEASON_NEW' | 'ACCOUNT_SEASONS_QUERY'
 > = {
   /**
    * Neue Season starten (Phase 125): beendet eine laufende Season, archiviert sie und legt eine neue Partie an. Die
@@ -66,6 +74,26 @@ export const seasonHandlers: HandlerTable<
     },
   },
 
+  /**
+   * Eröffnung der Welt setzen, verschieben oder aufheben (Phase 153). Der Termin muss in der Zukunft liegen und höchstens
+   * SEASON_END_MAX_DAYS entfernt sein; danach plant der Server neu (keine Ticks bis dahin) und schickt allen SEASON_UPDATE.
+   */
+  ADMIN_WORLD_OPENING: {
+    needs: 'admin',
+    handle(ctx, socket, conn, msg) {
+      const now = ctx.now();
+      let result: ValidationResult;
+      if (msg.opensAt !== null && msg.opensAt <= now) result = { ok: false, reason: 'WORLD_OPENING_IN_PAST' };
+      else if (msg.opensAt !== null && msg.opensAt > now + SEASON_END_MAX_DAYS * DAY_MS) result = { ok: false, reason: 'WORLD_OPENING_TOO_FAR' };
+      else result = ctx.room.setOpening(msg.opensAt);
+      ctx.send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result });
+      if (!result.ok) return;
+      ctx.log(`Eröffnung der Welt ${msg.opensAt === null ? 'aufgehoben' : `geplant für ${new Date(msg.opensAt).toISOString()}`} von ${conn.account?.username ?? conn.empireId}`);
+      ctx.changed();
+      ctx.seasonScheduleChanged();
+    },
+  },
+
   /** Öffentliche Übersicht für die Startseite: ohne Anmeldung und Beitritt, nur Zahlen und Zeitpunkte (Phase 88). */
   SEASONS_INFO_QUERY: {
     handle(ctx, socket, _conn, msg) {
@@ -81,7 +109,9 @@ export const seasonHandlers: HandlerTable<
         ctx.log(`Fehler beim Lesen des Season-Archivs: ${String(error)}`);
         result = info(null);
       }
-      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result });
+      // Phase 153: mit Sitzung das Imperium des Kontos in dieser Welt (Weltauswahl im Spielmenü); meldet nicht an
+      const extra = msg.session === undefined ? {} : { empire: accountEmpireName(ctx, msg.session) };
+      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result, world: ctx.world, worlds: ctx.worlds, serverVersion: ctx.version, ...extra });
     },
   },
 

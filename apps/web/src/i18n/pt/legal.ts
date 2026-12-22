@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Privacidade',
   imprintLink: 'Impressum',
   versionLabel: (version: string) => `Versão ${version}`,
-  updated: 'Versão de 15 de dezembro de 2026',
+  updated: 'Versão de 21 de dezembro de 2026',
   backToStart: 'Voltar ao início',
   backToGame: 'Voltar ao jogo',
   loading: 'Carregando dados …',
@@ -47,6 +47,14 @@ export const legal: Messages['legal'] = {
         ],
       },
       {
+        title: 'Notificações push',
+        paragraphs: [
+          'Se você ativar as notificações push nas configurações, seu navegador cria uma assinatura no serviço push do fabricante (p. ex. Google Firebase Cloud Messaging no Chrome e no Edge para Android, Mozilla no Firefox, Apple no Safari, Microsoft no Edge para Windows). O servidor armazena o endereço dessa assinatura com suas chaves, sua conta, seu login no dispositivo e os tipos de evento escolhidos com seus textos. A base legal é o art. 6.º, n.º 1, alínea a do RGPD (seu consentimento ao ativar).',
+          'Quando um evento escolhido acontece enquanto você não está conectado, o servidor envia uma mensagem criptografada ao serviço push, que a entrega no seu dispositivo. O serviço push vê o endereço da assinatura, o horário e o tamanho, mas não o conteúdo. Alguns provedores têm sede nos EUA; a transferência se baseia no EU-US Data Privacy Framework.',
+          'A assinatura é excluída quando você desativa o push, exclui sua conta ou o serviço push a informa como inválida; ela também expira com o fim do login (sair, mudar a senha, após 30 dias sem uso). Você pode revogar o consentimento a qualquer momento nas configurações do jogo ou do navegador.',
+        ],
+      },
+      {
         title: 'Chat, denúncias e relatórios de batalha',
         paragraphs: [
           'Mensagens de chat ficam visíveis para os destinatários no respectivo canal. Elas são apagadas após 90 dias, também depois do fim de uma temporada. Se você denunciar uma mensagem, a equipe do jogo vê a denúncia com o contexto; denúncias são apagadas 90 dias após serem feitas.',
@@ -62,7 +70,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Segurança e registro do servidor',
         paragraphs: [
-          'Para proteger contra abusos (conexões, tentativas de login ou mensagens demais), o servidor trata brevemente seu endereço IP na memória. No cadastro, na troca de senha, na exclusão da conta e em logins recusados, ele grava seu endereço IP e nome de usuário no registro. O registro é apagado após 14 dias. A base legal é o art. 6(1)(f) do RGPD (segurança do jogo).',
+          'Para proteger contra abusos (conexões, tentativas de login ou mensagens demais), o servidor trata brevemente seu endereço IP na memória. No cadastro, na troca de senha, na exclusão da conta e em logins recusados, ele grava seu endereço IP e nome de usuário no registro. Ele também anota ali solicitações suspeitas (mensagens inválidas, ações de jogo não permitidas ou recusadas com frequência incomum), resumidas por tipo e quantidade, junto com seu nome de usuário e império ou, sem login, seu endereço IP; o conteúdo delas não é gravado. O registro é apagado após 14 dias. A base legal é o art. 6(1)(f) do RGPD (segurança do jogo).',
           'O servidor faz backup dos dados do jogo a cada hora. Os backups são apagados após dois dias; até lá, podem ainda conter dados já apagados. Antes de restaurar um backup, o que é raro, o estado atual também é salvo e apagado após no máximo 14 dias.',
         ],
       },
@@ -76,6 +84,7 @@ export const legal: Messages['legal'] = {
         title: 'Destinatários',
         paragraphs: [
           'Os dados não são vendidos nem repassados a terceiros. O único destinatário é o provedor de hospedagem, como operador. Não há decisões automatizadas nem criação de perfis.',
+          'Se você ativou as notificações push, o serviço push do seu navegador também recebe as mensagens criptografadas (veja “Notificações push”).',
         ],
       },
       {

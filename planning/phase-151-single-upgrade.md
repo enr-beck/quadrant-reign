@@ -30,6 +30,7 @@ Seit [Phase 146](phase-146-building-upgrades.md) läuft je Einrichtungstyp höch
 - 2026-12-20: Phase angelegt.
 - 2026-12-20: Umgesetzt (`hasRunningUpgrade` in `modifiers.ts`). Typecheck grün, Unit-Tests grün (game-core 1.168, web 458, server 297), Web-Build grün, E2E „Ausbaustufen“ 5/5 (chromium, mobile 360/412, iphone 375/390), Screenshot 360 px geprüft.
 - 2026-12-20: Messung `simulate --ticks 1940 --seeds 3 --ai 20 --players 4` vorher → nachher: Ø Ausbaustufe am Ende praktisch gleich (KI Späher-Stationen 2,65 → 2,63, Nanitenfabriken 2,43 → 2,35), Punkte KI −0,5 %, aktiv +1,3 % (Streuung). Nexium-Vorrat ohne klaren Trend, z. B. Tick 1.700 Median/P90 in Ticks Einkommen: KI 66/202 → 116/267, aktiv 175/341 → 137/352. Dauer bleibt bei 24 Ticks.
+- 2026-12-20: Veröffentlicht als v0.108.0 (Tag auf 0146da8; E2E 50620631433 voll grün). Release, Pages, Deploy web und Deploy server grün. /health: version 0.108.0, protocol 55, Tick 764.
 
 ## Offene Punkte
 - Live beobachten, ob der Nexium-Vorrat aktiver Spieler spürbar steigt; dann `BUILDING_UPGRADE_TICKS` verkürzen.

@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { E2E_PASSWORD, joinOnline, stat, tickOf, uniqueUsername } from '../online-helpers';
+import { E2E_PASSWORD, joinOnline, registerOnline, routeWorlds, stat, tickOf, uniqueUsername } from '../online-helpers';
 import { openMenu, openTab } from '../nav';
 
 // Online-Spiel: Beitritt, Server-Takt, zweites Fenster, nicht erreichbarer Server, Berichtsarchiv, Englisch.
@@ -129,4 +129,107 @@ test('Online: schnelle Klicks gehen nacheinander an den Server, Ablehnung als Hi
   await expect(page.locator('.statusbar')).not.toContainText('Warteschlange ist voll');
   await toast.getByRole('button', { name: 'Hinweis schließen' }).click();
   await expect(toast).toHaveCount(0);
+});
+
+test('Online: Eine noch nicht eröffnete Welt zeigt ihren Termin (Phase 153)', async ({ page }) => {
+  await routeWorlds(page, { vegaOpensAt: new Date(2027, 0, 10, 18, 0).getTime() });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Online' }).click();
+  const vega = page.getByTestId('world-card').nth(0);
+  await expect(vega).toContainText('öffnet am 10.1.2027, 18:00');
+  await expect(vega).not.toContainText('Spieler');
+  // Vorgewählt ist die erste geöffnete Welt (0.110.1), Vega lässt sich trotzdem wählen
+  await expect(page.getByTestId('world-card').nth(1)).toHaveClass(/selected/);
+  await expect(page.getByRole('heading', { name: 'Season-Übersicht: Prisma' })).toBeVisible();
+  await expect(page.getByTestId('world-not-open')).toHaveCount(0);
+  await vega.click();
+  await expect(page.getByTestId('world-not-open')).toHaveText('Vega öffnet am 10.1.2027, 18:00. Bis dahin kannst du dort noch kein Imperium gründen.');
+  await page.getByTestId('world-card').nth(1).click();
+  await expect(page.getByTestId('world-not-open')).toHaveCount(0);
+});
+
+test('Online: Der Kopf bleibt am Desktop auch mit großen Werten flach (0.110.2)', async ({ page }) => {
+  await routeWorlds(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Online' }).click();
+  await registerOnline(page, { empire: 'Flachkopf' });
+  await expect(page.getByRole('combobox', { name: 'Welt', exact: true })).toBeVisible();
+  for (const width of [1400, 1337, 1260, 1200, 1100]) {
+    await page.setViewportSize({ width, height: 900 });
+    // Werte eines späten Spielstands einsetzen und im selben Schritt messen, bevor ein Tick sie überschreibt
+    const measured = await page.evaluate(() => {
+      const bar = document.querySelector('.statusbar')!;
+      const resources = [...bar.querySelectorAll('.status-resources .stat')];
+      const fill = (stat: Element, value: string, delta: string) => {
+        stat.querySelector('.value')!.textContent = value;
+        stat.querySelector('.delta')!.textContent = delta;
+      };
+      fill(resources[0]!, '16,3 M', '+479,1 k');
+      fill(resources[1]!, '279,9 k', '+21.500');
+      const nexium = resources[1]!.cloneNode(true) as Element;
+      fill(nexium, '758', '+198');
+      resources[1]!.after(nexium);
+      fill(resources.at(-1)!, '3.138', '58 frei');
+      const meta = bar.querySelectorAll('.status-meta > .stat .value');
+      meta[0]!.textContent = '822';
+      meta[1]!.textContent = '62.760 / 62.760';
+      const tops = [...bar.querySelectorAll('.stat, .world-switch, .connection')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top + r.height / 2;
+      });
+      return {
+        spread: Math.max(...tops) - Math.min(...tops),
+        head: document.querySelector('.app-head')!.getBoundingClientRect().height,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    await page.screenshot({ path: `e2e-screenshots/110-kopf-${width}.png`, clip: { x: 0, y: 0, width, height: 300 } });
+    expect(measured.spread, `Werte in einer Zeile bei ${width} px`).toBeLessThan(12);
+    expect(measured.head, `Höhe des Kopfs bei ${width} px`).toBeLessThanOrEqual(135);
+    expect(measured.overflow).toBeLessThanOrEqual(0);
+    await page.evaluate(() => document.querySelectorAll('.status-resources .stat')[2]!.remove());
+  }
+});
+
+test('Online: Welt wählen, beitreten und die Welt wechseln (Phase 153)', async ({ page }) => {
+  await routeWorlds(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Online' }).click();
+  // Welten in der Reihenfolge des Servers; die erste ist vorgewählt und bestimmt die Adresse
+  const cards = page.getByTestId('world-card');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0)).toContainText('Vega');
+  await expect(cards.nth(0)).toContainText('Tick alle 60 min');
+  await expect(cards.nth(1)).toContainText('Prisma');
+  await expect(cards.nth(1)).toContainText('2 Spieler');
+  // Version des Servers je Welt (Phase 157)
+  await expect(cards.nth(0)).toContainText('Version 0.111.0');
+  await expect(cards.nth(1)).toContainText('Version 0.112.0');
+  // Prisma ist als Dev-Welt gekennzeichnet, die anderen nicht (0.110.1)
+  await expect(cards.nth(1)).toContainText('Dev-Welt (Test): Die Tickzeit ist variabel');
+  await expect(cards.nth(0)).not.toContainText('Dev-Welt');
+  // Eigenes Motiv je Welt, ohne Grafiken nur die Farbe (0.110.1)
+  const graphics = page.getByRole('combobox', { name: 'Zusatzgrafiken für Gebäude und Schiffe' });
+  await expect(page.getByTestId('world-art')).toHaveCount(2);
+  await graphics.selectOption('off');
+  await expect(page.getByTestId('world-art')).toHaveCount(0);
+  await graphics.selectOption('auto');
+  await expect(page.getByLabel('Server')).toHaveValue('ws://localhost:8788/w/vega');
+  await expect(page.getByRole('heading', { name: 'Season-Übersicht: Vega' })).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/43-online-welten.png', fullPage: true });
+
+  await registerOnline(page, { empire: 'Weltenbummler' });
+  // Neben der Tick-Anzeige: Auswahl der Welten mit eigenem Imperium (beide Testwelten sind derselbe Server, also beide)
+  const worldSelect = page.getByRole('combobox', { name: 'Welt', exact: true });
+  await expect(worldSelect).toHaveValue('ws://localhost:8788/w/vega');
+  await expect(worldSelect.locator('option')).toHaveText(['Welt: Vega', 'Welt: Prisma', 'Andere Welt wählen …']);
+  await page.screenshot({ path: 'e2e-screenshots/43-online-welt-auswahl.png' });
+  // Wechsel direkt mit derselben Anmeldung
+  await worldSelect.selectOption({ label: 'Welt: Prisma' });
+  await expect(page.getByText('● online')).toBeVisible();
+  await expect(worldSelect).toHaveValue('ws://localhost:8788');
+  // Letzte Option: zurück zur Weltauswahl, die Anmeldung bleibt
+  await worldSelect.selectOption({ label: 'Andere Welt wählen …' });
+  await expect(cards.nth(1)).toContainText('deine Welt');
+  await expect(page.getByRole('button', { name: 'In Prisma fortsetzen' })).toBeVisible();
 });

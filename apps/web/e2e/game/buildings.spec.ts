@@ -181,6 +181,12 @@ test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick
   await expect(page.getByRole('button', { name: '2× Dock nach oben' })).toBeDisabled();
   await page.getByRole('button', { name: '1× Weltraumhafen nach oben' }).click();
   await expect(queue.getByRole('listitem').first()).toContainText('1× Weltraumhafen');
+  // Ganz nach unten / oben, nur unter den Einträgen dieser Art (die Quadranten stehen dahinter)
+  await expect(page.getByRole('button', { name: '2× Dock ganz nach unten' })).toBeDisabled();
+  await page.getByRole('button', { name: '1× Weltraumhafen ganz nach unten' }).click();
+  await expect(queue.getByRole('listitem').last()).toContainText('1× Weltraumhafen');
+  await page.getByRole('button', { name: '1× Weltraumhafen ganz nach oben' }).click();
+  await expect(queue.getByRole('listitem').first()).toContainText('1× Weltraumhafen');
   await page.getByRole('button', { name: '2× Dock entfernen' }).click();
   await expect(queue.getByRole('listitem')).toHaveCount(1);
 
@@ -234,7 +240,11 @@ test('Gemeinsame Warteschlange: alle Arten in einer Liste, ganz nach oben, Schal
   await expect(page.getByRole('button', { name: 'Waffentechnologie, Stufe 1 ganz nach oben' })).toBeDisabled();
   await page.getByRole('button', { name: '1 Quadrant(en) ganz nach oben' }).click();
   await expect(items.first()).toContainText('1 Quadrant(en)');
-  await page.getByRole('button', { name: 'Waffentechnologie, Stufe 1 ganz nach oben' }).click();
+  // Ganz nach unten: an beiden anderen Einträgen vorbei
+  await page.getByRole('button', { name: '1 Quadrant(en) ganz nach unten' }).click();
+  await expect(items.last()).toContainText('1 Quadrant(en)');
+  await expect(page.getByRole('button', { name: '1 Quadrant(en) ganz nach unten' })).toBeDisabled();
+  await expect(items.first()).toContainText('Waffentechnologie, Stufe 1');
 
   // Erstes machbares: Hafen und Quadranten starten trotz wartender Forschung
   await page.getByRole('group', { name: 'Reihenfolge' }).getByRole('button', { name: 'Erstes machbares' }).click();
@@ -398,8 +408,8 @@ test('Ausbaustufen: gesperrt ohne Nexium-Synthese, Ausbau mit Kosten, Laufzeit, 
   const upgrades = panel(page, 'Ausbaustufen');
   const scouts = upgrades.getByRole('row', { name: /^Späher-Station/ });
   await expect(scouts.getByRole('cell').nth(1)).toHaveText('1 / 3');
-  await expect(scouts.getByRole('cell').nth(2)).toHaveText('zählt ×1');
-  await expect(scouts.getByRole('cell').nth(3)).toHaveText('zählt ×1,5');
+  await expect(scouts.getByRole('cell').nth(2)).toHaveText('Bonus ×1');
+  await expect(scouts.getByRole('cell').nth(3)).toHaveText('Bonus ×1,5');
   // 60 Stationen × 100 Nexium; Aufschlag je späterem Neubau 100 Nexium
   await expect(scouts.getByRole('cell').nth(4)).toContainText('6.000');
   await expect(scouts.getByRole('cell').nth(5)).toContainText('100');
@@ -410,7 +420,7 @@ test('Ausbaustufen: gesperrt ohne Nexium-Synthese, Ausbau mit Kosten, Laufzeit, 
   await expect(stat(page, 'Nexium')).toHaveText('14.000');
   await expect(scouts).toContainText('Ausbau auf Stufe 2 läuft');
   // während des Ausbaus: Zielstufe als nächste, keine Kosten mehr
-  await expect(scouts.getByRole('cell').nth(3)).toHaveText('zählt ×1,5');
+  await expect(scouts.getByRole('cell').nth(3)).toHaveText('Bonus ×1,5');
   await expect(scouts.getByRole('cell').nth(4)).toHaveText('–');
   await expect(panel(page, 'Im Bau')).toContainText('Ausbau Späher-Station → Stufe 2');
   // nur ein Ausbau gleichzeitig (Phase 151): Docks sind gesperrt und warten in der Warteschlange
@@ -423,11 +433,14 @@ test('Ausbaustufen: gesperrt ohne Nexium-Synthese, Ausbau mit Kosten, Laufzeit, 
   await ticks(page, 24);
   await expect(docks).toContainText('Ausbau auf Stufe 2 läuft');
   await expect(scouts.getByRole('cell').nth(1)).toHaveText('2 / 3');
-  await expect(scouts.getByRole('cell').nth(2)).toHaveText('zählt ×1,5');
+  await expect(scouts.getByRole('cell').nth(2)).toHaveText('Bonus ×1,5');
   // Neubau kostet jetzt zusätzlich Nexium, die Stufe steht am Namen
   const buildRow = panel(page, 'Einrichtungen').getByRole('row', { name: /^Späher-Station/ });
   await expect(buildRow.getByRole('cell').first()).toContainText('Stufe 2');
   await expect(buildRow.getByRole('cell').nth(5)).toContainText('100');
+  // 0.110.2: der Anteil bleibt der wirklich bebaute, die Grenze für die volle Wirkung sinkt mit der Stufe
+  await buildRow.getByRole('button', { name: /^Anteil Späher-Station an deinen Quadranten: / }).hover();
+  await expect(page.getByRole('tooltip')).toHaveText(/^20\s% = 60 von 300 QuadrantenVolle Wirkung ab 26,7\s% = 80 GebäudeEs fehlen noch 20$/);
   await openTab(page, 'Kommandozentrale');
   await expect(page.getByText('Späher-Station auf Stufe 2 ausgebaut')).toBeVisible();
 });
@@ -551,6 +564,14 @@ test('Kommandozentrale auf dem Desktop: Auftrag oben, Imperium dreispaltig, Pane
   await page.screenshot({ path: 'e2e-screenshots/96-kommandozentrale-desktop.png', fullPage: true });
 });
 
+test('Kommandozentrale: Hilfe-Icon steht direkt hinter dem Panel-Titel (0.108.1)', async ({ page }) => {
+  await startGame(page);
+  const head = page.locator('.overview-slot[data-panel="quest"] .panel-head');
+  const title = (await head.getByRole('heading').boundingBox())!;
+  const help = (await head.locator('.help-link').boundingBox())!;
+  expect(Math.abs(help.x - (title.x + title.width))).toBeLessThan(20);
+});
+
 test('Kommandozentrale anordnen: Reihenfolge und Spalten wählen, gemerkt, Standard; Logo führt zurück (0.91.1)', async ({ page }) => {
   await startGame(page);
   const slots = page.locator('.grid.overview > .overview-slot');
@@ -642,6 +663,27 @@ test('Kommandozentrale: Panels aus- und einblenden, gemerkt, Standard (0.92.2)',
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(slot('empire')).toBeVisible();
   await expect(slot('fleets')).toBeVisible();
+});
+
+test('Kommandozentrale: einzelne Leerlauf-Meldung nutzt die volle Breite (0.109.0)', async ({ page }) => {
+  await startGame(page);
+  const idle = page.locator('.overview-slot[data-panel="idle"]');
+  await idle.getByRole('button', { name: 'Einstellungen: Leerlauf' }).click();
+  const settings = idle.locator('.panel-settings');
+  for (const name of ['Bau ruht', 'Forschung ruht']) await settings.getByRole('button', { name, exact: true }).click();
+  await settings.getByRole('button', { name: 'Schließen' }).click();
+  const item = idle.locator('li[data-warning]');
+  await expect(item).toHaveCount(1);
+  // Längste Meldung einsetzen: Sie passt in eine Zeile, der Knopf folgt direkt auf den Text
+  const text = item.locator('span');
+  await text.evaluate((el) => { el.textContent = 'Keine Einrichtung im Bau und alle Plätze belegt: Kaufe Quadranten.'; });
+  await page.screenshot({ path: 'e2e-screenshots/109-leerlauf-einzeln.png' });
+  const textBox = (await text.boundingBox())!;
+  const button = (await item.getByRole('button').boundingBox())!;
+  const list = (await idle.locator('.idle-list').boundingBox())!;
+  expect(Math.abs((await item.boundingBox())!.width - list.width)).toBeLessThan(2);
+  expect(textBox.height).toBeLessThan(button.height);
+  expect(button.x - (textBox.x + textBox.width)).toBeLessThan(20);
 });
 
 test('Kommandozentrale: Leerlauf-Panel von Anfang an sichtbar, Warnungen führen in die Ansicht (Phase 120/121)', async ({ page }) => {
@@ -785,6 +827,9 @@ test('Kommandozentrale: Einstellungen je Panel, Einklappen und Zurücksetzen, am
   await page.screenshot({ path: 'e2e-screenshots/96g-kommandozentrale-leerlauf-kompakt.png', fullPage: true });
   for (const name of ['Überkapazität', 'Bau ruht', 'Keine freien Plätze', 'Forschung ruht']) await idleSettings.getByRole('button', { name, exact: true }).click();
   await idleSettings.getByRole('button', { name: 'Ohne Warnung ausblenden' }).click();
+  // Bei offenen Einstellungen bleibt das Panel stehen, erst danach verschwindet es (Phase 155)
+  await expect(idleSettings).toBeVisible();
+  await idleSettings.getByRole('button', { name: 'Schließen' }).click();
   await expect(idle).toHaveCount(0);
 
   // Einklappen über den Kopf: nur der Kopf bleibt
@@ -806,6 +851,79 @@ test('Kommandozentrale: Einstellungen je Panel, Einklappen und Zurücksetzen, am
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(slot('idle').locator('li[data-warning]')).toHaveCount(3);
   await expect(recent.locator('ul.events')).toBeVisible();
+});
+
+test('Kommandozentrale: per Einstellung ausgeblendete Panels lassen sich unter „Anordnen“ zurückholen (Phase 155)', async ({ page }) => {
+  await startGame(page);
+  const slot = (id: string) => page.locator(`.overview-slot[data-panel="${id}"]`);
+  const arrange = () => page.getByRole('button', { name: 'Anordnen' }).click();
+  const done = () => page.getByRole('button', { name: 'Fertig' }).click();
+  await arrange();
+  await page.getByRole('button', { name: 'Schutz & Bedrohung anzeigen' }).click();
+  await done();
+  const cases = [
+    { id: 'idle', name: 'Leerlauf', option: 'Ohne Warnung ausblenden', before: ['Überkapazität', 'Bau ruht', 'Keine freien Plätze', 'Forschung ruht', 'Werft ruht'] },
+    { id: 'threats', name: 'Schutz & Bedrohung', option: 'Nur bei Gefahr zeigen', before: [] },
+  ];
+  for (const { id, name, option, before } of cases) {
+    const settings = slot(id).locator('.panel-settings');
+    await slot(id).getByRole('button', { name: `Einstellungen: ${name}` }).click();
+    for (const b of before) await settings.getByRole('button', { name: b, exact: true }).click();
+    await settings.getByRole('button', { name: option }).click();
+    await settings.getByRole('button', { name: 'Schließen' }).click();
+    await expect(slot(id)).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.overview-slot').first()).toBeVisible();
+    await expect(slot(id)).toHaveCount(0);
+    // Unter „Anordnen“ steht das Panel mit Zahnrad und Hinweis da
+    await arrange();
+    await expect(slot(id)).toContainText('Nach den Einstellungen gerade ausgeblendet');
+    await slot(id).getByRole('button', { name: `Einstellungen: ${name}` }).click();
+    await settings.getByRole('button', { name: option }).click();
+    await expect(slot(id)).not.toContainText('Nach den Einstellungen gerade ausgeblendet');
+    await settings.getByRole('button', { name: 'Schließen' }).click();
+    await done();
+    await expect(slot(id)).toBeVisible();
+  }
+});
+
+test('Kommandozentrale: Panels über mehrere Zeilen, Anordnung ABB/ACD (Phase 155)', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await startGame(page);
+  const slot = (id: string) => page.locator(`.overview-slot[data-panel="${id}"]`);
+  // A = Letzte Ereignisse (1 × 2), B = Imperium (2 Spalten), C = In Arbeit, D = Flotten
+  await page.evaluate(() => localStorage.setItem('quadrant-reign.overview-layout', JSON.stringify({ version: 2, panels: [{ id: 'recent', span: 1 }, { id: 'empire', span: 2 }, { id: 'queue', span: 1 }, { id: 'fleets', span: 1 }, { id: 'quest', span: 3 }] })));
+  await page.reload();
+  await expect(page.locator('.overview-slot').first()).toHaveAttribute('data-panel', 'recent');
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await slot('recent').getByRole('button', { name: '2 Zeile(n)' }).click();
+  await expect(slot('recent').getByRole('button', { name: '2 Zeile(n)' })).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: 'e2e-screenshots/155-kommandozentrale-zeilen-anordnen.png', fullPage: true });
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  const box = async (id: string) => (await slot(id).boundingBox())!;
+  const check = async () => {
+    const [a, b, c, d] = [await box('recent'), await box('empire'), await box('queue'), await box('fleets')];
+    expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+    expect(b.x).toBeGreaterThan(a.x + a.width);
+    expect(Math.abs(c.x - b.x)).toBeLessThan(2);
+    expect(Math.abs(c.y - d.y)).toBeLessThan(2);
+    expect(c.y).toBeGreaterThan(b.y + b.height);
+    expect(d.x).toBeGreaterThan(c.x + c.width);
+    expect(Math.abs(a.y + a.height - (c.y + c.height))).toBeLessThan(2);
+  };
+  await check();
+  await page.screenshot({ path: 'e2e-screenshots/155-kommandozentrale-zeilen.png', fullPage: true });
+  await page.reload();
+  await expect(slot('recent')).toBeVisible();
+  await check();
+  // Eingeklappt belegt das Panel nur eine Zeile: „In Arbeit“ rückt in die erste Spalte
+  await slot('recent').getByRole('button', { name: 'Letzte Ereignisse', exact: true }).click();
+  await expect.poll(async () => Math.abs((await box('queue')).x - (await box('recent')).x)).toBeLessThan(2);
+  // Unter 1100 px ohne Wirkung und ohne Auswahl
+  await page.setViewportSize({ width: 1000, height: 1000 });
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await expect(slot('recent').getByRole('button', { name: '2 Spalte(n)' })).toBeVisible();
+  await expect(slot('recent').getByRole('button', { name: '2 Zeile(n)' })).toBeHidden();
 });
 
 test('Kommandozentrale: Einstellungen der übrigen Panels, am Imperium gemerkt (Phase 123)', async ({ page }) => {
@@ -857,6 +975,8 @@ test('Kommandozentrale: Einstellungen der übrigen Panels, am Imperium gemerkt (
   settings = await open('threats', 'Schutz & Bedrohung');
   await settings.getByRole('button', { name: 'Racherechte' }).click();
   await settings.getByRole('button', { name: 'Nur bei Gefahr zeigen' }).click();
+  // Bleibt bei offenen Einstellungen stehen (Phase 155)
+  await close('threats');
   await expect(slot('threats')).toHaveCount(0);
 
   // Prognose: ohne Credits

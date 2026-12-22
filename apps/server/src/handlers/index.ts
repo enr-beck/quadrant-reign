@@ -10,6 +10,7 @@ import { chatHandlers } from './chat';
 import type { ClientMessageType, Connection, Handler, HandlerTable, JoinedConnection, ServerContext } from './context';
 import { feedbackHandlers } from './feedback';
 import { gameHandlers } from './game';
+import { pushHandlers } from './push';
 import { reportHandlers } from './reports';
 import { seasonHandlers } from './seasons';
 import { settingsHandlers } from './settings';
@@ -23,7 +24,14 @@ export const HANDLERS: HandlerTable<ClientMessageType> = {
   ...seasonHandlers,
   ...settingsHandlers,
   ...reportHandlers,
+  ...pushHandlers,
 };
+
+/** Typ einer ungültigen Nachricht fürs Protokoll, nur wenn es ihn gibt: fremder Text darf nicht ins Protokoll. */
+export function knownMessageType(parsed: unknown): ClientMessageType | null {
+  const type = typeof parsed === 'object' && parsed !== null ? (parsed as { type?: unknown }).type : undefined;
+  return typeof type === 'string' && Object.hasOwn(HANDLERS, type) ? (type as ClientMessageType) : null;
+}
 
 /** Prüft die Voraussetzung des Handlers (beigetreten, Admin) an einer Stelle und ruft ihn auf. */
 export function dispatch(ctx: ServerContext, socket: WebSocket, conn: Connection, msg: ClientMessage): void {

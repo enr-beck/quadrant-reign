@@ -26,6 +26,7 @@ Die KI beachtete nicht, ob ihr jemand bei den Quadranten davonzieht. Der Expansi
 
 ## Statuslog
 - 2026-12-19: Umgesetzt. Typecheck grün, game-core 1163/1163, Server 297/297.
+- 2026-12-20: Veröffentlicht als v0.108.0 (Tag auf 0146da8; E2E 50620631433 voll grün). Release, Pages, Deploy web und Deploy server grün. /health: version 0.108.0, protocol 55, Tick 764.
   - **Probe** (2 Seeds, 700 Ticks, 20 KI, an gegen aus, beide Seeds summiert): In etwa 27 % der KI-Züge gibt es einen enteilten Rivalen. Angriffe auf Rivalen 22 → 54 (gesamt 420 → 447), Spionage 477 → 816 (gesamt 8.022 → 8.017). In 20 % dieser Züge war der Expansionsschub nicht ohnehin schon an, nur dort wächst die KI zusätzlich schneller. Quadranten: größtes Imperium 2.834 → 2.593 bzw. 2.525 → 2.536, Summe 67.047 → 66.182.
   - **A/B** (6 Seeds, 1.200 Ticks, aus → an): Angriffe auf KI 1.863 → 1.969, auf aktive Spieler 82 → 94 (Siegquote 98 % → 88 %), Sabotage gegen KI 1.758 → 1.989.
 

@@ -7,6 +7,7 @@ import type { ContentLanguage as Language } from '../src/i18n/i18n';
 import { LATEST_VERSION, NEWS_SEEN_KEY } from '../src/news';
 import { SETTINGS_KEY } from '../src/settings';
 import { tabGroupOf, type TabId } from '../src/tabs';
+import { DEFAULT_THEME, type ThemeId } from '../src/theme/themes';
 import { createDemoSession } from './demoGame';
 
 /**
@@ -14,17 +15,19 @@ import { createDemoSession } from './demoGame';
  * Sonst würfelt z. B. der Startbildschirm bei jedem Lauf ein anderes Wappen (`randomEmblem`), und `01-start.webp`
  * ändert sich ohne echte Änderung der Darstellung. Nur hier im Screenshot-Skript, nicht im Spiel.
  */
+export function seedRandom(seed = 20261213) {
+  let a = seed;
+  Math.random = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export const test = base.extend({
   page: async ({ page }, use) => {
-    await page.addInitScript(() => {
-      let a = 20261213;
-      Math.random = () => {
-        a = (a + 0x6d2b79f5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    });
+    await page.addInitScript(seedRandom, undefined);
     await use(page);
   },
 });
@@ -41,24 +44,39 @@ export const shotsDir = (lang: Language) => `../../docs/screenshots/${lang}`;
  * 0.85 lässt Schrift und Linien scharf.
  */
 const WEBP_QUALITY = 0.85;
+/** Abstand zwischen den Bildern einer Collage (Pixel, transparent) */
+const GRID_GAP = 8;
 
 /**
  * Speichert ein PNG als WebP. Playwright kann nur PNG und JPEG aufnehmen, deshalb wandelt der Browser
  * selbst um (Canvas in einer leeren Seite, unabhängig vom Spiel).
  */
-async function saveWebp(page: Page, png: Buffer, path: string) {
+async function saveWebp(page: Page, png: Buffer | Buffer[], path: string, columns = 1) {
   if (!path.endsWith('.webp')) throw new Error(`Screenshots als .webp ablegen: ${path}`);
+  const pngs = Array.isArray(png) ? png : [png];
   const blank = await page.context().newPage();
   try {
     const webp = await blank.evaluate(
-      async ([b64, quality]) => {
-        const img = new Image();
-        img.src = `data:image/png;base64,${b64}`;
-        await img.decode();
+      async ([list, quality, cols, gap]) => {
+        // Mehrere Bilder als Raster in halber Größe (Collage), ein Bild unverändert
+        const imgs = await Promise.all(
+          list.map(async (b64) => {
+            const img = new Image();
+            img.src = `data:image/png;base64,${b64}`;
+            await img.decode();
+            return img;
+          }),
+        );
+        const scale = imgs.length > 1 ? 0.5 : 1;
+        const w = Math.round(imgs[0]!.naturalWidth * scale);
+        const h = Math.round(imgs[0]!.naturalHeight * scale);
+        const rows = Math.ceil(imgs.length / cols);
+        const pad = imgs.length > 1 ? gap : 0;
         const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        canvas.getContext('2d')!.drawImage(img, 0, 0);
+        canvas.width = cols * w + (cols - 1) * pad;
+        canvas.height = rows * h + (rows - 1) * pad;
+        const ctx = canvas.getContext('2d')!;
+        imgs.forEach((img, i) => ctx.drawImage(img, (i % cols) * (w + pad), Math.floor(i / cols) * (h + pad), w, h));
         const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
         if (!blob || blob.type !== 'image/webp') throw new Error('Browser kann kein WebP erzeugen');
         const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -66,7 +84,7 @@ async function saveWebp(page: Page, png: Buffer, path: string) {
         for (const b of bytes) bin += String.fromCharCode(b);
         return btoa(bin);
       },
-      [png.toString('base64'), WEBP_QUALITY] as const,
+      [pngs.map((p) => p.toString('base64')), WEBP_QUALITY, columns, GRID_GAP] as const,
     );
     writeFileSync(path, Buffer.from(webp, 'base64'));
   } finally {
@@ -75,26 +93,32 @@ async function saveWebp(page: Page, png: Buffer, path: string) {
 }
 
 /** Screenshot des sichtbaren Fensters bzw. eines Elements als WebP */
-export async function shoot(page: Page, path: string, target: Page | Locator = page) {
-  await saveWebp(page, await target.screenshot(), path);
+export async function shoot(page: Page, path: string, target: Page | Locator = page, clip?: { x: number; y: number; width: number; height: number }) {
+  await saveWebp(page, await (clip ? page.screenshot({ clip }) : target.screenshot()), path);
+}
+
+/** Mehrere PNG-Aufnahmen als Raster in halber Größe in einem WebP (z. B. dieselbe Ansicht in mehreren Themes) */
+export async function shootGrid(page: Page, path: string, pngs: Buffer[], columns: number) {
+  await saveWebp(page, pngs, path, columns);
 }
 
 const save = JSON.stringify({ format: 1, savedAt: 0, session: createDemoSession() });
 
-/** Öffnet das Spiel mit der Demo-Partie in der gewählten Sprache, Standard-Theme und gelesenen Neuigkeiten. */
-export async function openDemo(page: Page, lang: Language) {
+/** Öffnet das Spiel mit der Demo-Partie in der gewählten Sprache, dem Theme (Standard: blau) und gelesenen Neuigkeiten. */
+export async function openDemo(page: Page, lang: Language, theme: ThemeId = DEFAULT_THEME) {
   await page.goto('/');
   await page.evaluate(
-    ([saveKey, saveValue, settingsKey, newsKey, version, language]) => {
+    ([saveKey, saveValue, settingsKey, newsKey, version, language, themeId]) => {
       localStorage.clear();
       localStorage.setItem(saveKey!, saveValue!);
-      localStorage.setItem(settingsKey!, JSON.stringify({ language, theme: 'blue' }));
+      localStorage.setItem(settingsKey!, JSON.stringify({ language, theme: themeId }));
       localStorage.setItem(newsKey!, version!);
     },
-    [SAVE_KEY, save, SETTINGS_KEY, NEWS_SEEN_KEY, LATEST_VERSION, lang],
+    [SAVE_KEY, save, SETTINGS_KEY, NEWS_SEEN_KEY, LATEST_VERSION, lang, theme],
   );
   await page.reload();
   await expect(page.getByRole('button', { name: MESSAGES[lang].status.nextTickButton })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 }
 
 const navButton = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });

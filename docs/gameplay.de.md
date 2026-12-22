@@ -4,13 +4,13 @@
 *English version: [gameplay.md](gameplay.md). Dieselbe Anleitung gibt es im Spiel: „Spielanleitung“ auf dem Startbildschirm und im Reiter „Hilfe“.*
 <!-- /app:skip -->
 
-Quadrant Reign ist ein tick-basiertes Weltraum-Strategiespiel. Die Zeit vergeht in **Ticks**. Im Einzelspiel drückst du *Nächster Tick* oder schaltest den Auto-Tick ein; auf einem Server vergeht alle paar Sekunden ein Tick. In jedem Tick produziert dein Imperium Ressourcen, und Bau, Forschung und Flotten rücken einen Schritt weiter. Zwischen den Ticks gibst du deine Befehle.
+Quadrant Reign ist ein tick-basiertes Weltraum-Strategiespiel. Die Zeit vergeht in **Ticks**. Im Einzelspiel drückst du *Nächster Tick* (auf dem Smartphone zeigt der Knopf den aktuellen Tick) oder schaltest den Auto-Tick ein; auf einem Server vergeht alle paar Sekunden ein Tick. In jedem Tick produziert dein Imperium Ressourcen, und Bau, Forschung und Flotten rücken einen Schritt weiter. Zwischen den Ticks gibst du deine Befehle.
 
-Die Screenshots zeigen ein Einzelspiel bei Tick 100: das terranische Imperium *Nova Dominion* gegen vier KI-Imperien.
+Die Screenshots zeigen ein Einzelspiel nach etwa 130 Ticks: das terranische Imperium *Nova Dominion* gegen vier KI-Imperien.
 
 ## Ein Spiel beginnen
 
-![Startbildschirm mit Rassenwahl](screenshots/de/01-start.webp)
+![Startbildschirm mit kurzer Einführung](screenshots/de/01-start.webp)
 
 Gib deinem Imperium einen Namen und wähle eine von zehn Rassen. Jede Rasse hat eigene Boni und eigene Schiffe:
 
@@ -27,6 +27,8 @@ Gib deinem Imperium einen Namen und wähle eine von zehn Rassen. Jede Rasse hat 
 
 Alle Boni und Schiffe stehen weiter unten im Abschnitt „Rassen und ihre Schiffe“.
 
+![Wappen-Editor mit Formen, Mustern, Symbolen und Farben](screenshots/de/15-emblem.webp)
+
 Außerdem gestaltest du das **Wappen** deines Imperiums aus Form, Muster, Symbol und drei Farben oder würfelst eins aus. Es steht in Rangliste, Galaxie, Berichten und Chat neben deinem Namen und gilt für die ganze Partie.
 
 Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen Seed für eine wiederholbare Partie. *Online* tritt stattdessen einem gemeinsamen Spielserver bei. Dort meldest du dich mit einem Konto an (Benutzername und Passwort, keine E-Mail-Adresse) und spielst dein Imperium so auf jedem Gerät; im Reiter *Chat* schreibst du allen Spielern der Partie, in eigenen Räumen (`/create`, `/join`) oder per Direktnachricht (`/msg` oder Klick auf einen Namen) und reagierst mit Emojis auf Nachrichten; `/help` zeigt alle Befehle. Wen du blockierst, dessen Nachrichten siehst du nicht mehr, und er kann dir nicht direkt schreiben; Verstöße meldest du an die Spielleitung. Im Reiter *Konto* änderst du dein Passwort, lädst alle Daten herunter, die der Server zu dir speichert, oder löschst dein Konto. Dann übernimmt die KI dein Imperium unter einem KI-Namen, und deine Chatnachrichten werden entfernt.
@@ -37,13 +39,13 @@ Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen 
 
 Die Kommandozentrale ist deine Startansicht:
 
-- **Statusleiste** (oben): Tick, Credits, Titanium und (sobald du es hast) Nexium mit der Änderung je Tick, Quadranten, Schiffskapazität und Anfängerschutz. Tippe auf einen Rohstoff, um zu sehen, woher die Änderung kommt.
+- **Statusleiste** (oben): Tick, Credits, Titanium und (sobald du es hast) Nexium mit der Änderung je Tick, Quadranten, Schiffskapazität und Anfängerschutz. Tippe auf einen Rohstoff, um zu sehen, woher die Änderung kommt. Auf dem Smartphone bleiben Rohstoffe und Quadranten beim Scrollen oben stehen, und der Tick steht im Einzelspiel im Knopf für den nächsten Tick.
 - **Aufträge:** Die ersten Aufträge führen als Tutorial einer nach dem anderen durch das Spiel, danach können mehrere gleichzeitig offen sein. Jeder Auftrag bringt eine Belohnung, und *Hingehen* öffnet die passende Ansicht.
 - **Imperium, Aufträge in Arbeit und Flottenbewegungen**
 - **Letzte Ereignisse:** fertige Gebäude und Schiffe, Handel, Kämpfe, Spionage
 - **Verlauf:** ein Liniendiagramm deines Imperiums über bis zu 1.000 Ticks
 
-Mit *Anordnen* änderst du Reihenfolge und Breite der Panels und blendest weitere ein (Leerlauf, Schutz & Bedrohung, Prognose, Rangliste, Markt, Notizen). Über die Überschrift klappst du ein Panel ein. Beim Zahnrad stellst du einzelne Panels ein, zum Beispiel welche Ereignisse erscheinen. Anordnung und Einstellungen gehören zu deinem Imperium und sind auf jedem Gerät gleich.
+Mit *Anordnen* änderst du Reihenfolge, Breite und (auf breiten Bildschirmen) Höhe der Panels und blendest weitere ein (Leerlauf, Schutz & Bedrohung, Prognose, Rangliste, Markt, Notizen). Über die Überschrift klappst du ein Panel ein. Beim Zahnrad stellst du einzelne Panels ein, zum Beispiel welche Ereignisse erscheinen. Anordnung und Einstellungen gehören zu deinem Imperium und sind auf jedem Gerät gleich.
 
 Der Verlauf wechselt zwischen Punkten, Platz, Quadranten, Credits und Titanium. Beim Platz steht Platz 1 oben:
 
@@ -72,7 +74,7 @@ Dein Imperium besteht aus **Quadranten** (kurz Q). Auf jedem Quadranten steht h�
 
 Jede Einrichtung braucht 20 Ticks Bauzeit. Sind alle Quadranten bebaut, annektierst du neue. Jeder weitere Quadrant kostet etwas mehr als der vorige. Du bezahlst sofort, die Quadranten kommen nach 20 Ticks dazu – plane also rechtzeitig. *Max* trägt die größte Menge ein, die du dir leisten kannst. Gesperrte Knöpfe nennen immer den Grund.
 
-**Ausbaustufen:** Ab der Forschung Nexium-Synthese baust du Späher-Stationen, Geheimdienstzentralen, Konstruktionshallen, Nanitenfabriken und Docks je Typ auf Stufe 2 und 3 aus (Panel „Ausbaustufen“ unter den Einrichtungen). Bonus-Einrichtungen zählen dann beim Anteil ×1,5 bzw. ×2 – die Obergrenze bleibt, du erreichst sie aber mit weniger Quadranten und kannst die übrigen zu Weltraumhäfen oder Minen umbauen. Docks fassen 24 bzw. 28 statt 20 Plätze. Ein Ausbau dauert 24 Ticks und kostet Nexium je vorhandener Einrichtung dieses Typs (Bonus-Einrichtungen 100 bzw. 200, Docks 30 bzw. 60). Es läuft immer nur ein Ausbau gleichzeitig; weitere kannst du einreihen, sie starten nacheinander. Jede später gebaute Einrichtung eines ausgebauten Typs kostet diese Beträge zusätzlich in Nexium – je größer dein Reich, desto mehr Nexium bindet der Ausbau.
+**Ausbaustufen:** Ab der Forschung Nexium-Synthese baust du Späher-Stationen, Geheimdienstzentralen, Konstruktionshallen, Nanitenfabriken und Docks je Typ auf Stufe 2 und 3 aus (Panel „Ausbaustufen“ unter den Einrichtungen). Bonus-Einrichtungen geben dann 1,5-mal bzw. 2-mal so viel Bonus pro % deiner Quadranten – die Obergrenze bleibt, du erreichst sie aber mit weniger Quadranten und kannst die übrigen zu Weltraumhäfen oder Minen umbauen. Docks fassen 24 bzw. 28 statt 20 Plätze. Ein Ausbau dauert 24 Ticks und kostet Nexium je vorhandener Einrichtung dieses Typs (Bonus-Einrichtungen 100 bzw. 200, Docks 30 bzw. 60). Es läuft immer nur ein Ausbau gleichzeitig; weitere kannst du einreihen, sie starten nacheinander. Jede später gebaute Einrichtung eines ausgebauten Typs kostet diese Beträge zusätzlich in Nexium. Das gilt schon, sobald der Ausbau läuft: Neubauten dieses Typs zahlen dann bereits den Aufschlag der neuen Stufe. Je größer dein Reich, desto mehr Nexium bindet der Ausbau.
 
 ## Werft und Flotte
 
@@ -83,6 +85,8 @@ Jede Rasse hat vier Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe kost
 Dazu kommt ein **Spezialschiff** je Rasse mit einer eigenen Fähigkeit (siehe die Rassen unten). Die Forschung Sonderprojekte schaltet es frei; es kostet zusätzlich Nexium, belegt 5 Plätze Kapazität, und je volle 50 Quadranten ist eines erlaubt (mindestens eines).
 
 ## Rassen und ihre Schiffe
+
+![Rassenwahl mit Schiffen und Boni aller zehn Rassen](screenshots/de/14-races.webp)
 
 Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Was die Boni bewirken:
 
@@ -316,7 +320,9 @@ Der Forschungsbaum hat drei Ebenen. Höhere Ebenen kosten mehr, dauern länger u
 
 ## Warteschlangen
 
-Einrichtungen, Schiffe, Quadranten und Forschung stehen in einer gemeinsamen Warteschlange (Reiter *Warteschlange*), je Art mit bis zu 10 Einträgen. *Einreihen* neben *Bauen*, *Annektieren* oder *Starten* stellt einen Auftrag ans Ende, statt ihn sofort zu beginnen. Am Ende jedes Ticks geht das Spiel die Liste von oben nach unten durch und startet jeden Eintrag, für den Ressourcen, freie Quadranten und Schiffskapazität reichen; erst dann wird bezahlt, zu den üblichen Kosten und Bauzeiten. *Streng* (Standard): Fehlen einem Eintrag Credits, Titanium oder Nexium, wartet alles darunter; wartet er nur auf Platz, Kapazität, die laufende Forschung oder einen laufenden Ausbau, warten nur spätere Einträge seiner Art. *Erstes machbares*: Jeder Eintrag startet, sobald er machbar ist. Die Reihenfolge änderst du, indem du einen Eintrag am Griff ⠿ an eine neue Stelle ziehst (mit Maus oder Finger) oder mit den Pfeilen (⤒ ganz nach oben); ✕ entfernt einen Eintrag. Eine eingereihte Forschung beginnt, sobald die laufende fertig ist.
+![Warteschlange mit laufenden Aufträgen und drei geplanten Aufträgen](screenshots/de/17-queue.webp)
+
+Einrichtungen, Schiffe, Quadranten und Forschung stehen in einer gemeinsamen Warteschlange (Reiter *Warteschlange*), je Art mit bis zu 10 Einträgen. *Einreihen* neben *Bauen*, *Annektieren* oder *Starten* stellt einen Auftrag ans Ende, statt ihn sofort zu beginnen. Am Ende jedes Ticks geht das Spiel die Liste von oben nach unten durch und startet jeden Eintrag, für den Ressourcen, freie Quadranten und Schiffskapazität reichen; erst dann wird bezahlt, zu den üblichen Kosten und Bauzeiten. *Streng* (Standard): Fehlen einem Eintrag Credits, Titanium oder Nexium, wartet alles darunter; wartet er nur auf Platz, Kapazität, die laufende Forschung oder einen laufenden Ausbau, warten nur spätere Einträge seiner Art. *Erstes machbares*: Jeder Eintrag startet, sobald er machbar ist. Die Reihenfolge änderst du, indem du einen Eintrag am Griff ⠿ an eine neue Stelle ziehst (mit Maus oder Finger) oder mit den Pfeilen (⤒ ganz nach oben, ⤓ ganz nach unten); ✕ entfernt einen Eintrag. Eine eingereihte Forschung beginnt, sobald die laufende fertig ist.
 
 ## Markt
 
@@ -335,13 +341,15 @@ Die Galaxie listet die anderen Imperien. Ausspionieren oder angreifen darfst du 
 - **Spionage:** Aufklärung zeigt die Stärke eines Ziels, Diebstahl und Sabotage schaden ihm. Der Erfolg hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab; eine gescheiterte Mission kostet Spione und verrät dem Ziel den Absender sowie die geschickten und getöteten Spione. Je schwächer die Spionageabwehr des Ziels gegenüber deinem Angriff, desto weniger Spione verlierst du; nur Diebstahl und Sabotage kosten immer einen kleinen Teil. Auf Missionen gehen deine Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen. Spione brauchen zwei Ticks bis zum Ziel und ebenso lange zurück; den Bericht bekommst du bei Ankunft, und solange sie unterwegs sind, fehlen sie bei deiner Spionageabwehr. Ein vollständiger Bericht zeigt auch die Flotten des Ziels, die gerade unterwegs sind; fliegt eine davon auf dich oder deine Allianz zu, warnt ein Hinweis.
 - **Angriff:** Wähle Schiffe und entsende eine Flotte. Sie fliegt zum Ziel, kämpft bei der Ankunft, und die Überlebenden kehren heim. Auf dem Hinflug lässt sie sich zurückrufen (auch Spione); der Rückweg dauert so lange wie der bisherige Flug, Racherecht und Angriffssperre bleiben verbraucht. Ein gewonnener Kampf erobert Quadranten, höchstens so viele, wie du selbst hast.
 
+![Kampfrechner mit dem Gegner aus einem Aufklärungsbericht, der Mindestflotte und der Siegchance](screenshots/de/16-calculator.webp)
+
 Vor einem Angriff hilft der **Kampfrechner**: Übernimm den Gegner aus einem Aufklärungsbericht oder gib ihn selbst ein. Er zeigt Siegchance, zu erwartende Verluste und wie viele Schiffe für einen sicheren Sieg fehlen, rechnet heimkehrende Flotten des Gegners mit und übernimmt die Flotte ins Angriffsformular. Oben schaltest du auf *Spionage* um: Dann zeigt er Erfolgschance, Berichtsstufe, Verluste und Beute einer Mission.
 
 ## Rangliste
 
 ![Rangliste mit Imperiums-Treemap und Tabelle](screenshots/de/09-ranking.webp)
 
-Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet. Im selben Reiter findest du die **Allianz-Rangliste** und online die **Hall of Fame** mit Sieger und Endrangliste jeder beendeten Season.
+Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet, die Mitglieder deiner Allianz sind in der Tabelle farbig hinterlegt und mit *Verbündet* markiert. Im selben Reiter findest du die **Allianz-Rangliste** und online die **Hall of Fame** mit Sieger und Endrangliste jeder beendeten Season.
 
 ## Berichte
 
@@ -351,9 +359,17 @@ Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf
 
 ## Online: Allianzen und Seasons
 
+![Allianz mit drei Mitgliedern, Profil und der Liste aller Allianzen](screenshots/de/20-alliance.webp)
+
 Im Reiter *Allianz* gründest du mit Name und Kürzel eine Allianz für bis zu fünf Spieler oder trittst einer bei: offenen Allianzen direkt, sonst auf Bewerbung oder Einladung. Mitglieder greifen sich nicht an, spionieren sich nicht aus, haben einen eigenen Kanal im Chat, erfahren von Angriffen auf Mitglieder und teilen Aufklärungsberichte. Die Mitgliederliste zeigt Rasse, Quadranten und wer zuletzt aktiv war; ein lange inaktiver Gründer wird abgelöst. KI-Imperien bilden eigene Allianzen untereinander.
 
+![Allianz-Chat mit Nachrichten von drei Mitgliedern](screenshots/de/21-chat.webp)
+
 Eine Online-Partie ist eine **Season**. Die Spielleitung kündigt ihr Ende an; danach zählt die Rangliste als Endstand, und eine neue Season mit neuer Galaxie beginnt. Ist eine Siegbedingung eingeschaltet, endet die Season vorzeitig, sobald ein Imperium lange genug einen großen Teil aller Punkte hält. Deine Plätze stehen im Reiter *Konto* unter *Meine Seasons*.
+
+![Weltenwahl mit drei Welten und der Season-Übersicht der gewählten](screenshots/de/19-online-worlds.webp)
+
+Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld *Welt* neben der Tick-Anzeige direkt zu einer anderen Welt, in der du ein Imperium hast; *Andere Welt wählen …* führt zurück zur Auswahl. Eine neue Welt kann zu einem festen Termin öffnen; bis dahin zeigt die Startseite *öffnet am …*, und zur Eröffnung starten alle gleichzeitig.
 
 ## Während du weg warst
 
@@ -383,5 +399,5 @@ Die Oberfläche passt sich schmalen Bildschirmen an: Tabellen werden zu Karten, 
 <!-- app:skip -->
 ## Über die Screenshots
 
-Die Screenshots sind erzeugt, nicht von Hand gemacht. `npm run screenshots` simuliert mit dem Spielkern eine Partie: 75 Ticks lang steuert die KI das eigene Imperium, danach 25 Ticks ein Skript. Anschließend öffnet es jede Ansicht im Browser und speichert die Bilder in `docs/screenshots/en/` und `docs/screenshots/de/`, einmal je Sprache der Oberfläche. Nach Änderungen an der Oberfläche erneut ausführen, damit die Bilder aktuell bleiben. Vorher `npm run dev` beenden: Der Lauf startet einen eigenen Webserver.
+Die Screenshots sind erzeugt, nicht von Hand gemacht. `npm run screenshots` simuliert mit dem Spielkern eine Partie: Etwa 130 Ticks lang steuert die KI das eigene Imperium; ein Skript startet einen Angriff, der gewinnt, und gibt kurz vor Schluss Bau-, Schiffs-, Forschungs- und Warteschlangenaufträge. Anschließend öffnet es jede Ansicht im Browser und speichert die Bilder in `docs/screenshots/en/` und `docs/screenshots/de/`, einmal je Sprache der Oberfläche. Für die Online-Bilder startet ein eigener Spielserver mit drei Konten, die eine Allianz gründen und in ihrem Chat schreiben; die Weltenwahl ist nachgestellt, weil der lokale Server nur eine Welt betreibt. Nach Änderungen an der Oberfläche erneut ausführen, damit die Bilder aktuell bleiben. Vorher `npm run dev` beenden: Der Lauf startet einen eigenen Webserver.
 <!-- /app:skip -->

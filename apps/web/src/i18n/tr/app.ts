@@ -1,4 +1,5 @@
 /** App frame: online play, account, settings, notifications, status, emblem, feedback, update, install. Turkish texts, assembled in ../tr.ts. */
+import type { PushKind } from '@quadrant-reign/game-core';
 import type { Messages } from '../de.ts';
 
 type N = string;
@@ -18,6 +19,7 @@ export const online: Messages['online'] = {
   GAME_FULL: 'Oyun dolu',
   RATE_LIMITED: 'Kısa sürede çok fazla komut – lütfen biraz bekle',
   TOO_MANY_EMPIRES: 'Adresinden son zamanlarda çok fazla imparatorluk kuruldu – lütfen daha sonra tekrar dene',
+  WORLD_NOT_OPEN: 'Bu dünya henüz açılmadı – o zamana kadar orada imparatorluk kuramazsın',
   CHAT_RATE_LIMITED: 'Kısa sürede çok fazla sohbet mesajı – lütfen biraz bekle',
   INVALID_CHAT: 'Sohbet mesajı boş veya çok uzun',
   NOT_ADMIN: 'Yönetici yetkin yok',
@@ -47,6 +49,8 @@ export const online: Messages['online'] = {
   REACTION_LIMIT: 'Bu mesaja başka tepki eklenemez – önce birini kaldır',
   ACCOUNT_DELETED: 'Hesap silindi. Bir imparatorluğu varsa artık onu YZ oynuyor.',
   SEASON_ENDED: 'Bu sezon sona erdi. Dünya bir sonraki sezona kadar donduruldu.',
+  PUSH_UNAVAILABLE: 'Bu sunucu anlık bildirim göndermiyor',
+  PUSH_INVALID: 'Bu tarayıcının anlık bildirim hizmeti desteklenmiyor',
 };
 
 export const away: Messages['away'] = {
@@ -139,6 +143,10 @@ export const app: Messages['app'] = {
   leave: 'Oyundan çık',
   logout: 'Çıkış yap',
   logoutTitle: (name: string) => `Çıkış yap (${name})`,
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  world: 'Dünya',
+  worldOption: (world: string) => `Dünya: ${world}`,
+  otherWorld: 'Başka bir dünya seç …',
   newGame: 'Yeni oyun',
   confirmNewGame: 'Mevcut oyun silinip yenisi başlatılsın mı?',
 };
@@ -282,6 +290,33 @@ export const notify: Messages['notify'] = {
   volume: 'Ses düzeyi',
   testSound: 'Sesi dene',
   browserHint: 'Tarayıcılar ses çalmak için sayfaya bir kez tıklamanı veya dokunmanı bekler. Bildirimler yalnızca oyun açıkken görünür.',
+  /** Web-Push (Phase 158) */
+  pushHeader: 'Push',
+  pushFor: (kind: string) => `Anlık bildirim: ${kind}`,
+  pushNotForKind: 'Bunun için anlık bildirim yok',
+  /** Text der Push-Meldung je Art; {name} = Absender einer Direktnachricht */
+  pushBodies: {
+    attacked: 'İmparatorluğuna saldırı, casusluk veya yaklaşan bir filo var. Ayrıntılar için dokun.',
+    combat: 'Filonun bir savaşı sonuçlandı. Rapor için dokun.',
+    espionage: 'Bir casusluk raporu geldi.',
+    construction: 'Tesisler, gemiler, araştırma veya kadranlar tamamlandı.',
+    missions: 'Bir görev tamamlandı ya da yeni.',
+    market: 'Bir pazar teklifi işlem gördü veya süresi doldu.',
+    messages: '{name} sana yazdı.',
+  } satisfies Record<PushKind, string>,
+  pushTitle: 'Anlık bildirimler (push)',
+  pushIntro: 'Anlık bildirimler oyun kapalıyken de gelir; imparatorluğunun olduğu her dünyadan. Bağlıyken bunun yerine yukarıdaki uyarıları görürsün. Hangi olayların geleceğini “Push” sütununda seçersin. Bildirimler tarayıcının push hizmeti üzerinden iletilir (örn. Google, Mozilla, Apple).',
+  pushEnable: 'Bu cihazda push’u aç',
+  pushDisable: 'Bu cihazda push’u kapat',
+  pushOff: 'Bu cihazda push kapalı.',
+  pushPending: 'Push ayarlanıyor …',
+  pushActive: 'Bu cihazda push etkin.',
+  pushError: 'Push ayarlanamadı.',
+  pushOnlineOnly: 'Anlık bildirimler yalnızca hesapla çevrim içi oyunda vardır.',
+  pushAccountOnly: 'Anlık bildirimler yalnızca hesapla kullanılabilir.',
+  pushUnavailable: 'Bu sunucu anlık bildirim göndermiyor.',
+  pushIosInstall: 'iPhone ve iPad’de anlık bildirimler yalnızca yüklü uygulamada çalışır (iOS 16.4 veya üstü): Paylaş menüsünde “Ana Ekrana Ekle”yi seç, sonra oyunu oradan aç.',
+  pushUnsupported: 'Bu tarayıcı anlık bildirim alamıyor.',
 };
 
 export const status: Messages['status'] = {
@@ -305,7 +340,7 @@ export const status: Messages['status'] = {
     total: (n: string) => `Tur başına değişim: ${n}`,
   },
   nextTickButton: 'Sonraki tur ▸',
-  auto: 'Otomatik',
+  auto: 'Oto.',
   autoOff: 'kapalı',
   seconds: (n: N) => `${n} sn`,
   nextTick: 'Sonraki tur',
@@ -321,6 +356,8 @@ export const seasonEnd: Messages['seasonEnd'] = {
   announced: (at: N, remaining: N) => `Sezon bitişi: ${at} (${remaining}). O andaki sıralama kesindir.`,
   nextAt: (at: N) => `Sonraki sezonun başlangıcı: ${at}.`,
   nextNow: 'Sonraki sezon hemen ardından başlar.',
+  /** Phase 153: Welt noch nicht eröffnet */
+  opening: (at: N, remaining: N) => `Dünya ${at} tarihinde açılıyor (${remaining}). O zamana kadar tick yok; açılışta yeni bir sezon başlar.`,
   paused: (at: N, remaining: N) => `Sezon bitti – sonraki sezonun başlangıcı: ${at} (${remaining}). O zamana kadar dünya donduruldu.`,
   pausedWon: (name: string) => `${name} zafer koşulunu sağladı.`,
   ended: (at: N) => `Sezon bitti: ${at}. Dünya donduruldu; sıralama, raporlar ve sohbet sonraki sezona kadar görünür kalır.`,

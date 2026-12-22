@@ -1,4 +1,5 @@
 /** App frame: online play, account, settings, notifications, status, emblem, feedback, update, install. Part of the Russian texts, assembled in ../ru.ts. */
+import type { PushKind } from '@quadrant-reign/game-core';
 import type { Messages } from '../de.ts';
 import { pluralizer } from '../plural.ts';
 
@@ -21,6 +22,7 @@ export const online: Messages['online'] = {
   GAME_FULL: 'Игра заполнена',
   RATE_LIMITED: 'Слишком много команд за короткое время — подождите немного',
   TOO_MANY_EMPIRES: 'С вашего адреса недавно основано слишком много империй — попробуйте позже',
+  WORLD_NOT_OPEN: 'Этот мир ещё не открыт – до тех пор ты не можешь основать в нём империю',
   CHAT_RATE_LIMITED: 'Слишком много сообщений за короткое время — подождите немного',
   INVALID_CHAT: 'Сообщение пустое или слишком длинное',
   NOT_ADMIN: 'Нет прав администратора',
@@ -50,6 +52,8 @@ export const online: Messages['online'] = {
   REACTION_LIMIT: 'На этом сообщении больше нет места для новых реакций — сначала уберите одну',
   ACCOUNT_DELETED: 'Аккаунт удалён. Если у него была империя, теперь ею играет ИИ.',
   SEASON_ENDED: 'Этот сезон завершён. Мир заморожен до следующего сезона.',
+  PUSH_UNAVAILABLE: 'Этот сервер не отправляет push-уведомления',
+  PUSH_INVALID: 'Push-сервис этого браузера не поддерживается',
 };
 
 export const away: Messages['away'] = {
@@ -142,6 +146,10 @@ export const app: Messages['app'] = {
   leave: 'Покинуть игру',
   logout: 'Выйти',
   logoutTitle: (name: string) => `Выйти из аккаунта ${name}`,
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  world: 'Мир',
+  worldOption: (world: string) => `Мир: ${world}`,
+  otherWorld: 'Выбрать другой мир …',
   newGame: 'Новая игра',
   confirmNewGame: 'Отменить текущую игру и начать новую?',
 };
@@ -285,6 +293,33 @@ export const notify: Messages['notify'] = {
   volume: 'Громкость',
   testSound: 'Проверить звук',
   browserHint: 'Браузеры воспроизводят звуки, только после того как вы один раз щёлкнули или коснулись страницы. Уведомления появляются, только пока игра открыта.',
+  /** Web-Push (Phase 158) */
+  pushHeader: 'Push',
+  pushFor: (kind: string) => `Push-уведомление: ${kind}`,
+  pushNotForKind: 'Для этого нет push-уведомления',
+  /** Text der Push-Meldung je Art; {name} = Absender einer Direktnachricht */
+  pushBodies: {
+    attacked: 'Атака, шпионаж или приближающийся флот у вашей империи. Нажмите, чтобы узнать подробности.',
+    combat: 'Бой вашего флота завершён. Нажмите, чтобы открыть отчёт.',
+    espionage: 'Пришёл шпионский отчёт.',
+    construction: 'Сооружения, корабли, исследования или квадранты готовы.',
+    missions: 'Задание выполнено или появилось новое.',
+    market: 'Рыночное предложение исполнено или истекло.',
+    messages: '{name} написал(а) вам.',
+  } satisfies Record<PushKind, string>,
+  pushTitle: 'Push-уведомления',
+  pushIntro: 'Push-уведомления приходят, даже когда игра закрыта, из каждого мира, где у вас есть империя. Пока вы подключены, вместо них появляются подсказки выше. События выбираются в столбце «Push». Доставка идёт через push-сервис вашего браузера (например, Google, Mozilla, Apple).',
+  pushEnable: 'Включить push на этом устройстве',
+  pushDisable: 'Выключить push на этом устройстве',
+  pushOff: 'Push на этом устройстве выключен.',
+  pushPending: 'Настройка push …',
+  pushActive: 'Push на этом устройстве включён.',
+  pushError: 'Не удалось настроить push.',
+  pushOnlineOnly: 'Push-уведомления доступны только в онлайн-игре с учётной записью.',
+  pushAccountOnly: 'Push-уведомления доступны только с учётной записью.',
+  pushUnavailable: 'Этот сервер не отправляет push-уведомления.',
+  pushIosInstall: 'На iPhone и iPad push-уведомления работают только в установленном приложении (iOS 16.4 и новее): выберите «На экран „Домой“» в меню «Поделиться» и откройте игру оттуда.',
+  pushUnsupported: 'Этот браузер не может получать push-уведомления.',
 };
 
 export const status: Messages['status'] = {
@@ -293,7 +328,7 @@ export const status: Messages['status'] = {
   capacity: 'Вместимость',
   overCapacity: (n: N) => `лишних: ${n}`,
   protection: 'Защита',
-  free: (n: N) => `свободно: ${n}`,
+  free: (n: N) => `своб. ${n}`,
   protectedUntil: (n: N) => `до тика ${n}`,
   unprotected: 'нет',
   production: {
@@ -324,6 +359,8 @@ export const seasonEnd: Messages['seasonEnd'] = {
   announced: (at: N, remaining: N) => `Сезон заканчивается ${at} (${remaining}). Рейтинг на этот момент будет окончательным.`,
   nextAt: (at: N) => `Следующий сезон начнётся ${at}.`,
   nextNow: 'Следующий сезон начнётся сразу после этого.',
+  /** Phase 153: Welt noch nicht eröffnet */
+  opening: (at: N, remaining: N) => `Мир откроется ${at} (${remaining}). До тех пор тиков нет; при открытии начинается новый сезон.`,
   paused: (at: N, remaining: N) => `Сезон завершён — следующий начнётся ${at} (${remaining}). До тех пор мир заморожен.`,
   pausedWon: (name: string) => `${name} выполнил(а) условие победы.`,
   ended: (at: N) => `Сезон завершился ${at}. Мир заморожен; рейтинг, отчёты и чат остаются видимыми до следующего сезона.`,

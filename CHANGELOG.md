@@ -4,7 +4,97 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.108.0] - 2026-12-19
+## [0.112.0] - 2026-12-21
+
+### Added
+- Push notifications (phase 158): with an account, online games can notify you even while the game is closed, from every world where you have an empire and only while you are not connected. Turn push on per device under Settings and choose the events in the new "Push" column (attacks, your own battles and direct messages by default; reactions never). Web Push with VAPID and `aes128gcm` encryption is implemented with `node:crypto` (no new dependency). Subscriptions and the VAPID keys live in their own `push.db` next to the accounts database (`PUSH_FILE`, shared by all worlds, backed up with the accounts), so worlds on an older server version keep running. A subscription belongs to the login session and lapses with it; only known push services are accepted, at most 10 subscriptions per account and one notification per kind and minute. The texts come from the client in its language. New settings `PUSH_ENABLED` and `PUSH_SUBJECT` (default: first https origin from `ALLOWED_ORIGINS`). Protocol version 57, data export format 6 (lists push subscriptions without their secret address), privacy policy updated.
+- The world choice shows the server version of every world (phase 157): `SEASONS_INFO` has the optional field `serverVersion` (missing from older servers, `unknown` counts as missing), so players see when the live worlds Vega and Altair run another version than the dev world Prisma.
+
+### Changed
+- The guide shows the online game: new screenshots of the world choice with the season overview, an alliance with three members and its profile, and the alliance chat (20 images instead of 17). `npm run screenshots` now starts its own game server (port 8792, data in the temp folder) where three accounts per language found an alliance and write in its chat. The world choice is simulated by a WebSocket route, because the local server runs a single world; chat times, the tick countdown and the rolled emblems are fixed, so repeated runs produce identical images.
+- Stable deployments can no longer be bypassed (phase 157): when a tag changes `PROTOCOL_VERSION`, its edge deployment no longer switches the stable worlds; `deploy.sh` names them (`STABLE_BEHIND=`), and the job `stable-follow` of `deploy-server.yml` deploys the same tag to them after the approval of the environment `game-server-stable`. The steps of one deployment moved to the reusable `deploy-server-run.yml`.
+- `deploy-server.yml`: the manual input `tag` is now `ref` and also takes a branch or commit with `target=edge` (dev world Prisma only, without the E2E gate, with a warning if its protocol differs from the web interface).
+
+## [0.111.0] - 2026-12-20
+
+### Added
+- The live worlds Vega and Altair no longer get every version (phase 157). Each world has a `channel` in `deploy/worlds.json`: minor tags deploy only the `edge` world Prisma; the `stable` worlds get a version when it is released for them (`gh workflow run deploy-server.yml -f target=stable [-f tag=v…]`, also to go back to an older tag). Every world runs from its own release symlink, and backups, health checks and rollback cover only the worlds that are switched. Because all worlds share one web interface, a version that changes the protocol takes the stable worlds along; other `game-core` changes produce a warning. `deploy/test-deploy.sh` checks the deploy script in CI with stubbed system commands. The server needs `setup-server.sh` once more.
+
+### Changed
+- More varied screenshots in the guide and the README: the start screen is split into the introduction, the race selection and the emblem editor (one image was over 3,000 px tall), and new images show the combat calculator, the queue and four color themes. In the demo game behind the screenshots the player's attack now wins, and the shipyard and the queue have orders.
+
+### Fixed
+- `/health` no longer reports `stalled` (HTTP 503) for a world that has not opened yet (phase 156). Ticks pause on purpose until `opensAt`, but the check only made an exception for an ended season, so the “Server monitor” workflow failed for Altair and would have failed for Vega. Once the world is open, missing ticks raise the alarm as before.
+
+## [0.110.2] - 2026-12-20
+
+### Changed
+- Desktop: the fixed header in the game is about 120 px high instead of just over 200 px. All values of the status bar, the tick countdown, the world dropdown and the connection state fit in one line (no minimum width per value, smaller gaps, narrower world dropdown), and both menu rows are slimmer. The tabs of the open group are underlined instead of boxed.
+- Between 721 and 1240 px window width the header hides the “QUADRANT REIGN” lettering, so that the values stay in one line. The smartphone header is unchanged.
+
+### Fixed
+- Upgraded facilities: the share column and its tooltip show the share of quadrants actually built on (`getBuildingLandShare`), e.g. 9.4 % instead of 14.1 % for 295 of 3,138 quadrants on level 2. Before, the upgrade factor was included there but not in the share for the full effect, so the tooltip asked for more buildings although the shown share was already above it. Bonuses are unchanged.
+- Help, guide and the upgrade panel (all languages) describe upgrades as more bonus per % of your quadrants instead of “counts ×1.5 towards the share”.
+
+## [0.110.1] - 2026-12-20
+
+### Added
+- Queues: every entry has a button to move it to the bottom (⤓), in the shared queue and in the queues of Quadrants, Shipyard and Research. It uses the existing `QUEUE_MOVE` with `direction: 'to'` and the last index, so server and protocol are unchanged.
+- The queues of Quadrants, Shipyard and Research now also have the button to move an entry to the top (⤒), which only the shared queue had. Both buttons move only among entries of the same kind there.
+
+### Changed
+- The buttons of a queue entry are one shared component (`QueueButtons`).
+- Start page: the world choice preselects the first world that is already open (`defaultWorld` in `apps/web/src/game/worlds.ts`) instead of the first in the list. The world of a saved login still comes first.
+- World choice: the card of Prisma says that it is the dev (test) world and that its tick time varies (`newGame.worlds.notes` by world id, all languages).
+- World choice: Vega, Altair and Prisma each have their own color and star motif (`WorldArt`, by world id; other worlds keep the neutral card). Colors come from theme variables; “Graphics: Off” hides the motifs.
+
+## [0.110.0] - 2026-12-20
+
+### Added
+- **Several game worlds with their own tick duration** (Phase 153): every world is its own server process with its own port, data files, seasons, chat, Hall of Fame and admin area; all worlds share the accounts. [`deploy/worlds.json`](deploy/worlds.json) lists them in display order with id, name, path, port and start tick duration: **Vega** (`/w/vega`, port 8790, 60 min per tick), **Altair** (`/w/altair`, port 8791, 30 min) and **Prisma** (`/`, port 8787, the existing world and service, its tick duration unchanged). World names are proper names and are not translated.
+- Server: `WORLDS_FILE` and `WORLD_ID` tell a server its world (`apps/server/src/worlds.ts`, checked at start: unique id, path and port, name 1–32 characters). `SEASONS_INFO` carries `world` and `worlds` (new `WorldInfo` with `id`, `name`, `path`), `/health` names the `world`. Without `WORLDS_FILE` a server works as before (`world: null`, `worlds: []`).
+- Shared accounts: SQLite databases are opened with `busy_timeout` (2 s) and transactions start with `BEGIN IMMEDIATE`, so several processes can write `accounts.db`. `BACKUP_ACCOUNTS=false` keeps the shared accounts out of a world's backups and restores; only the original world backs them up. A restore that replaces `accounts.db` in a world setup reminds to restart the other worlds.
+- Start page: **world choice** (`WorldPicker`) with one card per world showing tick duration, players and the planned end of its season; the chosen world decides where login, registration and “Continue in …” connect. The season overview and Hall of Fame below show the chosen world. Logged in without an empire in the chosen world, picking another world reconnects there with the same session.
+- Status bar: a **“World”** dropdown next to the tick display lists the current world and every other world where the account has an empire (`SEASONS_INFO_QUERY` takes an optional `session`, `SEASONS_INFO` then carries `empire`, without logging in); choosing one switches directly, “Choose another world …” returns to the world choice; the session works in every world of the same server (`recordForServer`, `recordFor` and `resume(url)` accept other paths on the same host). Texts in all eight languages; help and gameplay guide explain worlds.
+- **World opening**: a world can open at a set time (`opensAt` in the worlds file for a new world, or Admin → Seasons → “World opening”, new message `ADMIN_WORLD_OPENING`). Until then no ticks run, only admin accounts can found empires (`WORLD_NOT_OPEN` for everyone else), and the world choice and the game show the date (`opensAt` in `SeasonSchedule` and `PublicSeason`, saved in the game state); at the opening the server starts a fresh season without archiving the empty one.
+- **Command center panels over several rows** (Phase 155): besides its width, every panel has a height of 1 to 3 rows, set under “Arrange”. Layouts such as `ABB / ACD` are possible. The height only applies to the three-column grid (from 1100 px); narrower screens neither use nor offer it. Row heights follow the content, the panel order is kept (gaps are not filled with later panels), and collapsed or hidden panels take one row.
+- `OverviewLayoutEntry.rows` (optional, 2 or 3; missing = one row), `OVERVIEW_ROWS` and `setOverviewRows` in game-core. `SET_OVERVIEW_LAYOUT` accepts the new field, so the server has to be updated together with the web interface. Existing layouts stay valid; layout, save and protocol versions are unchanged.
+
+### Changed
+- `deploy/setup-server.sh` installs a hardened `quadrant-reign@<id>` service per additional world with `/etc/quadrant-reign/worlds/<id>.env` (created once; port, data folder `/var/lib/quadrant-reign/worlds/<id>`, start tick duration, `BACKUP_ACCOUNTS=false`), adds `WORLDS_FILE`/`WORLD_ID` to the main configuration and Caddy routes for `wss://<site>/w/<id>` and `/w/<id>/health`. It takes the worlds file as an optional fifth argument (default `worlds.json` next to the script). `quadrant-reign-backup` and `quadrant-reign-season` take `--world <id>`.
+- `deploy/deploy.sh` backs up, restarts and health-checks every installed world and rolls all of them back if one fails; a world in `worlds.json` that is not installed yet only gives a warning.
+- The server monitor (`monitor.yml`) checks `/health` of every world; a world answering 404 is not installed yet and only gives a warning.
+- Protocol version 55 → 56 (older clients do not know the world fields).
+- Help (all languages) and gameplay guide: worlds, world switch and opening; your own alliance highlighted in the ranking (0.108.0); the “QUADRANT REIGN” link only exists on desktop since 0.109.1.
+- Help (all languages) and gameplay guide: panel height, tick button on smartphones; scheduled review for 0.108–0.110.
+
+### Fixed
+- **Command center panels hidden by their own setting could not be brought back**: “Idle” with “Hide when there is no warning” and “Protection & threats” with “Only show when under threat” disappeared together with their gear button, and “Arrange” only showed a placeholder. They now appear normally under “Arrange”, with a note that they are currently hidden, and stay visible while their settings are open.
+
+## [0.109.1] - 2026-12-20
+
+### Changed
+- **Compact header on smartphones** (up to 720 px): about 200 px instead of 360 px high. The game title is hidden in the game, the values take two rows instead of up to four, and the tick button shows the current tick (“◷ 96 ▸”). Newbie protection only shows the tick it ends at and is hidden without protection; the online state is a dot while connected. Screen readers still get the full texts. The desktop layout is unchanged.
+- **Resources stay visible on smartphones**: the row with credits, titanium, nexium and quadrants sticks to the top while scrolling (below an update banner); jump targets keep clear of it (`--status-resources-height`).
+
+## [0.109.0] - 2026-12-20
+
+### Added
+- **Suspicious requests in the server log** (Phase 152): the server counts malformed messages and rejected game actions per sender (account, else empire, else IP address) and writes at most one line per sender and time window (`RequestLog` in `apps/server/src/requestLog.ts`). Rejection reasons that do not depend on the game state (`UNKNOWN_BUILDING`, `WRONG_RACE`, `INVALID_COUNT`, …) count as suspicious, because the web client checks every action with the same rules before sending it. All other rejections are only logged from a threshold on. Lines contain known message types and reasons only, never message content. Answers to the client are unchanged, nobody is blocked, protocol version stays 55.
+- Server configuration: `REQUEST_LOG_WINDOW_SECONDS` (600), `REQUEST_LOG_REJECTED_THRESHOLD` (30), `REQUEST_LOG_MAX_SENDERS` (200; requests of further senders are only counted in total).
+
+### Changed
+- Privacy policy (all languages): the section on security and the server log covers suspicious requests.
+
+### Fixed
+- **Idle panel in the command center**: a single warning was squeezed into one narrow grid column and wrapped over several lines. Empty columns now collapse (`auto-fit`), and the button of a single warning follows its text.
+
+## [0.108.1] - 2026-12-20
+
+### Fixed
+- **Help icon in the command center** (player feedback): the “?” of the missions panel sat in the middle of the panel header instead of right after the title. Heading and `.help-link` both had `margin-right: auto` and shared the free space; inside `.overview-slot` the heading now only gets it when no help link follows.
+
+## [0.108.0] - 2026-12-20
 
 ### Added
 - **AI reacts to runaway rivals** (Phase 149): an AI empire recognizes a non-allied empire that pulls away in quadrants (`getRunawayRivals` in `game-core/src/aiRivals.ts`, values `AI_PURSUIT`: more points than the AI but at most 2× as many, at least 1.25× the quadrants, a quadrant ratio at least 1.1× the score ratio, grown by at least 10% within 48 ticks and faster than the AI). It then annexes with the expansion rush values (`AI_RUSH_*`), picks the rival first for recon, theft and sabotage (sabotage even if the rival is no threat) and attacks it right after revenge targets, provided `attackMargin` is reached. Humans and AI count alike as rivals.

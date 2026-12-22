@@ -179,6 +179,7 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
         // Erst das Imperium freigeben, dann das Konto löschen
         ctx.auth.deleteAccount(account.id, msg.password, () => {
           released = room.releaseAccount(account.id);
+          ctx.push?.removeAccount(account.id);
           ctx.feedback?.anonymizeAccount(account.id);
           if (ctx.seasons) anonymizeArchivedAccount(ctx.seasons, account.id);
         }),
@@ -217,12 +218,13 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
         request: 'exportData',
         result: { ok: true },
         export: {
-          format: 5,
+          format: 6,
           exportedAt: ctx.now(),
           ...data,
           ...game,
           reports: exportReports(ctx, empireId),
           feedback: ctx.feedback?.forAccount(conn.account.id) ?? [],
+          pushSubscriptions: ctx.push?.exportFor(conn.account.id) ?? [],
         },
       });
     },

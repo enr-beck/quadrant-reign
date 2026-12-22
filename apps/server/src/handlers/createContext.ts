@@ -2,12 +2,13 @@
 import type { WebSocket } from 'ws';
 import { parseChannel, usernameKey, type EmpireId, type ServerMessage } from '@quadrant-reign/game-core';
 import type { GameRoom } from '../room';
+import type { Account } from '../accounts';
 import type { Connection, ServerContext } from './context';
 
 /** So viele neueste Feedback-Einträge bekommt die Admin-Ansicht */
 export const ADMIN_FEEDBACK_LIMIT = 100;
 
-export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'seasons' | 'version' | 'tickIntervalMs' | 'settings' | 'clients' | 'limits' | 'now' | 'log' | 'msUntilNextTick' | 'seasonScheduleChanged' | 'startNewSeason'> {
+export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'push' | 'seasons' | 'version' | 'world' | 'worlds' | 'tickIntervalMs' | 'settings' | 'clients' | 'limits' | 'requestLog' | 'now' | 'log' | 'msUntilNextTick' | 'seasonScheduleChanged' | 'startNewSeason'> {
   /** Konten (Benutzernamen) mit Admin-Rechten */
   adminAccounts: Iterable<string>;
   /** Nur für Browser-Tests: jedes beigetretene Konto hat Admin-Rechte */
@@ -17,12 +18,13 @@ export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'f
 }
 
 export function createContext(options: ContextOptions): ServerContext {
-  const { room, clients, feedback, hostility, now, log } = options;
+  const { room, clients, feedback, hostility, push, now, log } = options;
   const adminAccounts = new Set([...options.adminAccounts].map(usernameKey));
   const allAdmins = options.allAdmins;
 
-  const isAdmin = (conn: Connection): boolean =>
-    conn.empireId !== null && conn.account !== null && (allAdmins || adminAccounts.has(usernameKey(conn.account.username)));
+  /** Admin-Konto unabhängig vom Beitritt (Phase 153: Gründen vor der Eröffnung) */
+  const isAdminAccount = (account: Account): boolean => allAdmins || adminAccounts.has(usernameKey(account.username));
+  const isAdmin = (conn: Connection): boolean => conn.empireId !== null && conn.account !== null && isAdminAccount(conn.account);
 
   function adminEmpires(): EmpireId[] {
     if (!allAdmins && adminAccounts.size === 0) return [];
@@ -46,6 +48,25 @@ export function createContext(options: ContextOptions): ServerContext {
   }
 
   const adminStateMessage = (): ServerMessage => ({ type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog(), accounts: empireAccounts() });
+
+  /**
+   * Konto mit einer offenen Verbindung zu dieser Welt? Eine schließende Verbindung (Close-Frame schon erhalten, `close`
+   * noch nicht ausgelöst) zählt nicht: Sie bekommt nichts mehr (siehe `send`), also soll stattdessen ein Push kommen.
+   */
+  const accountConnected = (accountId: number): boolean => {
+    for (const [socket, conn] of clients) if (socket.readyState === socket.OPEN && conn.empireId !== null && conn.account?.id === accountId) return true;
+    return false;
+  };
+
+  /** Neue Ereignisse als Web-Push an Konten ohne Verbindung (Phase 158); ein Fehler darf Tick und Aktionen nicht aufhalten. */
+  function sendPush(): void {
+    if (!push) return;
+    try {
+      push.afterChange(room.state, room.accountEmpires(), accountConnected);
+    } catch (error) {
+      log(`Fehler beim Push: ${String(error)}`);
+    }
+  }
 
   /** Neue Angriffe und Spionage ins Protokoll; ein Fehler dort darf Tick und Aktionen nicht aufhalten. */
   function recordHostility(): void {
@@ -125,22 +146,29 @@ export function createContext(options: ContextOptions): ServerContext {
     auth: options.auth,
     feedback,
     hostility,
+    push,
     seasons: options.seasons,
     version: options.version,
+    world: options.world,
+    worlds: options.worlds,
     tickIntervalMs: options.tickIntervalMs,
     settings: options.settings,
     clients,
     limits: options.limits,
+    requestLog: options.requestLog,
     now,
     log,
     msUntilNextTick: options.msUntilNextTick,
     seasonScheduleChanged: options.seasonScheduleChanged,
     startNewSeason: options.startNewSeason,
+    accountConnected,
     isAdmin,
+    isAdminAccount,
     adminEmpires,
     changed() {
       recordHostility();
       postAllyNotices();
+      sendPush();
       options.onChange(room);
     },
     send,

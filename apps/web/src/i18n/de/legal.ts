@@ -14,7 +14,7 @@ export const legal = {
   privacyLink: 'Datenschutz',
   imprintLink: 'Impressum',
   versionLabel: (version: string) => `Version ${version}`,
-  updated: 'Stand: 15. Dezember 2026',
+  updated: 'Stand: 21. Dezember 2026',
   backToStart: 'Zurück zum Start',
   backToGame: 'Zurück zum Spiel',
   loading: 'Angaben werden geladen …',
@@ -56,6 +56,14 @@ export const legal = {
         ],
       },
       {
+        title: 'Push-Meldungen',
+        paragraphs: [
+          'Schaltest du in den Einstellungen Push-Meldungen ein, legt dein Browser beim Push-Dienst seines Herstellers ein Abo an (z. B. Google Firebase Cloud Messaging bei Chrome und Edge auf Android, Mozilla bei Firefox, Apple bei Safari, Microsoft bei Edge unter Windows). Der Server speichert die Adresse dieses Abos mit seinen Schlüsseln, deinem Konto, deiner Anmeldung auf dem Gerät und den gewählten Ereignisarten samt ihren Texten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO (deine Einwilligung durch das Einschalten).',
+          'Tritt ein gewähltes Ereignis ein, während du nicht verbunden bist, schickt der Server eine verschlüsselte Meldung an den Push-Dienst, der sie an dein Gerät zustellt. Der Push-Dienst sieht dabei die Abo-Adresse, Zeitpunkt und Größe, aber nicht den Inhalt. Die Anbieter sitzen teils in den USA; die Übermittlung stützt sich auf das EU-US Data Privacy Framework.',
+          'Das Abo wird gelöscht, wenn du Push ausschaltest, dein Konto löschst oder der Push-Dienst das Abo als ungültig meldet; es verfällt außerdem mit dem Ende der Anmeldung (Abmelden, Passwortänderung, nach 30 Tagen ohne Nutzung). Den Widerruf kannst du jederzeit in den Einstellungen des Spiels oder des Browsers erklären.',
+        ],
+      },
+      {
         title: 'Chat, Meldungen und Berichte',
         paragraphs: [
           'Chatnachrichten sehen die Empfänger im jeweiligen Kanal. Sie werden nach 90 Tagen gelöscht, auch nach dem Ende einer Season. Meldest du eine Nachricht, sieht die Spielleitung die Meldung mit dem Zusammenhang; Meldungen werden 90 Tage nach Eingang gelöscht.',
@@ -71,7 +79,7 @@ export const legal = {
       {
         title: 'Sicherheit und Server-Protokoll',
         paragraphs: [
-          'Zum Schutz vor Missbrauch (zu viele Verbindungen, Anmeldeversuche oder Nachrichten) verarbeitet der Server deine IP-Adresse kurzzeitig im Arbeitsspeicher. Bei Registrierung, Passwortänderung, Kontolöschung und abgelehnten Anmeldungen schreibt er IP-Adresse und Benutzernamen in sein Protokoll. Das Protokoll wird nach 14 Tagen gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Sicherheit des Spiels).',
+          'Zum Schutz vor Missbrauch (zu viele Verbindungen, Anmeldeversuche oder Nachrichten) verarbeitet der Server deine IP-Adresse kurzzeitig im Arbeitsspeicher. Bei Registrierung, Passwortänderung, Kontolöschung und abgelehnten Anmeldungen schreibt er IP-Adresse und Benutzernamen in sein Protokoll. Auffällige Anfragen (ungültige Nachrichten, unzulässige oder gehäuft abgelehnte Spielaktionen) hält er dort zusammengefasst mit Art und Anzahl fest, zusammen mit Benutzername und Imperium oder, ohne Anmeldung, mit der IP-Adresse; Inhalte speichert er dabei nicht. Das Protokoll wird nach 14 Tagen gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Sicherheit des Spiels).',
           'Der Server sichert die Spieldaten stündlich. Die Sicherungen werden nach zwei Tagen gelöscht; bis dahin können sie bereits gelöschte Daten noch enthalten. Vor dem seltenen Zurückspielen einer Sicherung wird der aktuelle Stand zusätzlich gesichert und nach höchstens 14 Tagen gelöscht.',
         ],
       },
@@ -85,6 +93,7 @@ export const legal = {
         title: 'Empfänger',
         paragraphs: [
           'Die Daten werden nicht verkauft und nicht an Dritte weitergegeben. Empfänger ist nur der Hosting-Anbieter als Auftragsverarbeiter. Es findet keine automatisierte Entscheidungsfindung und kein Profiling statt.',
+          'Hast du Push-Meldungen eingeschaltet, erhält zusätzlich der Push-Dienst deines Browsers die verschlüsselten Meldungen (siehe „Push-Meldungen“).',
         ],
       },
       {

@@ -470,6 +470,7 @@ describe('readConfig', () => {
       FEEDBACK_FILE: 'x/feedback.db',
       JOIN_TIMEOUT_SECONDS: '4',
       HEARTBEAT_SECONDS: '15',
+      REQUEST_LOG_WINDOW_SECONDS: '300',
     });
     expect(c.host).toBe('127.0.0.1');
     expect(c.chatHistory).toBe(50);
@@ -493,6 +494,9 @@ describe('readConfig', () => {
       feedbackPerHour: 30,
       joinTimeoutMs: 4000,
       heartbeatMs: 15_000,
+      requestLogWindowMs: 300_000,
+      requestLogRejectedThreshold: 30,
+      requestLogMaxSenders: 200,
     });
     expect(readConfig({}).security.allowedOrigins).toBe('localhost');
     expect(readConfig({ ALLOWED_ORIGINS: '*' }).security.allowedOrigins).toBe('*');

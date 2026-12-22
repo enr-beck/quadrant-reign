@@ -63,6 +63,10 @@ test('Benachrichtigungen: Hinweis zum Kampf, Bericht öffnen, Einstellungen', as
   // Den Spalten-Umschalter gibt es nur auf dem Smartphone (0.90.1)
   await expect(page.getByRole('group', { name: 'Art des Hinweises' })).toBeHidden();
   await expect(page.locator('td[data-label="System"]').first()).toBeVisible();
+  // Phase 158: Spalte „Push“; im Einzelspiel gibt es kein Push, Reaktionen haben nie eins
+  await expect(page.getByRole('button', { name: 'Push-Meldung bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('td[data-label="Push"]').last()).toHaveText('–');
+  await expect(page.getByTestId('push-setting')).toContainText('Push-Meldungen gibt es nur im Onlinespiel mit Konto.');
   const kampf = page.getByRole('button', { name: 'Text bei: Kampf', exact: true });
   await expect(kampf).toHaveAttribute('aria-pressed', 'true');
   await kampf.click();
@@ -469,7 +473,7 @@ test('Icons: Statusleiste, Menügruppen, Kosten und Kennzahl-Spalten (0.63.3)', 
   const labels = page.locator('.statusbar .stat .label');
   await expect(labels).toHaveCount(6);
   await expect(labels.locator('svg.qr-icon')).toHaveCount(6);
-  await expect(labels.first()).toHaveAttribute('title', 'Tick');
+  await expect(page.locator('.statusbar .stat-tick .label')).toHaveAttribute('title', 'Tick');
   await expect(stat(page, 'Credits')).toBeVisible();
   // Menügruppen, Feedback und Menü: Icon vor dem Text, Name unverändert
   for (const name of ['Imperium', 'Militär', 'Handel', 'Gemeinschaft', 'Info', 'Feedback', 'Menü']) {
@@ -513,11 +517,13 @@ test('Darstellungsgröße: Stufen 80–150 %, wirkt auf die ganze Oberfläche un
   const rootFont = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
   expect(await rootFont()).toBe(14);
   const tabHeight = async () => (await page.locator('.app-head').boundingBox())!.height;
-  const before = await tabHeight();
 
   await openMenu(page);
   await openTab(page, 'Einstellungen');
   const setting = page.getByTestId('ui-scale-setting');
+  await expect(setting).toBeVisible();
+  // Beide Höhen in derselben Ansicht messen: ohne Reiterzeile ist der Kopf flacher
+  const before = await tabHeight();
   await expect(setting.getByRole('button')).toHaveText(['80 %', '90 %', '100 % (Standard)', '110 %', '125 %', '150 %']);
   await expect(setting.getByRole('button', { name: /^100/ })).toHaveAttribute('aria-pressed', 'true');
 

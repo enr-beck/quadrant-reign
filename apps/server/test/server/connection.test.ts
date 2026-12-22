@@ -302,13 +302,15 @@ describe('Schutzmaßnahmen', () => {
   });
 
   it('trennt Verbindungen, die nicht rechtzeitig beitreten', async () => {
-    await start(60_000, { joinTimeoutMs: 50 });
-    const idle = await connect();
+    // Die Frist zählt ab dem Verbinden: jede Verbindung meldet sich sofort an, mit Reserve für langsame Rechner
+    await start(60_000, { joinTimeoutMs: 1000 });
     const joined = await connect();
-    const authenticated = await connect();
     await joined.join('Alpha');
     // Angemeldete Verbindungen dürfen sich mit dem Beitritt Zeit lassen (Imperium gründen)
+    const authenticated = await connect();
     await authenticated.auth('Beta');
+    // Zuletzt verbunden: Läuft ihre Frist ab, ist die der beiden anderen schon vorbei
+    const idle = await connect();
     expect(await idle.closed()).toBe(CLOSE_CODE_POLICY);
     await new Promise((r) => setTimeout(r, 100));
     expect(joined.closeCode).toBeNull();
@@ -368,6 +370,7 @@ describe('Schutzmaßnahmen', () => {
       expect(JSON.parse(res.body)).toEqual({
         status: 'ok',
         version: '0.29.0',
+        world: null,
         protocol: PROTOCOL_VERSION,
         tick: 0,
         tickSeconds: 10,
@@ -422,6 +425,20 @@ describe('Schutzmaßnahmen', () => {
       s.tickNow();
       expect(JSON.parse((await get(s.port, '/health')).body)).toMatchObject({ status: 'stalled', tick: 1 });
     });
+
+    it('vor der Eröffnung einer Welt ruhen die Ticks gewollt: kein „stalled“ (Phase 156)', async () => {
+      let t = 1_000_000;
+      const s = await start(10_000, {}, { now: () => t, healthStallTicks: 3 });
+      room!.setOpening(t + 10_000_000);
+      t += 5_000_000;
+      const waiting = await get(s.port, '/health');
+      expect(waiting.status).toBe(200);
+      expect(JSON.parse(waiting.body)).toMatchObject({ status: 'ok', tick: 0, lastTickSecondsAgo: 5_000 });
+      // geöffnet, aber es kommt kein Tick: wieder ein echter Alarm
+      room!.restart(2, 3, t);
+      expect(room!.opensAt).toBeNull();
+      expect((await get(s.port, '/health')).status).toBe(503);
+    });
   });
 
   it('läuft mit Zertifikat als wss://', async () => {
@@ -431,5 +448,34 @@ describe('Schutzmaßnahmen', () => {
     const c = await Client.connect(s.port, { ca: cert }, 'wss');
     clients.push(c);
     expect((await c.join('Alpha')).view.self.name).toBe('Alpha');
+  });
+
+  it('protokolliert auffällige Anfragen zusammengefasst und ohne Inhalt (Phase 152)', async () => {
+    const lines: string[] = [];
+    await start(60_000, {}, { log: (line) => lines.push(line) });
+    const suspicious = () => lines.filter((l) => l.startsWith('Auffällige Anfragen'));
+    const a = await connect();
+    await a.join('Alpha');
+    const send = async (value: unknown, answer: 'ERROR' | 'ACTION_RESULT') => {
+      const next = a.next(answer);
+      a.send(value);
+      return next;
+    };
+    await send('geheim{', 'ERROR');
+    await send({ type: 'geheim\nGefälschte Zeile' }, 'ERROR');
+    await send({ type: 'toString' }, 'ERROR');
+    await send({ type: 'CHAT_SEND', text: 'geheim' }, 'ERROR');
+    const action = { type: 'ACTION', requestId: 1, action: { type: 'BUILD', empireId: 'x', building: 'geheim', count: 1 } };
+    expect(await send(action, 'ACTION_RESULT')).toMatchObject({ result: { ok: false, reason: 'UNKNOWN_BUILDING' } });
+    // normale Ablehnung unter der Schwelle: kommt nicht ins Protokoll
+    await send({ ...action, action: { ...action.action, building: 'dock', count: 99_999 } }, 'ACTION_RESULT');
+    expect(suspicious()).toEqual([]);
+
+    // Beim Beenden schreibt der Server auch das laufende Zeitfenster
+    await closeAll();
+    expect(suspicious()).toEqual([
+      'Auffällige Anfragen von Konto Alpha (empire-04): 5 verdächtig (unbekannt INVALID_MESSAGE ×3, CHAT_SEND INVALID_MESSAGE ×1, BUILD UNKNOWN_BUILDING ×1)',
+    ]);
+    expect(lines.join('\n')).not.toContain('geheim');
   });
 });

@@ -1,4 +1,5 @@
 /** Moldura do app: jogo online, conta, configurações, notificações, status, brasão, feedback, atualização, instalação. Parte dos textos em português, reunidos em ../pt.ts. */
+import type { PushKind } from '@quadrant-reign/game-core';
 import type { Messages } from '../de.ts';
 
 type N = string;
@@ -18,6 +19,7 @@ export const online: Messages['online'] = {
   GAME_FULL: 'A partida está cheia',
   RATE_LIMITED: 'Comandos demais em pouco tempo – aguarde um momento',
   TOO_MANY_EMPIRES: 'Impérios demais foram fundados a partir do seu endereço recentemente – tente de novo mais tarde',
+  WORLD_NOT_OPEN: 'Este mundo ainda não abriu – até lá você não pode fundar um império nele',
   CHAT_RATE_LIMITED: 'Mensagens de chat demais em pouco tempo – aguarde um momento',
   INVALID_CHAT: 'A mensagem de chat está vazia ou longa demais',
   NOT_ADMIN: 'Sem direitos de admin',
@@ -47,6 +49,8 @@ export const online: Messages['online'] = {
   REACTION_LIMIT: 'Não cabem mais reações diferentes nesta mensagem – remova uma antes',
   ACCOUNT_DELETED: 'A conta foi excluída. Se tinha um império, agora a IA o joga.',
   SEASON_ENDED: 'Esta temporada terminou. O mundo fica congelado até a próxima temporada.',
+  PUSH_UNAVAILABLE: 'Este servidor não envia notificações push',
+  PUSH_INVALID: 'O serviço push deste navegador não é compatível',
 };
 
 export const away: Messages['away'] = {
@@ -139,6 +143,10 @@ export const app: Messages['app'] = {
   leave: 'Sair do jogo',
   logout: 'Sair',
   logoutTitle: (name: string) => `Sair como ${name}`,
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  world: 'Mundo',
+  worldOption: (world: string) => `Mundo: ${world}`,
+  otherWorld: 'Escolher outro mundo …',
   newGame: 'Novo jogo',
   confirmNewGame: 'Descartar o jogo atual e começar um novo?',
 };
@@ -282,6 +290,33 @@ export const notify: Messages['notify'] = {
   volume: 'Volume',
   testSound: 'Testar som',
   browserHint: 'Navegadores só tocam sons depois que você clicou ou tocou na página uma vez. As notificações só aparecem com o jogo aberto.',
+  /** Web-Push (Phase 158) */
+  pushHeader: 'Push',
+  pushFor: (kind: string) => `Notificação push para: ${kind}`,
+  pushNotForKind: 'Não há notificação push para isto',
+  /** Text der Push-Meldung je Art; {name} = Absender einer Direktnachricht */
+  pushBodies: {
+    attacked: 'Ataque, espionagem ou uma frota a caminho do seu império. Toque para ver os detalhes.',
+    combat: 'Uma batalha da sua frota foi decidida. Toque para ver o relatório.',
+    espionage: 'Chegou um relatório de espionagem.',
+    construction: 'Instalações, naves, pesquisas ou quadrantes concluídos.',
+    missions: 'Uma missão foi cumprida ou é nova.',
+    market: 'Uma oferta do mercado foi negociada ou expirou.',
+    messages: '{name} escreveu para você.',
+  } satisfies Record<PushKind, string>,
+  pushTitle: 'Notificações push',
+  pushIntro: 'As notificações push chegam mesmo com o jogo fechado, de cada mundo onde você tem um império. Enquanto você está conectado, recebe os avisos acima no lugar delas. Escolha os eventos na coluna “Push”. Elas são entregues pelo serviço push do seu navegador (p. ex. Google, Mozilla, Apple).',
+  pushEnable: 'Ativar push neste dispositivo',
+  pushDisable: 'Desativar push neste dispositivo',
+  pushOff: 'O push está desativado neste dispositivo.',
+  pushPending: 'Configurando o push …',
+  pushActive: 'O push está ativo neste dispositivo.',
+  pushError: 'Não foi possível configurar o push.',
+  pushOnlineOnly: 'Notificações push só existem no jogo online com conta.',
+  pushAccountOnly: 'Notificações push só existem com conta.',
+  pushUnavailable: 'Este servidor não envia notificações push.',
+  pushIosInstall: 'No iPhone e no iPad, as notificações push só funcionam no app instalado (iOS 16.4 ou posterior): escolha “Adicionar à Tela de Início” no menu Compartilhar e abra o jogo por lá.',
+  pushUnsupported: 'Este navegador não pode receber notificações push.',
 };
 
 export const status: Messages['status'] = {
@@ -321,6 +356,8 @@ export const seasonEnd: Messages['seasonEnd'] = {
   announced: (at: N, remaining: N) => `A temporada termina em ${at} (${remaining}). O ranking nesse momento é definitivo.`,
   nextAt: (at: N) => `A próxima temporada começa em ${at}.`,
   nextNow: 'A próxima temporada começa logo em seguida.',
+  /** Phase 153: Welt noch nicht eröffnet */
+  opening: (at: N, remaining: N) => `O mundo abre em ${at} (${remaining}). Até lá não há ticks; na abertura começa uma temporada nova.`,
   paused: (at: N, remaining: N) => `Temporada encerrada – a próxima começa em ${at} (${remaining}). Até lá, o mundo fica congelado.`,
   pausedWon: (name: string) => `${name} cumpriu a condição de vitória.`,
   ended: (at: N) => `A temporada terminou em ${at}. O mundo está congelado; ranking, relatórios e chat seguem visíveis até a próxima temporada.`,

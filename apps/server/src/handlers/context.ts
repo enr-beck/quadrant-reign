@@ -4,10 +4,12 @@
  * die Handler in diesem Ordner sind reine Funktionen über diesem Kontext.
  */
 import type { WebSocket } from 'ws';
-import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage } from '@quadrant-reign/game-core';
+import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage, WorldInfo } from '@quadrant-reign/game-core';
 import type { Account, AuthService } from '../accounts';
 import type { FeedbackStore } from '../feedback';
 import type { HostilityStore } from '../hostility';
+import type { PushService } from '../push';
+import type { RequestLog } from '../requestLog';
 import type { GameRoom } from '../room';
 import type { SeasonAdminOptions } from '../seasonAdmin';
 import type { ServerSettings } from '../settings';
@@ -55,22 +57,34 @@ export interface ServerContext {
   feedback: FeedbackStore | null;
   /** ohne Datenbank bleiben Protokoll und Berichtsarchiv leer */
   hostility: HostilityStore | null;
+  /** Web-Push (Phase 158); null = Server ohne Push */
+  push: PushService | null;
+  /** Hat das Konto gerade eine Verbindung zu dieser Welt (beigetreten)? Dann kein Push. */
+  accountConnected: (accountId: number) => boolean;
   /** ohne Archiv meldet die Season-Übersicht `available: false` */
   seasons: SeasonAdminOptions | null;
   /** Serverversion (`unknown` ohne Angabe) */
   version: string;
+  /** Welt dieses Servers (Phase 153); null ohne Weltkonfiguration */
+  world: WorldInfo | null;
+  /** alle Welten in Anzeigereihenfolge (Phase 153); leer ohne Weltkonfiguration */
+  worlds: WorldInfo[];
   /** aktuelle Tickdauer; Admins können sie zur Laufzeit ändern (Phase 100) */
   tickIntervalMs: () => number;
   /** Einstellungen, die Admins zur Laufzeit ändern (Phase 100) */
   settings: ServerSettings;
   clients: Map<WebSocket, Connection>;
   limits: ServerLimits;
+  /** kaputte Nachrichten und abgelehnte Aktionen, zusammengefasst im Server-Protokoll (Phase 152) */
+  requestLog: RequestLog;
   now: () => number;
   log: (message: string) => void;
   /** Millisekunden bis zum nächsten geplanten Tick */
   msUntilNextTick: () => number;
   /** Admin ist ein angemeldetes Konto aus ADMIN_ACCOUNTS, das einem Imperium beigetreten ist. */
   isAdmin: (conn: Connection) => boolean;
+  /** Konto mit Admin-Rechten, auch vor dem Beitritt (Phase 153) */
+  isAdminAccount: (account: Account) => boolean;
   /** Imperien von Admin-Konten (Etikett „Admin“ für alle Spieler, Phase 86) */
   adminEmpires: () => EmpireId[];
   /** Neue Season per Admin-Knopf (Phase 125); `by` für das Log */

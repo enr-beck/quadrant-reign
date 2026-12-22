@@ -62,7 +62,7 @@ git fetch --tags --quiet; v=$(node -p "require('./package.json').version"); git 
 8. **Prüfen**: `npx vitest run apps/web/test/news.test.ts` (aus dem Wurzelverzeichnis bzw. `-w apps/web`), danach `npm run typecheck`. Bei Fehlern korrigieren, bis alles grün ist.
 
 ## Nicht tun
-- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner und ein GitHub-Release mit dem CHANGELOG-Abschnitt aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit (bzw. den letzten E2E-relevanten Commit davor) grün ist und alle drei Projekte enthielt, also kein Teillauf mit `[e2e: …]` in der Commit-Message war (`gh run list --workflow=e2e.yml --limit 3`; sonst `gh workflow run e2e.yml`). Vorher Screenshots und Titel der Neuigkeit prüfen (Abschnitt „Vor dem Tag“).
+- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment der Weboberfläche (bei Minor-Tags auch des Spielservers) auf Hetzner und ein GitHub-Release mit dem CHANGELOG-Abschnitt aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit (bzw. den letzten E2E-relevanten Commit davor) grün ist und alle drei Projekte enthielt, also kein Teillauf mit `[e2e: …]` in der Commit-Message war (`gh run list --workflow=e2e.yml --limit 3`; sonst `gh workflow run e2e.yml`). Vorher Screenshots und Titel der Neuigkeit prüfen (Abschnitt „Vor dem Tag“).
 - Nicht committen, außer der User verlangt es.
 
 ## Vor dem Tag: Screenshots und Titel der Neuigkeit prüfen
@@ -74,9 +74,14 @@ In eine offene Version kommen oft noch viele Änderungen nach dem ersten Eintrag
 3. Danach `news.test.ts` laufen lassen und die Änderung committen, bevor getaggt wird.
 
 ## Nach dem Tag (nur wenn der User das Veröffentlichen verlangt hat)
-1. **Workflows abwarten**: Release, Pages und bei Minor-Tags Deploy server (`gh run list --limit 5`, dann `gh run watch <id> --exit-status`); bei Minor-Tags `curl -s https://5-222-85-223.sslip.io/health` → neue Version.
+1. **Workflows abwarten**: Release, Deploy web, Pages (nur Umzugsseite) und bei Minor-Tags Deploy server (`gh run list --limit 5`, dann `gh run watch <id> --exit-status`); danach `curl -s https://quadrant-reign.5-222-85-223.sslip.io/version.json` → neue Version, bei Minor-Tags zusätzlich `curl -s https://5-222-85-223.sslip.io/health` → neue Version (das ist Prisma; Vega und Altair bekommen Minor-Tags seit Phase 157 nicht automatisch).
+1a. **Produktivwelten Vega/Altair – immer fragen** (User, 2026-12-21): `node deploy/promote-check.mjs` ausführen (nach dem edge-Deploy bei Minor-Tags, bei Patch-Tags sofort) und nach `verdict:` handeln:
+   - Protokolländerung (Minor-Tag): Der Tag-Lauf von `deploy-server.yml` hat einen Job `stable-follow`, der auf die Freigabe des Users wartet (Umgebung `game-server-stable`). Nicht fragen, sondern dem User den Link des Laufs nennen („Review deployments“; ohne Freigabe kommen die Spieler von Vega/Altair nicht hinein); nie selbst freigeben. Nach der Freigabe den Lauf bis zum Ende verfolgen und Schritt 4 von `promote` ausführen.
+   - `up-to-date`: Die Welten laufen schon darauf – nur melden.
+   - `promote`/`protocol-differs`: per `AskUserQuestion` fragen, z. B. „v0.112.0 auch auf Vega und Altair deployen?“ mit kurzem Befund (laufende Version, Protokoll, Zahl geänderter game-core-/Server-Dateien) und den Optionen „Jetzt deployen“, „Später (/promote)“, „Nein, auf dieser Version bleiben“. Bei `protocol-differs` „Jetzt“ als empfohlen markieren.
+   - Bei „Jetzt“ die Schritte 3 und 4 des Skills `promote` ausführen (Lauf starten, verfolgen, kontrollieren); bei „Später“ im Abschluss auf `/promote` hinweisen.
 2. **Offene Punkte aller enthaltenen Phasen prüfen**: Die Version kann mehrere Phasen enthalten (Phasen-Tabelle in `planning/plan.md`, Spalte „Version“). Für jede Phase den Abschnitt lesen: `sed -n '/^## Offene Punkte/,/^## /p' planning/phase-<nnn>-*.md`. Schritte, die „nach dem Deployment“ fällig sind (z. B. Befehle auf dem Live-Server wie `quadrant-reign-season drop-reports`), ausführen (Skill `server-ops`; Dienst nur stoppen, wenn der Punkt es verlangt, danach `/health` prüfen) und in der Phasen-Datei als erledigt mit Ergebnis vermerken. Später fällige Punkte (z. B. „in 48 Stunden prüfen“) dem User mit Datum nennen.
-3. **Planung**: Statuslog-Zeile mit Commit, Tag, Workflow-Ergebnis und `/health` in die Phasen-Datei, committen und pushen (`Planning: phase <nr> released as v<version>`). Commit-Messages auf Englisch, Format wie `Phase 44: <summary> (0.44.0)` bzw. `<summary> (0.44.1)`, direkt auf `master`.
+3. **Planung**: Statuslog-Zeile mit Commit, Tag, Workflow-Ergebnis, `/health` und der Entscheidung zu Vega/Altair (freigegeben / später / nein) in die Phasen-Datei, committen und pushen (`Planning: phase <nr> released as v<version>`). Commit-Messages auf Englisch, Format wie `Phase 44: <summary> (0.44.0)` bzw. `<summary> (0.44.1)`, direkt auf `master`.
 
 ## Abschluss
 Kurz melden: alte → neue Version (bzw. „in offene Version x.y.z eingearbeitet“), Titel der Neuigkeit (de), Testergebnis und Screenshots (welche geändert bzw. „aktuell“).

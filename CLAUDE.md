@@ -28,7 +28,7 @@ Vision, Architektur, Mechaniken und Phasen-Index: `planning/plan.md`; Stand der 
 - Größere Änderungen und alles, was den Server betrifft (`apps/server`, Protokoll, Spielstand), sind eine Phase und bekommen die nächste Minor-Version `0.<n+1>.0`; kleine reine Client-Änderungen und Bugfixes die nächste Patch-Version `0.<n>.<m+1>`.
 - Versionen sind lückenlos (User, 2026-12-11): Die Nummer folgt der letzten Version, nicht der Phasennummer. Eine neue Version gibt es nur, wenn die aktuelle schon veröffentlicht ist (Tag `v<version>` existiert); sonst kommen Änderungen in die offene Version.
 - Zu jeder Version gehören die Nummer in allen `package.json` (danach `npm install`), ein Eintrag in `CHANGELOG.md` und eine Spieler-Kurzfassung unter „Neuigkeiten“ (`apps/web/src/news.ts`, `newsEntries` in `i18n/de|en/newsEntries.ts`); `news.test.ts` prüft, dass sie übereinstimmen. Ablauf: Skill `release`.
-- Ein Tag `v0.<n>.<m>` veröffentlicht live: GitHub Pages und Web-Deploy, bei Minor-Tags auch den Spielserver auf Hetzner, dazu ein GitHub-Release. Deshalb Tags nur setzen und pushen, wenn der User es verlangt.
+- Ein Tag `v0.<n>.<m>` veröffentlicht live: die Weboberfläche auf Hetzner (`deploy-web.yml`) und ein GitHub-Release; Minor-Tags deployen zusätzlich den Spielserver auf die edge-Welt Prisma. Die stable-Welten Vega und Altair bekommen eine Version nur über den Skill `promote`; GitHub Pages trägt nur noch die Umzugsseite. Deshalb Tags nur setzen und pushen, wenn der User es verlangt.
 - Vor jedem Tag muss der E2E-Lauf auf `master` für den getaggten Commit grün sein und alle drei Projekte enthalten (`gh run list --workflow=e2e.yml --limit 3`, `gh run view <id>`); nach einem Teillauf vorher `gh workflow run e2e.yml`. `e2e-gate.yml` erzwingt das zusätzlich für die Deploys.
 - Dependabot öffnet PRs; nach dem Mergen `git pull` vor der nächsten Arbeit.
 
@@ -39,3 +39,7 @@ Vision, Architektur, Mechaniken und Phasen-Index: `planning/plan.md`; Stand der 
 - `README.md`, `CHANGELOG.md`, `REVIEW.md` und Commit-Messages auf Englisch, `planning/` auf Deutsch.
 - Große Dateien nicht ganz lesen, weil sie den Kontext füllen: `CHANGELOG.md` (nur die ersten ~15 Zeilen zum Ergänzen), `newsEntries.ts`, `planning/backlog.md`, `planning/phases-done.md`. Nicht durchsuchen: `package-lock.json`, `node_modules/`, `dist/`, `docs/screenshots/`, Test- und Build-Ausgaben.
 - Wiederholt sich ein Ablauf, einen Skill unter `.claude/skills/` vorschlagen (nicht ungefragt anlegen).
+
+## Pull Requests
+- Jeder PR bekommt beim Erstellen mindestens ein vorhandenes Label (`gh pr create --label …`, vorher `gh label list`), bei gemischten Änderungen mehrere: `bug` Fehlerbehebung, `enhancement` neue Funktion oder Verbesserung, `documentation` nur Doku, `refactor` Umbau ohne Verhaltensänderung, `dependencies` Abhängigkeiten, `test` ausschließlich oder hauptsächlich Tests (nicht, wenn sie nur eine Funktion oder einen Bugfix begleiten), `chore` Wartung, Build, CI, Konfiguration.
+- Fehlt ein passendes Label, beim User nachfragen statt eins zu erfinden. Lässt sich keins setzen (z. B. fehlende Rechte), den PR trotzdem erstellen und es dem User sagen.

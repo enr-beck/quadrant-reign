@@ -170,6 +170,19 @@ export const adminSeasons: Messages['adminSeasons'] = {
     SEASON_NEXT_START_WITHOUT_END: 'Start następnego sezonu wymaga ogłoszonego końca.',
     SEASON_NEXT_START_BEFORE_END: 'Następny sezon musi zacząć się po końcu.',
   },
+  /** Eröffnung der Welt (Phase 153) */
+  openingTitle: 'Otwarcie świata',
+  openingIntro:
+    'Do otwarcia nie ma ticków, a nowe imperia mogą zakładać tylko admini (do przygotowania). Strona startowa pokazuje termin. Przy otwarciu startuje nowy sezon, a wszystkie wcześniejsze imperia znikają. „Anuluj otwarcie” otwiera świat od razu, bez nowego sezonu.',
+  openingLabel: 'Otwarcie (twój czas lokalny)',
+  openingSet: 'Zaplanuj otwarcie',
+  openingChange: 'Przesuń otwarcie',
+  openingClear: 'Anuluj otwarcie',
+  openingSaved: 'Zapisano. Strona startowa i gra pokazują nowy stan.',
+  openingErrors: {
+    WORLD_OPENING_IN_PAST: 'Otwarcie musi być w przyszłości.',
+    WORLD_OPENING_TOO_FAR: 'Otwarcie może być najwyżej za rok.',
+  } as Record<string, string>,
   endReached: (at: N) => `Sezon zakończył się ${at}. Uruchom następny sezon przyciskiem „Rozpocznij nowy sezon”.`,
   pausedUntil: (at: N, next: N) => `Sezon zakończył się ${at}. Następny sezon zacznie się automatycznie ${next}; „Rozpocznij nowy sezon” uruchamia go od razu.`,
   newTitle: 'Nowy sezon',

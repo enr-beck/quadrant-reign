@@ -14,6 +14,8 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
       if (!account && msg.token === undefined) return ctx.sendError(socket, 'ACCOUNT_REQUIRED');
       // Neue Imperien sind pro Adresse begrenzt; Wiederverbinden und Verknüpfen nicht.
       const creates = account !== null && msg.token === undefined && room.accountEmpire(account.id) === null;
+      // Phase 153: Vor der Eröffnung gründen nur Admins (zum Einrichten); vorhandene Imperien melden sich weiter an
+      if (creates && room.opensAt !== null && !ctx.isAdminAccount(account)) return ctx.sendError(socket, 'WORLD_NOT_OPEN');
       if (creates && !limits.newEmpires.allows(conn.ip, now())) {
         log(`Beitritt abgelehnt (zu viele neue Imperien): ${conn.ip}`);
         return ctx.sendError(socket, 'TOO_MANY_EMPIRES');
@@ -44,6 +46,7 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
         admin,
         adminEmpires: ctx.adminEmpires(),
         season: room.season,
+        ...(ctx.push && account ? { pushKey: ctx.push.publicKey } : {}),
       });
       ctx.sendChatState(socket, result.empireId, true);
       if (admin) {
@@ -76,6 +79,7 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
         result = { ok: false as const, reason: 'UNKNOWN_ACTION' };
       }
       ctx.send(socket, { type: 'ACTION_RESULT', requestId: msg.requestId, result });
+      if (!result.ok) ctx.requestLog.rejectedAction(conn, msg.action.type, result.reason, ctx.now());
       if (result.ok) {
         ctx.changed();
         ctx.broadcastState();

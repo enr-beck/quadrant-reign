@@ -338,7 +338,8 @@ forEachWidth((width) => {
     await expect(page.getByRole('list', { name: 'Warteschlange: Einrichtungen' }).getByRole('listitem')).toHaveCount(3);
     await expectMobileLayout(page, width, 'Warteschlange Einrichtungen');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-36-warteschlange.png`, fullPage: true });
-    await page.getByRole('button', { name: '1× Titanium-Mine nach oben' }).tap();
+    await page.getByRole('button', { name: '1× Titanium-Mine ganz nach oben' }).tap();
+    await expect(page.getByRole('list', { name: 'Warteschlange: Einrichtungen' }).getByRole('listitem').first()).toContainText('1× Titanium-Mine');
     // Einklappen über die Überschrift
     const toggle = page.getByRole('button', { name: 'Warteschlange: Einrichtungen', exact: true });
     await toggle.tap();

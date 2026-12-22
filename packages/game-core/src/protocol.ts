@@ -6,11 +6,13 @@ import { isChatReaction, MAX_REPORT_REASON_LENGTH, parseChannel, type ChatReacti
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import { parseEmblem } from './emblem';
 import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './hostility';
+import { PUSH_BODY_MAX_LENGTH, PUSH_ENDPOINT_MAX_LENGTH, PUSH_HASH_MAX_LENGTH, PUSH_KEY_MAX_LENGTH, PUSH_TITLE_MAX_LENGTH } from './constants';
+import { isPushKind, type PushKind } from './notify';
 import type { VictoryStreak } from './victory';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, BuildingId, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 55;
+export const PROTOCOL_VERSION = 57;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -227,6 +229,17 @@ export interface PublicStanding {
 }
 
 /**
+ * Spielwelt (Phase 153): Jede Welt ist ein eigener Serverprozess mit eigener Tickzeit und eigenen Seasons.
+ * `path` ist die Adresse relativ zur Adresse des Spielservers (`/` = dieselbe, z. B. `/w/vega`). Die Reihenfolge der
+ * Liste ist die Anzeigereihenfolge. Der Name ist ein Eigenname und wird nicht übersetzt.
+ */
+export interface WorldInfo {
+  id: string;
+  name: string;
+  path: string;
+}
+
+/**
  * Season in der öffentlichen Übersicht auf der Startseite (Phase 88): Zahlen und Zeitpunkte (ms seit 1970), keine Kennung.
  * Beendete Seasons bringen seit Phase 104 ihren Endstand mit (Hall of Fame).
  */
@@ -249,6 +262,8 @@ export interface PublicSeason {
   empires: number;
   /** Endrangliste (Phase 104), alle Imperien nach Platz; leer, solange die Season läuft. Sieger: `getSeasonWinners` */
   standings: PublicStanding[];
+  /** Phase 153: Eröffnung der Welt (ms seit 1970); fehlt, wenn sie schon offen ist. Bis dahin keine Ticks und kein Beitritt */
+  opensAt?: number;
 }
 
 /**
@@ -271,6 +286,11 @@ export interface SeasonSchedule {
   victoryStreak?: VictoryStreak;
   /** Phase 125: Sieger, wenn die Season durch die Siegbedingung geendet hat */
   winnerId?: EmpireId;
+  /**
+   * Phase 153: Eröffnung der Welt (ms seit 1970); fehlt, wenn sie offen ist. Bis dahin laufen keine Ticks, neue Imperien
+   * gründen nur Admins; zur Eröffnung startet eine frische Season.
+   */
+  opensAt?: number;
 }
 
 /** Eine beendete Season aus Sicht eines Kontos (Phase 125, „meine Seasons“). */
@@ -428,9 +448,9 @@ export type AccountRequestKind = 'changePassword' | 'exportData' | 'deleteAccoun
 export interface AccountExport {
   /**
    * 2: mit Feedback (Phase 28); 3: Chat mit Kanälen, Räume, Blockierliste und Meldungen (Phase 36); 4: mit Berichtsarchiv (Phase 66);
-   * 5: mit eigenen Chat-Reaktionen (Phase 118)
+   * 5: mit eigenen Chat-Reaktionen (Phase 118); 6: mit Push-Abos (Phase 158)
    */
-  format: 5;
+  format: 6;
   /** Serverzeit in ms seit Epoche */
   exportedAt: number;
   account: { username: string; createdAt: number };
@@ -454,6 +474,56 @@ export interface AccountExport {
   reports: GameEvent[];
   /** Feedback, das mit diesem Konto geschickt wurde */
   feedback: { at: number; kind: FeedbackKind; text: string; context: FeedbackContext }[];
+  /** Push-Abos des Kontos (Phase 158): Anlage, Push-Dienst (nur der Rechnername, die Adresse ist geheim) und gewählte Arten */
+  pushSubscriptions: { createdAt: number; service: string; kinds: PushKind[] }[];
+}
+
+// ---------------------------------------------------------------------------
+// Web-Push (Phase 158)
+// ---------------------------------------------------------------------------
+
+/** Push-Abo eines Browsers: Adresse beim Push-Dienst und die beiden Schlüssel (base64url, wie `PushSubscription.toJSON()`). */
+export interface PushSubscriptionData {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+
+/** Titel, Text und Sprungziel (Hash-Adresse) einer Push-Meldung; Platzhalter `{world}`, bei Direktnachrichten auch `{name}`. */
+export interface PushText {
+  title: string;
+  body: string;
+  hash: string;
+}
+
+/** Texte je gewählter Art; eine Art ohne Eintrag kommt nicht als Push. */
+export type PushTexts = Partial<Record<PushKind, PushText>>;
+
+const BASE64URL = /^[A-Za-z0-9_-]+$/;
+const PUSH_HASH = /^#[a-z0-9/-]*$/;
+
+/** Struktur eines Push-Abos (Längen, base64url); ob der Push-Dienst erlaubt ist, prüft der Server. */
+export function parsePushSubscription(value: unknown): PushSubscriptionData | null {
+  if (!isRecord(value)) return null;
+  const { endpoint, p256dh, auth } = value;
+  if (!isString(endpoint) || endpoint.length === 0 || endpoint.length > PUSH_ENDPOINT_MAX_LENGTH) return null;
+  for (const key of [p256dh, auth]) if (!isString(key) || key.length > PUSH_KEY_MAX_LENGTH || !BASE64URL.test(key)) return null;
+  return { endpoint, p256dh: p256dh as string, auth: auth as string };
+}
+
+/** Texte je Art; unbekannte Arten, zu lange Texte oder ein ungültiges Sprungziel machen die ganze Nachricht ungültig. */
+export function parsePushTexts(value: unknown): PushTexts | null {
+  if (!isRecord(value)) return null;
+  const result: PushTexts = {};
+  for (const [kind, raw] of Object.entries(value)) {
+    if (!isPushKind(kind) || !isRecord(raw)) return null;
+    const { title, body, hash } = raw;
+    if (!isString(title) || title.trim() === '' || title.length > PUSH_TITLE_MAX_LENGTH) return null;
+    if (!isString(body) || body.length > PUSH_BODY_MAX_LENGTH) return null;
+    if (!isString(hash) || hash.length > PUSH_HASH_MAX_LENGTH || !PUSH_HASH.test(hash)) return null;
+    result[kind] = { title, body, hash };
+  }
+  return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -500,6 +570,13 @@ export type ClientMessage =
   | { type: 'EXPORT_DATA'; requestId: number }
   /** Konto löschen (angemeldet, mit Passwort); die KI übernimmt das Imperium, der Server schließt die Verbindung. */
   | { type: 'DELETE_ACCOUNT'; requestId: number; password: string }
+  /**
+   * Push-Abo dieses Geräts anlegen oder ändern (Phase 158, angemeldet). `kinds` enthält nur die gewählten Arten, je Art
+   * Titel, Text und Sprungziel in der Sprache des Geräts. Antwort PUSH_RESULT.
+   */
+  | { type: 'PUSH_SUBSCRIBE'; requestId: number; subscription: PushSubscriptionData; kinds: PushTexts }
+  /** Push-Abo dieses Geräts löschen (Phase 158); ohne Antwort */
+  | { type: 'PUSH_UNSUBSCRIBE'; endpoint: string }
   /** Feedback an den Betreiber; auch vor Anmeldung und Beitritt (Einzelspiel). Antwort FEEDBACK_RESULT. */
   | { type: 'FEEDBACK'; requestId: number; kind: FeedbackKind; text: string; context: FeedbackContext }
   /** Admin: Feedback bis einschließlich dieser ID als gelesen markieren */
@@ -514,7 +591,11 @@ export type ClientMessage =
   /** Admin: laufende Partie und archivierte Seasons (Phase 70). Antwort ADMIN_SEASONS. */
   | { type: 'ADMIN_SEASONS_QUERY'; requestId: number }
   /** Öffentliche Season-Übersicht für die Startseite; ohne Anmeldung und Beitritt (Phase 88). Antwort SEASONS_INFO. */
-  | { type: 'SEASONS_INFO_QUERY'; requestId: number }
+  /**
+   * Mit `session` (Phase 153) meldet die Antwort zusätzlich das Imperium dieses Kontos in dieser Welt (`empire`), für die
+   * Weltauswahl im Spielmenü. Die Abfrage meldet dabei nicht an.
+   */
+  | { type: 'SEASONS_INFO_QUERY'; requestId: number; session?: string }
   /** Admin: Rangliste, Rassen-Auswertung und Verlauf einer Season (auch der laufenden Partie). Antwort ADMIN_SEASON. */
   | { type: 'ADMIN_SEASON_QUERY'; requestId: number; matchId: string }
   /** Admin: Zwischenstand der laufenden Partie archivieren (wie `npm run season -- archive`). Antwort ADMIN_SEASON_ARCHIVED. */
@@ -525,6 +606,8 @@ export type ClientMessage =
    * `nextStartsAt` (Phase 125): Start der nächsten Season nach dem Ende; fehlt oder null = sofort beim Ende.
    */
   | { type: 'ADMIN_SEASON_SCHEDULE'; requestId: number; endsAt: number | null; nextStartsAt?: number | null }
+  /** Admin: Eröffnung der Welt setzen, verschieben oder (null) aufheben (Phase 153). Antwort ADMIN_RESULT. */
+  | { type: 'ADMIN_WORLD_OPENING'; requestId: number; opensAt: number | null }
   /**
    * Admin: neue Season starten (Phase 125). Eine laufende Season endet dabei sofort und wird archiviert; der Server
    * legt eine neue Partie an und trennt alle Verbindungen (die Clients verbinden sich neu). Antwort ADMIN_RESULT.
@@ -569,6 +652,8 @@ export type ProtocolErrorCode =
   | 'RATE_LIMITED'
   /** von dieser Adresse wurden zuletzt zu viele neue Imperien angelegt */
   | 'TOO_MANY_EMPIRES'
+  /** Phase 153: Die Welt ist noch nicht eröffnet; neue Imperien gründen bis dahin nur Admins */
+  | 'WORLD_NOT_OPEN'
   /** zu viele Chatnachrichten in kurzer Zeit; die Nachricht wurde verworfen */
   | 'CHAT_RATE_LIMITED'
   /** Chatnachricht leer oder zu lang */
@@ -622,7 +707,11 @@ export type ProtocolErrorCode =
   /** schon CHAT_REACTIONS_PER_MESSAGE verschiedene Reaktionen auf diese Nachricht (Phase 118) */
   | 'REACTION_LIMIT'
   /** die Season ist beendet: keine neuen Imperien mehr (Phase 90) */
-  | 'SEASON_ENDED';
+  | 'SEASON_ENDED'
+  /** Phase 158: Der Server verschickt keine Push-Meldungen */
+  | 'PUSH_UNAVAILABLE'
+  /** Phase 158: Push-Abo ungültig (unbekannter Push-Dienst, kein https) */
+  | 'PUSH_INVALID';
 
 export type ChatRoomOp = 'create' | 'join' | 'leave';
 
@@ -644,6 +733,8 @@ export type ServerMessage =
       adminEmpires: EmpireId[];
       /** angekündigtes bzw. erreichtes Ende der Season (Phase 90) */
       season: SeasonSchedule;
+      /** Öffentlicher VAPID-Schlüssel für Push-Abos (Phase 158, base64url); fehlt, wenn der Server keine Push-Meldungen schickt */
+      pushKey?: string;
     }
   /**
    * Anmeldung erfolgreich. `session` ist das Geheimnis für spätere Anmeldungen (ersetzt das Passwort);
@@ -696,9 +787,27 @@ export type ServerMessage =
       result: { ok: true } | { ok: false; code: ProtocolErrorCode };
       export?: AccountExport;
     }
+  /** Antwort auf PUSH_SUBSCRIBE (Phase 158) */
+  | { type: 'PUSH_RESULT'; requestId: number; result: { ok: true } | { ok: false; code: ProtocolErrorCode } }
   | { type: 'FEEDBACK_RESULT'; requestId: number; result: { ok: true } | { ok: false; code: ProtocolErrorCode } }
   /** Antwort auf SEASONS_INFO_QUERY (Phase 88): laufende Season und beendete Seasons, neueste zuerst */
-  | { type: 'SEASONS_INFO'; requestId: number; current: PublicSeason; past: PublicSeason[] }
+  | {
+      type: 'SEASONS_INFO';
+      requestId: number;
+      current: PublicSeason;
+      past: PublicSeason[];
+      /** Welt dieses Servers (Phase 153); null bei einem Server ohne Weltkonfiguration */
+      world: WorldInfo | null;
+      /** alle Welten in Anzeigereihenfolge (Phase 153); leer ohne Weltkonfiguration */
+      worlds: WorldInfo[];
+      /**
+       * Nur bei einer Abfrage mit `session` (Phase 153): Name des Imperiums dieses Kontos in dieser Welt, null ohne
+       * Imperium oder bei einer ungültigen Sitzung
+       */
+      empire?: string | null;
+      /** Version des Servers dieser Welt (Phase 157: Welten können auf verschiedenen Versionen laufen); fehlt bei älteren Servern */
+      serverVersion?: string;
+    }
   /** Antwort auf ACCOUNT_SEASONS_QUERY (Phase 125): beendete Seasons des Kontos, neueste zuerst; `available` false ohne Archiv */
   | { type: 'ACCOUNT_SEASONS'; requestId: number; available: boolean; seasons: AccountSeason[] }
   /** nur an Admins: das neueste Feedback (neueste zuerst) und die Zahl ungelesener Einträge (nach dem Beitritt und jeder Änderung) */
@@ -1034,6 +1143,13 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         : null;
     case 'EXPORT_DATA':
       return isFiniteNumber(value.requestId) ? { type: 'EXPORT_DATA', requestId: value.requestId } : null;
+    case 'PUSH_SUBSCRIBE': {
+      const subscription = parsePushSubscription(value.subscription);
+      const kinds = parsePushTexts(value.kinds);
+      return isFiniteNumber(value.requestId) && subscription && kinds ? { type: 'PUSH_SUBSCRIBE', requestId: value.requestId, subscription, kinds } : null;
+    }
+    case 'PUSH_UNSUBSCRIBE':
+      return isString(value.endpoint) && value.endpoint.length <= PUSH_ENDPOINT_MAX_LENGTH ? { type: 'PUSH_UNSUBSCRIBE', endpoint: value.endpoint } : null;
     case 'DELETE_ACCOUNT':
       return isFiniteNumber(value.requestId) && isString(value.password) ? { type: 'DELETE_ACCOUNT', requestId: value.requestId, password: value.password } : null;
     case 'CHAT_SEND':
@@ -1091,7 +1207,9 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         ? { type: 'ADMIN_SETTING_SET', requestId: value.requestId, key: value.key, value: value.value }
         : null;
     case 'SEASONS_INFO_QUERY':
-      return isFiniteNumber(value.requestId) ? { type: 'SEASONS_INFO_QUERY', requestId: value.requestId } : null;
+      if (!isFiniteNumber(value.requestId)) return null;
+      if (value.session === undefined) return { type: 'SEASONS_INFO_QUERY', requestId: value.requestId };
+      return isString(value.session) ? { type: 'SEASONS_INFO_QUERY', requestId: value.requestId, session: value.session } : null;
     case 'ADMIN_SEASON_QUERY':
       return isFiniteNumber(value.requestId) && isString(value.matchId) && value.matchId.length > 0 && value.matchId.length <= MAX_MATCH_ID_LENGTH
         ? { type: 'ADMIN_SEASON_QUERY', requestId: value.requestId, matchId: value.matchId }
@@ -1111,6 +1229,10 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         endsAt: value.endsAt,
         ...(isPositiveInt(value.nextStartsAt) ? { nextStartsAt: value.nextStartsAt } : {}),
       };
+    case 'ADMIN_WORLD_OPENING':
+      return isFiniteNumber(value.requestId) && (value.opensAt === null || isPositiveInt(value.opensAt))
+        ? { type: 'ADMIN_WORLD_OPENING', requestId: value.requestId, opensAt: value.opensAt }
+        : null;
     case 'ADMIN_HOSTILE_QUERY': {
       const filter = parseHostileFilter(value.filter);
       if (!isFiniteNumber(value.requestId) || !filter) return null;
@@ -1189,4 +1311,5 @@ const SERVER_MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   ADMIN_SEASON: true,
   ADMIN_SEASON_ARCHIVED: true,
   SEASONS_INFO: true,
+  PUSH_RESULT: true,
 };

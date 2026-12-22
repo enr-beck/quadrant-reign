@@ -9,14 +9,16 @@ import { createServer as createHttpsServer } from 'node:https';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { randomBytes } from 'node:crypto';
-import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage, type WorldInfo } from '@quadrant-reign/game-core';
 import type { AuthService } from './accounts';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
 import { createContext } from './handlers/createContext';
 import type { Connection } from './handlers/context';
-import { dispatch } from './handlers';
+import { dispatch, knownMessageType } from './handlers';
 import type { HostilityStore } from './hostility';
+import type { PushService } from './push';
+import { RequestLog } from './requestLog';
 import type { GameRoom } from './room';
 import { DEFAULT_CONFIG } from './config';
 import { archiveCurrent, type SeasonAdminOptions } from './seasonAdmin';
@@ -60,6 +62,8 @@ export interface HealthDetails {
 export interface HealthReport {
   status: 'ok' | 'stalled';
   version: string;
+  /** Kennung der Welt (Phase 153); null ohne Weltkonfiguration */
+  world: string | null;
   protocol: number;
   tick: number;
   tickSeconds: number;
@@ -101,6 +105,8 @@ export interface GameServerOptions {
   feedback?: FeedbackStore;
   /** Protokoll der Angriffe und Spionage; ohne Angabe bleibt die Abfrage leer */
   hostility?: HostilityStore;
+  /** Web-Push (Phase 158); ohne Angabe keine Push-Meldungen */
+  push?: PushService;
   /** Season-Archiv für die Admin-Ansicht (Phase 70); ohne Angabe meldet die Übersicht `available: false` */
   seasons?: SeasonAdminOptions;
   /** Konten (Benutzernamen) mit Admin-Rechten; ohne Angabe keine */
@@ -109,6 +115,10 @@ export interface GameServerOptions {
   onChange?: (room: GameRoom) => void;
   /** Version für /health */
   version?: string;
+  /** Welt dieses Servers (Phase 153); ohne Angabe keine Weltkonfiguration */
+  world?: WorldInfo | null;
+  /** alle Welten in Anzeigereihenfolge (Phase 153), für die öffentliche Übersicht */
+  worlds?: WorldInfo[];
   /**
    * Vorgabe für das Ende der Season (SEASON_END_AT, ms seit 1970): gilt beim Start nur, wenn die Partie noch kein
    * angekündigtes Ende hat, nicht beendet ist und der Zeitpunkt in der Zukunft liegt. Sonst legt es ein Admin fest (Phase 90).
@@ -177,13 +187,19 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     log(`Season-Ende aus SEASON_END_AT übernommen: ${new Date(presetEnd).toISOString()}`);
   }
 
+  // Phase 158: Ereignisse vor dem Start nicht als Push nachmelden
+  options.push?.reset(room.state);
+  const requestLog = new RequestLog(security, log);
   const ctx = createContext({
     room,
     auth: options.auth,
     feedback: options.feedback ?? null,
     hostility: options.hostility ?? null,
+    push: options.push ?? null,
     seasons: options.seasons ?? null,
     version: options.version ?? 'unknown',
+    world: options.world ?? null,
+    worlds: options.worlds ?? [],
     tickIntervalMs: () => tickIntervalMs,
     settings,
     clients,
@@ -194,6 +210,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       feedbackPerIp: new SlidingWindowLimiter(security.feedbackPerIpPerHour, HOUR_MS),
       feedbackTotal: new SlidingWindowLimiter(security.feedbackPerHour, HOUR_MS),
     },
+    requestLog,
     now,
     log,
     msUntilNextTick: () => Math.max(0, nextTickAt - now()),
@@ -211,9 +228,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     const t = now();
     const details = options.healthDetails?.() ?? { lastSave: null, lastBackup: null };
     return {
-      // Nach dem Season-Ende ruhen die Ticks gewollt (Phase 90).
-      status: !room.ended && t - lastTickAt > stallTicks * tickIntervalMs ? 'stalled' : 'ok',
+      // Nach dem Season-Ende (Phase 90) und vor der Eröffnung der Welt (Phase 156) ruhen die Ticks gewollt.
+      status: !room.ended && room.opensAt === null && t - lastTickAt > stallTicks * tickIntervalMs ? 'stalled' : 'ok',
       version: ctx.version,
+      world: ctx.world?.id ?? null,
       protocol: PROTOCOL_VERSION,
       tick: room.state.tick,
       tickSeconds: tickIntervalMs / 1000,
@@ -317,7 +335,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
    * verbinden sich neu und landen mit Konto bzw. Token wieder auf dem Beitrittsbildschirm.
    */
   function startNewSeason(by: string): void {
-    if (!room.ended) endSeason();
+    // Phase 153: Vor der Eröffnung gibt es nichts zu archivieren (die Welt lief noch nicht)
+    if (!room.ended && room.opensAt === null) endSeason();
     const old = room.matchId;
     const seed = randomBytes(4).readUInt32LE(0);
     room.restart(seed, options.aiOpponents ?? 3, now());
@@ -383,6 +402,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     if (timer) clearTimeout(timer);
     timer = null;
     if (room.ended) return scheduleRestart();
+    if (room.opensAt !== null) return scheduleOpening();
     const endsAt = room.season.endsAt;
     const endFirst = endsAt !== null && endsAt <= nextTickAt;
     const wait = Math.max(0, (endFirst ? endsAt : nextTickAt) - now());
@@ -397,6 +417,22 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
           if (room.endDue(now()) && seasonOver()) return;
         } else runTick();
         schedule();
+      },
+      capped ? MAX_TIMEOUT_MS : wait,
+    );
+  }
+
+  /** Vor der Eröffnung (Phase 153): keine Ticks; zum Termin eine frische Season anlegen, überlange Wartezeiten nur neu planen. */
+  function scheduleOpening(): void {
+    const opensAt = room.opensAt;
+    if (opensAt === null) return;
+    const wait = Math.max(0, opensAt - now());
+    const capped = wait > MAX_TIMEOUT_MS;
+    timer = setTimeout(
+      () => {
+        timer = null;
+        if (!capped && room.openingDue(now())) startNewSeason('Eröffnung');
+        else schedule();
       },
       capped ? MAX_TIMEOUT_MS : wait,
     );
@@ -486,6 +522,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     socket.on('pong', () => {
       conn.alive = true;
     });
+    const rejectMessage = (parsed?: unknown): void => {
+      requestLog.invalidMessage(conn, knownMessageType(parsed), now());
+      ctx.sendError(socket, 'INVALID_MESSAGE');
+    };
     socket.on('message', (data, isBinary) => {
       if (!conn.bucket.take(now())) {
         conn.dropped++;
@@ -499,15 +539,15 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
         return;
       }
       conn.dropped = 0;
-      if (isBinary) return ctx.sendError(socket, 'INVALID_MESSAGE');
+      if (isBinary) return rejectMessage();
       let parsed: unknown;
       try {
         parsed = JSON.parse(data.toString());
       } catch {
-        return ctx.sendError(socket, 'INVALID_MESSAGE');
+        return rejectMessage();
       }
       const msg = parseClientMessage(parsed);
-      if (!msg) return ctx.sendError(socket, 'INVALID_MESSAGE');
+      if (!msg) return rejectMessage(parsed);
       dispatch(ctx, socket, conn, msg);
     });
     socket.on('close', () => {
@@ -517,8 +557,9 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     socket.on('error', (error) => log(`Socket-Fehler: ${String(error)}`));
   }
 
-  /** Wer auf den letzten Ping nicht geantwortet hat, ist weg. */
+  /** Wer auf den letzten Ping nicht geantwortet hat, ist weg. Nebenbei: fällige Zeilen zu auffälligen Anfragen. */
   function checkHeartbeat(): void {
+    requestLog.flush(now());
     for (const [socket, conn] of clients) {
       if (!conn.alive) {
         socket.terminate();
@@ -552,6 +593,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
             timer = null;
             if (heartbeat) clearInterval(heartbeat);
             heartbeat = null;
+            requestLog.flush(now(), true);
             for (const [socket, conn] of clients) {
               if (conn.joinTimer) clearTimeout(conn.joinTimer);
               socket.terminate();

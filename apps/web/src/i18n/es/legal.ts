@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Privacidad',
   imprintLink: 'Aviso legal',
   versionLabel: (version: string) => `Versión ${version}`,
-  updated: 'Versión del 15 de diciembre de 2026',
+  updated: 'Versión del 21 de diciembre de 2026',
   backToStart: 'Volver al inicio',
   backToGame: 'Volver al juego',
   loading: 'Cargando datos …',
@@ -47,6 +47,14 @@ export const legal: Messages['legal'] = {
         ],
       },
       {
+        title: 'Notificaciones push',
+        paragraphs: [
+          'Si activas las notificaciones push en los ajustes, tu navegador crea una suscripción en el servicio push de su fabricante (p. ej. Google Firebase Cloud Messaging en Chrome y Edge para Android, Mozilla en Firefox, Apple en Safari, Microsoft en Edge para Windows). El servidor guarda la dirección de esta suscripción con sus claves, tu cuenta, tu inicio de sesión en el dispositivo y los tipos de evento elegidos con sus textos. La base jurídica es el art. 6.1.a del RGPD (tu consentimiento al activarlo).',
+          'Cuando ocurre un evento elegido mientras no estás conectado, el servidor envía un mensaje cifrado al servicio push, que lo entrega a tu dispositivo. El servicio push ve la dirección de la suscripción, la hora y el tamaño, pero no el contenido. Algunos proveedores tienen su sede en EE. UU.; la transferencia se basa en el Marco de Privacidad de Datos UE-EE. UU.',
+          'La suscripción se elimina cuando desactivas el push, eliminas tu cuenta o el servicio push la declara no válida; además caduca al terminar tu sesión (cerrar sesión, cambiar la contraseña, tras 30 días sin uso). Puedes retirar tu consentimiento en cualquier momento en los ajustes del juego o del navegador.',
+        ],
+      },
+      {
         title: 'Chat, denuncias e informes de batalla',
         paragraphs: [
           'Los mensajes de chat son visibles para los destinatarios del canal correspondiente. Se borran a los 90 días, también después de que termine una temporada. Si denuncias un mensaje, el equipo del juego ve la denuncia con su contexto; las denuncias se borran 90 días después de realizarse.',
@@ -62,7 +70,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Seguridad y registro del servidor',
         paragraphs: [
-          'Para protegerse del abuso (demasiadas conexiones, intentos de inicio de sesión o mensajes), el servidor trata brevemente tu dirección IP en memoria. Al registrarte, cambiar la contraseña, eliminar la cuenta y en inicios de sesión rechazados, escribe tu dirección IP y tu nombre de usuario en su registro. El registro se borra a los 14 días. La base jurídica es el art. 6, apdo. 1, letra f RGPD (seguridad del juego).',
+          'Para protegerse del abuso (demasiadas conexiones, intentos de inicio de sesión o mensajes), el servidor trata brevemente tu dirección IP en memoria. Al registrarte, cambiar la contraseña, eliminar la cuenta y en inicios de sesión rechazados, escribe tu dirección IP y tu nombre de usuario en su registro. También anota allí las solicitudes sospechosas (mensajes no válidos, acciones de juego no permitidas o rechazadas con una frecuencia inusual), resumidas por tipo y número, junto con tu nombre de usuario y tu imperio o, si no has iniciado sesión, tu dirección IP; no guarda su contenido. El registro se borra a los 14 días. La base jurídica es el art. 6, apdo. 1, letra f RGPD (seguridad del juego).',
           'El servidor hace una copia de seguridad de los datos del juego cada hora. Las copias se borran a los dos días; hasta entonces pueden contener todavía datos ya borrados. Antes de restaurar una copia, cosa poco frecuente, también se respalda el estado actual, que se borra como máximo a los 14 días.',
         ],
       },
@@ -76,6 +84,7 @@ export const legal: Messages['legal'] = {
         title: 'Destinatarios',
         paragraphs: [
           'Los datos no se venden ni se ceden a terceros. El único destinatario es el proveedor de alojamiento como encargado del tratamiento. No hay decisiones automatizadas ni elaboración de perfiles.',
+          'Si has activado las notificaciones push, el servicio push de tu navegador recibe además los mensajes cifrados (véase «Notificaciones push»).',
         ],
       },
       {

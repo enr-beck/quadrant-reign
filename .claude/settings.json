@@ -20,8 +20,6 @@
       "Bash(git push *refs/tags*)",
       "Bash(git push *--tags*)",
       "Bash(git push *--follow-tags*)",
-      "Bash(gh workflow run deploy*)",
-      "Bash(gh workflow run pages*)",
       "Bash(gh workflow run release*)",
       "Bash(gh release create *)",
       "Bash(gh release delete *)",
@@ -30,6 +28,10 @@
       "Edit(/.claude/hooks/**)",
       "Edit(/.claude/settings*.json)",
       "Edit(/scripts/check.sh)"
+    ],
+    "ask": [
+      "Bash(gh workflow run deploy*)",
+      "Bash(gh workflow run pages*)"
     ]
   },
   "hooks": {

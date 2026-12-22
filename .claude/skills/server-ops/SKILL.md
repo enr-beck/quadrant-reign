@@ -17,6 +17,7 @@ argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
 - Status von außen: `curl -s https://5-222-85-223.sslip.io/health`
 - Service: `systemctl status quadrant-reign --no-pager`
 - Log: `journalctl -u quadrant-reign -n 200 --no-pager` (ggf. `--since "1 hour ago"`, `| grep -i error`)
+- Auffällige Anfragen (Phase 152): `journalctl -u quadrant-reign --since "14 days ago" --no-pager | grep "Auffällige Anfragen" | tail -50`. Je Absender und Zeitfenster (10 min) eine Zeile; „verdächtig“ schickt der Web-Client nie, „abgelehnt“ sind gehäufte normale Ablehnungen. Vor einem Verdacht gegen Spieler prüfen, ob ein Fehler im Client oder ein veralteter Client die Ursache ist.
 - Aktive Version: `readlink /opt/quadrant-reign/current`
 - Konfiguration: `grep -v -i 'secret\|token\|key' /etc/quadrant-reign/env` (keine Geheimnisse ausgeben)
 - Backups: `sudo -u quadrant quadrant-reign-backup list`
@@ -38,10 +39,11 @@ argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
 - **Platz in `hostility.db` freigeben:** nur mit `sudo -u quadrant quadrant-reign-season drop-reports [matchId]` (bei gestopptem Server; löscht nur das Berichtsarchiv `reports` beendeter Seasons und verkleinert die Datei). Das Angriffsprotokoll (`hostility`) beendeter Seasons **nie** löschen, auch nicht per `sqlite3` von Hand: Es ist der einzige dauerhafte Nachweis, wer wen angegriffen oder sabotiert hat (Season 1 ging so am 2026-12-11 verloren, siehe `planning/learnings.md`).
 - Passwort zurücksetzen / Admin setzen: `accountsCli` mit entsprechendem Befehl; temporäres Passwort nur dem User zeigen.
 - Feedback als gelesen markieren: `feedbackCli.ts read <ID|all>`.
-- Manuelles Zurückrollen: `current`-Symlink auf älteres Release, Neustart (README, „Game server on a VPS (Hetzner)“).
+- Manuelles Zurückrollen: lieber `gh workflow run deploy-server.yml -f target=<stable|edge> -f ref=v<alt>`; per Hand den Symlink der Welt (`/opt/quadrant-reign/current` für Prisma, `/opt/quadrant-reign/worlds/<id>/current` für Vega/Altair) auf ein älteres Release, Neustart (README, „Game server on a VPS (Hetzner)“).
+- Welche Version läuft wo: `curl -s https://5-222-85-223.sslip.io/health` (Prisma) und `…/w/vega/health`, `…/w/altair/health` (Feld `version`).
 
 ## Deployment
-Nicht per SSH, sondern über einen Minor-Tag `v0.<n>.0` (GitHub Action `deploy-server.yml`). Tags nur auf ausdrücklichen Wunsch.
+Nicht per SSH, sondern über die GitHub Action `deploy-server.yml` (Phase 157): Ein Minor-Tag `v0.<n>.0` deployt nur die edge-Welt Prisma; die Produktivwelten Vega und Altair (`channel: stable` in `deploy/worlds.json`) nur per `gh workflow run deploy-server.yml -f target=stable [-f ref=v0.<n>.<m>]` (ohne Tag: neuester Versions-Tag), mit Freigabe in GitHub. Bei einer Protokolländerung startet der Tag-Lauf danach selbst den stable-Deploy (Job `stable-follow`), der ebenfalls auf die Freigabe wartet. Ungetaggter Stand nur auf Prisma: `-f target=edge -f ref=<branch|commit>` (ohne E2E-Gate). Tags und Freigaben nur auf ausdrücklichen Wunsch.
 
 ## Datenschutz
 Spielernamen, E-Mails, IPs und Feedback-Inhalte bleiben in der Antwort an den User – nicht in Commits, Planungsdateien oder Memory übernehmen (Backlog-Einträge nur sinngemäß und ohne Namen).

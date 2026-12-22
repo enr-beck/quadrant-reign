@@ -112,6 +112,14 @@ export function getBuildingDensity(empire: Pick<Empire, 'buildingLevels'>, build
 }
 
 /**
+ * Tatsächlich bebauter Anteil eines Gebäudetyps an allen Quadranten (0 … 1, ohne Verdichtung) für die Anzeige; passt zu
+ * `getBuildingEffectCapInfo`. Für Wirkungen zählt `getBuildingPercent`.
+ */
+export function getBuildingLandShare(empire: Pick<Empire, 'buildings' | 'quadrants'>, building: BuildingId): number {
+  return empire.quadrants <= 0 ? 0 : empire.buildings[building] / empire.quadrants;
+}
+
+/**
  * Anteil eines Gebäudetyps an allen Quadranten in Prozent; Prozent-Einrichtungen zählen mit ihrer Verdichtung
  * (Phase 146), der Wert kann dann über 100 liegen.
  */

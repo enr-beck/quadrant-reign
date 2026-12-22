@@ -53,6 +53,7 @@ step "architecture rules" architecture
 step "typecheck" bash -c 'npm run typecheck 2>&1 | tail -30; exit ${PIPESTATUS[0]}'
 step "unit tests" bash -c 'npm test 2>&1 | tail -40; exit ${PIPESTATUS[0]}'
 step "web build" bash -c 'npm run build -w apps/web 2>&1 | tail -15; exit ${PIPESTATUS[0]}'
+step "deploy dry run" bash -c 'bash deploy/test-deploy.sh 2>&1 | tail -15; exit ${PIPESTATUS[0]}'
 
 echo
 if [ ${#failed[@]} -eq 0 ]; then

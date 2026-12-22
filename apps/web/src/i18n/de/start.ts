@@ -42,6 +42,27 @@ export const newGame = {
     everyMinutes: (n: N) => `${n} min`,
     tickChanged: (value: string) => `${value} (geändert)`,
   },
+  /** Phase 153: Auswahl der Spielwelt; Weltnamen sind Eigennamen und kommen vom Server */
+  worlds: {
+    title: 'Welt wählen',
+    intro: 'Jede Welt hat ihr eigenes Tempo und ihre eigenen Seasons. Dein Konto gilt in allen Welten; in jeder gründest du ein eigenes Imperium.',
+    loading: 'lädt …',
+    failed: 'nicht erreichbar',
+    tickEvery: (value: string) => `Tick alle ${value}`,
+    /** Hinweis auf der Karte einer Welt, nach Welt-ID aus `deploy/worlds.json` (0.110.1) */
+    notes: { prisma: 'Dev-Welt (Test): Die Tickzeit ist variabel und kann sich kurzfristig ändern.' } as Record<string, string>,
+    playersCount: (n: N) => `${n} Spieler`,
+    /** Version des Servers der Welt (Phase 157) */
+    version: (v: string) => `Version ${v}`,
+    endsAt: (at: string) => `Ende ${at}`,
+    ended: 'Season beendet',
+    current: 'deine Welt',
+    seasonsOf: (world: string) => `Season-Übersicht: ${world}`,
+    resumeIn: (world: string) => `In ${world} fortsetzen`,
+    noEmpireIn: (world: string) => `In ${world} hast du noch kein Imperium.`,
+    opensAt: (at: string) => `öffnet am ${at}`,
+    notOpen: (world: string, at: string) => `${world} öffnet am ${at}. Bis dahin kannst du dort noch kein Imperium gründen.`,
+  },
   savedEmpire: 'Gespeichertes Imperium',
   onServer: (url: string) => `auf ${url}`,
   resume: 'Fortsetzen',

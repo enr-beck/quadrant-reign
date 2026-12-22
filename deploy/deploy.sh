@@ -1,34 +1,55 @@
 #!/usr/bin/env bash
-# Installs a release on the server and switches to it. Runs as the deploy user, called by
+# Installs a release on the server and switches the chosen worlds to it. Runs as the deploy user, called by
 # .github/workflows/deploy-server.yml:
 #
-#   ssh deploy@host bash -s -- <version> <archive> < deploy/deploy.sh
+#   ssh deploy@host bash -s -- <version> <archive> [edge|stable|all] < deploy/deploy.sh
 #
 # 1. unpack the archive (git archive, .tar.gz) to /opt/quadrant-reign/releases/<version>-<time>
 # 2. npm ci without dev dependencies
-# 3. back up the running game (only if the service is running)
-# 4. switch the "current" symlink and restart the service
-# 5. wait for /health with the new version; otherwise switch back to the previous release
-# 6. keep the newest releases, delete older ones and the archive
+# 3. choose the worlds: those whose "channel" in deploy/worlds.json matches the target (phase 157; default edge,
+#    "all" = every world); a world without channel is edge
+# 4. back up the running game of every chosen world (only if its service is running)
+# 5. switch the chosen worlds' "current" links and restart their services
+# 6. wait for /health with the new version in every chosen world; otherwise switch them back to their previous release
+# 7. keep the newest releases plus every release a world still runs, delete older ones and the archive
+#
+# Worlds (phase 153): the original service $APP plus one $APP@<id> per world that setup-server.sh installed
+# (/etc/quadrant-reign/worlds/<id>.env). A world that is in deploy/worlds.json but not installed yet is skipped with a warning.
+# Releases per world (phase 157): the original service runs from $APP_DIR/current, every other world from
+# $APP_DIR/worlds/<id>/current, so stable worlds can stay on an older release. Until setup-server.sh has installed
+# that unit (the $APP@ unit still uses $APP_DIR/current), all worlds share one link and move together.
+#
+# Protocol guard: there is only one web interface (deploy-web.yml, newest tag). If an edge deployment changes
+# PROTOCOL_VERSION, stable worlds on the old protocol lock their players out until they get the version too. They are not
+# switched here (that needs the approval of the environment game-server-stable): the last line "STABLE_BEHIND=<ids>"
+# names them, and deploy-server.yml then starts a stable deployment that waits for the approval.
+# Other changes in packages/game-core (costs, rules the client computes itself) are only reported as a warning.
 set -euo pipefail
 
-VERSION=${1:?usage: deploy.sh <version> <archive>}
+VERSION=${1:?usage: deploy.sh <version> <archive> [edge|stable|all]}
 ARCHIVE=${2:?missing archive}
+TARGET=${3:-edge}
 APP=quadrant-reign
-APP_DIR=/opt/$APP
+# DEPLOY_TEST_ROOT: only for a local dry run with stubbed commands (planning/phase-157-stable-worlds.md)
+ROOT=${DEPLOY_TEST_ROOT:-}
+APP_DIR=$ROOT/opt/$APP
 CURRENT=$APP_DIR/current
-HEALTH_URL=http://127.0.0.1:8787/health
-HEALTH_WAIT_SECONDS=60
+WORLDS_DIR=$APP_DIR/worlds
+CONF_DIR=$ROOT/etc/$APP
+WORLD_UNIT=$ROOT/etc/systemd/system/$APP@.service
+MAIN_PORT=8787
+HEALTH_WAIT_SECONDS=${DEPLOY_TEST_HEALTH_WAIT:-60}
 KEEP_RELEASES=3
 
 step() { echo; echo "==> $*"; }
 fail() { echo "::error::$*" >&2; exit 1; }
+warn() { echo "::warning::$*"; }
 
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "invalid version $VERSION"
+[[ "$TARGET" =~ ^(edge|stable|all)$ ]] || fail "invalid target $TARGET (edge, stable or all)"
 [ -f "$ARCHIVE" ] || fail "archive $ARCHIVE not found"
 
 RELEASE=$APP_DIR/releases/$VERSION-$(date -u +%Y%m%dT%H%M%SZ)
-PREVIOUS=$(readlink -f "$CURRENT" 2>/dev/null || true)
 
 step "Unpack $VERSION to $RELEASE"
 mkdir -p "$RELEASE"
@@ -39,57 +60,161 @@ step "Install dependencies"
 # Fails early if the server cannot even load (e.g. a missing dependency) – before anything is switched
 (cd "$RELEASE/apps/server" && node --import tsx --input-type=module -e "await import('./src/server.ts')")
 
-switch_to() {
-  ln -sfn "$1" "$CURRENT.new"
-  mv -T "$CURRENT.new" "$CURRENT"
+switch_to() { # switch_to <link> <release>
+  mkdir -p "$(dirname "$1")"
+  ln -sfn "$2" "$1.new"
+  mv -T "$1.new" "$1"
 }
 
-health_version() {
-  curl -fsS --max-time 5 "$HEALTH_URL" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const h=JSON.parse(s);console.log(h.status==="ok"?h.version:"")}catch{}})'
+health_field() { # health_field <port> <field>: the field of /health if the status is ok
+  curl -fsS --max-time 5 "http://127.0.0.1:$1/health" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const h=JSON.parse(s);console.log(h.status==="ok"?(h[process.argv[1]]??""):"")}catch{}})' "$2"
 }
 
-wait_for_health() {
+wait_for_health() { # wait_for_health <version> <port>
   local deadline=$((SECONDS + HEALTH_WAIT_SECONDS))
   while [ $SECONDS -lt $deadline ]; do
-    [ "$(health_version)" = "$1" ] && return 0
+    [ "$(health_field "$2" version)" = "$1" ] && return 0
     sleep 2
   done
   return 1
 }
 
-# Commands installed by setup-server.sh (needs root): a command added there later only exists after re-running it.
-for cmd in backup season; do
-  [ -x /usr/local/bin/$APP-$cmd ] || echo "::warning::/usr/local/bin/$APP-$cmd is missing – re-run deploy/setup-server.sh on the server as root"
+protocol_of() { # protocol_of <release dir>: PROTOCOL_VERSION of its game-core
+  sed -n 's/^export const PROTOCOL_VERSION = \([0-9]*\);.*/\1/p' "$1/packages/game-core/src/protocol.ts" 2>/dev/null
+}
+
+PER_WORLD=
+grep -q "$WORLDS_DIR/%i/current" "$WORLD_UNIT" 2>/dev/null && PER_WORLD=1
+[ -n "$PER_WORLD" ] || warn "$WORLD_UNIT still runs every world from $CURRENT – all worlds move together until deploy/setup-server.sh is re-run on the server as root (phase 157)"
+
+# All installed worlds: unit, port, backup args, release link, channel; the original service first
+UNITS=(); PORTS=(); ARGS=(); LINKS=(); CHANNELS=(); IDS=()
+while read -r id port channel; do
+  [ -n "$id" ] || continue
+  if [ "$port" = "$MAIN_PORT" ]; then
+    UNITS=("$APP" "${UNITS[@]}"); PORTS=("$port" "${PORTS[@]}"); ARGS=("-" "${ARGS[@]}")
+    LINKS=("$CURRENT" "${LINKS[@]}"); CHANNELS=("$channel" "${CHANNELS[@]}"); IDS=("$id" "${IDS[@]}")
+  elif [ -f "$CONF_DIR/worlds/$id.env" ]; then
+    UNITS+=("$APP@$id"); PORTS+=("$port"); ARGS+=("--world=$id"); CHANNELS+=("$channel"); IDS+=("$id")
+    if [ -n "$PER_WORLD" ]; then LINKS+=("$WORLDS_DIR/$id/current"); else LINKS+=("$CURRENT"); fi
+  else
+    warn "world $id is in deploy/worlds.json but not installed – re-run deploy/setup-server.sh on the server as root"
+  fi
+done < <(node -e 'for (const w of JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).worlds) console.log(w.id, w.port, w.channel ?? "edge")' "$RELEASE/deploy/worlds.json")
+
+# Chosen worlds (indexes into the lists above)
+SELECTED=()
+is_selected() { local i; for i in "${SELECTED[@]}"; do [ "$i" = "$1" ] && return 0; done; return 1; }
+for i in "${!UNITS[@]}"; do
+  if [ "$TARGET" = all ] || [ "${CHANNELS[$i]}" = "$TARGET" ]; then SELECTED+=("$i"); fi
 done
 
-if systemctl is-active --quiet $APP; then
-  step "Back up the running game"
-  sudo -n -u quadrant /usr/local/bin/$APP-backup
-else
-  echo "Service not running – no backup (first deployment)"
-fi
+NEW_PROTOCOL=$(protocol_of "$RELEASE")
+BEHIND=() # stable worlds on another protocol after an edge deployment
+for i in "${!UNITS[@]}"; do
+  is_selected "$i" && continue
+  running=$(readlink -f "${LINKS[$i]}" 2>/dev/null || true)
+  # A shared link (before the migration) moves the world anyway
+  for j in "${SELECTED[@]}"; do
+    if [ "${LINKS[$j]}" = "${LINKS[$i]}" ]; then
+      warn "${IDS[$i]} (${CHANNELS[$i]}) shares $CURRENT with ${IDS[$j]} and comes along"
+      SELECTED+=("$i"); continue 2
+    fi
+  done
+  [ -n "$running" ] && [ -d "$running" ] || continue
+  old_protocol=$(protocol_of "$running")
+  if [ "$TARGET" = edge ] && [ -n "$old_protocol" ] && [ "$old_protocol" != "$NEW_PROTOCOL" ]; then
+    warn "${IDS[$i]} (stable) runs protocol $old_protocol, $VERSION has $NEW_PROTOCOL – the web interface of this version locks its players out until a stable deployment follows"
+    BEHIND+=("${IDS[$i]}"); continue
+  fi
+  # diff exits with 1 when the folders differ; only the number of lines counts
+  changed=$( (diff -rq "$running/packages/game-core/src" "$RELEASE/packages/game-core/src" 2>/dev/null || true) | wc -l)
+  if [ -n "$old_protocol" ] && [ "$old_protocol" != "$NEW_PROTOCOL" ]; then
+    warn "${IDS[$i]} stays on $(basename "$running") with protocol $old_protocol, $VERSION has $NEW_PROTOCOL – it only works with a matching web interface"
+  elif [ "$changed" -gt 0 ]; then
+    warn "${IDS[$i]} stays on $(basename "$running"); game-core differs from $VERSION in $changed file(s) – the web interface may show costs or rules the world does not use"
+  else
+    echo "${IDS[$i]} stays on $(basename "$running")"
+  fi
+done
+[ "${#SELECTED[@]}" -gt 0 ] || fail "no installed world has channel $TARGET"
+
+step "Worlds for $VERSION (target $TARGET): $(for i in "${SELECTED[@]}"; do printf '%s ' "${IDS[$i]}"; done)"
+
+# Commands installed by setup-server.sh (needs root): a command added there later only exists after re-running it.
+for cmd in backup season; do
+  [ -x $ROOT/usr/local/bin/$APP-$cmd ] || warn "/usr/local/bin/$APP-$cmd is missing – re-run deploy/setup-server.sh on the server as root"
+done
+
+for i in "${SELECTED[@]}"; do
+  unit=${UNITS[$i]}; args=${ARGS[$i]}
+  if systemctl is-active --quiet "$unit"; then
+    step "Back up the running game ($unit)"
+    if [ "$args" = "-" ]; then
+      sudo -n -u quadrant /usr/local/bin/$APP-backup
+    else
+      sudo -n -u quadrant /usr/local/bin/$APP-backup "${args%%=*}" "${args#*=}"
+    fi
+  else
+    echo "$unit not running – no backup (first deployment)"
+  fi
+done
+
+# Previous release per link (a link is switched once, even if worlds share it)
+declare -A PREVIOUS=()
+for i in "${SELECTED[@]}"; do
+  link=${LINKS[$i]}
+  [ -n "${PREVIOUS[$link]+x}" ] || PREVIOUS[$link]=$(readlink -f "$link" 2>/dev/null || true)
+done
+
+restart_selected() {
+  local i
+  for i in "${SELECTED[@]}"; do sudo -n systemctl restart "${UNITS[$i]}"; done
+}
 
 step "Switch to $VERSION and restart"
-switch_to "$RELEASE"
-sudo -n systemctl restart $APP
+for link in "${!PREVIOUS[@]}"; do switch_to "$link" "$RELEASE"; done
+restart_selected
 
-if wait_for_health "$VERSION"; then
-  echo "Server $VERSION is healthy"
-else
-  echo "Server $VERSION did not report healthy within ${HEALTH_WAIT_SECONDS}s – log:" >&2
-  journalctl -u $APP -n 40 --no-pager >&2 || true
-  if [ -n "$PREVIOUS" ] && [ -d "$PREVIOUS" ]; then
-    step "Roll back to $(basename "$PREVIOUS")"
-    switch_to "$PREVIOUS"
-    sudo -n systemctl restart $APP
-    rm -rf "$RELEASE"
+FAILED=
+for i in "${SELECTED[@]}"; do
+  unit=${UNITS[$i]}
+  if wait_for_health "$VERSION" "${PORTS[$i]}"; then
+    echo "$unit $VERSION is healthy"
+  else
+    echo "$unit $VERSION did not report healthy within ${HEALTH_WAIT_SECONDS}s – log:" >&2
+    journalctl -u "$unit" -n 40 --no-pager >&2 || true
+    FAILED="$FAILED $unit"
   fi
-  fail "deployment of $VERSION failed"
+done
+
+if [ -n "$FAILED" ]; then
+  step "Roll back"
+  for link in "${!PREVIOUS[@]}"; do
+    previous=${PREVIOUS[$link]}
+    if [ -n "$previous" ] && [ -d "$previous" ]; then
+      echo "$link -> $(basename "$previous")"
+      switch_to "$link" "$previous"
+    else
+      rm -f "$link"
+    fi
+  done
+  restart_selected
+  rm -rf "$RELEASE"
+  fail "deployment of $VERSION failed:$FAILED"
 fi
+
+step "Versions of all worlds"
+for i in "${!UNITS[@]}"; do
+  printf '%-10s %-7s %s\n' "${IDS[$i]}" "${CHANNELS[$i]}" "$(health_field "${PORTS[$i]}" version || true)"
+done
 
 step "Clean up"
 rm -f "$ARCHIVE"
+IN_USE=$(for link in "$CURRENT" "$WORLDS_DIR"/*/current; do if [ -e "$link" ]; then readlink -f "$link"; fi; done | sort -u)
 ls -1dt "$APP_DIR"/releases/*/ | tail -n +$((KEEP_RELEASES + 1)) | while read -r old; do
-  [ "$(readlink -f "$old")" = "$(readlink -f "$CURRENT")" ] || rm -rf "$old"
+  echo "$IN_USE" | grep -qxF "$(readlink -f "$old")" || rm -rf "$old"
 done
 ls -1t "$APP_DIR/releases"
+# Read by deploy-server.yml: stable worlds that need the version (protocol) – empty if none
+echo "STABLE_BEHIND=${BEHIND[*]}"

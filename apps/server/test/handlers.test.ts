@@ -10,6 +10,8 @@ describe('Verteiltabelle der Client-Nachrichten', () => {
       CHANGE_PASSWORD: 'none',
       DELETE_ACCOUNT: 'none',
       EXPORT_DATA: 'none',
+      PUSH_SUBSCRIBE: 'none',
+      PUSH_UNSUBSCRIBE: 'none',
       JOIN: 'none',
       FEEDBACK: 'none',
       // Phase 88: öffentliche Season-Übersicht der Startseite
@@ -33,6 +35,7 @@ describe('Verteiltabelle der Client-Nachrichten', () => {
       ADMIN_SEASON_NEW: 'admin',
       ACCOUNT_SEASONS_QUERY: 'none',
       ADMIN_SEASON_SCHEDULE: 'admin',
+      ADMIN_WORLD_OPENING: 'admin',
       ADMIN_SETTINGS_QUERY: 'admin',
       ADMIN_SETTING_SET: 'admin',
       ADMIN_RESET_PASSWORD: 'admin',

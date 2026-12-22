@@ -5,6 +5,69 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.112.0': {
+    title: 'Push-Meldungen bei geschlossenem Spiel',
+    items: [
+      added('Push-Meldungen: Mit Konto meldet dir das Spiel Angriffe, eigene Kämpfe und Direktnachrichten jetzt auch, wenn es geschlossen ist, aus jeder Welt, in der du ein Imperium hast. Einschalten unter „Einstellungen“; dort wählst du in der neuen Spalte „Push“ auch weitere Ereignisse. Auf iPhone und iPad geht das in der installierten App.'),
+      added('In der Weltauswahl steht bei jeder Welt, welche Version des Spiels dort läuft. Die Welten bekommen neue Versionen nicht immer gleichzeitig.'),
+      changed('Die Spielanleitung zeigt jetzt auch das Online-Spiel: die Wahl der Welt, eine Allianz mit ihrem Profil und den Allianz-Chat.'),
+    ],
+  },
+  '0.111.0': {
+    title: 'Zuverlässigere Server-Überwachung',
+    items: [
+      fixed('Die Überwachung der Server hält Welten, die noch nicht geöffnet sind, nicht mehr für ausgefallen. So fallen echte Störungen schneller auf. Am Spiel ändert sich nichts.'),
+    ],
+  },
+  '0.110.2': {
+    title: 'Flacherer Kopf am Desktop',
+    items: [
+      changed('Am Desktop ist der Kopf im Spiel deutlich flacher: Alle Werte stehen in einer Zeile, das Menü darunter ist schlanker. So bleibt mehr Platz für dein Imperium.'),
+      fixed('Bei ausgebauten Einrichtungen zeigt der Anteil jetzt, wie viel deiner Quadranten wirklich bebaut ist. So passt er zur Angabe, ab wann die volle Wirkung erreicht ist. Am Bonus ändert sich nichts.'),
+    ],
+  },
+  '0.110.1': {
+    title: 'Schnellere Warteschlangen, klarere Weltauswahl',
+    items: [
+      added('In allen Warteschlangen setzt du einen Eintrag jetzt mit einem Klick ganz nach oben (⤒) oder ganz nach unten (⤓), auch in Quadranten, Werft und Forschung.'),
+      changed('Auf der Startseite ist jetzt eine Welt vorausgewählt, die schon geöffnet ist.'),
+      changed('Prisma ist in der Weltauswahl als Dev-Welt (Test) gekennzeichnet: Ihre Tickzeit kann sich kurzfristig ändern.'),
+      changed('Jede Welt hat in der Auswahl eine eigene Farbe und ein eigenes Motiv.'),
+    ],
+  },
+  '0.110.0': {
+    title: 'Mehrere Welten und hohe Panels',
+    items: [
+      added('Es gibt jetzt mehrere Welten mit eigenem Tempo: Vega mit einer Stunde je Tick, Altair mit 30 Minuten und Prisma, die bisherige Welt. Jede Welt hat ihre eigene Galaxie, Seasons, Chat und Hall of Fame.'),
+      added('Auf der Startseite wählst du die Welt und siehst je Welt Tempo, Spielerzahl und Ende der Season. Dein Konto gilt in allen Welten; in jeder gründest du ein eigenes Imperium.'),
+      added('Im Spiel wechselst du mit dem Auswahlfeld „Welt“ neben der Tick-Anzeige direkt zwischen den Welten, in denen du ein Imperium hast, ohne dich neu anzumelden.'),
+      added('Eine neue Welt kann zu einem festen Termin öffnen. Bis dahin zeigt die Startseite, wann es losgeht; zur Eröffnung starten alle gleichzeitig.'),
+      added('Panels der Kommandozentrale können jetzt bis zu drei Zeilen hoch sein. Auf breiten Bildschirmen stellst du das unter „Anordnen“ ein, zum Beispiel ein hohes Panel links und mehrere kleine daneben.'),
+      changed('Hilfe und Spielanleitung sind auf dem neuesten Stand.'),
+      fixed('„Leerlauf“ und „Schutz & Bedrohung“ lassen sich wieder einblenden, wenn du sie über ihre Einstellungen automatisch ausblenden lässt: Unter „Anordnen“ sind sie jetzt immer mit ihren Einstellungen zu sehen.'),
+    ],
+  },
+  '0.109.1': {
+    title: 'Mehr Platz auf dem Smartphone',
+    items: [
+      changed('Der Kopf braucht auf dem Smartphone nur noch gut halb so viel Platz. Der Knopf für den nächsten Tick zeigt dort zugleich den aktuellen Tick.'),
+      changed('Rohstoffe und Quadranten bleiben auf dem Smartphone beim Scrollen oben sichtbar.'),
+    ],
+  },
+  '0.109.0': {
+    title: 'Manipulationsversuche fallen auf',
+    items: [
+      added('Der Spielserver hält auffällige Anfragen fest, zum Beispiel Befehle, die das Spiel selbst nie schickt. Wirkungslos waren sie schon immer, jetzt sieht die Spielleitung sie auch.'),
+      changed('Die Datenschutzerklärung beschreibt, was der Server dabei speichert: Art und Anzahl der Anfragen, nie ihren Inhalt.'),
+      fixed('Eine einzelne Meldung im Panel „Leerlauf“ der Kommandozentrale nutzt jetzt die ganze Breite, statt früh umzubrechen.'),
+    ],
+  },
+  '0.108.1': {
+    title: 'Hilfe-Icon wieder am richtigen Platz',
+    items: [
+      fixed('Das Hilfe-Icon im Panel „Aufträge“ der Kommandozentrale steht wieder direkt hinter der Überschrift.'),
+    ],
+  },
   '0.108.0': {
     title: 'Weniger Spionageverluste bei Übermacht, wachsamere KI',
     items: [

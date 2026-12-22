@@ -1,4 +1,6 @@
-# Watches the live game server every 15 minutes via its /health endpoint.
+# Watches the live game server every 15 minutes via the /health endpoint of every world (phase 153: deploy/worlds.json,
+# the path of a world is relative to the server address). A world answering 404 is not installed on the server yet
+# (setup-server.sh not re-run) and only gives a warning.
 # Fails (and GitHub sends a failure mail) when the server is unreachable, the tick loop has stalled
 # (/health answers 503), or the last backup failed or is older than MAX_BACKUP_AGE_HOURS.
 # The address comes from the repository variable VITE_GAME_SERVER_URL (wss://… becomes https://…/health).
@@ -28,44 +30,60 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check /health
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: deploy/worlds.json
+          sparse-checkout-cone-mode: false
+      - name: Check /health of every world
         env:
           SERVER_URL: ${{ vars.VITE_GAME_SERVER_URL }}
         run: |
           if [ -z "$SERVER_URL" ]; then
             echo "::error::Repository variable VITE_GAME_SERVER_URL is not set"; exit 1
           fi
-          url="$(echo "$SERVER_URL" | sed -e 's#^wss://#https://#' -e 's#^ws://#http://#' -e 's#/*$##')/health"
-          echo "Checking $url"
+          base="$(echo "$SERVER_URL" | sed -e 's#^wss://#https://#' -e 's#^ws://#http://#' -e 's#/*$##')"
+          failed=0
 
-          # Up to three attempts so a single network hiccup does not raise an alarm.
-          for attempt in 1 2 3; do
-            code=$(curl -s -m 15 -o health.json -w '%{http_code}' "$url" || echo 000)
-            [ "$code" = 200 ] && break
-            echo "Attempt $attempt: HTTP $code"
-            [ "$attempt" -lt 3 ] && sleep 20
-          done
+          check_world() { # <id> <path>
+            local id=$1 path=$2 url code
+            url="$base$(echo "$path" | sed -e 's#/*$##')/health"
+            echo "Checking $id: $url"
+            # Up to three attempts so a single network hiccup does not raise an alarm.
+            for attempt in 1 2 3; do
+              code=$(curl -s -m 15 -o health.json -w '%{http_code}' "$url" || echo 000)
+              [ "$code" = 200 ] || [ "$code" = 404 ] && break
+              echo "Attempt $attempt: HTTP $code"
+              [ "$attempt" -lt 3 ] && sleep 20
+            done
+            if [ "$code" = 404 ]; then
+              echo "::warning::World $id is not installed on the server yet (re-run deploy/setup-server.sh)"
+              return 0
+            fi
+            if [ "$code" != 200 ]; then
+              [ -s health.json ] && cat health.json
+              echo "::error::World $id unhealthy: HTTP $code (000 = unreachable, 502 = service down, 503 = tick loop stalled)"
+              return 1
+            fi
+            jq . health.json
+            echo "$id: version $(jq -r .version health.json), tick $(jq -r .tick health.json), players $(jq -r .players health.json), connections $(jq -r .connections health.json)" >> "$GITHUB_STEP_SUMMARY"
 
-          if [ "$code" != 200 ]; then
-            [ -s health.json ] && cat health.json
-            echo "::error::Game server unhealthy: HTTP $code (000 = unreachable, 503 = tick loop stalled)"
-            exit 1
-          fi
+            backup_ok=$(jq -r '.lastBackup.ok // empty' health.json)
+            backup_at=$(jq -r '.lastBackup.at // empty' health.json)
+            if [ -z "$backup_at" ]; then
+              echo "::warning::$id: no backup reported yet (server restarted recently?)"
+              return 0
+            fi
+            age_h=$(( ( $(date +%s) * 1000 - backup_at ) / 3600000 ))
+            echo "$id: last backup $(jq -r .lastBackup.name health.json), ${age_h} h ago, ok=$backup_ok" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$backup_ok" != true ]; then
+              echo "::error::$id: last backup failed: $(jq -r .lastBackup.error health.json)"; return 1
+            fi
+            if [ "$age_h" -ge "$MAX_BACKUP_AGE_HOURS" ]; then
+              echo "::error::$id: last backup is ${age_h} h old (limit ${MAX_BACKUP_AGE_HOURS} h)"; return 1
+            fi
+          }
 
-          jq . health.json
-          echo "Version $(jq -r .version health.json), tick $(jq -r .tick health.json), players $(jq -r .players health.json), connections $(jq -r .connections health.json)" >> "$GITHUB_STEP_SUMMARY"
-
-          backup_ok=$(jq -r '.lastBackup.ok // empty' health.json)
-          backup_at=$(jq -r '.lastBackup.at // empty' health.json)
-          if [ -z "$backup_at" ]; then
-            echo "::warning::No backup reported yet (server restarted recently?)"
-            exit 0
-          fi
-          age_h=$(( ( $(date +%s) * 1000 - backup_at ) / 3600000 ))
-          echo "Last backup: $(jq -r .lastBackup.name health.json), ${age_h} h ago, ok=$backup_ok" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$backup_ok" != true ]; then
-            echo "::error::Last backup failed: $(jq -r .lastBackup.error health.json)"; exit 1
-          fi
-          if [ "$age_h" -ge "$MAX_BACKUP_AGE_HOURS" ]; then
-            echo "::error::Last backup is ${age_h} h old (limit ${MAX_BACKUP_AGE_HOURS} h)"; exit 1
-          fi
+          while read -r id path; do
+            check_world "$id" "$path" || failed=1
+          done < <(jq -r '.worlds[] | "\(.id) \(.path)"' deploy/worlds.json)
+          exit $failed

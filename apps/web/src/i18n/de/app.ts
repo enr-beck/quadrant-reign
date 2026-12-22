@@ -1,5 +1,5 @@
 /** App-Rahmen: Onlinespiel, Konto, Einstellungen, Benachrichtigungen, Status, Wappen, Feedback, Update, Installation. Teil der deutschen Texte, zusammengesetzt in ../de.ts. */
-import type { FeedbackKind } from '@quadrant-reign/game-core';
+import type { FeedbackKind, PushKind } from '@quadrant-reign/game-core';
 import type { NotifyKind, NotifyToneChoice } from '../../game/notifications';
 import type { OnlineError } from '../../game/online';
 import type { ThemeId } from '../../theme/themes';
@@ -21,6 +21,7 @@ export const online = {
   GAME_FULL: 'Die Partie ist voll',
   RATE_LIMITED: 'Zu viele Befehle in kurzer Zeit – bitte kurz warten',
   TOO_MANY_EMPIRES: 'Von deiner Adresse wurden zuletzt zu viele Imperien gegründet – bitte später erneut versuchen',
+  WORLD_NOT_OPEN: 'Diese Welt ist noch nicht eröffnet – bis dahin kannst du dort kein Imperium gründen',
   CHAT_RATE_LIMITED: 'Zu viele Chatnachrichten in kurzer Zeit – bitte kurz warten',
   INVALID_CHAT: 'Die Chatnachricht ist leer oder zu lang',
   NOT_ADMIN: 'Keine Admin-Rechte',
@@ -50,6 +51,8 @@ export const online = {
   REACTION_LIMIT: 'Mehr verschiedene Reaktionen auf diese Nachricht gehen nicht – nimm erst eine zurück',
   ACCOUNT_DELETED: 'Das Konto wurde gelöscht. Hatte es ein Imperium, spielt es jetzt die KI weiter.',
   SEASON_ENDED: 'Diese Season ist beendet. Bis zur nächsten Season ist die Welt eingefroren.',
+  PUSH_UNAVAILABLE: 'Dieser Server verschickt keine Push-Meldungen',
+  PUSH_INVALID: 'Der Push-Dienst dieses Browsers wird nicht unterstützt',
 } satisfies Record<OnlineError | 'NOT_CONNECTED' | 'ACTIONS_PENDING', string>;
 
 export const away = {
@@ -143,6 +146,10 @@ export const app = {
   leave: 'Partie verlassen',
   logout: 'Abmelden',
   logoutTitle: (name: string) => `Als ${name} abmelden`,
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  world: 'Welt',
+  worldOption: (world: string) => `Welt: ${world}`,
+  otherWorld: 'Andere Welt wählen …',
   newGame: 'Neues Spiel',
   confirmNewGame: 'Aktuelles Spiel verwerfen und ein neues beginnen?',
 };
@@ -295,6 +302,33 @@ export const notify = {
   volume: 'Lautstärke',
   testSound: 'Ton testen',
   browserHint: 'Browser spielen Töne erst ab, nachdem du einmal auf die Seite geklickt oder getippt hast. Hinweise erscheinen nur, solange das Spiel geöffnet ist.',
+  /** Web-Push (Phase 158) */
+  pushHeader: 'Push',
+  pushFor: (kind: string) => `Push-Meldung bei: ${kind}`,
+  pushNotForKind: 'Dafür gibt es keine Push-Meldung',
+  /** Text der Push-Meldung je Art; {name} = Absender einer Direktnachricht */
+  pushBodies: {
+    attacked: 'Angriff, Spionage oder eine anfliegende Flotte bei deinem Imperium. Tippe für Details.',
+    combat: 'Ein Kampf deiner Flotte ist entschieden. Tippe für den Bericht.',
+    espionage: 'Ein Spionagebericht ist da.',
+    construction: 'Einrichtungen, Schiffe, Forschung oder Quadranten sind fertig.',
+    missions: 'Ein Auftrag ist erfüllt oder neu.',
+    market: 'Ein Marktangebot wurde gehandelt oder ist abgelaufen.',
+    messages: '{name} hat dir geschrieben.',
+  } satisfies Record<PushKind, string>,
+  pushTitle: 'Push-Meldungen',
+  pushIntro: 'Push-Meldungen kommen auch, wenn das Spiel geschlossen ist, aus jeder Welt, in der du ein Imperium hast. Solange du verbunden bist, gibt es stattdessen die Hinweise oben. Welche Ereignisse kommen, wählst du in der Spalte „Push“. Zugestellt werden sie über den Push-Dienst deines Browsers (z. B. Google, Mozilla, Apple).',
+  pushEnable: 'Push auf diesem Gerät einschalten',
+  pushDisable: 'Push auf diesem Gerät ausschalten',
+  pushOff: 'Push ist auf diesem Gerät aus.',
+  pushPending: 'Push wird eingerichtet …',
+  pushActive: 'Push ist auf diesem Gerät aktiv.',
+  pushError: 'Push konnte nicht eingerichtet werden.',
+  pushOnlineOnly: 'Push-Meldungen gibt es nur im Onlinespiel mit Konto.',
+  pushAccountOnly: 'Push-Meldungen gibt es nur mit Konto.',
+  pushUnavailable: 'Dieser Server verschickt keine Push-Meldungen.',
+  pushIosInstall: 'Auf iPhone und iPad gibt es Push-Meldungen nur in der installierten App (ab iOS 16.4): im Teilen-Menü „Zum Home-Bildschirm“ wählen und das Spiel dann von dort öffnen.',
+  pushUnsupported: 'Dieser Browser kann keine Push-Meldungen empfangen.',
 };
 
 export const status = {
@@ -337,6 +371,8 @@ export const seasonEnd = {
   /** Phase 125: was nach dem Ende kommt */
   nextAt: (at: N) => `Die nächste Season startet am ${at}.`,
   nextNow: 'Danach startet sofort die nächste Season.',
+  /** Phase 153: Welt noch nicht eröffnet */
+  opening: (at: N, remaining: N) => `Die Welt öffnet am ${at} (${remaining}). Bis dahin laufen keine Ticks; zur Eröffnung startet eine frische Season.`,
   paused: (at: N, remaining: N) => `Season beendet – die nächste Season startet am ${at} (${remaining}). Bis dahin bleibt die Welt eingefroren.`,
   pausedWon: (name: string) => `${name} hat die Siegbedingung erfüllt.`,
   ended: (at: N) => `Die Season ist am ${at} zu Ende gegangen. Die Welt ist eingefroren; Rangliste, Berichte und Chat bleiben bis zur nächsten Season sichtbar.`,

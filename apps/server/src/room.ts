@@ -89,6 +89,8 @@ export interface RoomSnapshot {
   victoryStreak?: VictoryStreak;
   /** Phase 125: Sieger, wenn die Season durch die Siegbedingung endete */
   winnerId?: EmpireId;
+  /** Phase 153: Eröffnung der Welt; fehlt, wenn sie offen ist */
+  opensAt?: number;
 }
 
 /** Reason bzw. Fehlercode, solange die Season beendet ist (Phase 90). */
@@ -148,6 +150,8 @@ export class GameRoom {
   private victoryShare = 0;
   /** Phase 125: Start der nächsten Season nach dem Ende (ms seit 1970); null = sofort beim Ende */
   private nextStart: number | null;
+  /** Phase 153: Eröffnung der Welt (ms seit 1970); null = offen */
+  private opening: number | null;
   private victoryStreak: VictoryStreak | null;
   private winnerId: EmpireId | null;
   /** Serie vor dem letzten updateVictory (für victoryChanged) */
@@ -169,9 +173,10 @@ export class GameRoom {
     adminLog: readonly AdminLogEntry[] = [],
     matchId: string = randomUUID(),
     startedAt?: number,
-    season: { endsAt?: number; endedAt?: number; nextStartsAt?: number; tickChanged?: boolean; victoryStreak?: VictoryStreak; winnerId?: EmpireId } = {},
+    season: { endsAt?: number; endedAt?: number; nextStartsAt?: number; tickChanged?: boolean; victoryStreak?: VictoryStreak; winnerId?: EmpireId; opensAt?: number } = {},
   ) {
     this.nextStart = season.nextStartsAt ?? null;
+    this.opening = season.opensAt ?? null;
     this.victoryStreak = season.victoryStreak ?? null;
     this.winnerId = season.winnerId ?? null;
     this.matchId = matchId;
@@ -218,6 +223,7 @@ export class GameRoom {
     this.plannedEnd = null;
     this.endTime = null;
     this.nextStart = null;
+    this.opening = null;
     this.tickDurationChanged = false;
     this.victoryStreak = null;
     this.winnerId = null;
@@ -274,6 +280,7 @@ export class GameRoom {
       ...(snapshot.endsAt !== undefined ? { endsAt: snapshot.endsAt } : {}),
       ...(snapshot.endedAt !== undefined ? { endedAt: snapshot.endedAt } : {}),
       ...(snapshot.nextStartsAt !== undefined ? { nextStartsAt: snapshot.nextStartsAt } : {}),
+      ...(snapshot.opensAt !== undefined ? { opensAt: snapshot.opensAt } : {}),
       ...(snapshot.tickChanged ? { tickChanged: true } : {}),
       ...(snapshot.victoryStreak ? { victoryStreak: snapshot.victoryStreak } : {}),
       ...(snapshot.winnerId !== undefined ? { winnerId: snapshot.winnerId } : {}),
@@ -295,6 +302,7 @@ export class GameRoom {
       ...(this.plannedEnd !== null ? { endsAt: this.plannedEnd } : {}),
       ...(this.endTime !== null ? { endedAt: this.endTime } : {}),
       ...(this.nextStart !== null ? { nextStartsAt: this.nextStart } : {}),
+      ...(this.opening !== null ? { opensAt: this.opening } : {}),
       ...(this.tickDurationChanged ? { tickChanged: true as const } : {}),
       ...(this.victoryStreak ? { victoryStreak: this.victoryStreak } : {}),
       ...(this.winnerId !== null ? { winnerId: this.winnerId } : {}),
@@ -326,6 +334,7 @@ export class GameRoom {
       ...(this.victoryShare > 0 && !this.ended ? { victoryShare: this.victoryShare } : {}),
       ...(this.victoryStreak && !this.ended ? { victoryStreak: this.victoryStreak } : {}),
       ...(this.winnerId !== null ? { winnerId: this.winnerId } : {}),
+      ...(this.opening !== null ? { opensAt: this.opening } : {}),
     };
   }
 
@@ -351,6 +360,26 @@ export class GameRoom {
    */
   get nextStartsAt(): number | null {
     return this.nextStart;
+  }
+
+  /**
+   * Eröffnung der Welt (Phase 153): bis dahin keine Ticks, neue Imperien nur für Admins (prüft der Server); zur Eröffnung
+   * legt der Server eine frische Season an. null = offen.
+   */
+  get opensAt(): number | null {
+    return this.opening;
+  }
+
+  /** Eröffnung setzen, verschieben oder (null) aufheben; nicht in einer beendeten Season. Zeitpunkte prüft der Server. */
+  setOpening(at: number | null): ValidationResult {
+    if (this.ended) return { ok: false, reason: SEASON_ENDED };
+    this.opening = at;
+    return { ok: true };
+  }
+
+  /** Eröffnungstermin erreicht (Phase 153). */
+  openingDue(now: number): boolean {
+    return this.opening !== null && now >= this.opening;
   }
 
   /** Pause nach dem Ende vorbei (Phase 125): die Season ist beendet und der geplante Start erreicht. */
@@ -647,6 +676,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   const endsAt = time((value as { endsAt?: unknown }).endsAt);
   const endedAt = time((value as { endedAt?: unknown }).endedAt);
   const nextStartsAt = time((value as { nextStartsAt?: unknown }).nextStartsAt);
+  const opensAt = time((value as { opensAt?: unknown }).opensAt);
   const tickChanged = (value as { tickChanged?: unknown }).tickChanged === true;
   // Phase 125: Serie der Siegbedingung und Sieger; Ungültiges fällt still weg
   const rawStreak = (value as { victoryStreak?: unknown }).victoryStreak as { empireId?: unknown; since?: unknown } | undefined;
@@ -666,6 +696,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
       ...(endsAt !== undefined ? { endsAt } : {}),
       ...(endedAt !== undefined ? { endedAt } : {}),
       ...(nextStartsAt !== undefined ? { nextStartsAt } : {}),
+      ...(opensAt !== undefined ? { opensAt } : {}),
       ...(tickChanged ? { tickChanged: true as const } : {}),
       ...(victoryStreak ? { victoryStreak } : {}),
       ...(winnerId !== undefined ? { winnerId } : {}),

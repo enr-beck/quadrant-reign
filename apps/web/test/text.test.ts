@@ -181,6 +181,7 @@ describe('zusammengesetzte Texte', () => {
       GAME_FULL: true,
       RATE_LIMITED: true,
       TOO_MANY_EMPIRES: true,
+      WORLD_NOT_OPEN: true,
       CHAT_RATE_LIMITED: true,
       INVALID_CHAT: true,
       NOT_ADMIN: true,
@@ -208,6 +209,8 @@ describe('zusammengesetzte Texte', () => {
       INVALID_REPORT: true,
       REPORT_RATE_LIMITED: true,
       REACTION_LIMIT: true,
+      PUSH_UNAVAILABLE: true,
+      PUSH_INVALID: true,
     };
     for (const code of Object.keys(codes)) {
       expect(codeText(DE, code)).not.toBe(code);

@@ -1,4 +1,5 @@
 /** Cadre de l’application : jeu en ligne, compte, paramètres, notifications, statut, blason, retours, mise à jour, installation. Partie des textes français, assemblés dans ../fr.ts. */
+import type { PushKind } from '@quadrant-reign/game-core';
 import type { Messages } from '../de.ts';
 
 type N = string;
@@ -18,6 +19,7 @@ export const online: Messages['online'] = {
   GAME_FULL: 'La partie est complète',
   RATE_LIMITED: 'Trop de commandes en peu de temps – patientez un instant',
   TOO_MANY_EMPIRES: 'Trop d’empires ont été fondés récemment depuis votre adresse – réessayez plus tard',
+  WORLD_NOT_OPEN: 'Ce monde n’est pas encore ouvert – d’ici là, tu ne peux pas y fonder d’empire',
   CHAT_RATE_LIMITED: 'Trop de messages de chat en peu de temps – patientez un instant',
   INVALID_CHAT: 'Le message de chat est vide ou trop long',
   NOT_ADMIN: 'Pas de droits d’administration',
@@ -47,6 +49,8 @@ export const online: Messages['online'] = {
   REACTION_LIMIT: 'Plus de réactions différentes possibles sur ce message – retirez-en une d’abord',
   ACCOUNT_DELETED: 'Le compte a été supprimé. S’il avait un empire, l’IA le joue désormais.',
   SEASON_ENDED: 'Cette saison est terminée. Le monde reste figé jusqu’à la prochaine saison.',
+  PUSH_UNAVAILABLE: 'Ce serveur n’envoie pas de notifications push',
+  PUSH_INVALID: 'Le service push de ce navigateur n’est pas pris en charge',
 };
 
 export const away: Messages['away'] = {
@@ -139,6 +143,10 @@ export const app: Messages['app'] = {
   leave: 'Quitter la partie',
   logout: 'Déconnexion',
   logoutTitle: (name: string) => `Déconnecter ${name}`,
+  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  world: 'Monde',
+  worldOption: (world: string) => `Monde : ${world}`,
+  otherWorld: 'Choisir un autre monde …',
   newGame: 'Nouvelle partie',
   confirmNewGame: 'Abandonner la partie en cours et en commencer une nouvelle ?',
 };
@@ -282,6 +290,33 @@ export const notify: Messages['notify'] = {
   volume: 'Volume',
   testSound: 'Tester le son',
   browserHint: 'Les navigateurs ne jouent des sons qu’après un premier clic ou appui sur la page. Les notifications n’apparaissent que tant que le jeu est ouvert.',
+  /** Web-Push (Phase 158) */
+  pushHeader: 'Push',
+  pushFor: (kind: string) => `Notification push pour : ${kind}`,
+  pushNotForKind: 'Pas de notification push pour cela',
+  /** Text der Push-Meldung je Art; {name} = Absender einer Direktnachricht */
+  pushBodies: {
+    attacked: 'Attaque, espionnage ou flotte en approche contre ton empire. Touche pour les détails.',
+    combat: 'Un combat de ta flotte est terminé. Touche pour le rapport.',
+    espionage: 'Un rapport d’espionnage est arrivé.',
+    construction: 'Des installations, vaisseaux, recherches ou quadrants sont terminés.',
+    missions: 'Une mission est accomplie ou nouvelle.',
+    market: 'Une offre du marché a été échangée ou a expiré.',
+    messages: '{name} t’a écrit.',
+  } satisfies Record<PushKind, string>,
+  pushTitle: 'Notifications push',
+  pushIntro: 'Les notifications push arrivent même quand le jeu est fermé, depuis chaque monde où tu as un empire. Tant que tu es connecté, tu reçois plutôt les avis ci-dessus. Choisis les événements dans la colonne « Push ». Elles passent par le service push de ton navigateur (p. ex. Google, Mozilla, Apple).',
+  pushEnable: 'Activer le push sur cet appareil',
+  pushDisable: 'Désactiver le push sur cet appareil',
+  pushOff: 'Le push est désactivé sur cet appareil.',
+  pushPending: 'Configuration du push …',
+  pushActive: 'Le push est actif sur cet appareil.',
+  pushError: 'Le push n’a pas pu être configuré.',
+  pushOnlineOnly: 'Les notifications push n’existent qu’en jeu en ligne avec un compte.',
+  pushAccountOnly: 'Les notifications push nécessitent un compte.',
+  pushUnavailable: 'Ce serveur n’envoie pas de notifications push.',
+  pushIosInstall: 'Sur iPhone et iPad, les notifications push ne fonctionnent que dans l’app installée (iOS 16.4 ou plus) : choisis « Sur l’écran d’accueil » dans le menu Partager, puis ouvre le jeu depuis là.',
+  pushUnsupported: 'Ce navigateur ne peut pas recevoir de notifications push.',
 };
 
 export const status: Messages['status'] = {
@@ -321,6 +356,8 @@ export const seasonEnd: Messages['seasonEnd'] = {
   announced: (at: N, remaining: N) => `La saison se termine le ${at} (${remaining}). Le classement à cet instant est définitif.`,
   nextAt: (at: N) => `La prochaine saison commence le ${at}.`,
   nextNow: 'La prochaine saison commence juste après.',
+  /** Phase 153: Welt noch nicht eröffnet */
+  opening: (at: N, remaining: N) => `Le monde ouvre le ${at} (${remaining}). D’ici là, aucun tick ne tourne ; une nouvelle saison démarre à l’ouverture.`,
   paused: (at: N, remaining: N) => `Saison terminée – la prochaine commence le ${at} (${remaining}). D’ici là, le monde reste figé.`,
   pausedWon: (name: string) => `${name} a rempli la condition de victoire.`,
   ended: (at: N) => `La saison s’est terminée le ${at}. Le monde est figé ; classement, rapports et chat restent visibles jusqu’à la prochaine saison.`,

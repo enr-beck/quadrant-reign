@@ -73,7 +73,7 @@ function midGame(): Session {
 const NO_FEEDBACK: AdminApi['feedback'] = { entries: [], unread: 0, markRead: () => {} };
 const NO_HOSTILE: AdminApi['hostile'] = { last: null, query: () => 1 };
 const NO_EMPIRE_DETAIL: AdminApi['empireDetail'] = { last: null, query: () => 1 };
-const NO_SEASONS: AdminApi['seasons'] = { overview: null, detail: null, archived: null, queryOverview: () => 1, queryDetail: () => 1, archive: () => 1, scheduleEnd: () => 1, startNew: () => 1 };
+const NO_SEASONS: AdminApi['seasons'] = { overview: null, detail: null, archived: null, queryOverview: () => 1, queryDetail: () => 1, archive: () => 1, scheduleEnd: () => 1, startNew: () => 1, setOpening: () => 1 };
 const NO_SETTINGS: AdminApi['settings'] = { view: null, query: () => {}, set: () => 1 };
 const NO_ACCOUNTS: AdminApi['accounts'] = { lastReset: null, resetPassword: () => 1 };
 
@@ -129,6 +129,7 @@ function api(
             admin,
             adminEmpires: [],
             account,
+            push: null,
             reports: { pages: [], query: () => null },
             season: { endsAt: null, endedAt: null },
           }
@@ -143,6 +144,7 @@ const onlineProps = (overrides: Partial<OnlineJoinProps> = {}): OnlineJoinProps 
   savedRecord: null,
   defaultUrl: 'ws://localhost:8787',
   serverSelection: true,
+  worlds: [],
   onJoin: () => {},
   onResume: () => {},
   onForget: () => {},

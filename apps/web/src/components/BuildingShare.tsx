@@ -1,15 +1,15 @@
-import { getBuildingEffectCapInfo, getBuildingPercent, type BuildingId, type Empire } from '@quadrant-reign/game-core';
+import { getBuildingEffectCapInfo, getBuildingLandShare, type BuildingId, type Empire } from '@quadrant-reign/game-core';
 import { useI18n } from '../i18n/I18nContext';
 import { ValueTip } from './ui';
 
 /**
- * Anteil einer Einrichtung an allen Quadranten (Kommandozentrale, Einrichtungen). Der Tooltip zeigt den Anteil genauer
+ * Bebauter Anteil einer Einrichtung an allen Quadranten (Kommandozentrale, Einrichtungen). Der Tooltip zeigt den Anteil genauer
  * und bei Prozent-Einrichtungen, ab wie vielen Gebäuden die volle Wirkung erreicht ist und wie viele noch fehlen.
  */
 export function BuildingShare({ empire, building }: { empire: Empire; building: BuildingId }) {
   const { m, fmt, fmtPct, fmtPctExact } = useI18n();
   const t = m.quadrants;
-  const share = getBuildingPercent(empire, building) / 100;
+  const share = getBuildingLandShare(empire, building);
   const cap = getBuildingEffectCapInfo(empire, building);
   const tip = (
     <>

@@ -3,6 +3,69 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.112.0': {
+    title: 'Push notifications while the game is closed',
+    items: [
+      added('Push notifications: with an account, the game now tells you about attacks, your own battles and direct messages even while it is closed, from every world where you have an empire. Turn them on under “Settings”, where the new “Push” column lets you pick more events. On iPhone and iPad this works in the installed app.'),
+      added('The world choice shows which version of the game every world runs. The worlds do not always get new versions at the same time.'),
+      changed('The guide now also shows the online game: choosing a world, an alliance with its profile and the alliance chat.'),
+    ],
+  },
+  '0.111.0': {
+    title: 'More reliable server monitoring',
+    items: [
+      fixed('Server monitoring no longer mistakes worlds that have not opened yet for an outage, so real problems are noticed sooner. Nothing changes in the game itself.'),
+    ],
+  },
+  '0.110.2': {
+    title: 'Slimmer header on desktop',
+    items: [
+      changed('On desktop the header in the game is much slimmer: all values are in one line and the menu below takes less space. That leaves more room for your empire.'),
+      fixed('For upgraded facilities, the share now shows how much of your quadrants is really built on, so it matches the share needed for the full effect. The bonus itself is unchanged.'),
+    ],
+  },
+  '0.110.1': {
+    title: 'Faster queues, clearer world choice',
+    items: [
+      added('In every queue you can now move an entry to the top (⤒) or to the bottom (⤓) with one click, also in Quadrants, Shipyard and Research.'),
+      changed('The start page now preselects a world that is already open.'),
+      changed('The world choice marks Prisma as the dev (test) world: its tick time can change at short notice.'),
+      changed('Each world has its own color and motif in the world choice.'),
+    ],
+  },
+  '0.110.0': {
+    title: 'Several worlds and tall panels',
+    items: [
+      added('There are now several worlds with their own pace: Vega with one hour per tick, Altair with 30 minutes and Prisma, the existing world. Each world has its own galaxy, seasons, chat and Hall of Fame.'),
+      added('On the start page you choose the world and see the pace, number of players and end of the season for each. Your account works in all worlds; in each one you found a separate empire.'),
+      added('In the game, the “World” field next to the tick display switches between the worlds where you have an empire, without logging in again.'),
+      added('A new world can open at a set time. Until then the start page shows when it begins; at the opening everyone starts at the same time.'),
+      added('Command Center panels can now be up to three rows high. On wide screens you set this under “Arrange”, for example one tall panel on the left with several small ones next to it.'),
+      changed('Help and gameplay guide are up to date.'),
+      fixed('“Idle” and “Protection & threats” can be brought back after you let their settings hide them automatically: under “Arrange” they now always appear with their settings.'),
+    ],
+  },
+  '0.109.1': {
+    title: 'More room on smartphones',
+    items: [
+      changed('The header takes up little more than half the space it used to on smartphones. The button for the next tick also shows the current tick there.'),
+      changed('Resources and quadrants stay visible at the top while you scroll on smartphones.'),
+    ],
+  },
+  '0.109.0': {
+    title: 'Tampering attempts get noticed',
+    items: [
+      added('The game server records suspicious requests, for example commands the game itself never sends. They never had any effect, but now the game masters can see them too.'),
+      changed('The privacy policy describes what the server stores in this case: type and number of the requests, never their content.'),
+      fixed('A single message in the idle panel of the command center now uses the full width instead of wrapping early.'),
+    ],
+  },
+  '0.108.1': {
+    title: 'Help icon back in its place',
+    items: [
+      fixed('The help icon in the missions panel of the command center is right next to the heading again.'),
+    ],
+  },
   '0.108.0': {
     title: 'Fewer spy losses when superior, more alert AI',
     items: [

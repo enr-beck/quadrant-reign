@@ -38,7 +38,7 @@ const msg = (id: number, channel: string, empireId = 'empire-02'): ChatMessage =
 
 const allOn: NotificationSettings = {
   ...DEFAULT_NOTIFICATIONS,
-  kinds: Object.fromEntries(Object.keys(DEFAULT_NOTIFICATIONS.kinds).map((k) => [k, { text: true, sound: true, system: true, tone: 'auto' as const }])) as NotificationSettings['kinds'],
+  kinds: Object.fromEntries(Object.keys(DEFAULT_NOTIFICATIONS.kinds).map((k) => [k, { text: true, sound: true, system: true, tone: 'auto' as const, push: false }])) as NotificationSettings['kinds'],
 };
 
 describe('Benachrichtigungen: Einstellungen', () => {
@@ -49,7 +49,7 @@ describe('Benachrichtigungen: Einstellungen', () => {
 
   it('übernimmt gültige Werte, begrenzt die Lautstärke und ergänzt Fehlendes', () => {
     const s = parseNotificationSettings({ kinds: { construction: { text: true }, market: { sound: 'ja' } }, volume: 3, muted: true });
-    expect(s.kinds.construction).toEqual({ text: true, sound: false, system: false, tone: 'auto' as const });
+    expect(s.kinds.construction).toEqual({ text: true, sound: false, system: false, tone: 'auto' as const, push: false });
     expect(s.kinds.market).toEqual(DEFAULT_NOTIFICATIONS.kinds.market);
     expect(s.kinds.attacked).toEqual(DEFAULT_NOTIFICATIONS.kinds.attacked);
     expect(s.volume).toBe(1);
@@ -96,7 +96,7 @@ describe('Benachrichtigungen: Einordnung und Zusammenfassen', () => {
     expect(groups).toMatchObject([{ kind: 'reactions', count: 1, reaction: { emoji: 'fire' } }]);
     // Standard: nur Text, kein Ton
     expect(soundFor(groups, DEFAULT_NOTIFICATIONS)).toBeNull();
-    const off = { ...DEFAULT_NOTIFICATIONS, kinds: { ...DEFAULT_NOTIFICATIONS.kinds, reactions: { text: false, sound: false, system: false, tone: 'auto' as const } } };
+    const off = { ...DEFAULT_NOTIFICATIONS, kinds: { ...DEFAULT_NOTIFICATIONS.kinds, reactions: { text: false, sound: false, system: false, tone: 'auto' as const, push: false } } };
     expect(collectNotifications([], [], SELF, off, fresh)).toEqual([]);
   });
 
@@ -111,7 +111,7 @@ describe('Benachrichtigungen: Einordnung und Zusammenfassen', () => {
   });
 
   it('nur System an: Art wird gesammelt, aber nicht als Text oder Ton', () => {
-    const onlySystem = { ...DEFAULT_NOTIFICATIONS, kinds: { ...DEFAULT_NOTIFICATIONS.kinds, construction: { text: false, sound: false, system: true, tone: 'auto' as const } } };
+    const onlySystem = { ...DEFAULT_NOTIFICATIONS, kinds: { ...DEFAULT_NOTIFICATIONS.kinds, construction: { text: false, sound: false, system: true, tone: 'auto' as const, push: false } } };
     const groups = collectNotifications([built(), built()], [], SELF, onlySystem);
     expect(groups.map((g) => g.kind)).toEqual(['construction']);
     expect(soundFor(groups, onlySystem)).toBeNull();
@@ -137,7 +137,7 @@ describe('Benachrichtigungen: Ton', () => {
     const groups = collectNotifications([attacked()], [], SELF, allOn);
     expect(soundFor(groups, { ...allOn, muted: true })).toBeNull();
     expect(soundFor(groups, { ...allOn, volume: 0 })).toBeNull();
-    const noSound = { ...allOn, kinds: { ...allOn.kinds, attacked: { text: true, sound: false, system: true, tone: 'auto' as const } } };
+    const noSound = { ...allOn, kinds: { ...allOn.kinds, attacked: { text: true, sound: false, system: true, tone: 'auto' as const, push: false } } };
     expect(soundFor(groups, noSound)).toBeNull();
   });
 });
