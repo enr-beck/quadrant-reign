@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.112.4] - 2026-12-23
+
+### Changed
+- The winter effects switch is now “Seasonal effects”, so later decorations for other times of year can use the same switch: setting `winterEffects` → `seasonalEffects` (a stored `winterEffects` from 0.112.2/0.112.3 is still read, so a choice made there is kept), build variable `VITE_WINTER_EFFECTS` → `VITE_SEASONAL_EFFECTS` (browser tests and documentation screenshots), test ID `seasonal-effects-setting`, label and hint in all eight languages, help text in German and English. The winter decorations themselves keep their names (`game/winter.ts`, `winter.css`, `data-winter`). Client only.
+
 ## [0.112.3] - 2026-12-23
 
 ### Changed

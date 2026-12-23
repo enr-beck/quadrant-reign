@@ -29,8 +29,11 @@ export interface Settings {
   racePattern: boolean;
   /** Phase 161: Stil-Elemente der eigenen Rasse an Menü, Panels und Knöpfen */
   raceStyle: RaceStyle;
-  /** Phase 162: Wintereffekte und Festtagsgrüße, zu sehen nur in der Jahreszeit (game/winter.ts) */
-  winterEffects: boolean;
+  /**
+   * Phase 162: saisonale Effekte, ein Schalter für jeden jahreszeitlichen Schmuck (bisher nur der Winter mit
+   * Festtagsgrüßen, game/winter.ts). Bis 0.112.3 hieß der Wert `winterEffects`; der wird beim Laden noch gelesen.
+   */
+  seasonalEffects: boolean;
   /** Phase 124: Vorgabe für „Mit Allianz teilen“ beim Start einer Spionage */
   shareSpyReports: boolean;
   /** 0.99.0: Darstellungsgröße der ganzen Oberfläche (Faktor auf die Grundschrift, eine der `UI_SCALES`) */
@@ -55,8 +58,8 @@ export function isUiScale(value: unknown): value is UiScale {
   return UI_SCALES.some((s) => s === value);
 }
 
-/** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. `winterDefault`: siehe `initialSettings`. */
-export function loadSettings(storage: StorageLike | null, preferredLanguages: readonly string[], winterDefault = true): Settings {
+/** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. `seasonalDefault`: siehe `initialSettings`. */
+export function loadSettings(storage: StorageLike | null, preferredLanguages: readonly string[], seasonalDefault = true): Settings {
   let stored: Record<string, unknown> = {};
   try {
     const raw = storage?.getItem(SETTINGS_KEY);
@@ -72,7 +75,8 @@ export function loadSettings(storage: StorageLike | null, preferredLanguages: re
     illustrations: typeof stored.illustrations === 'boolean' ? stored.illustrations : null,
     racePattern: typeof stored.racePattern === 'boolean' ? stored.racePattern : true,
     raceStyle: isRaceStyle(stored.raceStyle) ? stored.raceStyle : DEFAULT_RACE_STYLE,
-    winterEffects: typeof stored.winterEffects === 'boolean' ? stored.winterEffects : winterDefault,
+    seasonalEffects:
+      typeof stored.seasonalEffects === 'boolean' ? stored.seasonalEffects : typeof stored.winterEffects === 'boolean' ? stored.winterEffects : seasonalDefault,
     shareSpyReports: typeof stored.shareSpyReports === 'boolean' ? stored.shareSpyReports : true,
     uiScale: isUiScale(stored.uiScale) ? stored.uiScale : DEFAULT_UI_SCALE,
   };

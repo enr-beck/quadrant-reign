@@ -11,10 +11,10 @@ function preferredLanguages(): readonly string[] {
 
 /**
  * Gespeicherte Einstellungen bzw. Standardwerte aus der Browsersprache. Browser-Tests und Doku-Screenshots starten mit
- * `VITE_WINTER_EFFECTS=off`, sonst sähen sie je nach Datum anders aus; einschalten lassen sich die Effekte dort trotzdem.
+ * `VITE_SEASONAL_EFFECTS=off`, sonst sähen sie je nach Datum anders aus; einschalten lassen sich die Effekte dort trotzdem.
  */
 export function initialSettings(): Settings {
-  return loadSettings(browserStorage(), preferredLanguages(), import.meta.env?.VITE_WINTER_EFFECTS !== 'off');
+  return loadSettings(browserStorage(), preferredLanguages(), import.meta.env?.VITE_SEASONAL_EFFECTS !== 'off');
 }
 
 /** Wendet Sprache (lang-Attribut) und Theme auf das Dokument an. */

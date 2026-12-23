@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.112.4': {
+    title: 'Seasonal effects',
+    items: [
+      changed('In the settings, the winter effects are now called “Seasonal effects”: the switch will also cover decorations for other times of year. If you turned the effects off, they stay off.'),
+    ],
+  },
   '0.112.3': {
     title: 'Tidier settings',
     items: [

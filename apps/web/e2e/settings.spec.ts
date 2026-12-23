@@ -253,15 +253,15 @@ test('Rassen-Stil: Dezent ist voreingestellt, Voll formt Panels und Knöpfe um, 
   expect(await clip()).toBe('none');
 });
 
-test('Wintereffekte: Schmuck und Grüße nach Datum, einzeln schließbar, in den Einstellungen abschaltbar (Phase 162)', async ({ page }) => {
+test('Saisonale Effekte (Winter): Schmuck und Grüße nach Datum, einzeln schließbar, in den Einstellungen abschaltbar (Phase 162)', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-24T12:00:00') });
   await resetStorage(page);
   await startLocalGame(page, { name: 'Nordlicht', race: 'Drakoniden', reset: false });
   const html = page.locator('html');
-  // Browser-Tests starten ohne die Effekte (VITE_WINTER_EFFECTS), damit andere Tests nicht vom Datum abhängen
+  // Browser-Tests starten ohne die Effekte (VITE_SEASONAL_EFFECTS), damit andere Tests nicht vom Datum abhängen
   await expect(html).not.toHaveAttribute('data-winter');
   await openTab(page, 'Einstellungen');
-  const setting = page.getByTestId('winter-effects-setting');
+  const setting = page.getByTestId('seasonal-effects-setting');
   await setting.getByRole('button', { name: 'An' }).click();
   await expect(html).toHaveAttribute('data-winter', 'snow festive');
   await expect(page.getByTestId('winter-snow')).toBeAttached();
@@ -302,12 +302,12 @@ test('Wintereffekte: Schmuck und Grüße nach Datum, einzeln schließbar, in den
   await expect(page.getByTestId('winter-snow')).toHaveCount(0);
 });
 
-test('Wintereffekte: bei reduzierter Bewegung weder Flocken noch Schlitten (Phase 162)', async ({ page }) => {
+test('Saisonale Effekte (Winter): bei reduzierter Bewegung weder Flocken noch Schlitten (Phase 162)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install({ time: new Date('2026-12-24T12:00:00') });
   await loadSession(page, unprotectedSession());
   await openTab(page, 'Einstellungen');
-  await page.getByTestId('winter-effects-setting').getByRole('button', { name: 'An' }).click();
+  await page.getByTestId('seasonal-effects-setting').getByRole('button', { name: 'An' }).click();
   await page.clock.fastForward(21_000);
   await expect(page.getByTestId('winter-lights')).toBeAttached();
   await expect(page.getByTestId('winter-snow')).toHaveCount(0);

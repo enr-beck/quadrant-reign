@@ -12,7 +12,8 @@
 - **Einstellung `winterEffects`:** an, abschaltbar unter Einstellungen → Darstellung, je Browser.
 - **Lesbarkeit:** Schnee fällt hinter den Panels, Schneekappen liegen im Innenabstand. Nur der Schlitten fliegt kurz über die Ansicht, höchstens alle zehn Minuten, und fängt keine Klicks ab.
 - **Reduzierte Bewegung:** keine Flocken, kein Schlitten, kein Blinken.
-- **Tests und Doku-Screenshots** starten mit `VITE_WINTER_EFFECTS=off` (nur der Standardwert), sonst hingen sie vom Datum ab.
+- **Tests und Doku-Screenshots** starten mit `VITE_SEASONAL_EFFECTS=off` (bis 0.112.3 `VITE_WINTER_EFFECTS`; nur der Standardwert), sonst hingen sie vom Datum ab.
+- **Schalter heißt „Saisonale Effekte“ (User, 2026-12-23, 0.112.4):** damit später weitere Jahreszeiten dazukommen können. Umbenannt ist nur der Schalter (Einstellung `seasonalEffects`, alter Wert `winterEffects` wird noch gelesen; Build-Variable, Test-ID, Texte); der Winterschmuck selbst behält seine Namen (`game/winter.ts`, `winter.css`, `data-winter`). Eine neue Jahreszeit bekommt eigene Dateien daneben und hängt am selben Schalter.
 - **Version:** 0.112.2 (reiner Client; 0.112.1 ist getaggt). Protokoll und Spielstand bleiben.
 
 ## Technik

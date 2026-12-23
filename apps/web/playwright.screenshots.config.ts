@@ -35,7 +35,7 @@ export default defineConfig({
     {
       command: `npx vite --port ${PORT} --strictPort`,
       url: `http://localhost:${PORT}`,
-      env: { VITE_GAME_SERVER_URL: `ws://localhost:${SHOTS_SERVER_PORT}`, VITE_WINTER_EFFECTS: 'off' },
+      env: { VITE_GAME_SERVER_URL: `ws://localhost:${SHOTS_SERVER_PORT}`, VITE_SEASONAL_EFFECTS: 'off' },
       reuseExistingServer: false,
       timeout: 60_000,
     },

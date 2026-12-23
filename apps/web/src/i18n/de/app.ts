@@ -237,8 +237,8 @@ export const settings = {
   raceStyles: { off: 'Aus', soft: 'Dezent', full: 'Voll' },
   raceStyleHint: '„Dezent“ zeigt Zierleisten, das Emblem und den aktiven Reiter in der Farbe deiner Rasse. „Voll“ formt auch Panels und Knöpfe um. Passt zu jedem Farbschema.',
   /** Phase 162: Schmuck der Jahreszeit, Zeiträume siehe game/winter.ts */
-  winterEffects: 'Wintereffekte',
-  winterEffectsHint: 'Schneefall und Schneekappen von Dezember bis Februar, dazu bis zum 6. Januar Lichterkette, Mützen und ein Schlitten sowie Grüße zu Weihnachten und Neujahr. Wer auf dem Gerät Bewegungen reduziert, sieht keine fallenden Flocken und keinen Schlitten.',
+  seasonalEffects: 'Saisonale Effekte',
+  seasonalEffectsHint: 'Schmuck passend zur Jahreszeit. Im Winter: Schneefall und Schneekappen von Dezember bis Februar, dazu bis zum 6. Januar Lichterkette, Mützen und ein Schlitten sowie Grüße zu Weihnachten und Neujahr. Wer auf dem Gerät Bewegungen reduziert, sieht keine fallenden Flocken und keinen Schlitten.',
   /** Phase 124: Vorgabe für „Mit Allianz teilen“ beim Start einer Spionage */
   shareSpy: 'Aufklärung mit der Allianz teilen',
   shareSpyHint: 'Vorgabe für das Häkchen „Mit Allianz teilen“ beim Start einer Spionage. Geteilt werden nur erfolgreiche Aufklärungsberichte, und nur, wenn du in einer Allianz bist.',

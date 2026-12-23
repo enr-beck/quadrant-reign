@@ -224,7 +224,7 @@ function useOnOff(): readonly { value: boolean; label: string }[] {
   ];
 }
 
-/** Darstellung (0.90.0): Sprache und Theme (Phase 163, auch im Menü), Darstellungsgröße (0.99.0), Zusatzgrafiken, Rassenmuster (0.91.2), Rassen-Stil (Phase 161), Wintereffekte (Phase 162). */
+/** Darstellung (0.90.0): Sprache und Theme (Phase 163, auch im Menü), Darstellungsgröße (0.99.0), Zusatzgrafiken, Rassenmuster (0.91.2), Rassen-Stil (Phase 161), saisonale Effekte (Phase 162). */
 function DisplayPanel() {
   const { m, fmtPct } = useI18n();
   const t = m.settings;
@@ -256,8 +256,8 @@ function DisplayPanel() {
       <SettingRow title={t.raceStyle} hint={t.raceStyleHint} testId="race-style-setting">
         <Choices value={settings.raceStyle} options={RACE_STYLES.map((style) => ({ value: style, label: t.raceStyles[style] }))} onChange={(raceStyle) => set({ raceStyle })} />
       </SettingRow>
-      <SettingRow title={t.winterEffects} hint={t.winterEffectsHint} testId="winter-effects-setting">
-        <Choices value={settings.winterEffects} options={onOff} onChange={(winterEffects) => set({ winterEffects })} />
+      <SettingRow title={t.seasonalEffects} hint={t.seasonalEffectsHint} testId="seasonal-effects-setting">
+        <Choices value={settings.seasonalEffects} options={onOff} onChange={(seasonalEffects) => set({ seasonalEffects })} />
       </SettingRow>
     </Panel>
   );

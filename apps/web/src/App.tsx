@@ -132,7 +132,7 @@ export function App() {
   const [settings, setSettings] = useSettings();
   const i18n = useLanguageI18n(settings.language);
   const { update, dismiss } = useUpdateCheck();
-  const winter = useWinterDecor(settings.winterEffects);
+  const winter = useWinterDecor(settings.seasonalEffects);
   const settingsContext = useMemo(() => ({ settings, setSettings }), [settings, setSettings]);
   return (
     <I18nContext.Provider value={i18n}>

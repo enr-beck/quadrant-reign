@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.112.4': {
+    title: 'Saisonale Effekte',
+    items: [
+      changed('Die Wintereffekte heißen in den Einstellungen jetzt „Saisonale Effekte“: Der Schalter gilt künftig auch für Schmuck zu anderen Jahreszeiten. Hast du die Effekte abgeschaltet, bleiben sie aus.'),
+    ],
+  },
   '0.112.3': {
     title: 'Einstellungen übersichtlicher',
     items: [

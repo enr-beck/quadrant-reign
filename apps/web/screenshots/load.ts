@@ -107,6 +107,9 @@ const save = JSON.stringify({ format: 1, savedAt: 0, session: createDemoSession(
 /** Öffnet das Spiel mit der Demo-Partie in der gewählten Sprache, dem Theme (Standard: blau) und gelesenen Neuigkeiten. */
 export async function openDemo(page: Page, lang: Language, theme: ThemeId = DEFAULT_THEME) {
   await page.goto('/');
+  // Erst den Start der Seite abwarten: Sie speichert dabei ihre Einstellungen (useSettings) und überschrieb sonst
+  // manchmal die hier gesetzten mit dem Theme der vorigen Aufnahme (Collage 18-themes, 0.112.4).
+  await expect(page.locator('html')).toHaveAttribute('data-theme', /./);
   await page.evaluate(
     ([saveKey, saveValue, settingsKey, newsKey, version, language, themeId]) => {
       localStorage.clear();

@@ -25,23 +25,23 @@ describe('Einstellungen', () => {
   });
 
   it('ohne gespeicherte Werte: Browsersprache und Standard-Theme', () => {
-    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });
-    expect(loadSettings(null, ['it'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(null, ['it'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
   });
 
   it('gespeicherte Werte haben Vorrang vor der Browsersprache', () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
   });
 
   it('Zusatzgrafiken: fest an/aus wird gespeichert, sonst automatisch (null)', () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: false, racePattern: true, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: false, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
     expect(loadSettings(storage, ['de']).illustrations).toBe(false);
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: true, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
     expect(loadSettings(storage, ['de']).illustrations).toBe(true);
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: false, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: false, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
     expect(loadSettings(storage, ['de']).racePattern).toBe(false);
     storage.setItem(SETTINGS_KEY, JSON.stringify({ illustrations: 'ja' }));
     expect(loadSettings(storage, ['de']).illustrations).toBeNull();
@@ -50,9 +50,9 @@ describe('Einstellungen', () => {
   it('ungültige oder defekte Werte fallen auf Standardwerte zurück', () => {
     const storage = memoryStorage();
     storage.setItem(SETTINGS_KEY, JSON.stringify({ language: 'it', theme: 'pink' }));
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
     storage.setItem(SETTINGS_KEY, '{kaputt');
-    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
   });
 
   it('Rassen-Stil (Phase 161): Aus, Dezent und Voll werden gespeichert, sonst Dezent', () => {
@@ -67,13 +67,21 @@ describe('Einstellungen', () => {
     }
   });
 
-  it('Wintereffekte (Phase 162): an, solange nicht abgeschaltet; Tests und Screenshots starten ohne', () => {
+  it('Saisonale Effekte (Phase 162): an, solange nicht abgeschaltet; Tests und Screenshots starten ohne', () => {
     const storage = memoryStorage();
-    expect(loadSettings(storage, ['de'], false).winterEffects).toBe(false);
-    saveSettings(storage, { ...loadSettings(storage, ['de']), winterEffects: false });
-    expect(loadSettings(storage, ['de']).winterEffects).toBe(false);
-    saveSettings(storage, { ...loadSettings(storage, ['de']), winterEffects: true });
-    expect(loadSettings(storage, ['de'], false).winterEffects).toBe(true);
+    expect(loadSettings(storage, ['de'], false).seasonalEffects).toBe(false);
+    saveSettings(storage, { ...loadSettings(storage, ['de']), seasonalEffects: false });
+    expect(loadSettings(storage, ['de']).seasonalEffects).toBe(false);
+    saveSettings(storage, { ...loadSettings(storage, ['de']), seasonalEffects: true });
+    expect(loadSettings(storage, ['de'], false).seasonalEffects).toBe(true);
+  });
+
+  it('Saisonale Effekte: der alte Wert `winterEffects` (bis 0.112.3) gilt weiter', () => {
+    const storage = memoryStorage();
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ winterEffects: false }));
+    expect(loadSettings(storage, ['de']).seasonalEffects).toBe(false);
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ winterEffects: false, seasonalEffects: true }));
+    expect(loadSettings(storage, ['de']).seasonalEffects).toBe(true);
   });
 
   it('race-ui.css gibt jeder Rasse Farbe und Zierleiste und enthält keine festen Farben', () => {
