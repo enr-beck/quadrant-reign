@@ -37,4 +37,4 @@
 
 ## Offene Punkte
 - PRs #40 und #41 zielen auf 0.113.0; nach dem Merge dort die Abschnitte in CHANGELOG und Neuigkeiten zusammenführen.
-- Smartphone: Im Spielkopf steht kein Emblem, die Mütze ist dort nur auf dem Startbildschirm zu sehen.
+- ~~Smartphone: Mütze im Spiel~~ → [Phase 164](phase-164-chat-keys-contrast.md)

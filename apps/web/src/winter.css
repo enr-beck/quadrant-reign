@@ -52,6 +52,7 @@
 .race-mark:has(> .santa-hat) { position: relative; }
 .race-mark > .santa-hat { width: 22px; height: 18px; left: 9px; top: -7px; transform: rotate(14deg); }
 .hat-spot > .santa-hat { width: 1.05em; height: 0.85em; left: -0.32em; top: -0.18em; transform: rotate(-20deg); }
+.nav-hat { display: none; }
 
 /* Schlitten */
 .winter-sleigh { position: fixed; left: 0; top: 30vh; width: min(330px, 70vw); z-index: 14; pointer-events: none; animation: winter-fly 13s linear both; }
@@ -108,6 +109,9 @@
 
 @media (max-width: 720px) {
   [data-winter~='snow'] .panel > .panel-head::before { top: -0.75rem; left: -0.7rem; right: -0.7rem; height: 10px; }
+  /* auf dem Planeten der Gruppe „Imperium“ */
+  .nav-hat { display: block; position: absolute; left: 50%; top: 50%; }
+  .nav-hat > .santa-hat { width: 1.25rem; height: 1.02rem; left: -0.35rem; top: -1.2rem; transform: rotate(14deg); }
 }
 @media (max-width: 560px) {
   .holiday-greeting { grid-template-columns: minmax(0, 1fr); }

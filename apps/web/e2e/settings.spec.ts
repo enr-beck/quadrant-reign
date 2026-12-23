@@ -333,6 +333,60 @@ test('Saisonale Effekte (Winter): bei reduzierter Bewegung weder Flocken noch Sc
   await expect(page.getByTestId('winter-sleigh')).toHaveCount(0);
 });
 
+test('Zifferntasten öffnen die Reiter, nicht beim Schreiben, abschaltbar (Phase 164)', async ({ page }) => {
+  await loadSession(page, unprotectedSession());
+  const view = (name: string) => page.locator(`.view[data-view="${name}"]`);
+  await expect(view('Kommandozentrale')).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(view('Quadranten')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Quadranten', exact: true })).toHaveAttribute('title', 'Taste 2');
+  await page.keyboard.press('7');
+  await expect(view('Kampfrechner')).toBeVisible();
+  // In einem Feld gehören Ziffern dem Feld
+  await page.locator('.view input[type="number"], .view input[inputmode="numeric"], .view input[type="text"]').first().focus();
+  await page.keyboard.press('3');
+  await expect(view('Kampfrechner')).toBeVisible();
+  // Im Dialog ebenso nicht
+  await page.getByRole('button', { name: 'Feedback' }).click();
+  await page.getByRole('dialog').getByRole('button').first().focus();
+  await page.keyboard.press('1');
+  await expect(view('Kampfrechner')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('0');
+  await expect(view('Rangliste')).toBeVisible();
+
+  await openTab(page, 'Einstellungen');
+  await settingsTab(page, 'Spiel').click();
+  const setting = page.getByTestId('tab-keys-setting');
+  await expect(setting).toContainText('1 Kommandozentrale · 2 Quadranten');
+  await page.screenshot({ path: 'e2e-screenshots/164-einstellungen-spiel.png', fullPage: true });
+  await setting.getByRole('button', { name: 'Aus' }).click();
+  await page.keyboard.press('2');
+  await expect(view('Einstellungen')).toBeVisible();
+});
+
+test('Kontrast: Schrift und Rahmen in jedem Theme stärker, bleibt nach dem Neuladen (Phase 164)', async ({ page }) => {
+  await loadSession(page, unprotectedSession());
+  await openTab(page, 'Einstellungen');
+  const color = (name: string) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
+  const [dim, line] = [await color('--dim'), await color('--line')];
+  const setting = page.getByTestId('contrast-setting');
+  await setting.getByRole('button', { name: 'Text', exact: true }).click();
+  await expect.poll(() => color('--text')).toBe('#ffffff');
+  expect(await color('--dim')).not.toBe(dim);
+  expect(await color('--line')).toBe(line);
+  await setting.getByRole('button', { name: 'Text und Rahmen' }).click();
+  await expect.poll(() => color('--line')).not.toBe(line);
+  await page.reload();
+  await expect(setting.getByRole('button', { name: 'Text und Rahmen' })).toHaveAttribute('aria-pressed', 'true');
+  for (const theme of ['blue', 'imperial', 'light', 'sand', 'nebula']) {
+    await openTab(page, 'Einstellungen');
+    await page.getByTestId('theme-setting').getByRole('combobox').selectOption(theme);
+    await openTab(page, 'Kommandozentrale');
+    await page.screenshot({ path: `e2e-screenshots/164-kontrast-${theme}.png` });
+  }
+});
+
 test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galaxie', async ({ page }) => {
   // Anfängerschutz vorbei (mit Ereignissen der ersten Ticks), damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
   await loadSession(page, unprotectedSession());

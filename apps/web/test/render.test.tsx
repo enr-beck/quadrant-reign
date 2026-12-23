@@ -24,6 +24,8 @@ import { Admin } from '../src/views/Admin';
 import { parseEmpireSub } from '../src/views/admin/AdminEmpire';
 import { adminChanges, parseAdminInput } from '../src/views/admin/draft';
 import { HostileTable, IncomingFleets, parseHostilitySub } from '../src/views/admin/AdminHostility';
+import { loadSettings } from '../src/settings';
+import { SettingsContext } from '../src/useSettings';
 import { Chat } from '../src/views/Chat';
 import type { Session } from '../src/game/persistence';
 import { Galaxy } from '../src/views/Galaxy';
@@ -574,7 +576,11 @@ describe('Ansichten rendern ohne Fehler', () => {
       unread: { 'room:handel': 1, [`dm:${dm}`]: 1 },
       unreadTotal: 2,
     });
-    const html = renderToStaticMarkup(<Chat game={api(s, 'online', chat)} navigate={() => {}} />);
+    const html = renderToStaticMarkup(
+      <SettingsContext.Provider value={{ settings: loadSettings(null, ['de']), setSettings: () => {} }}>
+        <Chat game={api(s, 'online', chat)} navigate={() => {}} />
+      </SettingsContext.Provider>,
+    );
     // Reiter: allgemein (gewählt), Raum und Direktgespräch mit Zähler
     expect(html).toContain('role="tablist" aria-label="Chat-Kanäle"');
     expect(html).toMatch(/aria-selected="true" class="active">Allgemein</);

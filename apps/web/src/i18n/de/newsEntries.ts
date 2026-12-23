@@ -9,6 +9,10 @@ export const newsEntries = {
     title: 'Geschenke vom Schlitten',
     items: [
       added('Klick den Weihnachtsmann oder seinen Sack an, wenn der Schlitten vorbeifliegt: Dann fallen Pakete herunter und bleiben kurz liegen. Pack sie aus! Sie sind nur Schmuck und ändern nichts an deinem Imperium.'),
+      added('Mit Tastatur öffnest du die ersten zehn Reiter jetzt mit den Ziffern 1 bis 9 und 0. Welche Ziffer wohin führt, steht unter Einstellungen → Spiel; dort schaltest du es auch ab.'),
+      added('Mehr Kontrast in jedem Farbschema: Unter Einstellungen → Darstellung hebst du die Schrift stärker hervor, auf Wunsch auch Rahmen und Linien.'),
+      added('Den Chat stellst du unter Einstellungen → Spiel ein: Allianz-Kürzel und Uhrzeit ein- oder ausblenden und die Schriftgröße der Nachrichten wählen.'),
+      added('Auch auf dem Smartphone gibt es jetzt im Spiel eine Weihnachtsmütze, auf dem Planeten im Menü.'),
       changed('Der Schlitten fliegt jetzt häufiger vorbei, bis zu alle fünf Minuten.'),
     ],
   },

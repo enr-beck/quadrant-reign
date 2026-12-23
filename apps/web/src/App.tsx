@@ -34,12 +34,13 @@ import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './
 import { routeHash, useRoute } from './route';
 import { CURRENT_BUILD, useUpdateCheck } from './update';
 import { SettingsContext, useIllustrations, useRaceStyle, useSettings, useSettingsContext } from './useSettings';
+import { useTabKeys } from './useTabKeys';
 import { useWinterDecor, WinterContext } from './useWinter';
 import { Toasts } from './components/Toasts';
 import { useBackgroundAlerts } from './game/useBackgroundAlerts';
 import { useNotifications } from './game/useNotifications';
 import { usePushSync } from './game/pushSync';
-import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, MENU_TABS, ONLINE_ONLY_TABS, TAB_GROUPS, TAB_IDS, tabGroupOf, type Navigate, type TabGroupId, type TabId } from './tabs';
+import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, keyOfTab, MENU_TABS, ONLINE_ONLY_TABS, TAB_GROUPS, TAB_IDS, tabGroupOf, type Navigate, type TabGroupId, type TabId } from './tabs';
 // Kontoansicht nicht nachgeladen: Der Startbildschirm braucht ihr Löschformular ohnehin
 import { Account } from './views/Account';
 import { NewGame } from './views/NewGame';
@@ -243,6 +244,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const headRef = useRef<HTMLDivElement>(null);
   const inGame = game !== null && !showGameplay && legalPage === null;
   useHeightVar(headRef, '--app-head-height', inGame);
+  useTabKeys(inGame && settings.tabKeys, navigate);
   useEffect(() => {
     const list = tabListRef.current;
     const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
@@ -365,6 +367,13 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const newsNew = hasUnseenNews(newsSeen);
   const hostileCount = hostile.events.length;
 
+  /** Hinweis an einem Reiter: ungelesene Nachrichten bzw. seine Zifferntaste (Phase 164) */
+  const tabTitle = (id: TabId) => {
+    if (id === 'chat' && chatUnread > 0) return m.chat.unreadHint(fmt(chatUnread));
+    const key = settings.tabKeys ? keyOfTab(id) : null;
+    return key === null ? undefined : m.app.tabKey(key);
+  };
+
   /** Zähler bzw. „Neu“ an einem Reiter (Ziffern, Sprache und Tooltip wie bisher) */
   const tabBadges = (id: TabId) => (
     <>
@@ -457,6 +466,8 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
                 onClick={() => navigate(lastTab[g.id] && g.tabs.includes(lastTab[g.id]!) ? lastTab[g.id]! : g.tabs[0]!)}
               >
                 <IconText name={GROUP_ICONS[g.id]} textClass="nav-label">{m.app.groups[g.id]}</IconText>
+                {/* Smartphone: Im Kopf fehlt das Emblem, die Mütze sitzt dort auf dem Planeten (Phase 164) */}
+                {g.id === 'empire' && <span className="nav-hat"><SantaHat /></span>}
                 {groupBadges(g.id)}
               </button>
             ))}
@@ -531,7 +542,8 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
                   key={id}
                   className={id === current ? 'active' : undefined}
                   aria-current={id === current ? 'page' : undefined}
-                  title={id === 'chat' && chatUnread > 0 ? m.chat.unreadHint(fmt(chatUnread)) : undefined}
+                  title={tabTitle(id)}
+                  aria-keyshortcuts={settings.tabKeys ? (keyOfTab(id) ?? undefined) : undefined}
                   onClick={() => navigate(id)}
                 >
                   {TAB_ICONS[id] ? <IconText name={TAB_ICONS[id]}>{m.app.tabs[id]}</IconText> : m.app.tabs[id]}

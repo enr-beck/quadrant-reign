@@ -17,10 +17,13 @@ import { usePushSyncStatus } from '../game/pushSync';
 import { playTone } from '../game/sound';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
-import type { Navigate } from '../tabs';
+import { KEY_TABS, keyOfTab, type Navigate } from '../tabs';
+import { CONTRAST_LEVELS } from '../theme/themes';
 import { pushSupport } from '../push';
 import { notificationPermission, requestNotificationPermission, type PermissionState } from '../systemNotify';
 import {
+  CHAT_SCALES,
+  DEFAULT_CHAT_SCALE,
   DEFAULT_SETTINGS_SECTION,
   DEFAULT_UI_SCALE,
   RACE_STYLES,
@@ -67,7 +70,12 @@ export function SettingsView({ game, navigate, sub }: { game: GameApi; navigate:
       <div className="grid">
         {section === 'display' && <DisplayPanel />}
         {section === 'notifications' && <NotificationsPanel game={game} />}
-        {section === 'game' && <GamePanel />}
+        {section === 'game' && (
+          <>
+            <GamePanel />
+            <ChatPanel />
+          </>
+        )}
         {section === 'app' && <InstallPanel />}
       </div>
     </>
@@ -224,7 +232,7 @@ function useOnOff(): readonly { value: boolean; label: string }[] {
   ];
 }
 
-/** Darstellung (0.90.0): Sprache und Theme (Phase 163, auch im Menü), Darstellungsgröße (0.99.0), Zusatzgrafiken, Rassenmuster (0.91.2), Rassen-Stil (Phase 161), saisonale Effekte (Phase 162). */
+/** Darstellung (0.90.0): Sprache und Theme (Phase 163, auch im Menü), Darstellungsgröße (0.99.0), Zusatzgrafiken, Rassenmuster (0.91.2), Rassen-Stil (Phase 161), saisonale Effekte (Phase 162), Kontrast (Phase 164). */
 function DisplayPanel() {
   const { m, fmtPct } = useI18n();
   const t = m.settings;
@@ -239,6 +247,9 @@ function DisplayPanel() {
       </SettingRow>
       <SettingRow title={t.theme} hint={t.themeHint} testId="theme-setting">
         <ThemeSelect settings={settings} onChange={setSettings} />
+      </SettingRow>
+      <SettingRow title={t.contrast} hint={t.contrastHint} testId="contrast-setting">
+        <Choices value={settings.contrast} options={CONTRAST_LEVELS.map((level) => ({ value: level, label: t.contrastLevels[level] }))} onChange={(contrast) => set({ contrast })} />
       </SettingRow>
       <SettingRow title={t.uiScale} hint={t.uiScaleHint} testId="ui-scale-setting">
         <Choices
@@ -263,16 +274,48 @@ function DisplayPanel() {
   );
 }
 
-/** Spiel (Phase 163): Vorgaben für Aktionen; bisher nur „Mit Allianz teilen“ beim Start einer Spionage (Phase 124). */
+/** Spiel (Phase 163): Zifferntasten für die Reiter (Phase 164), „Mit Allianz teilen“ beim Start einer Spionage (Phase 124). */
 function GamePanel() {
   const { m } = useI18n();
   const t = m.settings;
   const { settings, setSettings } = useSettingsContext();
+  const onOff = useOnOff();
+  // geschütztes Leerzeichen: Ziffer und Reiter bleiben in einer Zeile
+  const keys = KEY_TABS.map((id) => `${keyOfTab(id)}${String.fromCharCode(160)}${m.app.tabs[id]}`).join(' · ');
   return (
     <Panel title={t.gameTitle}>
       <p className="dim">{t.intro}</p>
+      <SettingRow title={t.tabKeys} hint={t.tabKeysHint(keys)} testId="tab-keys-setting">
+        <Choices value={settings.tabKeys} options={onOff} onChange={(tabKeys) => setSettings({ ...settings, tabKeys })} />
+      </SettingRow>
       <SettingRow title={t.shareSpy} hint={t.shareSpyHint} testId="share-spy-setting">
-        <Choices value={settings.shareSpyReports} options={useOnOff()} onChange={(shareSpyReports) => setSettings({ ...settings, shareSpyReports })} />
+        <Choices value={settings.shareSpyReports} options={onOff} onChange={(shareSpyReports) => setSettings({ ...settings, shareSpyReports })} />
+      </SettingRow>
+    </Panel>
+  );
+}
+
+/** Chat (Phase 164): Kürzel, Uhrzeit und Schriftgröße der Nachrichten */
+function ChatPanel() {
+  const { m, fmtPct } = useI18n();
+  const t = m.settings;
+  const { settings, setSettings } = useSettingsContext();
+  const onOff = useOnOff();
+  const set = (change: Partial<Settings>) => setSettings({ ...settings, ...change });
+  return (
+    <Panel title={m.app.tabs.chat}>
+      <SettingRow title={t.chatAllianceTags} hint={t.chatAllianceTagsHint} testId="chat-tags-setting">
+        <Choices value={settings.chatAllianceTags} options={onOff} onChange={(chatAllianceTags) => set({ chatAllianceTags })} />
+      </SettingRow>
+      <SettingRow title={t.chatTimes} hint={t.chatTimesHint} testId="chat-times-setting">
+        <Choices value={settings.chatTimes} options={onOff} onChange={(chatTimes) => set({ chatTimes })} />
+      </SettingRow>
+      <SettingRow title={t.chatScale} hint={t.chatScaleHint} testId="chat-scale-setting">
+        <Choices
+          value={settings.chatScale}
+          options={CHAT_SCALES.map((scale) => ({ value: scale, label: scale === DEFAULT_CHAT_SCALE ? t.uiScaleDefault(fmtPct(scale)) : fmtPct(scale) }))}
+          onChange={(chatScale) => set({ chatScale })}
+        />
       </SettingRow>
     </Panel>
   );
