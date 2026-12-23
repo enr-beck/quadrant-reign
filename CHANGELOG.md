@@ -10,6 +10,8 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - `/health` reports `save-failed` (HTTP 503) with `saveFailure` (first failure, attempts, error code) while the game state cannot be written (phase 166).
 - `npm run season -- discard` sets an unreadable `game.json` aside; the next start then creates a new game.
 - Error code `SERVER_ERROR` for unexpected errors while the server handles a message, with a text in all eight languages. The protocol version stays 57.
+- A notice in single player while the game cannot be saved because the browser storage is full or blocked, and an error page with a reload button when a view cannot be displayed (phase 167).
+- `apps/server/src/loadCli.ts` measures what one player action costs the server (bytes written and sent, CPU time).
 
 ### Changed
 - The average market price stays between half and twice the starting price (titanium 2–8, nexium 50–200) and changes by at most 1 % per tick; the system trader buys at no more than its price at the starting price (titanium 2, nexium 50). Values in `constants/market.ts`, explained in the help and the guide.
@@ -19,9 +21,15 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - An opening date can only be planned for a world without a running season; the admin area shows a note instead of the form.
 - `deploy.sh` checks after a rollback that the worlds answer again, and otherwise names the way back to the backup.
 - The guide mentions settings, push notifications and number keys.
+- Player actions are saved together, at most every 5 seconds; ticks, new empires, account deletions and season changes are still saved at once, and a normal shutdown writes everything (phase 167). With 40 empires and 20 connections an action now writes about 0.3 MB instead of 5.7 MB and sends 0.2 MB instead of 3.4 MB.
+- Other players get the effects of an action within a second and only when something changed for them; the acting player still gets them at once. A client that does not read gets no further views until it catches up and is disconnected above a limit.
+- The server mixes fresh randomness into the generator before every tick and stores the last 100 values in the save file, so a tick can be recomputed from a backup. Combat reports round the luck factor to two digits.
+- Empires store the creation time of their account next to its number, and restoring a backup never frees used account numbers. Empires without an account stay as they are and are named in the log at startup.
+- Deleting an account and changing a password take effect in all worlds within 10 seconds; a world that was not running catches up at startup. Deletion also removes chat messages from earlier seasons. The privacy policy describes this.
 
 ### Fixed
 - When a new season starts, open connections are separated from their old empire right away.
+- Forms are usable again after an unexpected error on the server: `ERROR` names the request it answers (`requestId`, optional; phase 167).
 
 ## [0.112.5] - 2026-12-23
 
