@@ -135,7 +135,7 @@ export const clients: Client[] = [];
 export let saves = 0;
 
 /** Großzügige Limits, damit die Funktionstests nicht an Schutzmaßnahmen scheitern. */
-export const RELAXED: Partial<SecurityOptions> = { newEmpiresPerIpPerHour: 100, accountsPerIpPerHour: 100 };
+export const RELAXED: Partial<SecurityOptions> = { newEmpiresPerIpPerHour: 100, accountsPerIpPerHour: 100, stateBroadcastMs: 20 };
 /** schnelle scrypt-Parameter nur für Tests */
 export const FAST = { N: 1024, r: 8, p: 1 };
 

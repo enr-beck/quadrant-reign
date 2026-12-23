@@ -13,6 +13,7 @@ import type { RequestLog } from '../requestLog';
 import type { GameRoom } from '../room';
 import type { SeasonAdminOptions } from '../seasonAdmin';
 import type { ServerSettings } from '../settings';
+import type { StateBroadcaster } from './stateBroadcast';
 import type { SlidingWindowLimiter, TokenBucket } from '../security';
 
 /** Zustand einer Verbindung. */
@@ -96,18 +97,14 @@ export interface ServerContext {
   startNewSeason: (by: string, accepted?: () => void) => ValidationResult;
   /** Ende der Season angekündigt oder aufgehoben: Zeitgeber neu planen und allen SEASON_UPDATE schicken (Phase 90). */
   seasonScheduleChanged: () => void;
-  /** Nach jeder Änderung am Spielstand: protokollieren, dann speichern. */
-  changed: () => void;
+  /** Nach jeder Änderung am Spielstand: protokollieren, dann speichern (`urgent` = sofort, sonst gebündelt, Phase 167). */
+  changed: (urgent?: boolean) => void;
   send: (socket: WebSocket, message: ServerMessage) => void;
   sendError: (socket: WebSocket, code: ProtocolErrorCode, requestId?: number) => void;
-  /** Schickt jedem beigetretenen Client seine eigene Sicht. */
-  broadcast: (make: (empireId: EmpireId) => ServerMessage, except?: WebSocket) => void;
-  /** Neue Spielersicht an alle beigetretenen Clients (außer `except`) und Übersicht an die Admins. */
-  broadcastState: (except?: WebSocket) => void;
+  /** Verteilt Spielersichten und die Übersicht der Admins (Phase 167). */
+  state: StateBroadcaster;
   /** Schickt allen verbundenen Admins die aktuelle Übersicht. */
   broadcastAdmin: () => void;
-  /** Admin-Übersicht samt Änderungsprotokoll und Kontonamen; nur an Admins schicken */
-  adminStateMessage: () => ServerMessage;
   /** Schickt allen verbundenen Admins das neueste Feedback. */
   broadcastAdminFeedback: () => void;
   /** Phase 137: wie broadcastAdminFeedback, aber nur, wenn sich die Zahl ungelesener Einträge seit dem letzten Senden geändert hat. */

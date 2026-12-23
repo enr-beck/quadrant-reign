@@ -500,6 +500,9 @@ describe('readConfig', () => {
       requestLogWindowMs: 300_000,
       requestLogRejectedThreshold: 30,
       requestLogMaxSenders: 200,
+      stateBroadcastMs: 1_000,
+      stateSkipBytes: 524_288,
+      maxBufferedBytes: 8_388_608,
     });
     expect(readConfig({}).security.allowedOrigins).toBe('localhost');
     expect(readConfig({ ALLOWED_ORIGINS: '*' }).security.allowedOrigins).toBe('*');

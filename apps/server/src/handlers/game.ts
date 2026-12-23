@@ -35,22 +35,25 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
       if (conn.joinTimer) clearTimeout(conn.joinTimer);
       conn.joinTimer = null;
       const admin = ctx.isAdmin(conn);
+      const view = room.view(result.empireId);
+      const adminEmpires = ctx.adminEmpires();
+      ctx.state.noteSent(socket, view, adminEmpires);
       ctx.send(socket, {
         type: 'WELCOME',
         playerId: result.empireId,
         ...(result.token !== undefined ? { token: result.token } : {}),
         username: account?.username ?? null,
-        view: room.view(result.empireId),
+        view,
         tickIntervalMs: ctx.tickIntervalMs(),
         msUntilNextTick: ctx.msUntilNextTick(),
         admin,
-        adminEmpires: ctx.adminEmpires(),
+        adminEmpires,
         season: room.season,
         ...(ctx.push && account ? { pushKey: ctx.push.publicKey } : {}),
       });
       ctx.sendChatState(socket, result.empireId, true);
       if (admin) {
-        ctx.send(socket, ctx.adminStateMessage());
+        ctx.state.sendAdminTo(socket);
         ctx.send(socket, ctx.adminChatReportsMessage());
         const feedbackMessage = ctx.adminFeedbackMessage();
         if (feedbackMessage) ctx.send(socket, feedbackMessage);
@@ -63,7 +66,7 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
         log(`Beitritt: ${result.empireId}${account ? ` (Konto ${account.username})` : ''}`);
         ctx.changed();
         // Das neue Imperium erscheint bei allen anderen in der Galaxie.
-        ctx.broadcastState(socket);
+        ctx.state.changed();
       }
     },
   },
@@ -81,8 +84,8 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
       ctx.send(socket, { type: 'ACTION_RESULT', requestId: msg.requestId, result });
       if (!result.ok) ctx.requestLog.rejectedAction(conn, msg.action.type, result.reason, ctx.now());
       if (result.ok) {
-        ctx.changed();
-        ctx.broadcastState();
+        ctx.changed(false);
+        ctx.state.changed(socket);
         // Neu in einer Allianz (Phase 91): bisheriger Verlauf der Allianz-Kanäle
         if (msg.action.type === 'ALLIANCE_ACCEPT') {
           for (const channel of ctx.room.chat.allianceChannelsOf(conn.empireId)) ctx.send(socket, { type: 'CHAT_HISTORY', channel, messages: ctx.room.chat.channelHistory(conn.empireId, channel) });

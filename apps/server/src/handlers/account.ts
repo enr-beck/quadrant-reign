@@ -195,7 +195,7 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
       socket.close(1000, 'account deleted');
       if (released !== null) {
         ctx.changed();
-        ctx.broadcastState();
+        ctx.state.changed();
         // Nachrichten, Räume und Blockierungen des Imperiums sind weg
         for (const [other, otherConn] of ctx.clients) {
           if (otherConn.empireId !== null) ctx.sendChatState(other, otherConn.empireId, true);

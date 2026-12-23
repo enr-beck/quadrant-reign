@@ -66,6 +66,25 @@ async function launch(env: Record<string, string> = {}) {
 const savedTick = () => (JSON.parse(readFileSync(dataFile, 'utf8')) as { state: { tick: number } }).state.tick;
 
 describe('main.ts', () => {
+  it('beim normalen Beenden geht keine Aktion verloren, auch wenn sie noch nicht gespeichert war (Phase 167)', { timeout: 40_000 }, async () => {
+    const running = await launch();
+    await running.started();
+    const player = await Client.connect(running.port);
+    const { playerId } = await player.join('Alice');
+    const act = async (requestId: number) => {
+      const updated = player.next('STATE_UPDATE');
+      player.send({ type: 'ACTION', requestId, action: { type: 'BUILD', empireId: playerId, building: 'dock', count: 1 } });
+      await updated;
+    };
+    const queued = () => (JSON.parse(readFileSync(dataFile, 'utf8')) as { state: { empires: Record<string, { buildQueue: { count: number }[] }> } }).state.empires[playerId]!.buildQueue.reduce((sum, order) => sum + order.count, 0);
+    for (let i = 1; i <= 3; i++) await act(i);
+    // gebündelt: Die Datei enthält das neue Imperium, die Aktionen noch nicht
+    expect(queued()).toBe(0);
+    running.child.kill('SIGTERM');
+    expect(await running.exit).toBe(0);
+    expect(queued()).toBe(3);
+  });
+
   it('nach dem Einspielen einer älteren Kontendatenbank bekommt ein neues Konto nie ein fremdes Imperium (Phase 167)', { timeout: 60_000 }, async () => {
     const first = await launch();
     await first.started();

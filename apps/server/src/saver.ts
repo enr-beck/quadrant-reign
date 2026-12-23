@@ -1,7 +1,8 @@
 /**
  * Speichern des Spielstands im laufenden Server (Phase 166): Ein Fehler (volle Platte, fehlende Rechte …) beendet den
  * Server nicht. Er steht im Log und in /health, und der Stand wird in wachsendem Abstand erneut geschrieben, bis es klappt.
- * Jeder Versuch schreibt den dann aktuellen Stand; auch jede weitere Änderung versucht es sofort wieder.
+ * Jeder Versuch schreibt den dann aktuellen Stand; auch jede weitere Speicherung versucht es wieder.
+ * Ticks, neue Imperien, Kontolöschungen und Season-Wechsel speichern sofort, Spieleraktionen gebündelt (Phase 167).
  */
 
 /** Letzte erfolgreiche Speicherung (für /health) */
@@ -22,6 +23,8 @@ export interface SaveFailure {
 /** Wartezeit bis zum ersten erneuten Versuch; danach jeweils doppelt so lang, höchstens SAVE_RETRY_MAX_MS */
 export const SAVE_RETRY_MS = 5_000;
 export const SAVE_RETRY_MAX_MS = 60_000;
+/** Spieleraktionen werden gebündelt: So viel Fortschritt fehlt nach einem Absturz höchstens (Phase 167, entschieden von der Spielleitung) */
+export const SAVE_BUNDLE_MS = 5_000;
 
 export interface SaverOptions {
   /** schreibt den aktuellen Stand und gibt die Größe in Bytes zurück; darf werfen */
@@ -37,6 +40,8 @@ export class Saver {
   private failure: SaveFailure | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private delay = SAVE_RETRY_MS;
+  /** ausstehende gebündelte Speicherung (saveSoon) */
+  private bundle: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private readonly options: SaverOptions) {}
 
@@ -55,9 +60,14 @@ export class Saver {
     return this.attempt(false);
   }
 
+  /** Speichert nach höchstens SAVE_BUNDLE_MS; weitere Aufrufe bis dahin und eine sofortige Speicherung sind damit erledigt. */
+  saveSoon(): void {
+    this.bundle ??= setTimeout(() => this.attempt(false), SAVE_BUNDLE_MS);
+  }
+
   /** Beim Beenden: steht noch ein Stand aus, ein letzter Versuch, danach keine weiteren. Gibt an, ob alles gesichert ist. */
   close(): boolean {
-    const saved = this.failure === null || this.attempt(true);
+    const saved = (this.failure === null && this.bundle === null) || this.attempt(true);
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     return saved;
@@ -73,6 +83,8 @@ export class Saver {
 
   private attempt(retry: boolean): boolean {
     const { log } = this.options;
+    if (this.bundle) clearTimeout(this.bundle);
+    this.bundle = null;
     try {
       this.saveOrThrow();
     } catch (error) {

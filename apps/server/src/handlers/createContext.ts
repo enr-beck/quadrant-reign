@@ -3,7 +3,9 @@ import type { WebSocket } from 'ws';
 import { parseChannel, usernameKey, type EmpireId, type ServerMessage } from '@quadrant-reign/game-core';
 import type { GameRoom } from '../room';
 import type { Account } from '../accounts';
+import type { SecurityOptions } from '../security';
 import type { Connection, ServerContext } from './context';
+import { sendText, StateBroadcaster } from './stateBroadcast';
 
 /** So viele neueste Feedback-Einträge bekommt die Admin-Ansicht */
 export const ADMIN_FEEDBACK_LIMIT = 100;
@@ -14,7 +16,8 @@ export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'f
   /** Nur für Browser-Tests: jedes beigetretene Konto hat Admin-Rechte */
   allAdmins: boolean;
   /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern) */
-  onChange: (room: GameRoom) => void;
+  onChange: (room: GameRoom, urgent: boolean) => void;
+  security: SecurityOptions;
 }
 
 export function createContext(options: ContextOptions): ServerContext {
@@ -51,6 +54,17 @@ export function createContext(options: ContextOptions): ServerContext {
     return false;
   };
 
+  const state = new StateBroadcaster({
+    clients,
+    view: (id) => room.view(id),
+    adminEmpires,
+    adminMessage: adminStateMessage,
+    isAdmin,
+    msUntilNextTick: options.msUntilNextTick,
+    security: options.security,
+    log,
+  });
+
   /** Neue Ereignisse als Web-Push an Konten ohne Verbindung (Phase 158); ein Fehler darf Tick und Aktionen nicht aufhalten. */
   function sendPush(): void {
     if (!push) return;
@@ -85,29 +99,16 @@ export function createContext(options: ContextOptions): ServerContext {
   }
 
   /** Spielstand speichern; ein Fehler darf Tick und Aktionen nicht aufhalten (Phase 166, main.ts versucht es erneut). */
-  function save(): void {
+  function save(urgent: boolean): void {
     try {
-      options.onChange(room);
+      options.onChange(room, urgent);
     } catch (error) {
       log(`FEHLER beim Speichern: ${String(error)}`);
     }
   }
 
   function send(socket: WebSocket, message: ServerMessage): void {
-    if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
-  }
-
-  function broadcast(make: (empireId: EmpireId) => ServerMessage, except?: WebSocket): void {
-    for (const [socket, conn] of clients) {
-      // erst die Verbindung prüfen, dann die Sicht berechnen: eine schließende bekommt nichts mehr
-      if (conn.empireId === null || socket === except || socket.readyState !== socket.OPEN) continue;
-      try {
-        send(socket, make(conn.empireId));
-      } catch (error) {
-        // ein Fehler bei einem Empfänger darf die übrigen nicht aufhalten (Phase 166)
-        log(`FEHLER beim Senden an ${conn.empireId}: ${String(error)}`);
-      }
-    }
+    if (socket.readyState === socket.OPEN) sendText(socket, JSON.stringify(message), options.security.maxBufferedBytes, log);
   }
 
   /** Schickt allen verbundenen Admins eine Nachricht, die erst beim ersten Admin erzeugt wird (null = nichts senden). */
@@ -122,7 +123,7 @@ export function createContext(options: ContextOptions): ServerContext {
 
   function broadcastAdmin(): void {
     if (!allAdmins && adminAccounts.size === 0) return;
-    sendToAdmins(adminStateMessage);
+    state.sendAdmin();
   }
 
   /** Zuletzt an Admins verschickte Zahl ungelesener Rückmeldungen (Phase 137, Abgleich beim Tick). */
@@ -175,21 +176,15 @@ export function createContext(options: ContextOptions): ServerContext {
     isAdmin,
     isAdminAccount,
     adminEmpires,
-    changed() {
+    changed(urgent = true) {
       recordHostility();
       postAllyNotices();
       sendPush();
-      save();
+      save(urgent);
     },
     send,
     sendError: (socket, code, requestId) => send(socket, { type: 'ERROR', code, ...(requestId === undefined ? {} : { requestId }) }),
-    broadcast,
-    broadcastState(except) {
-      const admins = adminEmpires();
-      broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id), adminEmpires: admins }), except);
-      broadcastAdmin();
-    },
-    adminStateMessage,
+    state,
     broadcastAdmin,
     broadcastAdminFeedback: () => sendToAdmins(adminFeedbackMessage),
     syncAdminFeedback,

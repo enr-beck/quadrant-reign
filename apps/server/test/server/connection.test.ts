@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
@@ -36,15 +37,16 @@ describe('Spielserver über WebSocket', () => {
     const wb = await b.join('Beta');
     expect((await update).view.empires[wb.playerId]?.name).toBe('Beta');
 
-    // Gültige Aktion: Ergebnis an den Absender, neue Sicht an alle
+    // Gültige Aktion: Ergebnis und neue Sicht an den Absender, an andere nur bei Änderungen für sie (Phase 167)
     const result = a.next('ACTION_RESULT');
     const updA = a.next('STATE_UPDATE');
-    const updB = b.next('STATE_UPDATE');
     a.send({ type: 'ACTION', requestId: 7, action: { type: 'BUILD', empireId: wb.playerId, building: 'dock', count: 1 } });
     expect(await result).toEqual({ type: 'ACTION_RESULT', requestId: 7, result: { ok: true } });
     expect((await updA).view.self.buildQueue).toHaveLength(1);
     // Die fremde empireId in der Nachricht wurde ignoriert: Beta hat keinen Auftrag
-    expect((await updB).view.self.buildQueue).toHaveLength(0);
+    expect(room.view(wb.playerId).self.buildQueue).toHaveLength(0);
+    await sleep(100);
+    expect(b.messages.some((m) => m.type === 'STATE_UPDATE')).toBe(false);
     expect(wa.view.self.buildQueue).toHaveLength(0);
 
     // Ungültige Aktion: nur Ergebnis, kein Update
@@ -59,15 +61,15 @@ describe('Spielserver über WebSocket', () => {
     const b = await connect();
     const wa = await a.join('Alpha');
     const joined = a.next('STATE_UPDATE');
-    await b.join('Beta');
+    const wb = await b.join('Beta');
     await joined;
     const result = a.next('ACTION_RESULT');
     const updA = a.next('STATE_UPDATE');
-    const updB = b.next('STATE_UPDATE');
     a.send({ type: 'ACTION', requestId: 1, action: { type: 'SET_NOTES', empireId: wa.playerId, text: 'Geheimplan Nord' } });
     expect((await result).result).toEqual({ ok: true });
     expect((await updA).view.self.notes).toBe('Geheimplan Nord');
-    expect(JSON.stringify((await updB).view)).not.toContain('Geheimplan Nord');
+    await sleep(100);
+    expect(JSON.stringify([room.view(wb.playerId), b.messages])).not.toContain('Geheimplan Nord');
     const rejected = a.next('ACTION_RESULT');
     a.send({ type: 'ACTION', requestId: 2, action: { type: 'SET_NOTES', empireId: wa.playerId, text: 'x'.repeat(2001) } });
     expect((await rejected).result).toEqual({ ok: false, reason: 'NOTES_TOO_LONG' });
@@ -79,16 +81,16 @@ describe('Spielserver über WebSocket', () => {
     const b = await connect();
     const wa = await a.join('Alpha');
     const joined = a.next('STATE_UPDATE');
-    await b.join('Beta');
+    const wb = await b.join('Beta');
     await joined;
     const result = a.next('ACTION_RESULT');
     const updA = a.next('STATE_UPDATE');
-    const updB = b.next('STATE_UPDATE');
     const layout = [{ id: 'recent', span: 2, collapsed: true, options: { count: 20 } }];
     a.send({ type: 'ACTION', requestId: 1, action: { type: 'SET_OVERVIEW_LAYOUT', empireId: wa.playerId, layout } });
     expect((await result).result).toEqual({ ok: true });
     expect((await updA).view.self.overviewLayout).toEqual({ version: 3, panels: layout });
-    expect(JSON.stringify((await updB).view)).not.toContain('overviewLayout');
+    await sleep(100);
+    expect(JSON.stringify([room.view(wb.playerId), b.messages])).not.toContain('overviewLayout');
     const rejected = a.next('ACTION_RESULT');
     a.send({ type: 'ACTION', requestId: 2, action: { type: 'SET_OVERVIEW_LAYOUT', empireId: wa.playerId, layout: [{ id: 'recent', span: 9 }] } });
     expect((await rejected).result).toEqual({ ok: false, reason: 'OVERVIEW_LAYOUT_INVALID' });

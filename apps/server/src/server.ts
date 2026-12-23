@@ -113,8 +113,8 @@ export interface GameServerOptions {
   seasons?: SeasonAdminOptions;
   /** Konten (Benutzernamen) mit Admin-Rechten; ohne Angabe keine */
   adminAccounts?: Iterable<string>;
-  /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern) */
-  onChange?: (room: GameRoom) => void;
+  /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern); nicht eilig sind Spieleraktionen (Phase 167) */
+  onChange?: (room: GameRoom, urgent: boolean) => void;
   /** Version für /health */
   version?: string;
   /** Welt dieses Servers (Phase 153); ohne Angabe keine Weltkonfiguration */
@@ -217,6 +217,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     requestLog,
     now,
     log,
+    security,
     msUntilNextTick: () => Math.max(0, nextTickAt - now()),
     seasonScheduleChanged: () => {
       schedule();
@@ -453,15 +454,13 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     // Siegbedingung erfüllt (Phase 125): Season endet sofort mit Sieger
     if (winner !== null) {
       if (seasonOver(winner)) return;
-      const admins = ctx.adminEmpires();
-      ctx.broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: 0, adminEmpires: admins }));
+      ctx.state.tick(0);
       return schedule();
     }
     // Serie der Siegbedingung geändert: alle sehen den Stand in der Season-Anzeige
     if (room.victoryChanged()) broadcastSeason();
     nextTickAt = now() + tickIntervalMs;
-    const admins = ctx.adminEmpires();
-    ctx.broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: tickIntervalMs, adminEmpires: admins }));
+    ctx.state.tick(tickIntervalMs);
     ctx.broadcastAdmin();
     ctx.syncAdminFeedback();
   }
@@ -545,7 +544,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
         if (added.length > 0) {
           log(`KI-Imperien ergänzt (${value} je Rasse): ${added.map((a) => `${a.name} (${a.empireId}, ${a.race})`).join(', ')}`);
           ctx.changed();
-          ctx.broadcastState();
+          ctx.state.changed();
         }
       }
     } catch (error) {
@@ -648,6 +647,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
             timer = null;
             if (heartbeat) clearInterval(heartbeat);
             heartbeat = null;
+            ctx.state.close();
             requestLog.flush(now(), true);
             for (const [socket, conn] of clients) {
               if (conn.joinTimer) clearTimeout(conn.joinTimer);

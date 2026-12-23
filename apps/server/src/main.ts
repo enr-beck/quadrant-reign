@@ -302,8 +302,9 @@ async function main(): Promise<void> {
     adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,
     room,
-    onChange: (r) => {
-      saver.save();
+    onChange: (r, urgent) => {
+      if (urgent) saver.save();
+      else saver.saveSoon();
       recordSeasonSample(r);
     },
     version,
