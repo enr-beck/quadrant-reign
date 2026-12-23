@@ -22,6 +22,7 @@ Vier kleine Ergänzungen für 0.112.5 (User, 2026-12-23), reiner Client; offene 
 ## Statuslog
 - 2026-12-23: Umgesetzt. Typecheck, Build und alle Unit-Tests grün; Browser-Tests lokal grün (settings, online/chat, online/trade-alliance, mobile/start-nav; Chromium). WebKit und die komplette Suite laufen auf GitHub.
 - 2026-12-23: PR #48 gemergt (8d0c289, enthält PR #47), Screenshots neu (c551b48). E2E auf 30aadbb voll grün (alle drei Projekte). Getaggt als `v0.112.5`: Release, Deploy web und Pages grün.
+- 2026-12-23: Veröffentlicht als v0.112.5 (Tag auf 30aadbb nach vollem grünen E2E-Lauf; Neuigkeiten-Titel auf „Geschenke und mehr Komfort“ erweitert, Screenshots nur Versionsnummer in der Fußzeile). Release, Deploy web und Pages grün, version.json 0.112.5. Vega/Altair bleiben auf 0.112.2 (User: später per /promote).
 
 ## Offene Punkte
 - Spielanleitung (`docs/gameplay*.md`) bei der nächsten Prüfung (0.113.0) um die Zifferntasten ergänzen.

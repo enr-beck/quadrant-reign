@@ -34,6 +34,7 @@
 - 2026-12-23: PR #45 gemergt (2b0259d), E2E darauf voll grün (alle drei Projekte). Screenshots neu (2c7cf44, nur Versionsnummer). Getaggt als `v0.112.2`: Release, Deploy web und Pages grün, `version.json` 0.112.2. Vega und Altair vom User freigegeben und auf 0.112.2 (Lauf 51369171627, Status `ok`); Prisma bleibt auf 0.112.0.
 - 2026-12-23: Schalter in „Saisonale Effekte“ umbenannt (9655bf5, 0.112.4); Typecheck, 492 Unit-Tests, Build und die betroffenen Browser-Tests grün, E2E auf GitHub voll grün. Getaggt als `v0.112.4`: Release, Deploy web und Pages grün, `version.json` 0.112.4. Vega und Altair bleiben vorerst auf 0.112.2 (User: später per `/promote`; nur Client geändert).
 - 2026-12-23: Pakete vom Schlitten (0.112.5) umgesetzt, Pull Request offen.
+- 2026-12-23: Schlitten-Geschenke veröffentlicht mit v0.112.5 (Tag auf 30aadbb nach vollem grünen E2E-Lauf; Neuigkeiten-Titel auf „Geschenke und mehr Komfort“ erweitert, Screenshots nur Versionsnummer in der Fußzeile). Release, Deploy web und Pages grün, version.json 0.112.5. Vega/Altair bleiben auf 0.112.2 (User: später per /promote).
 
 ## Offene Punkte
 - PRs #40 und #41 zielen auf 0.113.0; nach dem Merge dort die Abschnitte in CHANGELOG und Neuigkeiten zusammenführen.
