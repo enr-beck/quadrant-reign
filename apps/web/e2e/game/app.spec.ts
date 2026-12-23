@@ -2,7 +2,7 @@ import { expect, test } from '../test';
 import type { Page } from '@playwright/test';
 import { ALLIANCE_MAX_MEMBERS, NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
 import { fleetArrivingSession, fleetSession, lateJoinSession, loadSession, lostAttackSession, reconSession, researchTreeSession } from '../fixtures';
-import { group, nav, nextTick, openMenu, openTab, tab } from '../nav';
+import { group, nav, nextTick, openMenu, openTab, settingsTab, tab } from '../nav';
 import { startGame, stat } from './helpers';
 import { de } from '../../src/i18n/de';
 import { es } from '../../src/i18n/es';
@@ -60,6 +60,7 @@ test('Benachrichtigungen: Hinweis zum Kampf, Bericht öffnen, Einstellungen', as
   // Einstellungen: Text für Kämpfe aus, Fertigmeldungen an – bleibt nach dem Neuladen
   await openMenu(page);
   await openTab(page, 'Einstellungen');
+  await settingsTab(page, 'Benachrichtigungen').click();
   // Den Spalten-Umschalter gibt es nur auf dem Smartphone (0.90.1)
   await expect(page.getByRole('group', { name: 'Art des Hinweises' })).toBeHidden();
   await expect(page.locator('td[data-label="System"]').first()).toBeVisible();
@@ -137,6 +138,7 @@ test('Fenster im Hintergrund: System-Benachrichtigung zum Kampf und Zahl auf dem
   // Einstellungen zeigen die Erlaubnis
   await openMenu(page);
   await openTab(page, 'Einstellungen');
+  await settingsTab(page, 'Benachrichtigungen').click();
   await expect(page.locator('.notify-permission')).toContainText('System-Benachrichtigungen sind erlaubt.');
   await expect(page.getByRole('button', { name: 'System-Benachrichtigung bei: Kampf' })).toHaveAttribute('aria-pressed', 'true');
 });

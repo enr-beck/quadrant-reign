@@ -96,6 +96,10 @@ export async function openMenu(page: Page, how: 'click' | 'tap' = 'click'): Prom
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button[how]();
 }
 
+/** Unterseite der Einstellungen (Phase 163: Darstellung, Benachrichtigungen, Spiel, App) */
+export const settingsTab = (page: Page, name: string): Locator =>
+  page.getByRole('navigation', { name: 'Bereiche der Einstellungen' }).getByRole('button', { name, exact: true });
+
 /** Untertab der Admin-Ansicht (Imperien, Angriffe & Spionage, Chat-Meldungen, Feedback, Änderungsprotokoll) */
 export const adminSection = (page: Page, name: string): Locator =>
   page.getByRole('navigation', { name: 'Admin-Bereiche' }).getByRole('button', { name, exact: true });

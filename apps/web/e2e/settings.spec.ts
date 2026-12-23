@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { loadSession, unprotectedSession } from './fixtures';
-import { openMenu, openTab, resetStorage, startLocalGame } from './nav';
+import { openMenu, openTab, settingsTab, resetStorage, startLocalGame } from './nav';
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
@@ -167,6 +167,7 @@ test('App installieren: eigener Knopf, sobald der Browser es anbietet', async ({
   await startLocalGame(page, { reset: false });
   await openMenu(page);
   await openTab(page, 'Einstellungen');
+  await settingsTab(page, 'App').click();
   const app = page.locator('.install-panel');
   await expect(app).toContainText('über sein Menü');
   // Chromium meldet die Installierbarkeit per beforeinstallprompt; hier nachgebildet
@@ -184,6 +185,43 @@ test('App installieren: eigener Knopf, sobald der Browser es anbietet', async ({
   await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
   await expect(app).toContainText('du findest Quadrant Reign jetzt bei deinen Apps');
   await app.screenshot({ path: 'e2e-screenshots/69-einstellungen-app.png' });
+});
+
+test('Einstellungen in Unterseiten: Reiterleiste, eigene Adressen, Zurück-Taste, Sprache und Theme (Phase 163)', async ({ page }) => {
+  await startLocalGame(page);
+  await openTab(page, 'Einstellungen');
+  await expect(settingsTab(page, 'Darstellung')).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByTestId('share-spy-setting')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/163-darstellung.png', fullPage: true });
+
+  await settingsTab(page, 'Benachrichtigungen').click();
+  await expect(page).toHaveURL(/#settings\/notifications$/);
+  await expect(page.getByRole('heading', { name: 'Benachrichtigungen' })).toBeVisible();
+  await expect(page.getByTestId('ui-scale-setting')).toHaveCount(0);
+  await settingsTab(page, 'Spiel').click();
+  await expect(page).toHaveURL(/#settings\/game$/);
+  const share = page.getByTestId('share-spy-setting');
+  await share.getByRole('button', { name: 'Aus' }).click();
+  await page.screenshot({ path: 'e2e-screenshots/163-spiel.png', fullPage: true });
+  // Unterseite und Wert überstehen das Neuladen
+  await page.reload();
+  await expect(share.getByRole('button', { name: 'Aus' })).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  await expect(settingsTab(page, 'Benachrichtigungen')).toHaveAttribute('aria-current', 'page');
+  await page.goBack();
+  await expect(page).toHaveURL(/#settings$/);
+  await expect(settingsTab(page, 'Darstellung')).toHaveAttribute('aria-current', 'page');
+  // Unbekannte Unterseite: erste Seite
+  await page.goto('/#settings/gibtsnicht');
+  await expect(settingsTab(page, 'Darstellung')).toHaveAttribute('aria-current', 'page');
+
+  await page.getByTestId('theme-setting').getByRole('combobox').selectOption('amber');
+  await page.getByTestId('language-setting').getByRole('combobox').selectOption('en');
+  await expect(page.getByRole('navigation', { name: 'Settings sections' })).toContainText('Notifications');
+  // Das Menü zeigt dieselbe Auswahl
+  await openMenu(page);
+  await expect(page.locator('.settings-menu select').nth(0)).toHaveValue('en');
+  await expect(page.locator('.settings-menu select').nth(1)).toHaveValue('amber');
 });
 
 test('Rassen-Stil: Dezent ist voreingestellt, Voll formt Panels und Knöpfe um, Aus schaltet alles ab (Phase 161)', async ({ page }) => {

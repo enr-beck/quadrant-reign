@@ -8,6 +8,17 @@ import { DEFAULT_THEME, isThemeId, type ThemeId } from './theme/themes';
 
 export const SETTINGS_KEY = 'quadrant-reign.settings';
 
+/** Unterseiten der Ansicht „Einstellungen“ (Phase 163) in der angezeigten Reihenfolge; die ID steht in der Adresse (`#settings/<id>`). */
+export const SETTINGS_SECTIONS = ['display', 'notifications', 'game', 'app'] as const;
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
+/** Unterseite ohne Unterziel (`#settings`) */
+export const DEFAULT_SETTINGS_SECTION: SettingsSection = 'display';
+
+/** Unterseite zum Unterziel der Adresse; Fehlendes oder Unbekanntes zeigt die erste. */
+export function settingsSection(sub: string | undefined): SettingsSection {
+  return SETTINGS_SECTIONS.find((s) => s === sub) ?? DEFAULT_SETTINGS_SECTION;
+}
+
 export interface Settings {
   language: Language;
   theme: ThemeId;

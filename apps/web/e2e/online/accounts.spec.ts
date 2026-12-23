@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '../test';
 import { E2E_PASSWORD, registerOnline, uniqueUsername } from '../online-helpers';
-import { openMenu, openTab } from '../nav';
+import { openMenu, openTab, settingsTab } from '../nav';
 
 // Konten im Online-Spiel: Anmelden, Abmelden, Passwort, Datenexport, Konto löschen.
 // Jeder Test legt eigene Konten und Imperien an und läuft parallel (fullyParallel).
@@ -158,6 +158,7 @@ test('Push-Meldungen: Einstellungen im Onlinespiel mit Konto (Phase 158)', async
   await registerOnline(page, { empire: 'Pushreich', race: 'Terraner' });
   await openMenu(page);
   await openTab(page, 'Einstellungen');
+  await settingsTab(page, 'Benachrichtigungen').click();
   const push = page.getByTestId('push-setting');
   await expect(push.getByRole('heading', { name: 'Push-Meldungen' })).toBeVisible();
   // Der Server schickt seinen Schlüssel; der Dev-Server hat keinen Service Worker, also kein Push in diesem Browser

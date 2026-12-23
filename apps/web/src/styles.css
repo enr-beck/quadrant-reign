@@ -1178,6 +1178,15 @@ tr[data-empire]:focus { outline: none; }
 @media (max-width: 720px) {
   .toasts { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; width: auto; }
 }
+/* Einstellungen als Zeilen (Phase 163): Text links, Bedienelement rechts, auf schmalen Bildschirmen darunter */
+.setting-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.4rem 1.5rem; align-items: center; padding: 0.8rem 0; border-top: 1px solid var(--line); }
+.setting-text p { margin: 0.2rem 0 0; }
+.setting-control { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem; min-width: 0; }
+.setting-control select { max-width: 100%; }
+@media (max-width: 720px) {
+  .setting-row { grid-template-columns: minmax(0, 1fr); }
+  .setting-control { justify-content: flex-start; }
+}
 .notify-settings td, .notify-settings th { vertical-align: middle; }
 .notify-settings .toggle { min-width: 5rem; }
 .notify-volume label.volume { display: inline-flex; flex-direction: row; align-items: center; gap: 0.5rem; margin: 0; max-width: 100%; }

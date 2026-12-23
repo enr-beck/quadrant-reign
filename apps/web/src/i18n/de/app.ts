@@ -212,11 +212,17 @@ export const settings = {
     amber: 'Bernstein',
     contrast: 'Hoher Kontrast',
   } satisfies Record<ThemeId, string>,
+  /** Phase 163: Unterseiten der Einstellungen; Benachrichtigungen und App heißen wie ihre Panels */
+  sectionsLabel: 'Bereiche der Einstellungen',
+  intro: 'Änderungen gelten sofort, aber nur für diesen Browser.',
+  languageHint: 'Sprache der Oberfläche. Auch im Menü wählbar.',
+  themeHint: 'Farben der ganzen Oberfläche. Auch im Menü wählbar.',
+  gameTitle: 'Spiel',
   displayTitle: 'Darstellung',
   /** 0.99.0: Darstellungsgröße der ganzen Oberfläche */
   uiScale: 'Darstellungsgröße',
   uiScaleDefault: (pct: string) => `${pct} (Standard)`,
-  uiScaleHint: 'Macht Schrift, Abstände und Bedienelemente der ganzen Oberfläche kleiner oder größer. Auf dem Smartphone höchstens 125 %, damit nichts seitlich überläuft. Gilt für diesen Browser.',
+  uiScaleHint: 'Macht Schrift, Abstände und Bedienelemente der ganzen Oberfläche kleiner oder größer. Auf dem Smartphone höchstens 125 %, damit nichts seitlich überläuft.',
   illustrations: 'Zusatzgrafiken für Gebäude und Schiffe',
   illustrationsAuto: 'Automatisch',
   illustrationsOn: 'An',
@@ -229,14 +235,14 @@ export const settings = {
   /** Phase 161: Stil-Elemente der eigenen Rasse, Stufen siehe RACE_STYLES in settings.ts */
   raceStyle: 'Stil deiner Rasse an Menü, Panels und Knöpfen',
   raceStyles: { off: 'Aus', soft: 'Dezent', full: 'Voll' },
-  raceStyleHint: '„Dezent“ zeigt Zierleisten, das Emblem und den aktiven Reiter in der Farbe deiner Rasse. „Voll“ formt auch Panels und Knöpfe um. Passt zu jedem Farbschema und gilt für diesen Browser.',
+  raceStyleHint: '„Dezent“ zeigt Zierleisten, das Emblem und den aktiven Reiter in der Farbe deiner Rasse. „Voll“ formt auch Panels und Knöpfe um. Passt zu jedem Farbschema.',
   /** Phase 162: Schmuck der Jahreszeit, Zeiträume siehe game/winter.ts */
   winterEffects: 'Wintereffekte',
-  winterEffectsHint: 'Schneefall und Schneekappen von Dezember bis Februar, dazu bis zum 6. Januar Lichterkette, Mützen und ein Schlitten sowie Grüße zu Weihnachten und Neujahr. Wer auf dem Gerät Bewegungen reduziert, sieht keine fallenden Flocken und keinen Schlitten. Gilt für diesen Browser.',
+  winterEffectsHint: 'Schneefall und Schneekappen von Dezember bis Februar, dazu bis zum 6. Januar Lichterkette, Mützen und ein Schlitten sowie Grüße zu Weihnachten und Neujahr. Wer auf dem Gerät Bewegungen reduziert, sieht keine fallenden Flocken und keinen Schlitten.',
   /** Phase 124: Vorgabe für „Mit Allianz teilen“ beim Start einer Spionage */
   shareSpy: 'Aufklärung mit der Allianz teilen',
-  shareSpyHint: 'Vorgabe für das Häkchen „Mit Allianz teilen“ beim Start einer Spionage. Geteilt werden nur erfolgreiche Aufklärungsberichte, und nur, wenn du in einer Allianz bist. Gilt für diesen Browser.',
-  illustrationsHint: 'Zeigt in den Ansichten „Quadranten“ und „Werft“ zu jedem Gebäude und Schiff ein Bild. „Automatisch“ zeigt die Bilder auf großen Bildschirmen und blendet sie auf dem Smartphone aus. Gilt für diesen Browser.',
+  shareSpyHint: 'Vorgabe für das Häkchen „Mit Allianz teilen“ beim Start einer Spionage. Geteilt werden nur erfolgreiche Aufklärungsberichte, und nur, wenn du in einer Allianz bist.',
+  illustrationsHint: 'Zeigt in den Ansichten „Quadranten“ und „Werft“ zu jedem Gebäude und Schiff ein Bild. „Automatisch“ zeigt die Bilder auf großen Bildschirmen und blendet sie auf dem Smartphone aus.',
 };
 
 export const notify = {

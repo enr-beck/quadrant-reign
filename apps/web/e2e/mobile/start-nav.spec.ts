@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import { attackedSession, fleetArrivingSession, loadSession, UNSEEN_HOSTILE_MARKER, REWOUND_SEEN_MARKER, unprotectedSession } from '../fixtures';
-import { group, nextTick, openMenu, openTab, resetStorage, tab } from '../nav';
+import { group, nextTick, openMenu, openTab, settingsTab, resetStorage, tab } from '../nav';
 import { routeHallOfFame } from '../online-helpers';
 import { RACE_IDS } from '@quadrant-reign/game-core';
 import { SETTINGS_KEY } from '../../src/settings';
@@ -91,6 +91,12 @@ forEachWidth((width) => {
     await battle.getByRole('button', { name: 'Hinweis schließen' }).tap();
     await openMenu(page, 'tap');
     await openTab(page, 'Einstellungen', 'tap');
+    await expectMobileLayout(page, width, 'Einstellungen Darstellung');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-163-darstellung.png`);
+    await settingsTab(page, 'Spiel').tap();
+    await expect(page.getByTestId('share-spy-setting')).toBeVisible();
+    await expectMobileLayout(page, width, 'Einstellungen Spiel');
+    await settingsTab(page, 'Benachrichtigungen').tap();
     // Spalten-Umschalter (0.90.1): je Karte nur Text, Ton, System oder Push (Phase 158)
     const columns = page.getByRole('group', { name: 'Art des Hinweises' });
     await expect(columns.getByRole('button', { name: 'Text' })).toHaveAttribute('aria-pressed', 'true');
@@ -106,6 +112,8 @@ forEachWidth((width) => {
     await expect(page.locator('td[data-label="Push"]').first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Push-Meldung bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
     await expectMobileLayout(page, width, 'Einstellungen Push');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-163-benachrichtigungen.png`);
+    await settingsTab(page, 'App').tap();
     const app = page.locator('.install-panel');
     await app.scrollIntoViewIfNeeded();
     // WebKit mit iPhone-Profil: Anleitung für den Home-Bildschirm; Chromium ohne Installationsangebot: Hinweis aufs Browsermenü
@@ -519,7 +527,7 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
 
 // Phase 141: die neuen Sprachen sind oft länger als Deutsch und Englisch; alle Einzelspiel-Reiter müssen trotzdem passen
 const NEW_LANGUAGES = ['fr', 'es', 'pl', 'pt', 'tr', 'ru'] as const;
-const LOCAL_TABS = ['overview', 'quadrants', 'shipyard', 'research', 'queue', 'market', 'galaxy', 'calculator', 'ranking', 'reports', 'help', 'news', 'settings'] as const;
+const LOCAL_TABS = ['overview', 'quadrants', 'shipyard', 'research', 'queue', 'market', 'galaxy', 'calculator', 'ranking', 'reports', 'help', 'news', 'settings', 'settings/notifications', 'settings/game', 'settings/app'] as const;
 
 forEachWidth((width) => {
   for (const lang of NEW_LANGUAGES) {

@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.112.3': {
+    title: 'Tidier settings',
+    items: [
+      changed('The settings are now split into four pages: Display, Notifications, Game and App. You also find language and theme under “Display”; “Share intelligence with the alliance” is now under “Game”.'),
+    ],
+  },
   '0.112.2': {
     title: 'Winter and holidays in space',
     items: [
