@@ -2,6 +2,7 @@ import { expect, test } from '../test';
 import { attackedSession, fleetArrivingSession, loadSession, UNSEEN_HOSTILE_MARKER, REWOUND_SEEN_MARKER, unprotectedSession } from '../fixtures';
 import { group, nextTick, openMenu, openTab, resetStorage, tab } from '../nav';
 import { routeHallOfFame } from '../online-helpers';
+import { RACE_IDS } from '@quadrant-reign/game-core';
 import { SETTINGS_KEY } from '../../src/settings';
 import { TABS, startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
 
@@ -396,6 +397,24 @@ forEachWidth((width) => {
       if (name === 'Galaxie') await page.getByRole('button', { name: 'Angriff' }).first().tap();
       await expectMobileLayout(page, width, name);
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-${i + 1}-${name.replace(/\W+/g, '_')}.png`);
+    }
+  });
+
+  test('Rassen-Stil „Voll“: Ansichten passen bei allen zehn Rassen (Phase 161)', async ({ page }) => {
+    await loadSession(page, unprotectedSession());
+    await openTab(page, 'Einstellungen', 'tap');
+    await page.getByTestId('race-style-setting').getByRole('button', { name: 'Voll' }).tap();
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-race-ui', 'full');
+    await expectMobileLayout(page, width, 'Einstellungen, Voll');
+    for (const name of ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Galaxie', 'Markt'] as const) {
+      await openTab(page, name, 'tap');
+      for (const race of RACE_IDS) {
+        // Nur das Aussehen wechseln: race-ui.css hängt allein an diesem Attribut
+        await html.evaluate((el, id) => { el.dataset.uiRace = id; }, race);
+        await expectMobileLayout(page, width, `${name}, ${race}`);
+        if (name === 'Kommandozentrale') await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-161-${race}.png`);
+      }
     }
   });
 

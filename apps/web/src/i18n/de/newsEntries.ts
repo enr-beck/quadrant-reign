@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.112.1': {
+    title: 'Oberfläche im Stil deiner Rasse',
+    items: [
+      added('Menü, Panels und Knöpfe tragen jetzt den Stil deiner Rasse, etwa Krallenspuren bei den Drakoniden oder Waben bei den Chitari. Unter Einstellungen → Darstellung wählst du „Aus“, „Dezent“ (voreingestellt) oder „Voll“; bei „Voll“ ändert sich auch die Form von Panels und Knöpfen.'),
+    ],
+  },
   '0.112.0': {
     title: 'Push-Meldungen bei geschlossenem Spiel',
     items: [

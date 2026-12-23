@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.112.1] - 2026-12-23
+
+### Added
+- Race style for the interface (phase 161): menu, panels and buttons take on the look of your race, for all ten races and in every theme. The new setting `raceStyle` (Settings → Display, stored per browser) has three levels: `off`, `soft` (default: trims below the menu and panel headings, the race emblem in the header, the active tab in the race color) and `full` (also reshapes panels and buttons). It is independent of the existing background pattern. All rules live in `apps/web/src/race-ui.css` and depend only on `data-ui-race` and `data-race-ui` on `<html>`, which are set only while a game is shown. Client only; no change to server, protocol or save format.
+
 ## [0.112.0] - 2026-12-21
 
 ### Added

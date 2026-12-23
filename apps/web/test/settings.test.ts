@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { loadSettings, saveSettings, SETTINGS_KEY, UI_SCALES } from '../src/settings';
+import { RACES } from '@quadrant-reign/game-core';
+import { loadSettings, RACE_STYLES, saveSettings, SETTINGS_KEY, UI_SCALES } from '../src/settings';
 import { DEFAULT_NOTIFICATIONS } from '../src/game/notifications';
 
 const notifications = DEFAULT_NOTIFICATIONS;
@@ -18,23 +19,23 @@ function memoryStorage(): StorageLike {
 
 describe('Einstellungen', () => {
   it('ohne gespeicherte Werte: Browsersprache und Standard-Theme', () => {
-    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
-    expect(loadSettings(null, ['it'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(null, ['it'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', shareSpyReports: true, uiScale: 1 });
   });
 
   it('gespeicherte Werte haben Vorrang vor der Browsersprache', () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', shareSpyReports: true, uiScale: 1 });
   });
 
   it('Zusatzgrafiken: fest an/aus wird gespeichert, sonst automatisch (null)', () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: false, racePattern: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: false, racePattern: true, raceStyle: 'soft', shareSpyReports: true, uiScale: 1 });
     expect(loadSettings(storage, ['de']).illustrations).toBe(false);
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: true, raceStyle: 'soft', shareSpyReports: true, uiScale: 1 });
     expect(loadSettings(storage, ['de']).illustrations).toBe(true);
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: false, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: false, raceStyle: 'soft', shareSpyReports: true, uiScale: 1 });
     expect(loadSettings(storage, ['de']).racePattern).toBe(false);
     storage.setItem(SETTINGS_KEY, JSON.stringify({ illustrations: 'ja' }));
     expect(loadSettings(storage, ['de']).illustrations).toBeNull();
@@ -43,9 +44,30 @@ describe('Einstellungen', () => {
   it('ungültige oder defekte Werte fallen auf Standardwerte zurück', () => {
     const storage = memoryStorage();
     storage.setItem(SETTINGS_KEY, JSON.stringify({ language: 'it', theme: 'pink' }));
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', shareSpyReports: true, uiScale: 1 });
     storage.setItem(SETTINGS_KEY, '{kaputt');
-    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', shareSpyReports: true, uiScale: 1 });
+  });
+
+  it('Rassen-Stil (Phase 161): Aus, Dezent und Voll werden gespeichert, sonst Dezent', () => {
+    const storage = memoryStorage();
+    for (const raceStyle of RACE_STYLES) {
+      saveSettings(storage, { ...loadSettings(storage, ['de']), raceStyle });
+      expect(loadSettings(storage, ['de']).raceStyle).toBe(raceStyle);
+    }
+    for (const bad of ['voll', true, null]) {
+      storage.setItem(SETTINGS_KEY, JSON.stringify({ raceStyle: bad }));
+      expect(loadSettings(storage, ['de']).raceStyle).toBe('soft');
+    }
+  });
+
+  it('race-ui.css gibt jeder Rasse Farbe und Zierleiste und enthält keine festen Farben', () => {
+    const css = readFileSync(new URL('../src/race-ui.css', import.meta.url), 'utf8');
+    for (const race of Object.keys(RACES)) {
+      expect(css).toContain(`[data-ui-race='${race}'] { --rui: var(--race-${race}); }`);
+      expect(css).toMatch(new RegExp(`:root\\[data-ui-race='${race}'\\] \\{\\s*--trim: url`));
+    }
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
   });
 
   it('Darstellungsgröße: nur die wählbaren Stufen, sonst 100 %', () => {
