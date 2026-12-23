@@ -84,4 +84,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Off-site backup copies (rehearsal)
+        # Phase 168: fetch, decrypt and restore a backup of a real test server; only SSH and sudo are stubbed
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q age
+          bash deploy/test-offsite.sh
       - run: npm run build -w apps/web

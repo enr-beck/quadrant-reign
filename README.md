@@ -390,6 +390,8 @@ ln -sfn /opt/quadrant-reign/releases/<release> /opt/quadrant-reign/current && sy
 
 To restore a backup, stop the service, then run `sudo -u quadrant quadrant-reign-backup restore <name>` and start the service again.
 
+These backups are on the server's own disk. [docs/offsite-backup.md](docs/offsite-backup.md) describes daily encrypted copies on a PC and how to restore from them.
+
 ## Tests
 
 ```sh
