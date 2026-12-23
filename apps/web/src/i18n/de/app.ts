@@ -21,6 +21,7 @@ export const online = {
   INVALID_EMBLEM: 'Ungültiges Wappen',
   GAME_FULL: 'Die Partie ist voll',
   RATE_LIMITED: 'Zu viele Befehle in kurzer Zeit – bitte kurz warten',
+  SERVER_ERROR: 'Unerwarteter Fehler im Server – bitte noch einmal versuchen',
   TOO_MANY_EMPIRES: 'Von deiner Adresse wurden zuletzt zu viele Imperien gegründet – bitte später erneut versuchen',
   WORLD_NOT_OPEN: 'Diese Welt ist noch nicht eröffnet – bis dahin kannst du dort kein Imperium gründen',
   CHAT_RATE_LIMITED: 'Zu viele Chatnachrichten in kurzer Zeit – bitte kurz warten',

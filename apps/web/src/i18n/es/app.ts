@@ -18,6 +18,7 @@ export const online: Messages['online'] = {
   INVALID_EMBLEM: 'Escudo no válido',
   GAME_FULL: 'La partida está llena',
   RATE_LIMITED: 'Demasiadas órdenes en poco tiempo: espera un momento',
+  SERVER_ERROR: 'Error inesperado del servidor: inténtalo de nuevo',
   TOO_MANY_EMPIRES: 'Se han fundado demasiados imperios desde tu dirección hace poco: inténtalo más tarde',
   WORLD_NOT_OPEN: 'Este mundo aún no ha abierto; hasta entonces no puedes fundar un imperio en él',
   CHAT_RATE_LIMITED: 'Demasiados mensajes de chat en poco tiempo: espera un momento',

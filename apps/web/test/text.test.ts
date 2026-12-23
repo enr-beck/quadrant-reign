@@ -180,6 +180,7 @@ describe('zusammengesetzte Texte', () => {
       INVALID_EMBLEM: true,
       GAME_FULL: true,
       RATE_LIMITED: true,
+      SERVER_ERROR: true,
       TOO_MANY_EMPIRES: true,
       WORLD_NOT_OPEN: true,
       CHAT_RATE_LIMITED: true,

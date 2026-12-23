@@ -18,6 +18,7 @@ export const online: Messages['online'] = {
   INVALID_EMBLEM: 'Blason invalide',
   GAME_FULL: 'La partie est complète',
   RATE_LIMITED: 'Trop de commandes en peu de temps – patientez un instant',
+  SERVER_ERROR: 'Erreur inattendue du serveur – merci de réessayer',
   TOO_MANY_EMPIRES: 'Trop d’empires ont été fondés récemment depuis votre adresse – réessayez plus tard',
   WORLD_NOT_OPEN: 'Ce monde n’est pas encore ouvert – d’ici là, tu ne peux pas y fonder d’empire',
   CHAT_RATE_LIMITED: 'Trop de messages de chat en peu de temps – patientez un instant',

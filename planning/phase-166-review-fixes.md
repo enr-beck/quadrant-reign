@@ -19,7 +19,7 @@
 ## Arbeitspakete
 - [x] Marktpreis: Grenzen und Änderung je Tick (`constants/market.ts`), Hilfe und Anleitung
 - [x] Season-Wechsel mit offenen Verbindungen
-- [ ] Fehler abfangen, Speichern wiederholen, `/health`
+- [x] Fehler abfangen, Speichern wiederholen, `/health`
 - [ ] Unlesbarer Spielstand, Zusammenspiel mit `deploy.sh`
 - [ ] Archiv vor jeder neuen Season, Eröffnung auf laufender Welt
 - [ ] Version 0.113.0, CHANGELOG, Neuigkeiten, Prüfung von Hilfe und Anleitung
@@ -28,5 +28,6 @@
 - 2026-12-23: Phase angelegt.
 - 2026-12-23: Marktpreis begrenzt; `marketLimits.test.ts` neu, bestehende Markt-Tests an die Änderung je Tick angepasst.
 - 2026-12-23: Verbindungen verlieren beim Season-Wechsel ihr Imperium (`server/seasonChange.test.ts`).
+- 2026-12-23: Fehler in Handlern, Zeitgebern, beim Senden und Speichern werden abgefangen (`saver.ts`, Antwort `SERVER_ERROR`, `/health` mit `save-failed`). Neu: `saver.test.ts`, `main.test.ts` (echter Prozess), `server/errors.test.ts`; Server-Tests 348 grün, Typecheck grün.
 
 ## Offene Punkte

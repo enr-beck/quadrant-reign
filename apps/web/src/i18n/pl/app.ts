@@ -21,6 +21,7 @@ export const online: Messages['online'] = {
   INVALID_EMBLEM: 'Nieprawidłowy herb',
   GAME_FULL: 'Gra jest pełna',
   RATE_LIMITED: 'Za dużo poleceń w krótkim czasie – poczekaj chwilę',
+  SERVER_ERROR: 'Nieoczekiwany błąd serwera – spróbuj ponownie',
   TOO_MANY_EMPIRES: 'Z twojego adresu założono ostatnio za dużo imperiów – spróbuj później',
   WORLD_NOT_OPEN: 'Ten świat nie jest jeszcze otwarty – do tego czasu nie możesz w nim założyć imperium',
   CHAT_RATE_LIMITED: 'Za dużo wiadomości czatu w krótkim czasie – poczekaj chwilę',

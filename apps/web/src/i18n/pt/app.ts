@@ -18,6 +18,7 @@ export const online: Messages['online'] = {
   INVALID_EMBLEM: 'Brasão inválido',
   GAME_FULL: 'A partida está cheia',
   RATE_LIMITED: 'Comandos demais em pouco tempo – aguarde um momento',
+  SERVER_ERROR: 'Erro inesperado no servidor – tente novamente',
   TOO_MANY_EMPIRES: 'Impérios demais foram fundados a partir do seu endereço recentemente – tente de novo mais tarde',
   WORLD_NOT_OPEN: 'Este mundo ainda não abriu – até lá você não pode fundar um império nele',
   CHAT_RATE_LIMITED: 'Mensagens de chat demais em pouco tempo – aguarde um momento',

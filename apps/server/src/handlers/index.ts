@@ -33,18 +33,32 @@ export function knownMessageType(parsed: unknown): ClientMessageType | null {
   return typeof type === 'string' && Object.hasOwn(HANDLERS, type) ? (type as ClientMessageType) : null;
 }
 
-/** Prüft die Voraussetzung des Handlers (beigetreten, Admin) an einer Stelle und ruft ihn auf. */
+/**
+ * Prüft die Voraussetzung des Handlers (beigetreten, Admin) an einer Stelle und ruft ihn auf. Wirft er (auch nach einem
+ * `await`), steht der Fehler im Log und der Client bekommt SERVER_ERROR (Phase 166).
+ */
 export function dispatch(ctx: ServerContext, socket: WebSocket, conn: Connection, msg: ClientMessage): void {
+  const failed = (error: unknown): void => {
+    ctx.log(`FEHLER bei ${msg.type} von ${conn.empireId ?? '-'}: ${error instanceof Error ? (error.stack ?? String(error)) : String(error)}`);
+    ctx.sendError(socket, 'SERVER_ERROR');
+  };
+  try {
+    run(ctx, socket, conn, msg)?.catch(failed);
+  } catch (error) {
+    failed(error);
+  }
+}
+
+function run(ctx: ServerContext, socket: WebSocket, conn: Connection, msg: ClientMessage): Promise<void> | void {
   // TypeScript kann Tabelleneintrag und Nachricht nicht über den Typ verknüpfen; HANDLERS ist vollständig typisiert.
   const handler = HANDLERS[msg.type] as Handler<ClientMessageType>;
   if (handler.needs === undefined) {
-    void handler.handle(ctx, socket, conn, msg);
-    return;
+    return handler.handle(ctx, socket, conn, msg);
   }
   if (conn.empireId === null) return ctx.sendError(socket, 'NOT_JOINED');
   if (handler.needs === 'admin' && !ctx.isAdmin(conn)) {
     ctx.log(`Admin-Anfrage abgelehnt (kein Admin): ${msg.type} von ${conn.empireId} (${conn.ip})`);
     return ctx.sendError(socket, 'NOT_ADMIN');
   }
-  void handler.handle(ctx, socket, conn as JoinedConnection, msg);
+  return handler.handle(ctx, socket, conn as JoinedConnection, msg);
 }
