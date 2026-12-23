@@ -10,7 +10,9 @@
 - **Paket B „Weihnachtsflotte“ (User, 2026-12-23)** aus einer Vorschau mit drei Paketen: Schneefall, Schneekappen, Lichterkette, Mützen, Schlitten, Festgruß; dazu der Neujahrsgruß mit Feuerwerk (User, 2026-12-23).
 - **Zeiträume** nach der Uhr des Geräts: Schnee Dezember bis Ende Februar, Weihnachtsschmuck 1.12.–6.1., Weihnachtsgruß 24.–26.12., Neujahrsgruß 31.12.–1.1. Kommt jedes Jahr wieder.
 - **Einstellung `winterEffects`:** an, abschaltbar unter Einstellungen → Darstellung, je Browser.
-- **Lesbarkeit:** Schnee fällt hinter den Panels, Schneekappen liegen im Innenabstand. Nur der Schlitten fliegt kurz über die Ansicht, höchstens alle zehn Minuten, und fängt keine Klicks ab.
+- **Lesbarkeit:** Schnee fällt hinter den Panels, Schneekappen liegen im Innenabstand. Nur der Schlitten fliegt kurz über die Ansicht, höchstens alle fünf Minuten; Klicks nimmt er nur auf Weihnachtsmann und Sack an.
+- **Pakete (User, 2026-12-23, 0.112.5):** Klick auf Weihnachtsmann oder Sack lässt sechs Pakete fallen (`dropGifts` in `game/winter.ts`, höchstens 18 gleichzeitig). Sie bleiben 25 s unten liegen; beim Auspacken erscheint einer von acht Sprüchen (Variante „Auspacken“ aus einer Vorschau mit drei Varianten). Reiner Schmuck ohne Belohnung, die wäre eine Spielregel mit Serveränderung.
+- **Schlitten alle fünf Minuten (User, 2026-12-23, 0.112.5)** statt alle zehn.
 - **Reduzierte Bewegung:** keine Flocken, kein Schlitten, kein Blinken.
 - **Tests und Doku-Screenshots** starten mit `VITE_SEASONAL_EFFECTS=off` (bis 0.112.3 `VITE_WINTER_EFFECTS`; nur der Standardwert), sonst hingen sie vom Datum ab.
 - **Schalter heißt „Saisonale Effekte“ (User, 2026-12-23, 0.112.4):** damit später weitere Jahreszeiten dazukommen können. Umbenannt ist nur der Schalter (Einstellung `seasonalEffects`, alter Wert `winterEffects` wird noch gelesen; Build-Variable, Test-ID, Texte); der Winterschmuck selbst behält seine Namen (`game/winter.ts`, `winter.css`, `data-winter`). Eine neue Jahreszeit bekommt eigene Dateien daneben und hängt am selben Schalter.
@@ -31,6 +33,7 @@
 - 2026-12-23: Typecheck, Build und 490 Unit-Tests in `apps/web` grün; Browser-Tests lokal grün (settings, game/start, mobile/start-nav: 78, Chromium). WebKit läuft auf GitHub.
 - 2026-12-23: PR #45 gemergt (2b0259d), E2E darauf voll grün (alle drei Projekte). Screenshots neu (2c7cf44, nur Versionsnummer). Getaggt als `v0.112.2`: Release, Deploy web und Pages grün, `version.json` 0.112.2. Vega und Altair vom User freigegeben und auf 0.112.2 (Lauf 51369171627, Status `ok`); Prisma bleibt auf 0.112.0.
 - 2026-12-23: Schalter in „Saisonale Effekte“ umbenannt (9655bf5, 0.112.4); Typecheck, 492 Unit-Tests, Build und die betroffenen Browser-Tests grün, E2E auf GitHub voll grün. Getaggt als `v0.112.4`: Release, Deploy web und Pages grün, `version.json` 0.112.4. Vega und Altair bleiben vorerst auf 0.112.2 (User: später per `/promote`; nur Client geändert).
+- 2026-12-23: Pakete vom Schlitten (0.112.5) umgesetzt, Pull Request offen.
 
 ## Offene Punkte
 - PRs #40 und #41 zielen auf 0.113.0; nach dem Merge dort die Abschnitte in CHANGELOG und Neuigkeiten zusammenführen.

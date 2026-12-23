@@ -459,6 +459,17 @@ export const moveImport: Messages['moveImport'] = {
 
 export const winter: Messages['winter'] = {
   dismiss: 'Teşekkürler, kapat',
+  openGift: 'Hediyeyi aç',
+  surprises: [
+    'Amiral için bir çift çorap.',
+    'Boş. Nyxari daha hızlı davranmış.',
+    'Zencefilli kurabiye, atmosfere girişte biraz yanmış.',
+    'Saldırısız sakin bir gece için kupon. Ne yazık ki süresi dolmuş.',
+    'Minyatür bir kruvazör. Piller dahil değil.',
+    'Gerçek titanyumdan süs. Çok ağır, çok güzel.',
+    'Dokuz metrelik bir atkı. Acaba kimin için?',
+    'Bir kart: “Kadranda barış, en azından bir sonraki tick’e kadar.”',
+  ],
   greetings: {
     christmas: { title: (name) => `Mutlu Noeller, ${name}!`, text: 'Tersaneler sessiz, ışıklar bütün kadranlarda yanıyor. Huzurlu bayramlar ve filolarına güvenli bir dönüş.' },
     newYear: { title: (name) => `Mutlu yıllar, ${name}!`, text: 'Yeni bir yörünge başlıyor. Kadranların büyüsün, kalkanların dayansın.' },

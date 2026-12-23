@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.112.5': {
+    title: 'Geschenke vom Schlitten',
+    items: [
+      added('Klick den Weihnachtsmann oder seinen Sack an, wenn der Schlitten vorbeifliegt: Dann fallen Pakete herunter und bleiben kurz liegen. Pack sie aus! Sie sind nur Schmuck und ändern nichts an deinem Imperium.'),
+      changed('Der Schlitten fliegt jetzt häufiger vorbei, bis zu alle fünf Minuten.'),
+    ],
+  },
   '0.112.4': {
     title: 'Saisonale Effekte',
     items: [

@@ -4,6 +4,14 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.112.5] - 2026-12-23
+
+### Added
+- Clicking or tapping Santa or the sack on the passing sleigh drops six presents (at most 18 at once). They land at the bottom of the window and stay for 25 seconds; opening one (click, tap or keyboard) shows confetti and one of eight short lines, in all eight languages. Decoration only, no effect on the game. The rest of the sleigh lets clicks through. As before, there is no sleigh with `prefers-reduced-motion` or with seasonal effects turned off. Client only.
+
+### Changed
+- The sleigh flies past at most every five minutes instead of every ten.
+
 ## [0.112.4] - 2026-12-23
 
 ### Changed

@@ -482,6 +482,18 @@ export const moveImport = {
 /** Phase 162: Grußkarte in der Kommandozentrale */
 export const winter = {
   dismiss: 'Danke, schließen',
+  /** Pakete vom Schlitten (0.112.5): Beschriftung und Sprüche beim Auspacken; jede Sprache hat gleich viele */
+  openGift: 'Paket auspacken',
+  surprises: [
+    'Ein Paar Socken für den Admiral.',
+    'Leer. Die Nyxari waren schneller.',
+    'Lebkuchen, leicht angesengt vom Wiedereintritt.',
+    'Ein Gutschein für eine ruhige Nacht ohne Angriffe. Leider abgelaufen.',
+    'Ein Miniatur-Kreuzer. Batterien nicht enthalten.',
+    'Lametta aus echtem Titanium. Sehr schwer, sehr schön.',
+    'Ein neun Meter langer Schal. Für wen wohl?',
+    'Eine Karte: „Friede im Quadranten, wenigstens bis zum nächsten Tick.“',
+  ],
   greetings: {
     christmas: { title: (name: string) => `Frohe Weihnachten, ${name}!`, text: 'Die Werften stehen still, die Lichter brennen in allen Quadranten. Ruhige Feiertage und eine sichere Heimkehr für deine Flotten.' },
     newYear: { title: (name: string) => `Frohes neues Jahr, ${name}!`, text: 'Ein neuer Umlauf beginnt. Mögen deine Quadranten wachsen und deine Schilde halten.' },

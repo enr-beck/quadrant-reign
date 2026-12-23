@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.112.5': {
+    title: 'Gifts from the sleigh',
+    items: [
+      added('Click Santa or his sack when the sleigh flies past, and presents drop down and lie there for a while. Unwrap them! They are decoration only and change nothing in your empire.'),
+      changed('The sleigh now flies past more often, up to every five minutes.'),
+    ],
+  },
   '0.112.4': {
     title: 'Seasonal effects',
     items: [

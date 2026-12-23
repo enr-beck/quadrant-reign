@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StorageLike } from '../src/game/persistence';
-import { claimSleighFlight, dismissGreeting, isGreetingDismissed, SLEIGH_INTERVAL_MS, winterDecor } from '../src/game/winter';
+import { claimSleighFlight, dismissGreeting, dropGifts, GIFT_MARGIN_PX, GIFTS_PER_CLICK, MAX_GIFTS, type SleighGift, isGreetingDismissed, SLEIGH_INTERVAL_MS, winterDecor } from '../src/game/winter';
 
 function memoryStorage(): StorageLike {
   const data = new Map<string, string>();
@@ -41,7 +41,27 @@ describe('Wintereffekte (Phase 162)', () => {
     expect(isGreetingDismissed(null, 'christmas', day(2026, 12, 24))).toBe(false);
   });
 
-  it('Schlitten fliegt höchstens alle zehn Minuten; eine verstellte Uhr sperrt ihn nicht', () => {
+  it('Klick auf den Schlitten: Pakete landen im Fenster, mit eigener Kennung, höchstens MAX_GIFTS gleichzeitig', () => {
+    const size = { width: 360, height: 700 };
+    // Schlitten halb aus dem Bild: Die Pakete landen trotzdem ganz im Fenster
+    for (const x of [-40, 180, 400]) {
+      const gifts = dropGifts([], { x, y: 210 }, size);
+      expect(gifts).toHaveLength(GIFTS_PER_CLICK);
+      for (const g of gifts) {
+        expect(g.x + g.dx).toBeGreaterThanOrEqual(GIFT_MARGIN_PX);
+        expect(g.x + g.dx).toBeLessThanOrEqual(size.width - GIFT_MARGIN_PX);
+        expect(g.y + g.dy).toBe(size.height - GIFT_MARGIN_PX);
+      }
+    }
+    // Ausgepackte Pakete fehlen; die Kennungen bleiben trotzdem eindeutig
+    const second = dropGifts(dropGifts([], { x: 0, y: 0 }, size).slice(-1), { x: 0, y: 0 }, size);
+    expect(new Set(second.map((g) => g.id)).size).toBe(GIFTS_PER_CLICK + 1);
+    let many: SleighGift[] = [];
+    for (let i = 0; i < 10; i++) many = dropGifts(many, { x: 0, y: 0 }, size);
+    expect(many).toHaveLength(MAX_GIFTS);
+  });
+
+  it('Schlitten fliegt höchstens alle fünf Minuten; eine verstellte Uhr sperrt ihn nicht', () => {
     const storage = memoryStorage();
     const start = day(2026, 12, 24).getTime();
     expect(claimSleighFlight(storage, start)).toBe(true);

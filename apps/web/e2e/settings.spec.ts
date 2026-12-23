@@ -275,10 +275,29 @@ test('Saisonale Effekte (Winter): Schmuck und Grüße nach Datum, einzeln schlie
   await page.clock.fastForward(21_000);
   const sleigh = page.getByTestId('winter-sleigh');
   await expect(sleigh).toBeVisible();
-  // Der Schlitten fängt keine Klicks ab
+  // Nur Weihnachtsmann und Sack nehmen Klicks an und werfen Pakete ab, der übrige Schlitten nicht
   await expect(sleigh).toHaveCSS('pointer-events', 'none');
-  await page.waitForTimeout(5000);
-  await page.screenshot({ path: 'e2e-screenshots/162-weihnachten.png' });
+  await page.waitForTimeout(3000);
+  const santa = (await page.getByTestId('winter-santa').boundingBox())!;
+  await page.mouse.click(santa.x + santa.width / 2, santa.y + santa.height / 2);
+  const gifts = page.getByRole('button', { name: 'Paket auspacken' });
+  await expect(gifts).toHaveCount(6);
+  // Sie bleiben unten liegen; jedes zeigt beim Auspacken einen anderen Spruch
+  await page.waitForTimeout(3500);
+  await gifts.last().click();
+  await expect(gifts).toHaveCount(5);
+  const surprise = page.getByTestId('winter-surprise');
+  const line = await surprise.textContent();
+  expect(line).toBeTruthy();
+  await page.screenshot({ path: 'e2e-screenshots/162-pakete.png' });
+  await gifts.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(gifts).toHaveCount(4);
+  await expect(surprise).not.toHaveText(line!);
+  // Spruch und vergessene Pakete verschwinden von selbst
+  await page.clock.fastForward(26_000);
+  await expect(surprise).toBeEmpty();
+  await expect(gifts).toHaveCount(0);
   await greeting.getByRole('button', { name: 'Danke, schließen' }).click();
   await expect(greeting).toHaveCount(0);
   await page.reload();

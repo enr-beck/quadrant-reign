@@ -459,6 +459,17 @@ export const moveImport: Messages['moveImport'] = {
 
 export const winter: Messages['winter'] = {
   dismiss: 'Merci, fermer',
+  openGift: 'Déballer le cadeau',
+  surprises: [
+    'Une paire de chaussettes pour l’amiral.',
+    'Vide. Les Nyxari sont passés avant vous.',
+    'Du pain d’épices, un peu roussi par la rentrée atmosphérique.',
+    'Un bon pour une nuit tranquille sans attaque. Hélas expiré.',
+    'Un croiseur miniature. Piles non fournies.',
+    'Des guirlandes en vrai titane. Très lourdes, très jolies.',
+    'Une écharpe de neuf mètres. Pour qui donc ?',
+    'Une carte : « Paix dans le quadrant, au moins jusqu’au prochain tick. »',
+  ],
   greetings: {
     christmas: { title: (name) => `Joyeux Noël, ${name}!`, text: 'Les chantiers sont au repos et les lumières brillent dans tous les quadrants. Des fêtes paisibles et un retour sans encombre pour vos flottes.' },
     newYear: { title: (name) => `Bonne année, ${name}!`, text: 'Une nouvelle orbite commence. Que vos quadrants s’étendent et que vos boucliers tiennent.' },

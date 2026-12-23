@@ -444,6 +444,34 @@ forEachWidth((width) => {
     await expect(greeting).toHaveCount(0);
   });
 
+  test('Saisonale Effekte (Winter): Weihnachtsmann antippen, Pakete landen im Bild und lassen sich auspacken (0.112.5)', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-24T12:00:00') });
+    await loadSession(page, unprotectedSession());
+    await openTab(page, 'Einstellungen', 'tap');
+    await page.getByTestId('seasonal-effects-setting').getByRole('button', { name: 'An' }).tap();
+    await page.getByTestId('race-style-setting').getByRole('button', { name: 'Voll' }).tap();
+    await openTab(page, 'Kommandozentrale', 'tap');
+    await page.clock.fastForward(21_000);
+    const santa = page.getByTestId('winter-santa');
+    // Warten, bis der Weihnachtsmann ganz im Bild ist
+    await expect.poll(async () => (await santa.boundingBox())?.x ?? -1, { timeout: 10_000 }).toBeGreaterThan(5);
+    const box = (await santa.boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    const gifts = page.getByRole('button', { name: 'Paket auspacken' });
+    await expect(gifts).toHaveCount(6);
+    await page.waitForTimeout(3500);
+    for (const gift of await gifts.all()) {
+      const g = (await gift.boundingBox())!;
+      expect(g.x, 'Paket nicht links hinaus').toBeGreaterThanOrEqual(-6);
+      expect(g.x + g.width, 'Paket nicht rechts hinaus').toBeLessThanOrEqual(width + 6);
+    }
+    // Das zuletzt gefallene liegt obenauf
+    await gifts.last().tap();
+    await expect(gifts).toHaveCount(5);
+    await expect(page.getByTestId('winter-surprise')).not.toBeEmpty();
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-162-pakete.png` });
+  });
+
   test('Darstellungsgröße: 150 % wird auf dem Smartphone zu 125 %, alle Ansichten passen; 80 % ebenso (0.99.0)', async ({ page }) => {
     test.slow();
     await loadSession(page, unprotectedSession());

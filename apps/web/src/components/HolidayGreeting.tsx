@@ -3,6 +3,7 @@ import { browserStorage } from '../game/useGame';
 import { dismissGreeting, isGreetingDismissed, type Greeting } from '../game/winter';
 import { useI18n } from '../i18n/I18nContext';
 import { useWinter } from '../useWinter';
+import { Gift, type Light } from './WinterGift';
 
 const SCENE = { width: 400, height: 180 };
 
@@ -13,9 +14,6 @@ const STARS = (() => {
   return Array.from({ length: 45 }, () => ({ x: next() * SCENE.width, y: next() * 120, r: 0.5 + next(), o: 0.3 + next() * 0.6 }));
 })();
 
-/** Farbe 1–4 wie die Lichterkette */
-type Light = 1 | 2 | 3 | 4;
-
 const BAUBLES: readonly [number, number, Light][] = [
   [196, 66, 1], [211, 71, 2], [190, 86, 4], [206, 90, 1], [221, 87, 3], [184, 108, 2], [201, 112, 4], [218, 109, 1], [230, 107, 2],
 ];
@@ -25,16 +23,6 @@ const FIREWORKS: readonly [number, number, number, Light, number][] = [
   [110, 62, 42, 1, 1.6], [215, 48, 36, 2, 0.9], [306, 72, 46, 4, 1.3], [168, 104, 26, 3, 1.9],
 ];
 const RAYS = 14;
-
-function Gift({ x, y, width, height, light }: { x: number; y: number; width: number; height: number; light: Light }) {
-  const mid = width / 2;
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect className={`winter-light-${light}`} width={width} height={height} />
-      <path className="winter-ribbon" d={`M${mid} 0V${height}M0 ${height * 0.4}H${width}M${mid} 0q-7-8-8-2t8 2q7-8 8-2t-8 2`} />
-    </g>
-  );
-}
 
 function ChristmasScene() {
   return (
