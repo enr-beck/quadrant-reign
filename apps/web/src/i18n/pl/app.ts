@@ -222,6 +222,8 @@ export const settings: Messages['settings'] = {
   raceStyle: 'Styl twojej rasy w menu, panelach i przyciskach',
   raceStyles: { off: 'Wył.', soft: 'Subtelny', full: 'Pełny' },
   raceStyleHint: '„Subtelny” pokazuje ozdobne listwy, emblemat i aktywną kartę w kolorze twojej rasy. „Pełny” zmienia też kształt paneli i przycisków. Działa z każdym motywem i dotyczy tej przeglądarki.',
+  winterEffects: 'Efekty zimowe',
+  winterEffectsHint: 'Padający śnieg i śnieżne czapy od grudnia do lutego, a do 6 stycznia także lampki, czapki i sanie oraz życzenia na Boże Narodzenie i Nowy Rok. Jeśli urządzenie ogranicza animacje, nie ma płatków ani sań. Dotyczy tej przeglądarki.',
   shareSpy: 'Dziel się wywiadem z sojuszem',
   shareSpyHint: 'Domyślna wartość pola „Udostępnij sojuszowi” przy rozpoczynaniu szpiegostwa. Udostępniane są tylko udane raporty zwiadu i tylko gdy jesteś w sojuszu. Dotyczy tej przeglądarki.',
   illustrationsHint: 'Pokazuje obrazek każdej budowli i statku w widokach Kwadranty i Stocznia. „Automatycznie” pokazuje obrazki na dużych ekranach i ukrywa je na smartfonach. Dotyczy tej przeglądarki.',
@@ -451,4 +453,12 @@ export const moveImport: Messages['moveImport'] = {
   takeMoved: 'Użyj przeniesionej',
   invalid: 'Przeniesione dane są niekompletne lub uszkodzone. Otwórz stary adres i spróbuj ponownie.',
   continue: 'Przejdź do gry',
+};
+
+export const winter: Messages['winter'] = {
+  dismiss: 'Dziękuję, zamknij',
+  greetings: {
+    christmas: { title: (name) => `Wesołych Świąt, ${name}!`, text: 'Stocznie odpoczywają, a światła płoną we wszystkich kwadrantach. Spokojnych świąt i bezpiecznego powrotu twoich flot.' },
+    newYear: { title: (name) => `Szczęśliwego Nowego Roku, ${name}!`, text: 'Zaczyna się nowe okrążenie. Niech twoje kwadranty rosną, a tarcze wytrzymają.' },
+  },
 };

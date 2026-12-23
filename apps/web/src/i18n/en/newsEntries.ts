@@ -10,6 +10,13 @@ export const newsEntries: NewsEntries = {
       changed('Help and guide updated: the version shown for each world and push notifications are now described.'),
     ],
   },
+  '0.112.2': {
+    title: 'Winter and holidays in space',
+    items: [
+      added('It is snowing: until the end of February flakes fall behind the panels and snow lies on their edges. Until January 6 there are also fairy lights, Santa hats and a sleigh that flies past now and then. You can turn this off under Settings → Display.'),
+      added('At Christmas and New Year a greeting card welcomes you in the command center; you can close it.'),
+    ],
+  },
   '0.112.1': {
     title: 'An interface in the style of your race',
     items: [

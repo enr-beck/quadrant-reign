@@ -1,0 +1,101 @@
+/*
+ * Wintereffekte (Phase 162). useWinterDecor setzt am <html> `data-winter="snow festive"` nach Datum und Einstellung;
+ * ohne das Attribut gilt nichts aus dieser Datei. Farben nur über die Theme-Variablen --snow*, --hat* und --light-1…4;
+ * „black“ in den Masken ist reine Deckung, keine Farbe.
+ */
+.winter-red { fill: var(--hat); }
+.winter-red-dark { fill: var(--hat-dark); }
+.winter-white { fill: var(--snow); }
+.winter-white-shade { fill: var(--snow-shade); }
+.winter-light-1 { fill: var(--light-1); stroke: var(--light-1); }
+.winter-light-2 { fill: var(--light-2); stroke: var(--light-2); }
+.winter-light-3 { fill: var(--light-3); stroke: var(--light-3); }
+.winter-light-4 { fill: var(--light-4); stroke: var(--light-4); }
+:is(circle, rect, path):is(.winter-light-1, .winter-light-2, .winter-light-3, .winter-light-4) { stroke: none; }
+
+/* Schneefall: hinter den Panels (wie .race-backdrop), damit Texte frei bleiben */
+.winter-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; color: var(--snow-flake); }
+
+/* Schneekappen: liegen innen an der Oberkante und ragen nur in den Innenabstand des Panels; bei „Voll“ schneidet der Rassen-Stil sie mit zu */
+[data-winter~='snow'] .panel > .panel-head { position: relative; }
+[data-winter~='snow'] .panel > .panel-head::before {
+  content: ''; position: absolute; top: -0.9rem; left: -1rem; right: -1rem; height: 12px; pointer-events: none;
+  background: linear-gradient(var(--snow) 30%, var(--snow-shade));
+  --cap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='12'%3E%3Cpath d='M0 0H170V5C164 4 161 7 155 7S147 4 141 5 133 11 125 11 116 6 109 6 101 8 95 7 88 4 82 5 74 9 66 9 57 5 50 5 43 7 38 10 28 12 23 9 15 5 9 5 4 6 0 5z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--cap) 0 0 / 170px 12px repeat-x; mask: var(--cap) 0 0 / 170px 12px repeat-x;
+}
+
+/* Lichterkette unter dem Menü: Lämpchen als Verläufe, damit ihre Farben aus dem Theme kommen */
+.winter-lights { position: relative; z-index: 1; height: 0; pointer-events: none; }
+.winter-lights i { position: absolute; left: 0; right: 0; top: -3px; height: 22px; }
+.winter-lights .wire {
+  background: color-mix(in srgb, var(--light-3) 45%, var(--line));
+  --wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='22'%3E%3Cpath d='M0 1Q24 13 48 1' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M22 6h4v4h-4z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--wire) 0 0 / 48px 22px repeat-x; mask: var(--wire) 0 0 / 48px 22px repeat-x;
+}
+.winter-lights .bulbs {
+  --x1: 24px; --x2: 120px; --c1: var(--light-1); --c2: var(--light-3);
+  background-image:
+    radial-gradient(ellipse 3.5px 5px at var(--x1) 12.5px, var(--c1) 85%, transparent),
+    radial-gradient(circle 11px at var(--x1) 12px, color-mix(in srgb, var(--c1) 55%, transparent), transparent),
+    radial-gradient(ellipse 3.5px 5px at var(--x2) 12.5px, var(--c2) 85%, transparent),
+    radial-gradient(circle 11px at var(--x2) 12px, color-mix(in srgb, var(--c2) 55%, transparent), transparent);
+  background-repeat: repeat-x; background-size: 192px 22px;
+  animation: winter-twinkle 3.2s ease-in-out infinite;
+}
+.winter-lights .bulbs.alternate { --x1: 72px; --x2: 168px; --c1: var(--light-2); --c2: var(--light-4); animation-delay: -1.6s; }
+@keyframes winter-twinkle { 50% { opacity: 0.4; } }
+
+/* Mützen: auf dem Emblem im Kopf, ohne Rassen-Stil auf dem „Q“ des Schriftzugs, auf dem Startbildschirm auf dem großen „Q“ */
+.santa-hat { position: absolute; overflow: visible; pointer-events: none; }
+.hat-spot { position: relative; }
+.race-mark:has(> .santa-hat) { position: relative; }
+.race-mark > .santa-hat { width: 22px; height: 18px; left: 9px; top: -7px; transform: rotate(14deg); }
+.hat-spot > .santa-hat { width: 1.05em; height: 0.85em; left: -0.32em; top: -0.18em; transform: rotate(-20deg); }
+
+/* Schlitten */
+.winter-sleigh { position: fixed; left: 0; top: 30vh; width: min(330px, 70vw); z-index: 14; pointer-events: none; animation: winter-fly 13s linear both; }
+@keyframes winter-fly {
+  0% { transform: translate(-100%, 60px) rotate(-5deg); }
+  50% { transform: translate(45vw, -30px); }
+  100% { transform: translate(105vw, 30px) rotate(5deg); }
+}
+.winter-rein { fill: none; stroke: var(--light-2); }
+.winter-deer { fill: none; stroke: var(--text); stroke-linecap: round; stroke-linejoin: round; }
+.winter-deer .body { fill: var(--text); stroke: none; }
+.winter-deer .legs { stroke-width: 2.2; }
+.winter-deer .antlers { stroke-width: 1.5; }
+.winter-face { fill: color-mix(in srgb, var(--hat) 25%, var(--snow)); }
+
+/* Grußkarte in der Kommandozentrale */
+.holiday-greeting { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: linear-gradient(120deg, var(--bg-panel) 30%, var(--active-bg)); }
+.holiday-greeting-text { position: relative; z-index: 1; padding: 1.2rem 1rem 1.2rem 1.3rem; overflow-wrap: anywhere; }
+.holiday-greeting h2 { font-size: 1.3rem; line-height: 1.2; text-transform: none; }
+.holiday-greeting svg { display: block; width: 100%; height: 196px; -webkit-mask: linear-gradient(90deg, transparent, black 22%); mask: linear-gradient(90deg, transparent, black 22%); }
+.winter-star { fill: var(--text); }
+.winter-tree { fill: color-mix(in srgb, var(--light-3) 62%, var(--bg-panel)); }
+.winter-tree-dark { fill: color-mix(in srgb, var(--light-3) 62%, var(--hat-dark)); }
+.winter-dome { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); }
+.winter-glint { fill: none; stroke: var(--snow); stroke-width: 3; stroke-linecap: round; opacity: 0.55; }
+.winter-ribbon { fill: none; stroke: var(--snow); stroke-width: 1.8; }
+.winter-rocket { fill: var(--dim); }
+.winter-firework { stroke-width: 2; stroke-linecap: round; transform-box: fill-box; transform-origin: center; animation: winter-burst 2.8s ease-out infinite both; }
+@keyframes winter-burst {
+  0% { transform: scale(0.05); opacity: 0; }
+  15% { opacity: 1; }
+  65% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.08); opacity: 0; }
+}
+
+@media (max-width: 720px) {
+  [data-winter~='snow'] .panel > .panel-head::before { top: -0.75rem; left: -0.7rem; right: -0.7rem; height: 10px; }
+}
+@media (max-width: 560px) {
+  .holiday-greeting { grid-template-columns: minmax(0, 1fr); }
+  .holiday-greeting-text { background: var(--bg-panel); }
+  .holiday-greeting button { min-height: 44px; }
+  .holiday-greeting svg { order: -1; height: 140px; -webkit-mask: none; mask: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-lights .bulbs, .winter-firework { animation: none; }
+}

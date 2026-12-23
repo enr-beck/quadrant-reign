@@ -215,6 +215,67 @@ test('Rassen-Stil: Dezent ist voreingestellt, Voll formt Panels und Knöpfe um, 
   expect(await clip()).toBe('none');
 });
 
+test('Wintereffekte: Schmuck und Grüße nach Datum, einzeln schließbar, in den Einstellungen abschaltbar (Phase 162)', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-24T12:00:00') });
+  await resetStorage(page);
+  await startLocalGame(page, { name: 'Nordlicht', race: 'Drakoniden', reset: false });
+  const html = page.locator('html');
+  // Browser-Tests starten ohne die Effekte (VITE_WINTER_EFFECTS), damit andere Tests nicht vom Datum abhängen
+  await expect(html).not.toHaveAttribute('data-winter');
+  await openTab(page, 'Einstellungen');
+  const setting = page.getByTestId('winter-effects-setting');
+  await setting.getByRole('button', { name: 'An' }).click();
+  await expect(html).toHaveAttribute('data-winter', 'snow festive');
+  await expect(page.getByTestId('winter-snow')).toBeAttached();
+  await expect(page.getByTestId('winter-lights')).toBeAttached();
+  await expect(page.getByTestId('race-mark').getByTestId('santa-hat')).toBeVisible();
+  const greeting = page.getByTestId('holiday-greeting');
+  await expect(greeting).toHaveCount(0);
+
+  await openTab(page, 'Kommandozentrale');
+  await expect(greeting.getByRole('heading', { name: 'Frohe Weihnachten, Nordlicht!' })).toBeVisible();
+  await page.clock.fastForward(21_000);
+  const sleigh = page.getByTestId('winter-sleigh');
+  await expect(sleigh).toBeVisible();
+  // Der Schlitten fängt keine Klicks ab
+  await expect(sleigh).toHaveCSS('pointer-events', 'none');
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: 'e2e-screenshots/162-weihnachten.png' });
+  await greeting.getByRole('button', { name: 'Danke, schließen' }).click();
+  await expect(greeting).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('winter-lights')).toBeAttached();
+  await expect(greeting).toHaveCount(0);
+
+  // Über den Tageswechsel offen gelassen: Die Seite merkt das neue Datum selbst
+  await page.clock.setSystemTime(new Date('2026-12-31T20:00:00'));
+  await page.clock.fastForward(61_000);
+  await expect(greeting.getByRole('heading', { name: 'Frohes neues Jahr, Nordlicht!' })).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/162-neujahr.png' });
+  await page.clock.setSystemTime(new Date('2027-01-20T12:00:00'));
+  await page.clock.fastForward(61_000);
+  await expect(html).toHaveAttribute('data-winter', 'snow');
+  await expect(greeting).toHaveCount(0);
+  await expect(page.getByTestId('winter-lights')).toHaveCount(0);
+
+  await openTab(page, 'Einstellungen');
+  await setting.getByRole('button', { name: 'Aus' }).click();
+  await expect(html).not.toHaveAttribute('data-winter');
+  await expect(page.getByTestId('winter-snow')).toHaveCount(0);
+});
+
+test('Wintereffekte: bei reduzierter Bewegung weder Flocken noch Schlitten (Phase 162)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install({ time: new Date('2026-12-24T12:00:00') });
+  await loadSession(page, unprotectedSession());
+  await openTab(page, 'Einstellungen');
+  await page.getByTestId('winter-effects-setting').getByRole('button', { name: 'An' }).click();
+  await page.clock.fastForward(21_000);
+  await expect(page.getByTestId('winter-lights')).toBeAttached();
+  await expect(page.getByTestId('winter-snow')).toHaveCount(0);
+  await expect(page.getByTestId('winter-sleigh')).toHaveCount(0);
+});
+
 test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galaxie', async ({ page }) => {
   // Anfängerschutz vorbei (mit Ereignissen der ersten Ticks), damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
   await loadSession(page, unprotectedSession());

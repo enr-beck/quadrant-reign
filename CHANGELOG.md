@@ -10,6 +10,11 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - Spy volleys are limited (phase 159): an empire may launch at most 3 theft and sabotage missions combined against the same target per tick (`SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK`); recon does not count, recalled missions free their slot. Stored spy actions (operations reserve up to +30) could previously strip up to 79 % of a target's unprotected stock or combat fleet in a single tick. New rejection reason `SPY_TARGET_LIMIT_REACHED`; the count comes from the outbound spy fleets, so the save format is unchanged.
 - Help and guide reviewed for 0.111–0.113 (`planning/docs-review.md`): the world choice shows the server version of every world (help in all languages and guide), and the guide now mentions push notifications.
 
+## [0.112.2] - 2026-12-23
+
+### Added
+- Winter effects (phase 162), shown by the date of the device in every view and theme: quiet snowfall behind the panels and snow caps on their top edge from December to the end of February; fairy lights below the menu, Santa hats on the race emblem and the start screen logo, and a sleigh that flies past at most every ten minutes from December 1 to January 6. The command center shows a greeting card on December 24–26 and one with fireworks on December 31 and January 1, each until it is closed (once per year and browser). The new setting `winterEffects` (Settings → Display, stored per browser, on by default) turns everything off. With `prefers-reduced-motion` there are no flakes, no sleigh and no twinkling. Dates live in `apps/web/src/game/winter.ts`, styles in `winter.css` (depends only on `data-winter` on `<html>`), colors in new theme variables. Browser tests and documentation screenshots start with `VITE_WINTER_EFFECTS=off`, so they do not depend on the date. Client only; no change to server, protocol or save format.
+
 ## [0.112.1] - 2026-12-23
 
 ### Added

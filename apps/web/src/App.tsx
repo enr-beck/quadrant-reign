@@ -13,6 +13,8 @@ import { RaceEmblem } from './components/RaceEmblem';
 import { SettingsMenu } from './components/SettingsMenu';
 import { HeaderMenu } from './components/HeaderMenu';
 import { StatusBar } from './components/StatusBar';
+import { HolidayGreeting } from './components/HolidayGreeting';
+import { SantaHat, WinterEffects, WinterLights } from './components/WinterEffects';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useHeightVar } from './components/useHeightVar';
 import { feedbackContext, sendFeedbackOnce, type FeedbackDraft } from './game/feedback';
@@ -32,6 +34,7 @@ import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './
 import { routeHash, useRoute } from './route';
 import { CURRENT_BUILD, useUpdateCheck } from './update';
 import { SettingsContext, useIllustrations, useRaceStyle, useSettings, useSettingsContext } from './useSettings';
+import { useWinterDecor, WinterContext } from './useWinter';
 import { Toasts } from './components/Toasts';
 import { useBackgroundAlerts } from './game/useBackgroundAlerts';
 import { useNotifications } from './game/useNotifications';
@@ -129,12 +132,16 @@ export function App() {
   const [settings, setSettings] = useSettings();
   const i18n = useLanguageI18n(settings.language);
   const { update, dismiss } = useUpdateCheck();
+  const winter = useWinterDecor(settings.winterEffects);
   const settingsContext = useMemo(() => ({ settings, setSettings }), [settings, setSettings]);
   return (
     <I18nContext.Provider value={i18n}>
       <SettingsContext.Provider value={settingsContext}>
-        {update && <UpdateBanner update={update} onDismiss={dismiss} />}
-        <Game settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
+        <WinterContext.Provider value={winter}>
+          {update && <UpdateBanner update={update} onDismiss={dismiss} />}
+          <Game settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
+          <WinterEffects />
+        </WinterContext.Provider>
       </SettingsContext.Provider>
     </I18nContext.Provider>
   );
@@ -430,9 +437,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           {settings.raceStyle !== 'off' && (
             <span className="race-mark" data-testid="race-mark">
               <RaceEmblem race={game.view.self.race} size={28} />
+              <SantaHat />
             </span>
           )}
           <a className="logo small logo-link" href={routeHash('overview')} title={m.app.logoTitle}>
+            {settings.raceStyle === 'off' && <span className="hat-spot"><SantaHat /></span>}
             QUADRANT REIGN
           </a>
           <StatusBar game={game} worldSwitch={worldSwitch} />
@@ -532,6 +541,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
             </div>
           )}
         </nav>
+        <WinterLights />
       </div>
       <main className="content">
         {threat.threats.length > 0 && <ThreatNotice threats={threat.threats} view={game.view} navigate={navigate} onDismiss={threat.dismiss} />}
@@ -559,6 +569,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           <HostileNotice events={hostile.events} view={game.view} navigate={navigate} onSeen={hostile.markSeen} />
         )}
         {!away.summary && revenge.entries.length > 0 && <RevengeNotice entries={revenge.entries} game={game} navigate={navigate} onDismiss={revenge.dismiss} />}
+        {current === 'overview' && <HolidayGreeting name={game.view.self.name} />}
         <Suspense fallback={null}>
           {/* Erscheint erst, wenn die nachgeladene Ansicht fertig ist; Browsertests warten darauf (`openTab`) */}
           <div className="view" data-view={m.app.tabs[current]}>

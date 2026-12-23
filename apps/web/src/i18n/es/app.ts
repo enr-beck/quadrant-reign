@@ -219,6 +219,8 @@ export const settings: Messages['settings'] = {
   raceStyle: 'Estilo de tu raza en menú, paneles y botones',
   raceStyles: { off: 'No', soft: 'Sutil', full: 'Completo' },
   raceStyleHint: '«Sutil» muestra adornos, el emblema y la pestaña activa en el color de tu raza. «Completo» cambia también la forma de paneles y botones. Funciona con cualquier tema y se aplica a este navegador.',
+  winterEffects: 'Efectos de invierno',
+  winterEffectsHint: 'Nieve que cae y paneles nevados de diciembre a febrero, además de luces, gorros y un trineo hasta el 6 de enero y saludos de Navidad y Año Nuevo. Si tu dispositivo reduce el movimiento, no verás copos ni trineo. Se aplica a este navegador.',
   shareSpy: 'Compartir inteligencia con la alianza',
   shareSpyHint: 'Valor por defecto de la casilla «Compartir con la alianza» al iniciar un espionaje. Solo se comparten informes de reconocimiento exitosos y solo mientras estés en una alianza. Se aplica a este navegador.',
   illustrationsHint: 'Muestra una imagen de cada edificio y nave en las vistas Cuadrantes y Astillero. «Automático» muestra las imágenes en pantallas grandes y las oculta en smartphones. Se aplica a este navegador.',
@@ -448,4 +450,12 @@ export const moveImport: Messages['moveImport'] = {
   takeMoved: 'Usar la que he traído',
   invalid: 'Los datos que has traído están incompletos o dañados. Abre la dirección antigua e inténtalo de nuevo.',
   continue: 'Continuar al juego',
+};
+
+export const winter: Messages['winter'] = {
+  dismiss: 'Gracias, cerrar',
+  greetings: {
+    christmas: { title: (name) => `Feliz Navidad, ${name}!`, text: 'Los astilleros descansan y las luces brillan en todos los cuadrantes. Felices fiestas y un regreso seguro para tus flotas.' },
+    newYear: { title: (name) => `Feliz Año Nuevo, ${name}!`, text: 'Comienza una nueva órbita. Que tus cuadrantes crezcan y tus escudos resistan.' },
+  },
 };
