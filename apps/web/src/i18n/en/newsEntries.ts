@@ -3,6 +3,17 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.112.5': {
+    title: 'Gifts from the sleigh',
+    items: [
+      added('Click Santa or his sack when the sleigh flies past, and presents drop down and lie there for a while. Unwrap them! They are decoration only and change nothing in your empire.'),
+      added('With a keyboard, the digits 1 to 9 and 0 now open the first ten tabs. Settings → Game shows which digit leads where; you can turn it off there too.'),
+      added('More contrast in every theme: under Settings → Display you make text stand out more, and borders and lines too if you like.'),
+      added('Set up the chat under Settings → Game: show or hide alliance tags and times, and choose the text size of messages.'),
+      added('There is now a Santa hat in the game on phones too, on the planet in the menu.'),
+      changed('The sleigh now flies past more often, up to every five minutes.'),
+    ],
+  },
   '0.112.4': {
     title: 'Seasonal effects',
     items: [

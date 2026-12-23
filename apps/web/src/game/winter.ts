@@ -20,7 +20,7 @@ export const NO_WINTER: WinterDecor = { snow: false, festive: false, greeting: n
 const GREETING_KEY = 'quadrant-reign.greeting';
 const SLEIGH_KEY = 'quadrant-reign.sleigh';
 /** Frühestens so lange nach dem letzten Flug kommt der Schlitten wieder, auch nach dem Neuladen */
-export const SLEIGH_INTERVAL_MS = 10 * 60_000;
+export const SLEIGH_INTERVAL_MS = 5 * 60_000;
 
 export function winterDecor(now: Date): WinterDecor {
   const month = now.getMonth() + 1;
@@ -41,6 +41,63 @@ export function isGreetingDismissed(storage: StorageLike | null, greeting: Greet
 
 export function dismissGreeting(storage: StorageLike | null, greeting: Greeting, now: Date): void {
   storage?.setItem(GREETING_KEY, greetingMark(greeting, now));
+}
+
+/** Ein Paket, das vom Schlitten fällt und unten liegen bleibt, bis es ausgepackt wird oder verschwindet (reine Darstellung) */
+export interface SleighGift {
+  id: number;
+  /** Abwurfstelle im Fenster in Pixeln */
+  x: number;
+  y: number;
+  /** Weg bis zur Landestelle in Pixeln */
+  dx: number;
+  dy: number;
+  /** Farbe 1–4 wie die Lichterkette */
+  light: 1 | 2 | 3 | 4;
+  /** Maßstab, Drehung (Grad), Falldauer und Verzögerung (s) */
+  scale: number;
+  spin: number;
+  seconds: number;
+  delay: number;
+}
+
+/** Mehr Pakete gibt es nie gleichzeitig, auch bei schnellem Klicken */
+export const MAX_GIFTS = 18;
+/** Halbe Größe der Klickfläche: So weit bleiben Pakete vom Fensterrand weg */
+export const GIFT_MARGIN_PX = 26;
+/** So breit verteilen sich die Pakete eines Klicks; jedes bekommt einen eigenen Platz, damit sie sich kaum verdecken */
+const GIFT_SPREAD_PX = 400;
+/** Reihenfolge der Plätze: benachbarte Pakete fallen nicht direkt nacheinander */
+const GIFT_SLOTS = [2, 4, 0, 5, 1, 3] as const;
+export const GIFTS_PER_CLICK = GIFT_SLOTS.length;
+
+/** Lässt an der Stelle (x, y) Pakete fallen, die im Fenster landen; ist die Grenze erreicht, kommen nur so viele dazu, wie noch passen. */
+export function dropGifts(
+  gifts: readonly SleighGift[],
+  from: { x: number; y: number },
+  size: { width: number; height: number },
+  random: () => number = Math.random,
+): SleighGift[] {
+  const firstId = gifts.reduce((max, g) => Math.max(max, g.id), 0) + 1;
+  const count = Math.max(0, Math.min(GIFTS_PER_CLICK, MAX_GIFTS - gifts.length));
+  const spread = Math.min(GIFT_SPREAD_PX, size.width - 2 * GIFT_MARGIN_PX);
+  const left = Math.max(GIFT_MARGIN_PX, Math.min(size.width - GIFT_MARGIN_PX - spread, from.x - spread / 2));
+  const added = GIFT_SLOTS.slice(0, count).map((slot, i): SleighGift => {
+    const landing = left + ((slot + 0.4 + random() * 0.2) / GIFTS_PER_CLICK) * spread;
+    return {
+      id: firstId + i,
+      ...from,
+      dx: landing - from.x,
+      dy: size.height - GIFT_MARGIN_PX - from.y,
+      light: (((firstId + i) % 4) + 1) as SleighGift['light'],
+      scale: 0.9 + random() * 0.3,
+      // Eine ganze Umdrehung, am Ende leicht schief
+      spin: (random() < 0.5 ? -360 : 360) + (random() - 0.5) * 24,
+      seconds: 1.7 + random(),
+      delay: i * 0.09,
+    };
+  });
+  return [...gifts, ...added];
 }
 
 /** Darf der Schlitten jetzt fliegen? Merkt sich den Flug, wenn ja. */

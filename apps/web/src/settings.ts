@@ -4,7 +4,7 @@
 import { parseNotificationSettings, type NotificationSettings } from './game/notifications';
 import type { StorageLike } from './game/persistence';
 import { detectLanguage, isLanguage, type Language } from './i18n/i18n';
-import { DEFAULT_THEME, isThemeId, type ThemeId } from './theme/themes';
+import { DEFAULT_THEME, isContrastLevel, isThemeId, type ContrastLevel, type ThemeId } from './theme/themes';
 
 export const SETTINGS_KEY = 'quadrant-reign.settings';
 
@@ -38,6 +38,16 @@ export interface Settings {
   shareSpyReports: boolean;
   /** 0.99.0: Darstellungsgröße der ganzen Oberfläche (Faktor auf die Grundschrift, eine der `UI_SCALES`) */
   uiScale: UiScale;
+  /** Phase 164: mehr Kontrast in jedem Theme, für Texte oder auch für Rahmen */
+  contrast: ContrastLevel;
+  /** Phase 164: Kürzel der Allianz an Namen im Chat */
+  chatAllianceTags: boolean;
+  /** Phase 164: Uhrzeit an jeder Nachricht im Chat */
+  chatTimes: boolean;
+  /** Phase 164: Schriftgröße der Nachrichten im Chat (Faktor auf die Schrift der Oberfläche, eine der `CHAT_SCALES`) */
+  chatScale: ChatScale;
+  /** Phase 164: Reiter mit den Zifferntasten öffnen (`KEY_TABS` in tabs.ts) */
+  tabKeys: boolean;
 }
 
 /** Stufen des Rassen-Stils (Phase 161): `soft` nur Zierleiste, Emblem und aktiver Reiter, `full` auch die Form der Panels und Knöpfe. */
@@ -56,6 +66,15 @@ export const DEFAULT_UI_SCALE: UiScale = 1;
 
 export function isUiScale(value: unknown): value is UiScale {
   return UI_SCALES.some((s) => s === value);
+}
+
+/** Wählbare Schriftgrößen im Chat (Phase 164); 1 = wie die übrige Oberfläche. */
+export const CHAT_SCALES = [0.9, 1, 1.15, 1.3] as const;
+export type ChatScale = (typeof CHAT_SCALES)[number];
+export const DEFAULT_CHAT_SCALE: ChatScale = 1;
+
+export function isChatScale(value: unknown): value is ChatScale {
+  return CHAT_SCALES.some((s) => s === value);
 }
 
 /** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. `seasonalDefault`: siehe `initialSettings`. */
@@ -79,6 +98,11 @@ export function loadSettings(storage: StorageLike | null, preferredLanguages: re
       typeof stored.seasonalEffects === 'boolean' ? stored.seasonalEffects : typeof stored.winterEffects === 'boolean' ? stored.winterEffects : seasonalDefault,
     shareSpyReports: typeof stored.shareSpyReports === 'boolean' ? stored.shareSpyReports : true,
     uiScale: isUiScale(stored.uiScale) ? stored.uiScale : DEFAULT_UI_SCALE,
+    contrast: isContrastLevel(stored.contrast) ? stored.contrast : 'off',
+    chatAllianceTags: typeof stored.chatAllianceTags === 'boolean' ? stored.chatAllianceTags : true,
+    chatTimes: typeof stored.chatTimes === 'boolean' ? stored.chatTimes : true,
+    chatScale: isChatScale(stored.chatScale) ? stored.chatScale : DEFAULT_CHAT_SCALE,
+    tabKeys: typeof stored.tabKeys === 'boolean' ? stored.tabKeys : true,
   };
 }
 

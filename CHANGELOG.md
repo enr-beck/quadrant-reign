@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.112.5] - 2026-12-23
+
+### Added
+- Clicking or tapping Santa or the sack on the passing sleigh drops six presents (at most 18 at once). They land at the bottom of the window and stay for 25 seconds; opening one (click, tap or keyboard) shows confetti and one of eight short lines, in all eight languages. Decoration only, no effect on the game. The rest of the sleigh lets clicks through. As before, there is no sleigh with `prefers-reduced-motion` or with seasonal effects turned off. Client only.
+- Number keys (phase 164): 1–9 and 0 open the first ten tabs that exist both offline and online (`KEY_TABS` in `tabs.ts`). Not while typing in a field, with a modifier key or while a dialog is open. Tabs carry `aria-keyshortcuts` and a tooltip. Setting `tabKeys` (Settings → Game, on by default).
+- Contrast in every theme (phase 164): setting `contrast` (Settings → Display) with `off` (default), `text` and `full` (also borders and lines). Text colors are mixed toward white or black until they reach 7:1 on panels and 4.5:1 on highlighted surfaces; borders reach 4.5:1 (`themeVars` in `theme/themes.ts`).
+- Chat options (phase 164) under Settings → Game: alliance tags next to names (`chatAllianceTags`), time on messages (`chatTimes`) and text size of the messages (`chatScale`, 90 to 130 %). Defaults look as before.
+- Santa hat on phones (phase 164): it sits on the planet of the “Empire” menu group, because the header has no race emblem there.
+
+### Changed
+- The sleigh flies past at most every five minutes instead of every ten.
+
 ## [0.112.4] - 2026-12-23
 
 ### Changed

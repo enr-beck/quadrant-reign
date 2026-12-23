@@ -8,6 +8,7 @@ import { replaceEmoticons } from '../../game/emoticons';
 import type { GameApi } from '../../game/useGame';
 import { useI18n } from '../../i18n/I18nContext';
 import type { Navigate } from '../../tabs';
+import { useSettingsContext } from '../../useSettings';
 import { ChatReactions } from './ChatReactions';
 
 /** Wem gerade das Namensmenü bzw. das Meldeformular gilt. */
@@ -47,6 +48,7 @@ export function ChatLog({
 }) {
   const { m, fmt, fmtTime, fmtDateTime, fmtDate } = useI18n();
   const t = m.chat;
+  const { settings } = useSettingsContext();
   const self = game.view.playerId;
   // Reaktionen (Phase 118): offene Auswahl und per Langdruck gezeigte Reagierende, je eine Nachricht
   const [picker, setPicker] = useState<number | null>(null);
@@ -55,8 +57,20 @@ export function ChatLog({
   const hasReport = (id: number) => [...(game.view.allianceReports ?? []), ...game.view.events].some((e) => e.id === id);
   const empireName = (id: EmpireId) => game.view.empires[id]?.name ?? id;
   const dayLabel = (b: ChatDayBreak) => (b.kind === 'today' ? t.today : b.kind === 'yesterday' ? t.yesterday : fmtDate(b.day));
+  /** Uhrzeit der Nachricht, abschaltbar (Phase 164); die Trennlinien mit dem Tag bleiben */
+  const time = (sentAt: number) => {
+    if (!settings.chatTimes) return null;
+    const iso = new Date(sentAt).toISOString();
+    return (
+      <>
+        <time className="dim" dateTime={iso} title={fmtDateTime(iso)}>
+          {fmtTime(sentAt)}
+        </time>{' '}
+      </>
+    );
+  };
   return (
-    <ol className="chat-log" ref={logRef} role="log" aria-label={t.logLabel} aria-live="polite">
+    <ol className="chat-log" style={{ fontSize: `${settings.chatScale}em` }} ref={logRef} role="log" aria-label={t.logLabel} aria-live="polite">
       {shown.map((msg, index) => {
         const dayBreak = dayBreaks[index];
         const race = game.view.empires[msg.empireId]?.race;
@@ -76,9 +90,7 @@ export function ChatLog({
               )}
               <li className="chat-msg chat-system" data-testid="chat-system">
                 <span className="chat-meta">
-                  <time className="dim" dateTime={new Date(msg.sentAt).toISOString()} title={fmtDateTime(new Date(msg.sentAt).toISOString())}>
-                    {fmtTime(msg.sentAt)}
-                  </time>{' '}
+                  {time(msg.sentAt)}
                   <strong>{t.system}</strong>
                 </span>
                 <span className="chat-text">
@@ -122,9 +134,7 @@ export function ChatLog({
           )}
           <li className={own ? 'chat-msg own' : 'chat-msg'}>
             <span className="chat-meta">
-              <time className="dim" dateTime={new Date(msg.sentAt).toISOString()} title={fmtDateTime(new Date(msg.sentAt).toISOString())}>
-                {fmtTime(msg.sentAt)}
-              </time>{' '}
+              {time(msg.sentAt)}
               {emblem && <Emblem emblem={emblem} size={20} />}{' '}
               {own ? (
                 <>
@@ -142,7 +152,7 @@ export function ChatLog({
                   {msg.name}
                 </button>
               )}
-              <AllianceTag view={game.view} empireId={msg.empireId} />
+              {settings.chatAllianceTags && <AllianceTag view={game.view} empireId={msg.empireId} />}
               <AdminTag game={game} empireId={msg.empireId} />
             </span>
             <span className="chat-text">{replaceEmoticons(msg.text)}</span>

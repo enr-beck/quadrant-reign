@@ -132,6 +132,7 @@ export const app: Messages['app'] = {
   },
   tabsLabel: 'Görünümler',
   logoTitle: 'Komuta Merkezine git',
+  tabKey: (key: string) => `Tuş: ${key}`,
   groups: {
     empire: 'İmparatorluk',
     military: 'Ordu',
@@ -209,6 +210,17 @@ export const settings: Messages['settings'] = {
   intro: 'Değişiklikler hemen, ancak yalnızca bu tarayıcıda geçerli olur.',
   languageHint: 'Arayüzün dili. Menüden de seçilebilir.',
   themeHint: 'Tüm arayüzün renkleri. Menüden de seçilebilir.',
+  contrast: 'Kontrast',
+  contrastLevels: { off: 'Normal', text: 'Metin', full: 'Metin ve çerçeveler' },
+  contrastHint: 'Her temada yazıyı arka plandan daha belirgin ayırır, istersen çerçeveleri ve çizgileri de. Temanın renkleri tanınır kalır.',
+  tabKeys: 'Sekmeleri sayı tuşlarıyla aç',
+  tabKeysHint: (keys: string) => `Yalnızca klavyeyle ve bir alana yazmadığın sürece. ${keys}`,
+  chatAllianceTags: 'Adların yanında ittifak etiketi',
+  chatAllianceTagsHint: 'İttifakın etiketini adın yanında gösterir, örneğin [ABC].',
+  chatTimes: 'Mesajlarda saat',
+  chatTimesHint: 'Bir mesajın ne zaman yazıldığını gösterir. Gün ayırıcıları her zaman kalır.',
+  chatScale: 'Sohbet yazı boyutu',
+  chatScaleHint: 'Mesajların boyutu, tüm arayüzün boyutuna ek olarak.',
   gameTitle: 'Oyun',
   displayTitle: 'Görünüm',
   uiScale: 'Arayüz boyutu',
@@ -459,6 +471,17 @@ export const moveImport: Messages['moveImport'] = {
 
 export const winter: Messages['winter'] = {
   dismiss: 'Teşekkürler, kapat',
+  openGift: 'Hediyeyi aç',
+  surprises: [
+    'Amiral için bir çift çorap.',
+    'Boş. Nyxari daha hızlı davranmış.',
+    'Zencefilli kurabiye, atmosfere girişte biraz yanmış.',
+    'Saldırısız sakin bir gece için kupon. Ne yazık ki süresi dolmuş.',
+    'Minyatür bir kruvazör. Piller dahil değil.',
+    'Gerçek titanyumdan süs. Çok ağır, çok güzel.',
+    'Dokuz metrelik bir atkı. Acaba kimin için?',
+    'Bir kart: “Kadranda barış, en azından bir sonraki tick’e kadar.”',
+  ],
   greetings: {
     christmas: { title: (name) => `Mutlu Noeller, ${name}!`, text: 'Tersaneler sessiz, ışıklar bütün kadranlarda yanıyor. Huzurlu bayramlar ve filolarına güvenli bir dönüş.' },
     newYear: { title: (name) => `Mutlu yıllar, ${name}!`, text: 'Yeni bir yörünge başlıyor. Kadranların büyüsün, kalkanların dayansın.' },

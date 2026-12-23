@@ -575,10 +575,89 @@ export interface ThemeTarget {
   setAttribute(name: string, value: string): void;
 }
 
-/** Setzt alle Farbvariablen des Themes und `data-theme` am Element. */
-export function applyTheme(target: ThemeTarget, id: ThemeId): void {
+/** Mehr Kontrast in jedem Theme (Phase 164): `text` nur Schriftfarben, `full` auch Rahmen und Linien. */
+export const CONTRAST_LEVELS = ['off', 'text', 'full'] as const;
+export type ContrastLevel = (typeof CONTRAST_LEVELS)[number];
+
+export function isContrastLevel(value: unknown): value is ContrastLevel {
+  return CONTRAST_LEVELS.some((level) => level === value);
+}
+
+/** Zielwerte nach WCAG: Text auf Flächen (AAA), Text auf hervorgehobenen Flächen (AA), Rahmen (AA wäre 3) */
+export const CONTRAST_TEXT = 7;
+export const CONTRAST_TEXT_ON_HIGHLIGHT = 4.5;
+export const CONTRAST_FRAME = 4.5;
+
+const SURFACES: readonly ThemeVariable[] = ['bg', 'bg-top', 'bg-panel', 'bg-row'];
+const HIGHLIGHTS: readonly ThemeVariable[] = ['control-bg', 'active-bg', 'highlight-row'];
+/** Variablen, die als Schriftfarbe dienen */
+export const CONTRAST_TEXT_VARIABLES: readonly ThemeVariable[] = [
+  'text', 'dim', 'accent', 'accent-strong', 'good', 'bad', 'warn',
+  'race-terran', 'race-drakonid', 'race-nyxari', 'race-collective', 'race-korund', 'race-lumen', 'race-sylph', 'race-chitari', 'race-pyrarch', 'race-umbrite',
+  'news-added', 'news-changed', 'news-fixed',
+];
+export const CONTRAST_FRAME_VARIABLES: readonly ThemeVariable[] = ['line', 'control-border'];
+
+type Rgb = readonly [number, number, number];
+const WHITE: Rgb = [255, 255, 255];
+const BLACK: Rgb = [0, 0, 0];
+const parseHex = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb;
+const toHex = (color: Rgb): string => `#${color.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+
+function luminance(color: Rgb): number {
+  const [r, g, b] = color.map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4)) as unknown as Rgb;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function ratio(a: Rgb, b: Rgb): number {
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/** Kontrastverhältnis zweier Farben (`#rrggbb`) nach WCAG, 1 bis 21 */
+export function contrastRatio(a: string, b: string): number {
+  return ratio(parseHex(a), parseHex(b));
+}
+
+/** Schritte, in denen eine Farbe zu Weiß bzw. Schwarz gemischt wird: der erste ausreichende gewinnt, der Farbton bleibt also möglichst erhalten */
+const MIX_STEPS = 50;
+
+function raise(color: string, toward: Rgb, goals: readonly { on: string; min: number }[]): string {
+  const from = parseHex(color);
+  const backgrounds = goals.map((g) => ({ on: parseHex(g.on), min: g.min }));
+  for (let step = 0; step < MIX_STEPS; step++) {
+    const mixed = from.map((c, i) => Math.round(c + ((toward[i]! - c) * step) / MIX_STEPS)) as unknown as Rgb;
+    if (backgrounds.every((b) => ratio(mixed, b.on) >= b.min)) return toHex(mixed);
+  }
+  return toHex(toward);
+}
+
+/** Farben des Themes in der gewählten Kontraststufe; Flächen und Schmuck bleiben, wie sie sind. */
+export function themeVars(id: ThemeId, contrast: ContrastLevel = 'off'): Record<ThemeVariable, string> {
+  const { scheme, vars } = THEMES[id];
+  if (contrast === 'off') return vars;
+  const toward = scheme === 'dark' ? WHITE : BLACK;
+  const result = { ...vars };
+  const surfaces = SURFACES.map((name) => vars[name]);
+  const textGoals = [...surfaces.map((on) => ({ on, min: CONTRAST_TEXT })), ...HIGHLIGHTS.map((name) => ({ on: vars[name], min: CONTRAST_TEXT_ON_HIGHLIGHT }))];
+  for (const name of CONTRAST_TEXT_VARIABLES) result[name] = raise(vars[name], toward, textGoals);
+  // Fließtext ganz hell bzw. dunkel, damit er sich weiter von den angehobenen Nebentexten abhebt
+  result.text = toHex(toward);
+  // Der Hauptknopf hat eine eigene Fläche; ihre Schrift geht zu dem Ende, das sich stärker abhebt
+  const primary = parseHex(vars['primary-bg']);
+  result['primary-text'] = raise(vars['primary-text'], ratio(WHITE, primary) >= ratio(BLACK, primary) ? WHITE : BLACK, [{ on: vars['primary-bg'], min: CONTRAST_TEXT }]);
+  if (contrast === 'full') {
+    const frameGoals = surfaces.map((on) => ({ on, min: CONTRAST_FRAME }));
+    for (const name of CONTRAST_FRAME_VARIABLES) result[name] = raise(vars[name], toward, frameGoals);
+  }
+  return result;
+}
+
+/** Setzt alle Farbvariablen des Themes (in der Kontraststufe) und `data-theme` am Element. */
+export function applyTheme(target: ThemeTarget, id: ThemeId, contrast: ContrastLevel = 'off'): void {
   const theme = THEMES[id];
-  for (const name of THEME_VARIABLES) target.style.setProperty(`--${name}`, theme.vars[name]);
+  const vars = themeVars(id, contrast);
+  for (const name of THEME_VARIABLES) target.style.setProperty(`--${name}`, vars[name]);
   target.style.setProperty('color-scheme', theme.scheme);
   target.setAttribute('data-theme', id);
 }

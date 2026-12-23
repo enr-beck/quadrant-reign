@@ -22,7 +22,7 @@ export function applySettings(settings: Settings): void {
   const root = document.documentElement;
   root.lang = settings.language;
   applyManifestLanguage(settings.language);
-  applyTheme(root, settings.theme);
+  applyTheme(root, settings.theme, settings.contrast);
   // Darstellungsgröße (0.99.0): styles.css rechnet die Grundschrift an :root mit --ui-scale, fast alle Maße sind rem
   root.style.setProperty('--ui-scale', String(settings.uiScale));
   // Farbe der Browser- bzw. App-Leiste (installierte App, Mobilbrowser) passend zum Theme

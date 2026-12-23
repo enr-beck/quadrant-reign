@@ -132,6 +132,7 @@ export const app: Messages['app'] = {
   },
   tabsLabel: 'Visões',
   logoTitle: 'Ir à central de comando',
+  tabKey: (key: string) => `Tecla ${key}`,
   groups: {
     empire: 'Império',
     military: 'Militar',
@@ -209,6 +210,17 @@ export const settings: Messages['settings'] = {
   intro: 'As mudanças valem na hora, mas só neste navegador.',
   languageHint: 'Idioma da interface. Também disponível no menu.',
   themeHint: 'Cores de toda a interface. Também disponível no menu.',
+  contrast: 'Contraste',
+  contrastLevels: { off: 'Normal', text: 'Texto', full: 'Texto e bordas' },
+  contrastHint: 'Destaca mais o texto do fundo em todos os temas e, se você quiser, também as bordas e linhas. As cores do tema continuam reconhecíveis.',
+  tabKeys: 'Abrir abas com as teclas numéricas',
+  tabKeysHint: (keys: string) => `Só com teclado e nunca enquanto você digita em um campo. ${keys}`,
+  chatAllianceTags: 'Tag da aliança ao lado dos nomes',
+  chatAllianceTagsHint: 'Mostra a tag da aliança ao lado do nome, por exemplo [ABC].',
+  chatTimes: 'Hora nas mensagens',
+  chatTimesHint: 'Mostra quando uma mensagem foi escrita. Os separadores de dia ficam sempre visíveis.',
+  chatScale: 'Tamanho do texto do chat',
+  chatScaleHint: 'Tamanho das mensagens, além do tamanho de toda a interface.',
   gameTitle: 'Jogo',
   displayTitle: 'Exibição',
   uiScale: 'Tamanho da interface',
@@ -459,6 +471,17 @@ export const moveImport: Messages['moveImport'] = {
 
 export const winter: Messages['winter'] = {
   dismiss: 'Obrigado, fechar',
+  openGift: 'Abrir presente',
+  surprises: [
+    'Um par de meias para o almirante.',
+    'Vazio. Os Nyxari chegaram primeiro.',
+    'Pão de mel, um pouco chamuscado pela reentrada.',
+    'Um vale para uma noite tranquila sem ataques. Infelizmente, vencido.',
+    'Um cruzador em miniatura. Pilhas não incluídas.',
+    'Festão de titânio de verdade. Muito pesado, muito bonito.',
+    'Um cachecol de nove metros. Para quem será?',
+    'Um cartão: “Paz no quadrante, pelo menos até o próximo tick.”',
+  ],
   greetings: {
     christmas: { title: (name) => `Feliz Natal, ${name}!`, text: 'Os estaleiros descansam e as luzes brilham em todos os quadrantes. Boas festas e um retorno seguro para suas frotas.' },
     newYear: { title: (name) => `Feliz Ano-Novo, ${name}!`, text: 'Uma nova órbita começa. Que seus quadrantes cresçam e seus escudos resistam.' },

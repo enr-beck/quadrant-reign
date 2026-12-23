@@ -136,6 +136,8 @@ export const app = {
   tabsLabel: 'Ansichten',
   /** Klick auf den Namen im Kopf öffnet die Kommandozentrale (0.91.1) */
   logoTitle: 'Zur Kommandozentrale',
+  /** Phase 164: Hinweis an einem Reiter mit Zifferntaste */
+  tabKey: (key: string) => `Taste ${key}`,
   groups: {
     empire: 'Imperium',
     military: 'Militär',
@@ -217,6 +219,20 @@ export const settings = {
   intro: 'Änderungen gelten sofort, aber nur für diesen Browser.',
   languageHint: 'Sprache der Oberfläche. Auch im Menü wählbar.',
   themeHint: 'Farben der ganzen Oberfläche. Auch im Menü wählbar.',
+  /** Phase 164: Kontraststufen siehe CONTRAST_LEVELS in theme/themes.ts */
+  contrast: 'Kontrast',
+  contrastLevels: { off: 'Normal', text: 'Text', full: 'Text und Rahmen' },
+  contrastHint: 'Hebt die Schrift in jedem Theme stärker vom Hintergrund ab, auf Wunsch auch Rahmen und Linien. Die Farben des Themes bleiben erkennbar.',
+  /** Phase 164: `keys` zählt Tasten und Reiter auf */
+  tabKeys: 'Reiter mit Zifferntasten öffnen',
+  tabKeysHint: (keys: string) => `Nur mit Tastatur und nicht, während du in ein Feld schreibst. ${keys}`,
+  /** Phase 164: Anzeige im Chat */
+  chatAllianceTags: 'Allianz-Kürzel an Namen',
+  chatAllianceTagsHint: 'Zeigt das Kürzel der Allianz neben dem Namen, etwa [ABC].',
+  chatTimes: 'Uhrzeit an Nachrichten',
+  chatTimesHint: 'Zeigt, wann eine Nachricht geschrieben wurde. Die Trennlinien mit dem Tag bleiben immer.',
+  chatScale: 'Schriftgröße im Chat',
+  chatScaleHint: 'Größe der Nachrichten, zusätzlich zur Darstellungsgröße der ganzen Oberfläche.',
   gameTitle: 'Spiel',
   displayTitle: 'Darstellung',
   /** 0.99.0: Darstellungsgröße der ganzen Oberfläche */
@@ -482,6 +498,18 @@ export const moveImport = {
 /** Phase 162: Grußkarte in der Kommandozentrale */
 export const winter = {
   dismiss: 'Danke, schließen',
+  /** Pakete vom Schlitten (0.112.5): Beschriftung und Sprüche beim Auspacken; jede Sprache hat gleich viele */
+  openGift: 'Paket auspacken',
+  surprises: [
+    'Ein Paar Socken für den Admiral.',
+    'Leer. Die Nyxari waren schneller.',
+    'Lebkuchen, leicht angesengt vom Wiedereintritt.',
+    'Ein Gutschein für eine ruhige Nacht ohne Angriffe. Leider abgelaufen.',
+    'Ein Miniatur-Kreuzer. Batterien nicht enthalten.',
+    'Lametta aus echtem Titanium. Sehr schwer, sehr schön.',
+    'Ein neun Meter langer Schal. Für wen wohl?',
+    'Eine Karte: „Friede im Quadranten, wenigstens bis zum nächsten Tick.“',
+  ],
   greetings: {
     christmas: { title: (name: string) => `Frohe Weihnachten, ${name}!`, text: 'Die Werften stehen still, die Lichter brennen in allen Quadranten. Ruhige Feiertage und eine sichere Heimkehr für deine Flotten.' },
     newYear: { title: (name: string) => `Frohes neues Jahr, ${name}!`, text: 'Ein neuer Umlauf beginnt. Mögen deine Quadranten wachsen und deine Schilde halten.' },

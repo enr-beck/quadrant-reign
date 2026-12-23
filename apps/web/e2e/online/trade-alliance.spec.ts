@@ -2,7 +2,7 @@ import { expect, test } from '../test';
 import type { Browser, Page } from '@playwright/test';
 import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
 import { joinOnline, registerOnline } from '../online-helpers';
-import { empireTab, openTab } from '../nav';
+import { empireTab, openTab, settingsTab } from '../nav';
 
 // Online-Spiel: Handel zwischen Spielern, eigenes Wappen beim Beitritt, Allianzen.
 // Jeder Test legt eigene Konten und Imperien an und läuft parallel (fullyParallel).
@@ -148,7 +148,26 @@ test('Online: Allianz gründen, einladen, beitreten, Allianz-Chat und Schutz (Ph
   await beta.getByLabel('Nachricht', { exact: true }).press('Enter');
   await openTab(alpha, 'Chat');
   await alpha.getByRole('tab', { name: `[${tag}]`, exact: true }).click();
-  await expect(alpha.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Nur für die Allianz');
+  const allianceLog = alpha.getByRole('log', { name: 'Chatnachrichten' });
+  await expect(allianceLog).toContainText('Nur für die Allianz');
+
+  // Chat-Optionen (Phase 164): Kürzel und Uhrzeit ausblenden, größere Schrift
+  await expect(allianceLog.locator('.alliance-tag').first()).toBeVisible();
+  await expect(allianceLog.locator('time').first()).toBeVisible();
+  const fontSize = () => allianceLog.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const before = await fontSize();
+  await openTab(alpha, 'Einstellungen');
+  await settingsTab(alpha, 'Spiel').click();
+  await alpha.getByTestId('chat-tags-setting').getByRole('button', { name: 'Aus' }).click();
+  await alpha.getByTestId('chat-times-setting').getByRole('button', { name: 'Aus' }).click();
+  await alpha.getByTestId('chat-scale-setting').getByRole('button', { name: /^130/ }).click();
+  await openTab(alpha, 'Chat');
+  await alpha.getByRole('tab', { name: `[${tag}]`, exact: true }).click();
+  await expect(allianceLog).toContainText('Nur für die Allianz');
+  await expect(allianceLog.locator('.alliance-tag')).toHaveCount(0);
+  await expect(allianceLog.locator('time')).toHaveCount(0);
+  expect(await fontSize()).toBeCloseTo(before * 1.3, 1);
+  await alpha.screenshot({ path: 'e2e-screenshots/164-chat.png' });
 
   // Beta verlässt die Allianz: Alpha ist wieder allein, der Allianz-Reiter verschwindet bei Beta
   await openTab(beta, 'Allianz');

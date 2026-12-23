@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RACES } from '@quadrant-reign/game-core';
-import { loadSettings, RACE_STYLES, saveSettings, SETTINGS_KEY, SETTINGS_SECTIONS, settingsSection, UI_SCALES } from '../src/settings';
+import { CHAT_SCALES, loadSettings, RACE_STYLES, saveSettings, SETTINGS_KEY, SETTINGS_SECTIONS, settingsSection, UI_SCALES } from '../src/settings';
 import { DEFAULT_NOTIFICATIONS } from '../src/game/notifications';
 
 const notifications = DEFAULT_NOTIFICATIONS;
-import { applyTheme, THEME_IDS, THEME_VARIABLES, THEMES } from '../src/theme/themes';
+/** Vorgaben der Einstellungen aus Phase 164 */
+const defaults164 = { contrast: 'off', chatAllianceTags: true, chatTimes: true, chatScale: 1, tabKeys: true } as const;
+import { applyTheme, CONTRAST_FRAME, CONTRAST_FRAME_VARIABLES, CONTRAST_LEVELS, CONTRAST_TEXT, CONTRAST_TEXT_ON_HIGHLIGHT, CONTRAST_TEXT_VARIABLES, contrastRatio, THEME_IDS, THEME_VARIABLES, THEMES, themeVars } from '../src/theme/themes';
 import type { StorageLike } from '../src/game/persistence';
 
 function memoryStorage(): StorageLike {
@@ -25,23 +27,23 @@ describe('Einstellungen', () => {
   });
 
   it('ohne gespeicherte Werte: Browsersprache und Standard-Theme', () => {
-    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
-    expect(loadSettings(null, ['it'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });
+    expect(loadSettings(null, ['it'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });
   });
 
   it('gespeicherte Werte haben Vorrang vor der Browsersprache', () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });
   });
 
   it('Zusatzgrafiken: fest an/aus wird gespeichert, sonst automatisch (null)', () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: false, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: false, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });
     expect(loadSettings(storage, ['de']).illustrations).toBe(false);
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });
     expect(loadSettings(storage, ['de']).illustrations).toBe(true);
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: false, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: false, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });
     expect(loadSettings(storage, ['de']).racePattern).toBe(false);
     storage.setItem(SETTINGS_KEY, JSON.stringify({ illustrations: 'ja' }));
     expect(loadSettings(storage, ['de']).illustrations).toBeNull();
@@ -50,9 +52,9 @@ describe('Einstellungen', () => {
   it('ungültige oder defekte Werte fallen auf Standardwerte zurück', () => {
     const storage = memoryStorage();
     storage.setItem(SETTINGS_KEY, JSON.stringify({ language: 'it', theme: 'pink' }));
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });
     storage.setItem(SETTINGS_KEY, '{kaputt');
-    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });
   });
 
   it('Rassen-Stil (Phase 161): Aus, Dezent und Voll werden gespeichert, sonst Dezent', () => {
@@ -93,6 +95,20 @@ describe('Einstellungen', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
   });
 
+  it('Kontrast und Chat-Schriftgröße (Phase 164): nur die wählbaren Stufen, sonst der Standard', () => {
+    const storage = memoryStorage();
+    for (const contrast of CONTRAST_LEVELS) {
+      saveSettings(storage, { ...loadSettings(storage, ['de']), contrast });
+      expect(loadSettings(storage, ['de']).contrast).toBe(contrast);
+    }
+    for (const chatScale of CHAT_SCALES) {
+      saveSettings(storage, { ...loadSettings(storage, ['de']), chatScale });
+      expect(loadSettings(storage, ['de']).chatScale).toBe(chatScale);
+    }
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ contrast: true, chatScale: 2, chatTimes: 'nein', chatAllianceTags: 0, tabKeys: null }));
+    expect(loadSettings(storage, ['de'])).toMatchObject(defaults164);
+  });
+
   it('Darstellungsgröße: nur die wählbaren Stufen, sonst 100 %', () => {
     const storage = memoryStorage();
     expect(UI_SCALES).toEqual([0.8, 0.9, 1, 1.1, 1.25, 1.5]);
@@ -116,6 +132,27 @@ describe('Einstellungen', () => {
 describe('Themes', () => {
   it('es gibt zehn Themes', () => {
     expect(THEME_IDS).toEqual(['blue', 'terminal', 'imperial', 'light', 'sand', 'arctic', 'biosphere', 'nebula', 'amber', 'contrast']);
+  });
+
+  it('Kontraststufen (Phase 164): Schrift und Rahmen erreichen in jedem Theme ihr Ziel, Flächen bleiben', () => {
+    for (const id of THEME_IDS) {
+      const plain = THEMES[id].vars;
+      expect(themeVars(id)).toBe(plain);
+      const text = themeVars(id, 'text');
+      const full = themeVars(id, 'full');
+      for (const v of [text, full]) {
+        for (const name of CONTRAST_TEXT_VARIABLES) {
+          for (const on of ['bg', 'bg-top', 'bg-panel', 'bg-row'] as const) expect(contrastRatio(v[name], v[on]), `${id}: ${name} auf ${on}`).toBeGreaterThanOrEqual(CONTRAST_TEXT);
+          for (const on of ['control-bg', 'active-bg', 'highlight-row'] as const) expect(contrastRatio(v[name], v[on]), `${id}: ${name} auf ${on}`).toBeGreaterThanOrEqual(CONTRAST_TEXT_ON_HIGHLIGHT);
+        }
+        expect(contrastRatio(v['primary-text'], v['primary-bg']), `${id}: Hauptknopf`).toBeGreaterThanOrEqual(CONTRAST_TEXT_ON_HIGHLIGHT);
+        for (const name of ['bg', 'bg-panel', 'control-bg', 'active-bg', 'primary-bg', 'snow'] as const) expect(v[name]).toBe(plain[name]);
+      }
+      for (const name of CONTRAST_FRAME_VARIABLES) {
+        expect(text[name]).toBe(plain[name]);
+        for (const on of ['bg', 'bg-panel', 'bg-row'] as const) expect(contrastRatio(full[name], full[on]), `${id}: ${name}`).toBeGreaterThanOrEqual(CONTRAST_FRAME);
+      }
+    }
   });
 
   it('jedes Theme hat genug Kontrast für Text, Zustände, Knöpfe und Rassenfarben', () => {

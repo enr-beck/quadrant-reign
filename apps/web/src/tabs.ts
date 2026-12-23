@@ -31,6 +31,39 @@ export const TAB_GROUPS: readonly TabGroup[] = [
 /** Reiter ohne Gruppe: sie stehen im Menü rechts (bei Sprache, Theme und Partie verlassen). */
 export const MENU_TABS: readonly TabId[] = ['settings', 'account', 'admin'];
 
+/** Reiter für die Zifferntasten 1–9 und 0 (Phase 164): die ersten zehn im Menü, es gibt sie im Einzelspiel und online. */
+export const KEY_TABS: readonly TabId[] = TAB_GROUPS.flatMap((g) => g.tabs)
+  .filter((id) => !ONLINE_ONLY_TABS.includes(id))
+  .slice(0, 10);
+
+/** Taste eines Reiters (`1` bis `9`, dann `0`) oder null */
+export function keyOfTab(id: TabId): string | null {
+  const index = KEY_TABS.indexOf(id);
+  return index < 0 ? null : String((index + 1) % 10);
+}
+
+/** Was `tabForKey` von einem Tastendruck braucht (Teil von `KeyboardEvent`) */
+export interface KeyPress {
+  key: string;
+  code: string;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  repeat: boolean;
+}
+
+/**
+ * Reiter zur gedrückten Zifferntaste; null, wenn die Taste nicht gemeint ist. Die obere Reihe zählt nach ihrer Lage
+ * (auf französischen Tastaturen stehen dort ohne Umschalt keine Ziffern), der Ziffernblock nur mit Num-Lock.
+ */
+export function tabForKey(press: KeyPress): TabId | null {
+  if (press.altKey || press.ctrlKey || press.metaKey || press.shiftKey || press.repeat) return null;
+  const digit = /^Digit(\d)$/.exec(press.code)?.[1] ?? (/^\d$/.test(press.key) ? press.key : undefined);
+  if (digit === undefined) return null;
+  return KEY_TABS[(Number(digit) + 9) % 10] ?? null;
+}
+
 /** Gruppe eines Reiters; null für Reiter im Menü. */
 export function tabGroupOf(tab: TabId): TabGroupId | null {
   return TAB_GROUPS.find((g) => g.tabs.includes(tab))?.id ?? null;

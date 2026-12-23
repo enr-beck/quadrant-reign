@@ -275,10 +275,29 @@ test('Saisonale Effekte (Winter): Schmuck und Grüße nach Datum, einzeln schlie
   await page.clock.fastForward(21_000);
   const sleigh = page.getByTestId('winter-sleigh');
   await expect(sleigh).toBeVisible();
-  // Der Schlitten fängt keine Klicks ab
+  // Nur Weihnachtsmann und Sack nehmen Klicks an und werfen Pakete ab, der übrige Schlitten nicht
   await expect(sleigh).toHaveCSS('pointer-events', 'none');
-  await page.waitForTimeout(5000);
-  await page.screenshot({ path: 'e2e-screenshots/162-weihnachten.png' });
+  await page.waitForTimeout(3000);
+  const santa = (await page.getByTestId('winter-santa').boundingBox())!;
+  await page.mouse.click(santa.x + santa.width / 2, santa.y + santa.height / 2);
+  const gifts = page.getByRole('button', { name: 'Paket auspacken' });
+  await expect(gifts).toHaveCount(6);
+  // Sie bleiben unten liegen; jedes zeigt beim Auspacken einen anderen Spruch
+  await page.waitForTimeout(3500);
+  await gifts.last().click();
+  await expect(gifts).toHaveCount(5);
+  const surprise = page.getByTestId('winter-surprise');
+  const line = await surprise.textContent();
+  expect(line).toBeTruthy();
+  await page.screenshot({ path: 'e2e-screenshots/162-pakete.png' });
+  await gifts.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(gifts).toHaveCount(4);
+  await expect(surprise).not.toHaveText(line!);
+  // Spruch und vergessene Pakete verschwinden von selbst
+  await page.clock.fastForward(26_000);
+  await expect(surprise).toBeEmpty();
+  await expect(gifts).toHaveCount(0);
   await greeting.getByRole('button', { name: 'Danke, schließen' }).click();
   await expect(greeting).toHaveCount(0);
   await page.reload();
@@ -312,6 +331,60 @@ test('Saisonale Effekte (Winter): bei reduzierter Bewegung weder Flocken noch Sc
   await expect(page.getByTestId('winter-lights')).toBeAttached();
   await expect(page.getByTestId('winter-snow')).toHaveCount(0);
   await expect(page.getByTestId('winter-sleigh')).toHaveCount(0);
+});
+
+test('Zifferntasten öffnen die Reiter, nicht beim Schreiben, abschaltbar (Phase 164)', async ({ page }) => {
+  await loadSession(page, unprotectedSession());
+  const view = (name: string) => page.locator(`.view[data-view="${name}"]`);
+  await expect(view('Kommandozentrale')).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(view('Quadranten')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Quadranten', exact: true })).toHaveAttribute('title', 'Taste 2');
+  await page.keyboard.press('7');
+  await expect(view('Kampfrechner')).toBeVisible();
+  // In einem Feld gehören Ziffern dem Feld
+  await page.locator('.view input[type="number"], .view input[inputmode="numeric"], .view input[type="text"]').first().focus();
+  await page.keyboard.press('3');
+  await expect(view('Kampfrechner')).toBeVisible();
+  // Im Dialog ebenso nicht
+  await page.getByRole('button', { name: 'Feedback' }).click();
+  await page.getByRole('dialog').getByRole('button').first().focus();
+  await page.keyboard.press('1');
+  await expect(view('Kampfrechner')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('0');
+  await expect(view('Rangliste')).toBeVisible();
+
+  await openTab(page, 'Einstellungen');
+  await settingsTab(page, 'Spiel').click();
+  const setting = page.getByTestId('tab-keys-setting');
+  await expect(setting).toContainText('1 Kommandozentrale · 2 Quadranten');
+  await page.screenshot({ path: 'e2e-screenshots/164-einstellungen-spiel.png', fullPage: true });
+  await setting.getByRole('button', { name: 'Aus' }).click();
+  await page.keyboard.press('2');
+  await expect(view('Einstellungen')).toBeVisible();
+});
+
+test('Kontrast: Schrift und Rahmen in jedem Theme stärker, bleibt nach dem Neuladen (Phase 164)', async ({ page }) => {
+  await loadSession(page, unprotectedSession());
+  await openTab(page, 'Einstellungen');
+  const color = (name: string) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
+  const [dim, line] = [await color('--dim'), await color('--line')];
+  const setting = page.getByTestId('contrast-setting');
+  await setting.getByRole('button', { name: 'Text', exact: true }).click();
+  await expect.poll(() => color('--text')).toBe('#ffffff');
+  expect(await color('--dim')).not.toBe(dim);
+  expect(await color('--line')).toBe(line);
+  await setting.getByRole('button', { name: 'Text und Rahmen' }).click();
+  await expect.poll(() => color('--line')).not.toBe(line);
+  await page.reload();
+  await expect(setting.getByRole('button', { name: 'Text und Rahmen' })).toHaveAttribute('aria-pressed', 'true');
+  for (const theme of ['blue', 'imperial', 'light', 'sand', 'nebula']) {
+    await openTab(page, 'Einstellungen');
+    await page.getByTestId('theme-setting').getByRole('combobox').selectOption(theme);
+    await openTab(page, 'Kommandozentrale');
+    await page.screenshot({ path: `e2e-screenshots/164-kontrast-${theme}.png` });
+  }
 });
 
 test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galaxie', async ({ page }) => {

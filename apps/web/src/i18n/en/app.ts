@@ -132,6 +132,7 @@ export const app: Messages['app'] = {
   },
   tabsLabel: 'Views',
   logoTitle: 'Go to command center',
+  tabKey: (key: string) => `Key ${key}`,
   groups: {
     empire: 'Empire',
     military: 'Military',
@@ -209,6 +210,17 @@ export const settings: Messages['settings'] = {
   intro: 'Changes take effect immediately, but only in this browser.',
   languageHint: 'Language of the interface. Also available in the menu.',
   themeHint: 'Colors of the whole interface. Also available in the menu.',
+  contrast: 'Contrast',
+  contrastLevels: { off: 'Normal', text: 'Text', full: 'Text and borders' },
+  contrastHint: 'Makes text stand out more from the background in every theme, and borders and lines too if you like. The colors of the theme stay recognizable.',
+  tabKeys: 'Open tabs with number keys',
+  tabKeysHint: (keys: string) => `Only with a keyboard and not while you are typing in a field. ${keys}`,
+  chatAllianceTags: 'Alliance tags next to names',
+  chatAllianceTagsHint: 'Shows the tag of the alliance next to the name, such as [ABC].',
+  chatTimes: 'Time on messages',
+  chatTimesHint: 'Shows when a message was written. The day separators always stay.',
+  chatScale: 'Chat text size',
+  chatScaleHint: 'Size of the messages, on top of the size of the whole interface.',
   gameTitle: 'Game',
   displayTitle: 'Display',
   uiScale: 'Interface size',
@@ -459,6 +471,17 @@ export const moveImport: Messages['moveImport'] = {
 
 export const winter: Messages['winter'] = {
   dismiss: 'Thanks, close',
+  openGift: 'Unwrap present',
+  surprises: [
+    'A pair of socks for the admiral.',
+    'Empty. The Nyxari got here first.',
+    'Gingerbread, slightly singed from re-entry.',
+    'A voucher for one quiet night without attacks. Sadly expired.',
+    'A miniature cruiser. Batteries not included.',
+    'Tinsel made of real titanium. Very heavy, very pretty.',
+    'A scarf nine meters long. Who could it be for?',
+    'A card: “Peace in the quadrant, at least until the next tick.”',
+  ],
   greetings: {
     christmas: { title: (name) => `Merry Christmas, ${name}!`, text: 'The shipyards are quiet and the lights are on in every quadrant. Peaceful holidays and a safe return for your fleets.' },
     newYear: { title: (name) => `Happy New Year, ${name}!`, text: 'A new orbit begins. May your quadrants grow and your shields hold.' },

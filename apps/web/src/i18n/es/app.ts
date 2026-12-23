@@ -132,6 +132,7 @@ export const app: Messages['app'] = {
   },
   tabsLabel: 'Vistas',
   logoTitle: 'Ir al centro de mando',
+  tabKey: (key: string) => `Tecla ${key}`,
   groups: {
     empire: 'Imperio',
     military: 'Militar',
@@ -209,6 +210,17 @@ export const settings: Messages['settings'] = {
   intro: 'Los cambios se aplican al instante, pero solo en este navegador.',
   languageHint: 'Idioma de la interfaz. También se puede elegir en el menú.',
   themeHint: 'Colores de toda la interfaz. También se puede elegir en el menú.',
+  contrast: 'Contraste',
+  contrastLevels: { off: 'Normal', text: 'Texto', full: 'Texto y bordes' },
+  contrastHint: 'Hace que el texto destaque más sobre el fondo en todos los temas y, si quieres, también los bordes y las líneas. Los colores del tema siguen siendo reconocibles.',
+  tabKeys: 'Abrir pestañas con las teclas numéricas',
+  tabKeysHint: (keys: string) => `Solo con teclado y nunca mientras escribes en un campo. ${keys}`,
+  chatAllianceTags: 'Etiqueta de la alianza junto a los nombres',
+  chatAllianceTagsHint: 'Muestra la etiqueta de la alianza junto al nombre, por ejemplo [ABC].',
+  chatTimes: 'Hora en los mensajes',
+  chatTimesHint: 'Muestra cuándo se escribió un mensaje. Los separadores de día se mantienen siempre.',
+  chatScale: 'Tamaño del texto del chat',
+  chatScaleHint: 'Tamaño de los mensajes, además del tamaño de toda la interfaz.',
   gameTitle: 'Juego',
   displayTitle: 'Pantalla',
   uiScale: 'Tamaño de la interfaz',
@@ -459,6 +471,17 @@ export const moveImport: Messages['moveImport'] = {
 
 export const winter: Messages['winter'] = {
   dismiss: 'Gracias, cerrar',
+  openGift: 'Abrir regalo',
+  surprises: [
+    'Un par de calcetines para el almirante.',
+    'Vacío. Los Nyxari llegaron antes.',
+    'Pan de jengibre, algo chamuscado por la reentrada.',
+    'Un vale por una noche tranquila sin ataques. Por desgracia, caducado.',
+    'Un crucero en miniatura. Pilas no incluidas.',
+    'Espumillón de titanio auténtico. Muy pesado, muy bonito.',
+    'Una bufanda de nueve metros. ¿Para quién será?',
+    'Una tarjeta: «Paz en el cuadrante, al menos hasta el próximo tick».',
+  ],
   greetings: {
     christmas: { title: (name) => `Feliz Navidad, ${name}!`, text: 'Los astilleros descansan y las luces brillan en todos los cuadrantes. Felices fiestas y un regreso seguro para tus flotas.' },
     newYear: { title: (name) => `Feliz Año Nuevo, ${name}!`, text: 'Comienza una nueva órbita. Que tus cuadrantes crezcan y tus escudos resistan.' },

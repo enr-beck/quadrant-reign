@@ -135,6 +135,7 @@ export const app: Messages['app'] = {
   },
   tabsLabel: 'Widoki',
   logoTitle: 'Do Centrum dowodzenia',
+  tabKey: (key: string) => `Klawisz ${key}`,
   groups: {
     empire: 'Imperium',
     military: 'Wojsko',
@@ -212,6 +213,17 @@ export const settings: Messages['settings'] = {
   intro: 'Zmiany działają od razu, ale tylko w tej przeglądarce.',
   languageHint: 'Język interfejsu. Można go wybrać także w menu.',
   themeHint: 'Kolory całego interfejsu. Motyw można wybrać także w menu.',
+  contrast: 'Kontrast',
+  contrastLevels: { off: 'Normalny', text: 'Tekst', full: 'Tekst i ramki' },
+  contrastHint: 'W każdym motywie mocniej odcina tekst od tła, a na życzenie także ramki i linie. Kolory motywu pozostają rozpoznawalne.',
+  tabKeys: 'Otwieranie kart klawiszami cyfr',
+  tabKeysHint: (keys: string) => `Tylko z klawiaturą i nie podczas pisania w polu. ${keys}`,
+  chatAllianceTags: 'Tag sojuszu przy nazwach',
+  chatAllianceTagsHint: 'Pokazuje tag sojuszu obok nazwy, na przykład [ABC].',
+  chatTimes: 'Godzina przy wiadomościach',
+  chatTimesHint: 'Pokazuje, kiedy napisano wiadomość. Linie oddzielające dni zostają zawsze.',
+  chatScale: 'Rozmiar tekstu czatu',
+  chatScaleHint: 'Rozmiar wiadomości, dodatkowo do rozmiaru całego interfejsu.',
   gameTitle: 'Gra',
   displayTitle: 'Wyświetlanie',
   uiScale: 'Rozmiar interfejsu',
@@ -462,6 +474,17 @@ export const moveImport: Messages['moveImport'] = {
 
 export const winter: Messages['winter'] = {
   dismiss: 'Dziękuję, zamknij',
+  openGift: 'Rozpakuj prezent',
+  surprises: [
+    'Para skarpet dla admirała.',
+    'Puste. Nyxari byli szybsi.',
+    'Piernik, lekko przypalony przy wejściu w atmosferę.',
+    'Bon na spokojną noc bez ataków. Niestety przeterminowany.',
+    'Miniaturowy krążownik. Baterie nie są dołączone.',
+    'Łańcuch z prawdziwego tytanu. Bardzo ciężki, bardzo ładny.',
+    'Szalik o długości dziewięciu metrów. Ciekawe, dla kogo?',
+    'Kartka: „Pokój w kwadrancie, przynajmniej do następnego ticku”.',
+  ],
   greetings: {
     christmas: { title: (name) => `Wesołych Świąt, ${name}!`, text: 'Stocznie odpoczywają, a światła płoną we wszystkich kwadrantach. Spokojnych świąt i bezpiecznego powrotu twoich flot.' },
     newYear: { title: (name) => `Szczęśliwego Nowego Roku, ${name}!`, text: 'Zaczyna się nowe okrążenie. Niech twoje kwadranty rosną, a tarcze wytrzymają.' },

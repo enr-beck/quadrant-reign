@@ -132,6 +132,7 @@ export const app: Messages['app'] = {
   },
   tabsLabel: 'Vues',
   logoTitle: 'Aller au Commandement',
+  tabKey: (key: string) => `Touche ${key}`,
   groups: {
     empire: 'Empire',
     military: 'Armée',
@@ -209,6 +210,17 @@ export const settings: Messages['settings'] = {
   intro: 'Les modifications prennent effet immédiatement, mais uniquement dans ce navigateur.',
   languageHint: 'Langue de l’interface. Également disponible dans le menu.',
   themeHint: 'Couleurs de toute l’interface. Également disponible dans le menu.',
+  contrast: 'Contraste',
+  contrastLevels: { off: 'Normal', text: 'Texte', full: 'Texte et bordures' },
+  contrastHint: 'Fait mieux ressortir le texte sur le fond dans tous les thèmes et, si vous le souhaitez, les bordures et les lignes. Les couleurs du thème restent reconnaissables.',
+  tabKeys: 'Ouvrir les onglets avec les chiffres',
+  tabKeysHint: (keys: string) => `Uniquement au clavier et jamais pendant la saisie dans un champ. ${keys}`,
+  chatAllianceTags: 'Sigle de l’alliance à côté des noms',
+  chatAllianceTagsHint: 'Affiche le sigle de l’alliance à côté du nom, par exemple [ABC].',
+  chatTimes: 'Heure des messages',
+  chatTimesHint: 'Indique quand un message a été écrit. Les séparateurs de jour restent toujours affichés.',
+  chatScale: 'Taille du texte du chat',
+  chatScaleHint: 'Taille des messages, en plus de la taille de toute l’interface.',
   gameTitle: 'Jeu',
   displayTitle: 'Affichage',
   uiScale: 'Taille de l’interface',
@@ -459,6 +471,17 @@ export const moveImport: Messages['moveImport'] = {
 
 export const winter: Messages['winter'] = {
   dismiss: 'Merci, fermer',
+  openGift: 'Déballer le cadeau',
+  surprises: [
+    'Une paire de chaussettes pour l’amiral.',
+    'Vide. Les Nyxari sont passés avant vous.',
+    'Du pain d’épices, un peu roussi par la rentrée atmosphérique.',
+    'Un bon pour une nuit tranquille sans attaque. Hélas expiré.',
+    'Un croiseur miniature. Piles non fournies.',
+    'Des guirlandes en vrai titane. Très lourdes, très jolies.',
+    'Une écharpe de neuf mètres. Pour qui donc ?',
+    'Une carte : « Paix dans le quadrant, au moins jusqu’au prochain tick. »',
+  ],
   greetings: {
     christmas: { title: (name) => `Joyeux Noël, ${name}!`, text: 'Les chantiers sont au repos et les lumières brillent dans tous les quadrants. Des fêtes paisibles et un retour sans encombre pour vos flottes.' },
     newYear: { title: (name) => `Bonne année, ${name}!`, text: 'Une nouvelle orbite commence. Que vos quadrants s’étendent et que vos boucliers tiennent.' },
