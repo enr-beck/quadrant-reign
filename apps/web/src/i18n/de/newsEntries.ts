@@ -11,6 +11,7 @@ export const newsEntries = {
       added('Menü, Panels und Knöpfe tragen jetzt den Stil deiner Rasse, etwa Krallenspuren bei den Drakoniden oder Waben bei den Chitari. Unter Einstellungen → Darstellung wählst du „Aus“, „Dezent“ (voreingestellt) oder „Voll“; bei „Voll“ ändert sich auch die Form von Panels und Knöpfen.'),
       added('Wer drei Tage lang weder spielt noch sich anmeldet, dessen Imperium ruht: Es kann nicht angegriffen oder ausspioniert werden, produziert aber auch nichts. Mit der nächsten Anmeldung wacht es sofort auf. Galaxie und Rangliste zeigen ruhende Imperien mit dem Etikett „ruht“.'),
       added('Späteinsteiger bekommen einen eigenen Auftrag: eine Verteidigungskraft von 100 je Quadrant, damit das Startkapital vor dem Ende des Anfängerschutzes in die Abwehr fließt.'),
+      changed('Hilfe und Spielanleitung aktualisiert: Push-Meldungen, Stil deiner Rasse und die Versionsanzeige in der Weltauswahl sind jetzt auch dort beschrieben.'),
     ],
   },
   '0.112.0': {

@@ -11,6 +11,9 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - Late joiners get their own mission `lateJoinDefense` (phase 160): defense power of 100 per quadrant (new goal type `defensePerQuadrant`), reward 100,000 credits; the late-join capital covers its cost for every race. Mission totals count it only for late joiners.
 - Race style for the interface (phase 161): menu, panels and buttons take on the look of your race, for all ten races and in every theme. The new setting `raceStyle` (Settings → Display, stored per browser) has three levels: `off`, `soft` (default: trims below the menu and panel headings, the race emblem in the header, the active tab in the race color) and `full` (also reshapes panels and buttons). It is independent of the existing background pattern. All rules live in `apps/web/src/race-ui.css` and depend only on `data-ui-race` and `data-race-ui` on `<html>`, which are set only while a game is shown. Client only; no change to server, protocol or save format.
 
+### Changed
+- Help and guide reviewed for 0.110.1–0.113.0 (`planning/docs-review.md`): push notifications, race style, the version per world and the test world Prisma added where missing; next review due with 0.116.0.
+
 ## [0.112.0] - 2026-12-21
 
 ### Added

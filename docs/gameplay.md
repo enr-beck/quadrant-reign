@@ -371,13 +371,15 @@ Joining a running season gives you quadrants, capital to build on them, longer n
 
 ![World choice with three worlds and the season overview of the selected one](screenshots/en/19-online-worlds.webp)
 
-The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World* field next to the tick display switches straight to another world where you have an empire; *Choose another world …* takes you back to the choice. A new world can open at a set time; until then the start page shows *opens …*, and at the opening everyone starts at the same time.
+The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World* field next to the tick display switches straight to another world where you have an empire; *Choose another world …* takes you back to the choice. A new world can open at a set time; until then the start page shows *opens …*, and at the opening everyone starts at the same time. Every world in the choice shows which version of the game it runs; *Prisma* is the test world, and its tick time varies.
 
 ## While you were away
 
 When you come back after at least three ticks – after reloading, when opening the online game or when switching back to the tab – a summary appears above the tab: how often you were attacked and how many attacks you repelled, a new revenge right, your own attacks, espionage against you and your spy reports, finished facilities, ships and research levels, rank and points before and after, and the latest reports as links. If construction or research has stalled, a button leads straight there. *Got it* closes the summary.
 
 While the game runs in a background tab, the tab title counts new attacks on you and detected espionage, for example "(2) Quadrant Reign".
+
+With an account, the online game can also tell you about attacks, your own battles and direct messages by **push** while it is closed: under *Settings* you turn on push for this device and pick more events in the *Push* column. Under *Display* you also set the color theme, the size and the **race style** (*Off*, *Subtle* or *Full*), which gives the menu, panels and buttons the look of your race.
 
 ## Feedback
 
