@@ -26,12 +26,18 @@ function ResultNote({ answer, success }: { answer: AccountResult | null; success
   );
 }
 
-/** Kontoverwaltung einer Online-Partie: Passwort ändern, Daten herunterladen, Konto löschen. */
+/** Reiter „Konto“ einer Online-Partie */
 export function Account({ game }: { game: GameApi; navigate: Navigate }) {
+  return <AccountPanels account={game.online?.account ?? null} connected={game.online?.connected ?? false} seasons />;
+}
+
+/**
+ * Kontoverwaltung: Passwort ändern, Daten herunterladen, Konto löschen; `seasons`: dazu „Meine Seasons“ der Welt. Seit Phase 165
+ * auch auf der Übersicht, dort ohne Seasons (jede Welt führt ihr eigenes Archiv).
+ */
+export function AccountPanels({ account, connected, seasons }: { account: AccountApi | null; connected: boolean; seasons: boolean }) {
   const { m } = useI18n();
   const t = m.account;
-  const account = game.online?.account ?? null;
-  const connected = game.online?.connected ?? false;
 
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -44,9 +50,9 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
   // Meine Seasons (Phase 125): beim Öffnen und nach jedem Neuverbinden einmal abfragen
   const querySeasons = account?.querySeasons;
   useEffect(() => {
-    if (connected) querySeasons?.();
+    if (connected && seasons) querySeasons?.();
     // nur beim Öffnen bzw. Verbinden, nicht bei jeder neuen Funktion
-  }, [connected]);
+  }, [connected, seasons]);
 
   if (!account) return <></>;
 
@@ -118,7 +124,7 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
         </form>
       </Panel>
 
-      <MySeasons account={account} />
+      {seasons && <MySeasons account={account} />}
 
       <Panel title={t.exportTitle}>
         <p className="dim small">{t.exportText}</p>

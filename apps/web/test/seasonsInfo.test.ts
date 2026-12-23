@@ -34,7 +34,7 @@ describe('Season-Übersicht der Startseite (Phase 88)', () => {
     f.socket.onmessage!({ data: 'kein json' });
     f.socket.onmessage!({ data: JSON.stringify({ type: 'SEASONS_INFO', requestId: 1, current, past: [] }) });
     // ein Server ohne Weltkonfiguration (oder älter als Phase 153): keine Welten
-    await expect(p).resolves.toEqual({ ok: true, current, past: [], world: null, worlds: [], serverVersion: null });
+    await expect(p).resolves.toEqual({ ok: true, current, past: [], world: null, worlds: [], serverVersion: null, protocol: null });
     expect(url).toBe('ws://server');
     expect(f.isClosed()).toBe(true);
   });
@@ -48,7 +48,7 @@ describe('Season-Übersicht der Startseite (Phase 88)', () => {
       { id: 'prisma', name: 'Prisma', path: '/' },
     ];
     f.socket.onmessage!({ data: JSON.stringify({ type: 'SEASONS_INFO', requestId: 1, current, past: [], world: worlds[1], worlds }) });
-    await expect(p).resolves.toEqual({ ok: true, current, past: [], world: worlds[1], worlds, serverVersion: null });
+    await expect(p).resolves.toEqual({ ok: true, current, past: [], world: worlds[1], worlds, serverVersion: null, protocol: null });
   });
 
   it('liefert die Version des Servers der Welt; „unknown“ zählt als keine Angabe (Phase 157)', async () => {
@@ -61,14 +61,12 @@ describe('Season-Übersicht der Startseite (Phase 88)', () => {
     }
   });
 
-  it('fragt mit Sitzung auch nach dem Imperium des Kontos (Phase 153)', async () => {
-    for (const [answer, empire] of [['Weltenbummler', 'Weltenbummler'], [null, null], [undefined, null]] as const) {
+  it('nennt die Protokollnummer des Servers, bei älteren null (Phase 165)', async () => {
+    for (const [answer, protocol] of [[57, 57], [undefined, null]] as const) {
       const f = fakeSocket();
-      const p = fetchSeasonsInfo('ws://server', { createSocket: () => f.socket, session: 'geheim' });
-      f.socket.onopen!();
-      expect(parseClientMessage(JSON.parse(f.sent[0]!) as unknown)).toEqual({ type: 'SEASONS_INFO_QUERY', requestId: 1, session: 'geheim' });
-      f.socket.onmessage!({ data: JSON.stringify({ type: 'SEASONS_INFO', requestId: 1, current, past: [], world: null, worlds: [], empire: answer }) });
-      await expect(p).resolves.toMatchObject({ ok: true, empire });
+      const p = fetchSeasonsInfo('ws://server', { createSocket: () => f.socket });
+      f.socket.onmessage!({ data: JSON.stringify({ type: 'SEASONS_INFO', requestId: 1, current, past: [], protocol: answer }) });
+      await expect(p).resolves.toMatchObject({ ok: true, protocol });
     }
   });
 

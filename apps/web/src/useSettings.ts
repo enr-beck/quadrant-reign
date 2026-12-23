@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RaceId } from '@quadrant-reign/game-core';
 import { applyManifestLanguage } from './pwa';
 import { browserStorage } from './game/useGame';
@@ -31,11 +31,14 @@ export function applySettings(settings: Settings): void {
 
 export function useSettings(): [Settings, (s: Settings) => void] {
   const [settings, setSettingsState] = useState<Settings>(initialSettings);
+  /** Stand beim letzten Laden bzw. Speichern: gespeichert wird nur, was sich seitdem geändert hat (Phase 165) */
+  const saved = useRef(settings);
 
   useEffect(() => {
     applySettings(settings);
     const storage = browserStorage();
-    if (storage) saveSettings(storage, settings);
+    if (storage) saveSettings(storage, settings, saved.current);
+    saved.current = settings;
   }, [settings]);
 
   const setSettings = useCallback((s: Settings) => setSettingsState(s), []);

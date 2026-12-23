@@ -28,7 +28,7 @@ export const TAB_GROUPS: readonly TabGroup[] = [
   { id: 'info', tabs: ['help', 'news'] },
 ];
 
-/** Reiter ohne Gruppe: sie stehen im Menü rechts (bei Sprache, Theme und Partie verlassen). */
+/** Reiter ohne Gruppe: sie stehen im Menü rechts (bei Sprache, Theme und Zur Weltauswahl). */
 export const MENU_TABS: readonly TabId[] = ['settings', 'account', 'admin'];
 
 /** Reiter für die Zifferntasten 1–9 und 0 (Phase 164): die ersten zehn im Menü, es gibt sie im Einzelspiel und online. */

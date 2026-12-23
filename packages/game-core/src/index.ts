@@ -22,6 +22,7 @@ export * from './aiStrategy';
 export * from './aiRivals';
 export * from './view';
 export * from './protocol';
+export * from './worldsFile';
 export * from './chat';
 export * from './maxCount';
 export * from './ranking';

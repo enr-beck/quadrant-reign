@@ -1,48 +1,43 @@
 import { useI18n } from '../i18n/I18nContext';
-import { useWorldEmpires } from '../game/useWorlds';
 import type { WorldEntry } from '../game/worlds';
-
-/** Wert der letzten Option: zurück zur Weltauswahl der Startseite (z. B. um in einer neuen Welt zu gründen) */
-const PICKER = '#picker';
+import { OVERVIEW_HREF } from '../mode';
 
 /**
- * Weltauswahl im Spiel neben der Tick-Anzeige (Phase 153): die laufende Welt und alle weiteren Welten, in denen das Konto ein Imperium hat.
- * Eine andere Welt wechselt sofort mit derselben Anmeldung; die letzte Option führt zur Weltauswahl der Startseite.
- * Die Imperien fragt sie beim Betreten einer Welt je Welt mit der Sitzung ab.
+ * Weltauswahl im Spiel (Phase 153): am Desktop neben der Tick-Anzeige, auf dem Smartphone im Menü. Seit Phase 165 stehen
+ * hier alle Welten und das Einzelspiel; jede hat ihre eigene Seite, ein Wechsel lädt sie (`onGo` mit ihrem Pfad). Die letzte
+ * Option führt auf die Übersicht.
  */
 export function WorldSwitch({
   worlds,
   current,
-  session,
-  onSwitch,
-  onPicker,
+  solo,
+  onGo,
 }: {
   worlds: readonly WorldEntry[];
-  current: WorldEntry;
-  session: string | null;
-  onSwitch: (url: string) => void;
-  onPicker: () => void;
+  /** Pfad der offenen Welt bzw. des Einzelspiels */
+  current: string;
+  /** Pfad des Einzelspiels; null, wenn es keins gibt */
+  solo: string | null;
+  onGo: (path: string) => void;
 }) {
   const { m } = useI18n();
-  const empires = useWorldEmpires(worlds, session);
-  const choices = worlds.filter((w) => w.url === current.url || Boolean(empires[w.url]));
   return (
     <label className="world-switch">
       <span className="sr-only">{m.app.world}</span>
       <select
         aria-label={m.app.world}
-        value={current.url}
+        value={current}
         onChange={(e) => {
-          if (e.target.value === PICKER) onPicker();
-          else if (e.target.value !== current.url) onSwitch(e.target.value);
+          if (e.target.value !== current) onGo(e.target.value);
         }}
       >
-        {choices.map((world) => (
-          <option key={world.url} value={world.url}>
+        {worlds.map((world) => (
+          <option key={world.id} value={world.webPath}>
             {m.app.worldOption(world.name)}
           </option>
         ))}
-        <option value={PICKER}>{m.app.otherWorld}</option>
+        {solo !== null && <option value={solo}>{m.newGame.local}</option>}
+        <option value={OVERVIEW_HREF}>{m.app.toWorlds}</option>
       </select>
     </label>
   );

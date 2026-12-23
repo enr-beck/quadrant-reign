@@ -142,13 +142,13 @@ export const app: Messages['app'] = {
     info: 'Info',
   },
   menu: 'Menú',
-  leave: 'Salir del juego',
+  /** Phase 165: führt aus einer Welt bzw. dem Einzelspiel auf die Übersicht */
+  toWorlds: 'A la selección de mundo',
   logout: 'Cerrar sesión',
   logoutTitle: (name: string) => `Cerrar sesión de ${name}`,
-  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  /** Phase 153: Auswahl der Welt im Spiel */
   world: 'Mundo',
   worldOption: (world: string) => `Mundo: ${world}`,
-  otherWorld: 'Elegir otro mundo …',
   newGame: 'Nueva partida',
   confirmNewGame: '¿Descartar la partida actual y empezar una nueva?',
 };

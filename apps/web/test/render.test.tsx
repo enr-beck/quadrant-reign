@@ -30,7 +30,10 @@ import { Chat } from '../src/views/Chat';
 import type { Session } from '../src/game/persistence';
 import { Galaxy } from '../src/views/Galaxy';
 import { Ranking } from '../src/views/Ranking';
-import { NewGame, type OnlineJoinProps } from '../src/views/NewGame';
+import { NewGame } from '../src/views/NewGame';
+import type { OnlineJoinProps } from '../src/views/OnlineStart';
+import { worldEntries } from '../src/game/worlds';
+import type { Site } from '../src/site';
 import { NewSeasonNotice } from '../src/components/NewSeasonNotice';
 import { Overview } from '../src/views/Overview';
 import { Quadrants } from '../src/views/Quadrants';
@@ -144,9 +147,7 @@ const onlineProps = (overrides: Partial<OnlineJoinProps> = {}): OnlineJoinProps 
   error: null,
   username: null,
   savedRecord: null,
-  defaultUrl: 'ws://localhost:8787',
   serverSelection: true,
-  worlds: [],
   onJoin: () => {},
   onResume: () => {},
   onForget: () => {},
@@ -158,6 +159,16 @@ const onlineProps = (overrides: Partial<OnlineJoinProps> = {}): OnlineJoinProps 
   onDismissNewSeason: () => {},
   ...overrides,
 });
+
+const WORLDS = worldEntries('wss://game.example', [
+  { id: 'vega', name: 'Vega', path: '/w/vega' },
+  { id: 'prisma', name: 'Prisma', path: '/' },
+]);
+/** Bereiche der Seite (Phase 165) */
+const OVERVIEW: Site = { mode: { kind: 'overview' }, worlds: WORLDS, world: null, solo: '/solo/' };
+const IN_VEGA: Site = { mode: { kind: 'world', id: 'vega' }, worlds: WORLDS, world: WORLDS[0]!, solo: '/solo/' };
+const SOLO: Site = { mode: { kind: 'solo' }, worlds: WORLDS, world: null, solo: '/solo/' };
+const startPage = { onStart: () => {}, loadStatus: 'none', loginUrl: 'wss://game.example', onEnter: () => {} } as const;
 
 describe('Ansichten rendern ohne Fehler', () => {
   const session = midGame();
@@ -322,14 +333,40 @@ describe('Ansichten rendern ohne Fehler', () => {
   });
 
   it('NewGame', () => {
-    const html = renderToStaticMarkup(<NewGame onStart={() => {}} loadStatus="incompatible" online={onlineProps()} />);
+    const html = renderToStaticMarkup(<NewGame {...startPage} site={SOLO} loadStatus="incompatible" online={onlineProps()} />);
     expect(html).toContain('Terraner');
     expect(html).toContain('älteren Version');
     expect(html).toContain('Spiel starten');
   });
 
+  it('Bereiche der Seite (Phase 165): Übersicht mit Welten und Einzelspiel, Welt und Einzelspiel mit Rückweg', () => {
+    const record = { url: 'wss://game.example/w/vega', active: true, session: 's', username: 'Cap', token: null, playerId: null, name: 'Liga' };
+    const overview = renderToStaticMarkup(<NewGame {...startPage} site={OVERVIEW} online={onlineProps({ savedRecord: record })} />);
+    expect(overview).toContain('data-world="vega"');
+    expect(overview).toContain('data-testid="solo-card"');
+    expect(overview).toContain('In Vega fortsetzen');
+    expect(overview).toContain('href="#account"');
+    expect(overview).not.toContain('href="/#worlds"');
+    expect(overview).not.toContain('Spiel starten');
+    // Angemeldet, aber gegründet wird nur in der Welt
+    const authed = renderToStaticMarkup(<NewGame {...startPage} site={OVERVIEW} online={onlineProps({ phase: 'authenticated', savedRecord: record })} />);
+    expect(authed).not.toContain('Imperium gründen');
+    // Anmeldung hier nicht möglich: Verweis auf die Seite der Welt
+    const elsewhere = renderToStaticMarkup(<NewGame {...startPage} site={OVERVIEW} online={onlineProps({ phase: 'failed', error: 'PROTOCOL_MISMATCH' })} />);
+    expect(elsewhere).toContain('<a class="button primary" href="/w/vega/">In Vega anmelden</a>');
+    // Ohne Weltliste bleibt das Einzelspiel
+    const empty = renderToStaticMarkup(<NewGame {...startPage} site={{ ...OVERVIEW, worlds: [] }} online={onlineProps()} />);
+    expect(empty).toContain('Server nicht erreichbar');
+    expect(empty).toContain('href="/solo/"');
+    for (const site of [IN_VEGA, SOLO]) {
+      const html = renderToStaticMarkup(<NewGame {...startPage} site={site} online={onlineProps()} />);
+      expect(html).toContain('<a class="button" href="/#worlds">Zur Weltauswahl</a>');
+      expect(html).not.toContain('data-testid="solo-card"');
+    }
+  });
+
   it('Startbildschirm und Hilfe verlinken die Spielanleitung', () => {
-    const start = renderToStaticMarkup(<NewGame onStart={() => {}} loadStatus="none" online={onlineProps()} />);
+    const start = renderToStaticMarkup(<NewGame {...startPage} site={OVERVIEW} online={onlineProps()} />);
     expect(start).toContain('<a class="button" href="#gameplay">Spielanleitung</a>');
     const session = midGame();
     const help = renderToStaticMarkup(<Help game={api(session)} navigate={() => {}} sub="combat" />);
@@ -928,12 +965,10 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('NewGame online ohne Serverwahl: kein Adressfeld, keine Serveradresse', () => {
     const html = renderToStaticMarkup(
       <NewGame
-        onStart={() => {}}
-        loadStatus="none"
-        startOnline
+        {...startPage}
+        site={IN_VEGA}
         online={onlineProps({
           serverSelection: false,
-          defaultUrl: 'wss://5-222-85-223.sslip.io',
           savedRecord: { url: 'wss://5-222-85-223.sslip.io', active: false, session: 's', username: 'Cap', token: null, playerId: 'empire-04', name: 'Liga' },
         })}
       />,
@@ -943,7 +978,7 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).not.toContain('5-222-85-223');
     expect(html).not.toContain('>Server<');
     const withSelection = renderToStaticMarkup(
-      <NewGame onStart={() => {}} loadStatus="none" startOnline online={onlineProps({ defaultUrl: 'wss://5-222-85-223.sslip.io' })} />,
+      <NewGame {...startPage} site={IN_VEGA} loginUrl="wss://5-222-85-223.sslip.io" online={onlineProps()} />,
     );
     expect(withSelection).toContain('value="wss://5-222-85-223.sslip.io"');
   });
@@ -951,8 +986,8 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('NewGame im Online-Modus mit gespeichertem Imperium und Fehler', () => {
     const html = renderToStaticMarkup(
       <NewGame
-        onStart={() => {}}
-        loadStatus="none"
+        {...startPage}
+        site={IN_VEGA}
         online={onlineProps({
           error: 'GAME_FULL',
           savedRecord: { url: 'ws://host:8787', active: false, session: null, username: null, token: 't', playerId: 'empire-05', name: 'Liga' },
@@ -969,20 +1004,20 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('NewGame online: gespeichertes Konto, Anmeldung ohne Imperium mit Übernahme', () => {
     const resume = renderToStaticMarkup(
       <NewGame
-        onStart={() => {}}
-        loadStatus="none"
+        {...startPage}
+        site={IN_VEGA}
         online={onlineProps({ savedRecord: { url: 'ws://host:8787', active: true, session: 's', username: 'Cap', token: null, playerId: 'empire-04', name: 'Liga' } })}
       />,
     );
     expect(resume).toContain('Cap');
-    expect(resume).toContain('Fortsetzen');
+    expect(resume).toContain('In Vega fortsetzen');
     expect(resume).toContain('Abmelden');
     expect(resume).not.toContain('Ohne Konto fortsetzen');
 
     const authed = renderToStaticMarkup(
       <NewGame
-        onStart={() => {}}
-        loadStatus="none"
+        {...startPage}
+        site={IN_VEGA}
         online={onlineProps({
           phase: 'authenticated',
           username: 'Cap',
@@ -999,7 +1034,7 @@ describe('Ansichten rendern ohne Fehler', () => {
 
     // Phase 125: nach einem Season-Wechsel einmalig der Hinweis, auf dem Beitrittsbildschirm ohne Verweise
     const renewed = renderToStaticMarkup(
-      <NewGame onStart={() => {}} loadStatus="none" online={onlineProps({ phase: 'authenticated', username: 'Cap', newSeason: true })} />,
+      <NewGame {...startPage} site={IN_VEGA} online={onlineProps({ phase: 'authenticated', username: 'Cap', newSeason: true })} />,
     );
     expect(renewed).toContain('Neue Season gestartet');
     expect(renewed).toContain('Gründe ein neues Imperium');
@@ -1070,7 +1105,7 @@ describe('Ansichten auf Englisch', () => {
   });
 
   it('NewGame auf Englisch', () => {
-    const html = renderEn(<NewGame onStart={() => {}} loadStatus="corrupt" online={onlineProps()} />);
+    const html = renderEn(<NewGame {...startPage} site={SOLO} loadStatus="corrupt" online={onlineProps()} />);
     expect(html).toContain('Start game');
     expect(html).toContain('Terrans');
     expect(html).toContain('damaged');

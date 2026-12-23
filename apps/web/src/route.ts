@@ -54,7 +54,7 @@ export interface RouteApi {
   hash: string;
   /** Öffnet eine Adresse mit neuem Verlaufseintrag (Zurück-Taste führt zurück). */
   go: (hash: string) => void;
-  /** Entfernt den Hash ohne neuen Verlaufseintrag (neues Spiel, Partie verlassen). */
+  /** Entfernt den Hash ohne neuen Verlaufseintrag (neues Spiel, Zur Weltauswahl). */
   clear: () => void;
 }
 

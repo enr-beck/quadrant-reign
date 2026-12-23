@@ -258,10 +258,13 @@ export function browserStorage(): Storage | null {
   }
 }
 
-/** Einzelspielermodus: voller Spielstand im Browser, Ansichten bekommen die Spielersicht daraus. */
-export function useLocalGame(): LocalGameController {
+/**
+ * Einzelspielermodus: voller Spielstand im Browser, Ansichten bekommen die Spielersicht daraus. Nur mit `enabled` (unter
+ * /solo/, Phase 165): Die Oberfläche einer Welt kann älter sein und darf den Spielstand weder laden noch zurückschreiben.
+ */
+export function useLocalGame(enabled = true): LocalGameController {
   const [initialLoad] = useState<LoadResult>(() => {
-    const s = browserStorage();
+    const s = enabled ? browserStorage() : null;
     return s ? loadSession(s) : { status: 'none' };
   });
   const [session, setSession] = useState<Session | null>(() => (initialLoad.status === 'ok' ? initialLoad.session : null));

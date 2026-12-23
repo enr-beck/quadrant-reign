@@ -809,6 +809,8 @@ export type ServerMessage =
       empire?: string | null;
       /** Version des Servers dieser Welt (Phase 157: Welten können auf verschiedenen Versionen laufen); fehlt bei älteren Servern */
       serverVersion?: string;
+      /** Protokollnummer des Servers (Phase 165): Die Übersicht erkennt daran, ob sie sich hier anmelden kann; fehlt bei älteren Servern */
+      protocol?: number;
     }
   /** Antwort auf ACCOUNT_SEASONS_QUERY (Phase 125): beendete Seasons des Kontos, neueste zuerst; `available` false ohne Archiv */
   | { type: 'ACCOUNT_SEASONS'; requestId: number; available: boolean; seasons: AccountSeason[] }
