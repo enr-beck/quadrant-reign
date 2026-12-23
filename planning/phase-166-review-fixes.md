@@ -18,7 +18,7 @@
 
 ## Arbeitspakete
 - [x] Marktpreis: Grenzen und Änderung je Tick (`constants/market.ts`), Hilfe und Anleitung
-- [ ] Season-Wechsel mit offenen Verbindungen
+- [x] Season-Wechsel mit offenen Verbindungen
 - [ ] Fehler abfangen, Speichern wiederholen, `/health`
 - [ ] Unlesbarer Spielstand, Zusammenspiel mit `deploy.sh`
 - [ ] Archiv vor jeder neuen Season, Eröffnung auf laufender Welt
@@ -27,5 +27,6 @@
 ## Statuslog
 - 2026-12-23: Phase angelegt.
 - 2026-12-23: Marktpreis begrenzt; `marketLimits.test.ts` neu, bestehende Markt-Tests an die Änderung je Tick angepasst.
+- 2026-12-23: Verbindungen verlieren beim Season-Wechsel ihr Imperium (`server/seasonChange.test.ts`).
 
 ## Offene Punkte

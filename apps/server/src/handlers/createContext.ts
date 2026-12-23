@@ -97,7 +97,8 @@ export function createContext(options: ContextOptions): ServerContext {
 
   function broadcast(make: (empireId: EmpireId) => ServerMessage, except?: WebSocket): void {
     for (const [socket, conn] of clients) {
-      if (conn.empireId !== null && socket !== except) send(socket, make(conn.empireId));
+      // erst die Verbindung prüfen, dann die Sicht berechnen: eine schließende bekommt nichts mehr
+      if (conn.empireId !== null && socket !== except && socket.readyState === socket.OPEN) send(socket, make(conn.empireId));
     }
   }
 

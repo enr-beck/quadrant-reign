@@ -339,6 +339,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     if (!room.ended && room.opensAt === null) endSeason();
     const old = room.matchId;
     const seed = randomBytes(4).readUInt32LE(0);
+    // Phase 166: Imperiums-IDs gelten nur in ihrer Season. Verbindungen, die das Schließen nicht beantworten, bleiben noch in der Liste.
+    for (const conn of clients.values()) conn.empireId = null;
     room.restart(seed, options.aiOpponents ?? 3, now());
     room.setVictoryShare(settings.get('seasonVictoryShare'));
     room.setRules(rulesFromSettings());
