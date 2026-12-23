@@ -457,6 +457,10 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         case 'ACTION_RESULT':
           return msg.result.ok ? state : withNotice(state, msg.result.reason);
         case 'ERROR':
+          if (msg.requestId !== undefined) {
+            // Kein Grund, die Verbindung aufzugeben: nur diese eine Anfrage ist gescheitert
+            return state.phase === 'authenticated' ? { ...state, error: msg.code } : withNotice(state, msg.code);
+          }
           // Im laufenden Spiel nur ein Hinweis; angemeldet ohne Imperium bleibt die Verbindung (z. B. ungültiger Name)
           if (state.phase === 'joined') {
             if (CHAT_SEND_ERRORS.has(msg.code)) return { ...state, chatSendError: { code: msg.code, seq: (state.chatSendError?.seq ?? 0) + 1 } };

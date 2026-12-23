@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFailedRequest } from './failedRequest';
 
 /** Antwort des Servers, die über die Anfrage-Nummer ihrer Anfrage zugeordnet wird. */
 export interface RequestAnswer {
@@ -45,6 +46,13 @@ export function useRequest<R extends RequestAnswer, A extends unknown[]>(
     setResult(last);
     onResultRef.current?.(last);
   }, [last, requestId]);
+
+  // Server gescheitert: keine Antwort mehr, das Formular wird ohne Ergebnis wieder frei (Phase 167)
+  useFailedRequest((failed) => {
+    if (failed.requestId !== requestId) return;
+    handled.current = requestId;
+    setAnswered(requestId);
+  });
 
   const run = useCallback(
     (...args: A) => {

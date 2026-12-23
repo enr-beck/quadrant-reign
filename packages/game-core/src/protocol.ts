@@ -758,7 +758,8 @@ export type ServerMessage =
   | { type: 'TICK_TIMING'; tickIntervalMs: number; msUntilNextTick: number }
   | { type: 'STATE_UPDATE'; view: PlayerView; adminEmpires: EmpireId[] }
   | { type: 'ACTION_RESULT'; requestId: number; result: ValidationResult }
-  | { type: 'ERROR'; code: ProtocolErrorCode }
+  /** `requestId` nur bei SERVER_ERROR auf eine Anfrage mit Nummer: Diese Anfrage bekommt keine andere Antwort mehr (Phase 167) */
+  | { type: 'ERROR'; code: ProtocolErrorCode; requestId?: number }
   /**
    * Chatverlauf: ohne `channel` direkt nach WELCOME die letzten Nachrichten aller sichtbaren Kanäle (ersetzt den Verlauf),
    * mit `channel` nur dieser Kanal, z. B. nach dem Betreten eines Raums (wird ergänzt)

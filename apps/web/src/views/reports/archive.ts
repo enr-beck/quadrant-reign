@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getReportOpponent, type EmpireId, type GameEvent } from '@quadrant-reign/game-core';
+import { useFailedRequest } from '../../game/failedRequest';
 import type { GameApi, ReportsQuery } from '../../game/useGame';
 
 type ArchiveFilter = Omit<ReportsQuery, 'beforeEventId'>;
@@ -25,6 +26,9 @@ export function useArchive(game: GameApi, key: string, filter: ArchiveFilter) {
       return { ...current, events: [...current.events, ...added], hasMore: page.hasMore, available: page.available, pending: null, loaded: true };
     });
   }, [page]);
+  useFailedRequest((failed) => {
+    if (failed.requestId === current.pending) setArchive({ ...current, pending: null });
+  });
   const load = (beforeEventId?: number) => {
     if (!reports || current.pending !== null) return;
     const requestId = reports.query({ ...filter, ...(beforeEventId !== undefined ? { beforeEventId } : {}) });

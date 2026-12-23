@@ -35,12 +35,13 @@ export function knownMessageType(parsed: unknown): ClientMessageType | null {
 
 /**
  * Prüft die Voraussetzung des Handlers (beigetreten, Admin) an einer Stelle und ruft ihn auf. Wirft er (auch nach einem
- * `await`), steht der Fehler im Log und der Client bekommt SERVER_ERROR (Phase 166).
+ * `await`), steht der Fehler im Log und der Client bekommt SERVER_ERROR (Phase 166), bei Anfragen mit ihrer Nummer, damit
+ * das wartende Formular wieder frei wird (Phase 167).
  */
 export function dispatch(ctx: ServerContext, socket: WebSocket, conn: Connection, msg: ClientMessage): void {
   const failed = (error: unknown): void => {
     ctx.log(`FEHLER bei ${msg.type} von ${conn.empireId ?? '-'}: ${error instanceof Error ? (error.stack ?? String(error)) : String(error)}`);
-    ctx.sendError(socket, 'SERVER_ERROR');
+    ctx.sendError(socket, 'SERVER_ERROR', 'requestId' in msg ? msg.requestId : undefined);
   };
   try {
     run(ctx, socket, conn, msg)?.catch(failed);

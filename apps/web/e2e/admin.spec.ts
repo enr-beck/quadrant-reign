@@ -473,6 +473,35 @@ test('Admin: Server-Einstellungen ändern, im Verlauf sehen und auf den Standard
   await expect(history.locator('tbody tr').first()).toContainText('(auf Standard)');
 });
 
+test('Admin: Formulare sind nach einem Fehler im Server wieder frei (Phase 167)', async ({ page }) => {
+  // Diese Route beantwortet die erste Anfrage zum Zurücksetzen so, wie der Server es bei einer Ausnahme tut
+  let failed = 0;
+  await page.routeWebSocket(/:8789/, (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((data) => {
+      if (typeof data === 'string' && data.includes('"ADMIN_RESET_PASSWORD"') && failed === 0) {
+        failed += 1;
+        const { requestId } = JSON.parse(data) as { requestId: number };
+        ws.send(JSON.stringify({ type: 'ERROR', code: 'SERVER_ERROR', requestId }));
+      } else server.send(data);
+    });
+  });
+  await joinAdminServer(page, 'Fehlerfall');
+  await openTab(page, 'Admin');
+  await adminSection(page, 'Server').click();
+  const panel = page.locator('.panel', { has: page.getByRole('heading', { name: 'Passwort zurücksetzen' }) });
+  await panel.getByLabel('Benutzername').fill('gibt-es-nicht');
+  const submit = panel.getByRole('button', { name: 'Passwort zurücksetzen …' });
+  await submit.click();
+  await panel.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
+  await expect(page.getByText('Unerwarteter Fehler im Server')).toBeVisible();
+  await expect(submit).toBeEnabled();
+  // Der zweite Versuch geht an den echten Server und bekommt seine Antwort
+  await submit.click();
+  await panel.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
+  await expect(panel.getByTestId('password-reset-result')).toBeVisible();
+});
+
 test('Admin: Passwort zurücksetzen trennt den Spieler, das Übergangspasswort gilt (Phase 112)', async ({ page, browser }) => {
   const player = await (await browser.newContext()).newPage();
   await player.goto('/');

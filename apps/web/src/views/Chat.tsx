@@ -3,6 +3,7 @@ import { CHAT_GENERAL, dmChannel, dmPartner, MAX_CHAT_MESSAGE_LENGTH, normalizeR
 import { Panel } from '../components/ui';
 import { CHAT_CLIENT_MAX, chatDayBreaks, chatTabs, messagesIn, type ChatTab } from '../game/chat';
 import { parseChatInput, type ChatPlayer } from '../game/chatCommands';
+import { useFailedRequest } from '../game/failedRequest';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
@@ -108,6 +109,11 @@ export function Chat({ game, navigate, sub }: { game: GameApi; navigate: Navigat
     // nur auf eine neue Antwort reagieren
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [olderLoaded]);
+
+  useFailedRequest(({ requestId, code }) => {
+    if (requestId === loadingOlder?.requestId) setLoadingOlder(null);
+    if (pending.current.delete(requestId)) setStatus({ ok: false, text: m.online[code] });
+  });
 
   // Antwort des Servers auf einen eigenen Befehl
   const lastResult = chat?.lastResult ?? null;

@@ -188,7 +188,7 @@ export function createContext(options: ContextOptions): ServerContext {
       save();
     },
     send,
-    sendError: (socket, code) => send(socket, { type: 'ERROR', code }),
+    sendError: (socket, code, requestId) => send(socket, { type: 'ERROR', code, ...(requestId === undefined ? {} : { requestId }) }),
     broadcast,
     broadcastState(except) {
       const admins = adminEmpires();

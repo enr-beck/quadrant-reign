@@ -97,7 +97,7 @@ export interface ServerContext {
   /** Nach jeder Änderung am Spielstand: protokollieren, dann speichern. */
   changed: () => void;
   send: (socket: WebSocket, message: ServerMessage) => void;
-  sendError: (socket: WebSocket, code: ProtocolErrorCode) => void;
+  sendError: (socket: WebSocket, code: ProtocolErrorCode, requestId?: number) => void;
   /** Schickt jedem beigetretenen Client seine eigene Sicht. */
   broadcast: (make: (empireId: EmpireId) => ServerMessage, except?: WebSocket) => void;
   /** Neue Spielersicht an alle beigetretenen Clients (außer `except`) und Übersicht an die Admins. */
