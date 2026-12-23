@@ -4,12 +4,17 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.113.0': {
-    title: 'Race style and dormant empires',
+    title: 'Dormant empires and a mission for late joiners',
     items: [
-      added('Menu, panels and buttons now carry the style of your race, such as claw marks for the Drakonids or honeycombs for the Chitari. Under Settings → Display you choose “Off”, “Subtle” (the default) or “Full”; “Full” also changes the shape of panels and buttons.'),
       added('If you neither play nor log in for three days, your empire becomes dormant: it cannot be attacked or spied on, but it produces nothing either. It wakes up as soon as you log in again. Galaxy and ranking mark dormant empires with the label “dormant”.'),
       added('Late joiners get a mission of their own: a defense power of 100 per quadrant, so the starting capital goes into defense before newbie protection ends.'),
       changed('Help and guide updated: push notifications, race style and the version shown in the world choice are now described there too.'),
+    ],
+  },
+  '0.112.1': {
+    title: 'An interface in the style of your race',
+    items: [
+      added('Menu, panels and buttons now carry the style of your race, such as claw marks for the Drakonids or honeycombs for the Chitari. Under Settings → Display you choose “Off”, “Subtle” (the default) or “Full”; “Full” also changes the shape of panels and buttons.'),
     ],
   },
   '0.112.0': {
