@@ -16,7 +16,7 @@ Die Einsatzreserve vergrößert den Vorrat an Spionageaktionen (seit 0.105.0 +3 
 - **Zählung ohne neuen Spielstand:** `countHostileSpyLaunches` (`spyActions.ts`) zählt die eigenen Spionageflotten auf dem Hinflug mit Raub/Sabotage, gleichem Ziel und `launch.tick` = aktueller Tick. Die Flugzeit ist für alle gleich (`SPY_TRAVEL_TICKS`), „je Start-Tick“ ist also auch „je Ankunfts-Tick“. Keine STATE-Migration; Flotten ohne `launch` (alte Spielstände) stammen aus früheren Ticks und zählen ohnehin nicht.
 - **Prüfung auch im Client:** `validateActionInView` nutzt `ctx.tick` und `view.self` (volles eigenes Imperium mit Flotten), dieselbe Regel greift also im Formular.
 - **KI:** schickt je Zug höchstens eine Raub-/Sabotage-Mission, bleibt unberührt.
-- **Version:** 0.113.0. Ursprünglich in die offene 0.112.0 eingearbeitet; die wurde vor dem Merge getaggt. Weil die Regel den Server betrifft, wird die ungetaggte Patch-Version 0.112.1 (Phase 161) zu 0.113.0 (Präzedenz 0.87.1 → 0.88.0). Protokollversion bleibt 57.
+- **Version:** 0.113.0. Ursprünglich in die offene 0.112.0 eingearbeitet; die wurde vor dem Merge getaggt. Danach wurde auch 0.112.1 (Phase 161) veröffentlicht; die Regel betrifft den Server und bekommt daher die nächste Minor-Version 0.113.0. Protokollversion bleibt 57.
 
 ## Arbeitspakete
 - [x] game-core: Limit in `validateAction` (`SPY`), Grund `SPY_TARGET_LIMIT_REACHED`
@@ -27,7 +27,7 @@ Die Einsatzreserve vergrößert den Vorrat an Spionageaktionen (seit 0.105.0 +3 
 
 ## Statuslog
 - 2026-12-21: Phase angelegt und umgesetzt. Typecheck ✅, Unit-Tests 149 Dateien / 1.984 Tests ✅, Web-Build ✅, Playwright chromium (Spionage-Aktionspool, Spionage-Salven) ✅.
-- 2026-12-23: master gemergt; 0.112.0 war inzwischen getaggt, daher Umzug nach 0.113.0 (bisher 0.112.1).
+- 2026-12-23: master gemergt; 0.112.0 war inzwischen getaggt, daher Umzug nach 0.113.0. Danach wurde 0.112.1 getaggt; 0.113.0 ist jetzt eine eigene Version über 0.112.1. Doku-Prüfung 0.113.0 mit erledigt (`docs-review.md`).
 
 ## Offene Punkte
 - Live im Angriffsprotokoll beobachten, ob Spieler die Salven jetzt auf mehrere Ziele verteilen.

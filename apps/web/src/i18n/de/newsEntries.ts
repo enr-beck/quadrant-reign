@@ -6,11 +6,16 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.113.0': {
+    title: 'Spionage-Salven begrenzt',
+    items: [
+      changed('Spionage-Salven begrenzt: Auf dasselbe Ziel schickst du je Tick höchstens drei Raub- und Sabotage-Missionen zusammen, auch mit gespeicherten Aktionen. Aufklärung und andere Ziele bleiben frei.'),
+      changed('Hilfe und Spielanleitung aktualisiert: Versionsanzeige der Welten und Push-Meldungen ergänzt.'),
+    ],
+  },
+  '0.112.1': {
     title: 'Oberfläche im Stil deiner Rasse',
     items: [
       added('Menü, Panels und Knöpfe tragen jetzt den Stil deiner Rasse, etwa Krallenspuren bei den Drakoniden oder Waben bei den Chitari. Unter Einstellungen → Darstellung wählst du „Aus“, „Dezent“ (voreingestellt) oder „Voll“; bei „Voll“ ändert sich auch die Form von Panels und Knöpfen.'),
-      changed('Spionage-Salven begrenzt: Auf dasselbe Ziel schickst du je Tick höchstens drei Raub- und Sabotage-Missionen zusammen, auch mit gespeicherten Aktionen. Aufklärung und andere Ziele bleiben frei.'),
-      changed('Hilfe und Spielanleitung aktualisiert: Versionsanzeige der Welten und Push-Meldungen ergänzt.'),
     ],
   },
   '0.112.0': {

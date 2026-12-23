@@ -6,12 +6,14 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.113.0] - 2026-12-23
 
-### Added
-- Race style for the interface (phase 161): menu, panels and buttons take on the look of your race, for all ten races and in every theme. The new setting `raceStyle` (Settings → Display, stored per browser) has three levels: `off`, `soft` (default: trims below the menu and panel headings, the race emblem in the header, the active tab in the race color) and `full` (also reshapes panels and buttons). It is independent of the existing background pattern. All rules live in `apps/web/src/race-ui.css` and depend only on `data-ui-race` and `data-race-ui` on `<html>`, which are set only while a game is shown. Client only; no change to server, protocol or save format.
-
 ### Changed
 - Spy volleys are limited (phase 159): an empire may launch at most 3 theft and sabotage missions combined against the same target per tick (`SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK`); recon does not count, recalled missions free their slot. Stored spy actions (operations reserve up to +30) could previously strip up to 79 % of a target's unprotected stock or combat fleet in a single tick. New rejection reason `SPY_TARGET_LIMIT_REACHED`; the count comes from the outbound spy fleets, so the save format is unchanged.
 - Help and guide reviewed for 0.111–0.113 (`planning/docs-review.md`): the world choice shows the server version of every world (help in all languages and guide), and the guide now mentions push notifications.
+
+## [0.112.1] - 2026-12-23
+
+### Added
+- Race style for the interface (phase 161): menu, panels and buttons take on the look of your race, for all ten races and in every theme. The new setting `raceStyle` (Settings → Display, stored per browser) has three levels: `off`, `soft` (default: trims below the menu and panel headings, the race emblem in the header, the active tab in the race color) and `full` (also reshapes panels and buttons). It is independent of the existing background pattern. All rules live in `apps/web/src/race-ui.css` and depend only on `data-ui-race` and `data-race-ui` on `<html>`, which are set only while a game is shown. Client only; no change to server, protocol or save format.
 
 ## [0.112.0] - 2026-12-21
 

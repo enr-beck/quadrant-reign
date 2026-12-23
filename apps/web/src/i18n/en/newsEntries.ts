@@ -4,11 +4,16 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.113.0': {
+    title: 'Spy volleys limited',
+    items: [
+      changed('Spy volleys limited: you can send at most three theft and sabotage missions combined to the same target per tick, even with stored actions. Recon and other targets stay unrestricted.'),
+      changed('Help and guide updated: the version shown for each world and push notifications are now described.'),
+    ],
+  },
+  '0.112.1': {
     title: 'An interface in the style of your race',
     items: [
       added('Menu, panels and buttons now carry the style of your race, such as claw marks for the Drakonids or honeycombs for the Chitari. Under Settings → Display you choose “Off”, “Subtle” (the default) or “Full”; “Full” also changes the shape of panels and buttons.'),
-      changed('Spy volleys limited: you can send at most three theft and sabotage missions combined to the same target per tick, even with stored actions. Recon and other targets stay unrestricted.'),
-      changed('Help and guide updated: the version shown for each world and push notifications are now described.'),
     ],
   },
   '0.112.0': {
