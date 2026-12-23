@@ -3,7 +3,7 @@
 > Übersicht: [plan.md](plan.md). Aus `plan.md` ausgelagert (2026-12-09), damit plan.md klein bleibt. Nur bei Bedarf gezielt lesen (grep nach `### Phase <nr>`).
 
 
-## Phasenindex 1–141
+## Phasenindex 1–153
 
 > Aus der Phasentabelle in `plan.md` ausgelagert (2026-12-15). Kurzfassungen der Phasen 1–60 folgen darunter, ab Phase 61 steht der Stand nur in der jeweiligen Phasen-Datei.
 
@@ -150,6 +150,18 @@
 | 139 | Flotten-Rücklage der KI ✅ (0.101.0) | [phase-139-ai-home-fleet-reserve.md](phase-139-ai-home-fleet-reserve.md) |
 | 140 | Schattenkurier: Beute je Kurier und KI-Einsatz ✅ (0.102.0) | [phase-140-shadow-courier.md](phase-140-shadow-courier.md) |
 | 141 | Sechs weitere Sprachen (fr, es, pl, pt, tr, ru) ✅ (0.103.0) | [phase-141-more-languages.md](phase-141-more-languages.md) |
+| 142 | KI stellt überbotene Marktangebote neu ein ✅ (0.103.0) | [phase-142-ai-market-requote.md](phase-142-ai-market-requote.md) |
+| 143 | KI-Aufbauphase im Anfängerschutz ✅ (0.103.0) | [phase-143-ai-buildup.md](phase-143-ai-buildup.md) |
+| 144 | KI-Wiederaufbau-Plan und Aufklärung zum Angriff ✅ (0.104.0) | [phase-144-ai-rebuild-plan.md](phase-144-ai-rebuild-plan.md) |
+| 145 | Meisterstufen für Ebene-3-Forschung (Nexium-Senke), Forschungsbaum: Wirkung und fehlende Voraussetzungen ✅ (0.105.0) | [phase-145-master-levels.md](phase-145-master-levels.md) |
+| 146 | Ausbaustufen von Einrichtungen: Verdichtung und Docks ✅ (0.106.0) | [phase-146-building-upgrades.md](phase-146-building-upgrades.md) |
+| 147 | Konto in der Admin-Ansicht, Rasse in der Mitgliederliste ✅ (0.107.0) | [phase-147-admin-accounts.md](phase-147-admin-accounts.md) |
+| 148 | Berichte-Kanal der Allianz ✅ (0.107.0) | [phase-148-alliance-reports-channel.md](phase-148-alliance-reports-channel.md) |
+| 149 | KI reagiert auf enteilende Rivalen ✅ (0.108.0) | [phase-149-ai-pursuit.md](phase-149-ai-pursuit.md) |
+| 150 | Spionageverluste nach Kräfteverhältnis ✅ (0.108.0) | [phase-150-spy-loss-ratio.md](phase-150-spy-loss-ratio.md) |
+| 151 | Nur ein Ausbau gleichzeitig ✅ (0.108.0) | [phase-151-single-upgrade.md](phase-151-single-upgrade.md) |
+| 152 | Auffällige Anfragen am Server protokollieren ✅ (0.109.0) | [phase-152-suspicious-requests.md](phase-152-suspicious-requests.md) |
+| 153 | Mehrere Welten mit eigener Tickzeit ✅ (0.110.0) | [phase-153-parallel-worlds.md](phase-153-parallel-worlds.md) |
 
 ## Kurzfassungen
 
