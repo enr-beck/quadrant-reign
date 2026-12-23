@@ -19,7 +19,7 @@ export interface HelpValues {
   spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; spyTravel: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
-  marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
+  marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N; marketRefMin: N; marketRefMax: N; marketRefChange: N; marketSystemTitanium: N; marketSystemNexium: N;
   queueMax: N;
   allianceMax: N; allianceExitProtection: N; allianceRejoin: N; allianceFounderInactive: N;
   refineryCost: N; refineryTitanium: N; refineryCredits: N; refineryNexium: N; nexiumRequiresLevel: N; nexiumRequiresEconomyLevel: N; nexiumSynthesisPerLevel: N;
@@ -582,9 +582,9 @@ export const help = {
         'Am Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Wer kaufen oder verkaufen will, stellt ein Angebot mit eigenem Preis ein oder nimmt ein wartendes Angebot an. Nexium hat einen eigenen Markt mit denselben Regeln; oben wählst du die Ware.',
         'Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, immer zum Preis ihres Angebots. Was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. „Übernehmen“ in der Angebotsliste füllt das Formular mit Preis und Menge einer Zeile.',
         `Wer ein wartendes Angebot annimmt, zahlt ${v.marketFee} Gebühr auf den Credit-Betrag; wer Angebote einstellt, zahlt nichts. Die Ware eines Angebots wird sofort reserviert: Titanium beim Verkauf, Credits beim Kauf. Beim Zurückziehen oder Ablaufen bekommst du den Rest zurück.`,
-        `Preise sind nur bis ${v.marketBand} um den Durchschnittspreis erlaubt. Er ist der Durchschnitt aller Handel der letzten ${v.marketReference} Ticks, gewichtet nach Menge; vor dem ersten Handel gilt ${v.marketBase} Credits je Titanium.`,
+        `Preise sind nur bis ${v.marketBand} um den Durchschnittspreis erlaubt. Er ist der Durchschnitt aller Handel der letzten ${v.marketReference} Ticks, gewichtet nach Menge; vor dem ersten Handel gilt ${v.marketBase} Credits je Titanium. Er bleibt immer zwischen ${v.marketRefMin} und ${v.marketRefMax} des Startpreises und ändert sich höchstens um ${v.marketRefChange} je Tick.`,
         `Du kannst höchstens ${v.marketMaxOrders} Angebote gleichzeitig haben, jedes über mindestens ${v.marketMinOrder} Titanium. Ein Angebot läuft nach ${v.marketLifetime} Ticks ab. Die Liste zeigt keine Namen, nur wie viele Anbieter es zu einem Preis gibt.`,
-        `Für den Notfall handelt auch das System: Es kauft dir Titanium jederzeit zum niedrigsten erlaubten Preis ab und verkauft es zum höchsten (${v.marketBand} um den Durchschnittspreis), sofort und ohne Gebühr. Das zählt nicht zum Durchschnittspreis. Angebote anderer Imperien sind fast immer günstiger.`,
+        `Für den Notfall handelt auch das System: Es kauft dir Titanium jederzeit zum niedrigsten erlaubten Preis ab und verkauft es zum höchsten (${v.marketBand} um den Durchschnittspreis), sofort und ohne Gebühr. Das zählt nicht zum Durchschnittspreis. Angebote anderer Imperien sind fast immer günstiger. Es zahlt nie mehr als ${v.marketSystemTitanium} Credits je Titanium und ${v.marketSystemNexium} je Nexium.`,
       ],
     },
     faq: {

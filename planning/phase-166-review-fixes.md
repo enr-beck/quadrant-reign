@@ -1,0 +1,31 @@
+# Phase 166: Stabilität von Markt, Season-Wechsel und Spielstand
+
+> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Code-Review 2026-12-23, Punkte 1–6; Auftrag des Users)
+
+## Ziel & Scope
+- **Markt:** Der Durchschnittspreis bleibt in festen Grenzen um den Startpreis und ändert sich je Tick nur begrenzt.
+- **Season-Wechsel:** Alte Verbindungen gehören nach dem Wechsel zu keinem Imperium mehr.
+- **Fehler:** Eine Ausnahme in einem Handler, Zeitgeber oder beim Speichern beendet den Server nicht. Sie steht im Log, der Client bekommt eine Antwort; Speichern wird wiederholt und `/health` zeigt den Zustand.
+- **Spielstand:** Ein unlesbarer Stand bricht den Start mit klarer Meldung ab, die Datei bleibt unverändert.
+- **Season-Archiv:** Keine Season wird ohne Archiv oder gesicherten Stand verworfen; eine Eröffnung ist nur auf einer Welt ohne laufende Season möglich.
+- Termin: live auf allen drei Welten vor der Eröffnung von Vega und Altair am 2027-01-01 18:00.
+- **Nicht** im Scope: die übrigen Punkte des Reviews.
+
+## Entscheidungen
+- **Version:** 0.113.0 (Server betroffen, v0.112.5 ist veröffentlicht). Die Phasen 159, 160 und 165 zielen ebenfalls auf 0.113.0; wer später gemergt wird, zieht nach.
+- **Marktwerte** (`constants/market.ts`): Spanne des Durchschnittspreises 0,5–2 × Startpreis (Titanium 2–8, Nexium 50–200), höchstens 1 % Änderung je Tick, Einkaufspreis des Systems höchstens der zum Startpreis (Titanium 2, Nexium 50). Grundlage: In der Simulation (8, 16 und 24 KI, bis 4.000 Ticks) lag der Preis ohne Eingriffe bei Titanium 2,07–4,05 und Nexium 95–100, also in der Spanne. Das System verlangt mindestens 3 bzw. 75 und zahlt damit nie mehr, als es irgendwo in der Spanne verlangt.
+- **Protokollversion bleibt:** neue Fehlercodes sind nur zusätzliche Werte, ältere Oberflächen zeigen dafür den Code.
+
+## Arbeitspakete
+- [x] Marktpreis: Grenzen und Änderung je Tick (`constants/market.ts`), Hilfe und Anleitung
+- [ ] Season-Wechsel mit offenen Verbindungen
+- [ ] Fehler abfangen, Speichern wiederholen, `/health`
+- [ ] Unlesbarer Spielstand, Zusammenspiel mit `deploy.sh`
+- [ ] Archiv vor jeder neuen Season, Eröffnung auf laufender Welt
+- [ ] Version 0.113.0, CHANGELOG, Neuigkeiten, Prüfung von Hilfe und Anleitung
+
+## Statuslog
+- 2026-12-23: Phase angelegt.
+- 2026-12-23: Marktpreis begrenzt; `marketLimits.test.ts` neu, bestehende Markt-Tests an die Änderung je Tick angepasst.
+
+## Offene Punkte

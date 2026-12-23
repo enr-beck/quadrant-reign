@@ -13,8 +13,12 @@ import {
   MARKET_MIN_ORDER,
   MARKET_ORDER_LIFETIME_TICKS,
   MARKET_PRICE_BAND,
+  MARKET_REFERENCE_MAX_CHANGE,
+  MARKET_REFERENCE_MAX_FACTOR,
+  MARKET_REFERENCE_MIN_FACTOR,
   MARKET_REFERENCE_TICKS,
   MARKET_START_PRICE,
+  MARKET_SYSTEM_BUY_MAX_FACTOR,
   TRADE_GOODS,
 } from './constants';
 import { appendEvents, type EventEntry } from './events';
@@ -346,11 +350,14 @@ function removeOrders(
 
 /**
  * Kurs und Betrag eines Handels mit dem System: Das System kauft die Ware zum unteren und verkauft zum oberen Rand
- * des Preisbands. Gerundet zugunsten des Systems (Kauf aufgerundet, Verkauf abgerundet). `side` aus Sicht des Imperiums.
+ * des Preisbands; sein Einkaufspreis ist durch den Startpreis begrenzt (MARKET_SYSTEM_BUY_MAX_FACTOR, Phase 166).
+ * Gerundet zugunsten des Systems (Kauf aufgerundet, Verkauf abgerundet). `side` aus Sicht des Imperiums.
  */
-export function getSystemTradeQuote(referencePrice: number, side: TradeSide, count: number): { priceCents: number; credits: number } {
-  const band = getPriceBand(referencePrice);
-  const priceCents = side === 'buy' ? band.maxCents : band.minCents;
+export function getSystemTradeQuote(good: TradeGood, referencePrice: number, side: TradeSide, count: number): { priceCents: number; credits: number } {
+  const priceCents =
+    side === 'buy'
+      ? getPriceBand(referencePrice).maxCents
+      : getPriceBand(Math.min(referencePrice, MARKET_START_PRICE[good] * MARKET_SYSTEM_BUY_MAX_FACTOR)).minCents;
   const credits = side === 'buy' ? creditsForAmount(count, priceCents) : Math.floor((count * priceCents) / 100);
   return { priceCents, credits };
 }
@@ -365,14 +372,14 @@ export function checkSystemTrade(
 ): ValidationResult {
   if (side !== 'buy' && side !== 'sell') return fail(REASONS.UNKNOWN_TRADE_SIDE);
   if (!isPositiveInteger(count)) return fail(REASONS.INVALID_COUNT);
-  const quote = getSystemTradeQuote(market.referencePrice, side, count);
+  const quote = getSystemTradeQuote(good, market.referencePrice, side, count);
   if (side === 'buy') return empire.resources.credits < quote.credits ? fail(REASONS.INSUFFICIENT_CREDITS) : OK;
   return empire.resources[good] < count ? insufficient(good) : OK;
 }
 
 /** Wendet einen (gültigen) Handel mit dem System an. Zählt nicht in Umsatz, Verlauf und Durchschnittspreis. */
 export function applySystemTrade(state: GameState, empireId: EmpireId, good: TradeGood, side: TradeSide, count: number): GameState {
-  const { priceCents, credits } = getSystemTradeQuote(state.markets[good].referencePrice, side, count);
+  const { priceCents, credits } = getSystemTradeQuote(good, state.markets[good].referencePrice, side, count);
   const empires = { ...state.empires };
   credit(empires, empireId, side === 'buy' ? goods(good, count, -credits) : goods(good, -count, credits));
   return appendEvents({ ...state, empires }, [
@@ -398,6 +405,17 @@ export function computeReferencePrice(history: MarketHistory, previous: number):
     credits += history.credits[i]!;
   }
   return amount > 0 ? credits / amount : previous;
+}
+
+/**
+ * Neuer Durchschnittspreis am Tickende (Phase 166): vom bisherigen Wert höchstens MARKET_REFERENCE_MAX_CHANGE in
+ * Richtung `target` und immer in der Spanne um den Startpreis der Ware.
+ */
+export function limitReferencePrice(good: TradeGood, previous: number, target: number): number {
+  const step = previous * MARKET_REFERENCE_MAX_CHANGE;
+  const next = Math.min(previous + step, Math.max(previous - step, target));
+  const start = MARKET_START_PRICE[good];
+  return Math.min(start * MARKET_REFERENCE_MAX_FACTOR, Math.max(start * MARKET_REFERENCE_MIN_FACTOR, next));
 }
 
 /** Tickende eines Markts (siehe closeMarketTick). */
@@ -426,7 +444,7 @@ function closeGoodMarket(state: GameState, good: TradeGood, pending: EventEntry[
   const closed = withMarket(state, good, {
     ...market,
     history,
-    referencePrice: computeReferencePrice(history, market.referencePrice),
+    referencePrice: limitReferencePrice(good, market.referencePrice, computeReferencePrice(history, market.referencePrice)),
     current: { amount: 0, credits: 0 },
     pendingFills: [],
   });

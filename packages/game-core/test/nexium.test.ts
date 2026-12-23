@@ -203,6 +203,8 @@ describe('Nexium-Markt', () => {
     expect(s.events.at(-1)).toMatchObject({ type: 'MARKET_TRADE', good: 'nexium', side: 'buy', amount: 40, credits: 3_600 });
     expect(s.empires[A]!.resources.credits).toBe(1_000_000 + 3_600);
     s = advanceTick(s);
+    expect(s.markets.nexium.referencePrice).toBe(99);
+    for (let i = 0; i < 10; i++) s = advanceTick(s);
     expect(s.markets.nexium.referencePrice).toBe(90);
     expect(s.markets.titanium.referencePrice).toBe(MARKET_START_PRICE.titanium);
     expect(s.events.some((e) => e.type === 'MARKET_FILL' && e.good === 'nexium' && e.empireId === A)).toBe(true);
@@ -218,7 +220,7 @@ describe('Nexium-Markt', () => {
 
   it('System-Händler handelt Nexium zum Rand des Preisbands', () => {
     const s = applyAction(game(), { type: 'SYSTEM_TRADE', empireId: A, good: 'nexium', side: 'buy', count: 10 });
-    const quote = getSystemTradeQuote(100, 'buy', 10);
+    const quote = getSystemTradeQuote('nexium', 100, 'buy', 10);
     expect(quote).toEqual({ priceCents: 15_000, credits: 1_500 });
     expect(s.empires[A]!.resources).toEqual({ credits: 1_000_000 - 1_500, titanium: 0, nexium: 1_010 });
     expect(s.events.at(-1)).toMatchObject({ type: 'SYSTEM_TRADE', good: 'nexium', amount: 10, credits: 1_500 });

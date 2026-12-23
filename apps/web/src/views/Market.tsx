@@ -141,8 +141,8 @@ function SystemTradePanel({ game, good }: { game: GameApi; good: TradeGood }) {
   const [side, setSide] = useState<TradeSide>('sell');
   const [count, setCount] = useState(MARKET_MIN_ORDER[good] * DEFAULT_COUNT_FACTOR);
   const action = { type: 'SYSTEM_TRADE', empireId: playerId, good, side, count } as const satisfies PlayerAction;
-  const price = (s: TradeSide) => fmtPrice(getSystemTradeQuote(market.referencePrice, s, 1).priceCents / 100);
-  const quote = getSystemTradeQuote(market.referencePrice, side, count);
+  const price = (s: TradeSide) => fmtPrice(getSystemTradeQuote(good, market.referencePrice, s, 1).priceCents / 100);
+  const quote = getSystemTradeQuote(good, market.referencePrice, side, count);
 
   return (
     <Panel title={t.title} wide>

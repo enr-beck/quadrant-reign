@@ -958,7 +958,7 @@ export function aiTradeNexium(state: GameState, id: EmpireId, profile: AiProfile
       }
     }
     const rest = missing - bought;
-    if (rest > 0 && getSystemTradeQuote(ref, 'buy', rest).credits <= budget) {
+    if (rest > 0 && getSystemTradeQuote('nexium', ref, 'buy', rest).credits <= budget) {
       s = tryApply(s, { type: 'SYSTEM_TRADE', empireId: id, good: 'nexium', side: 'buy', count: rest });
     }
     return s;
@@ -1721,7 +1721,7 @@ function aiBuyTitaniumNow(state: GameState, id: EmpireId, amount: number, credit
       budget -= fromBook.credits + fromBook.fee;
     }
   }
-  const perUnit = getSystemTradeQuote(ref, 'buy', 1).credits;
+  const perUnit = getSystemTradeQuote('titanium', ref, 'buy', 1).credits;
   const count = Math.min(missing, perUnit > 0 ? floorSafe(budget / perUnit) : 0);
   return count > 0 ? tryApply(s, { type: 'SYSTEM_TRADE', empireId: id, good: 'titanium', side: 'buy', count }) : s;
 }
@@ -1856,7 +1856,7 @@ function aiRebuildShips(state: GameState, id: EmpireId, profile: AiProfile, plan
   const unit = getShipCost(e, plan.shipType, 1);
   const credits = spendable(e, profile);
   const titanium = spendableTitanium(e, profile);
-  const perUnit = getSystemTradeQuote(state.markets.titanium.referencePrice, 'buy', 1).credits;
+  const perUnit = getSystemTradeQuote('titanium', state.markets.titanium.referencePrice, 'buy', 1).credits;
   // Schiffe, die mit Credits und zugekauftem Titanium (zum Preis des System-Händlers) bezahlbar sind
   const byTitanium = unit.titanium > 0 ? floorSafe(titanium / unit.titanium) : plan.count;
   const byCredits = unit.credits > 0 ? floorSafe(credits / unit.credits) : plan.count;
