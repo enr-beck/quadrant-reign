@@ -420,18 +420,14 @@ test('Admin: Season-Ende ankündigen, im Spiel sehen und wieder aufheben (Phase 
   await expect(notice).toHaveCount(0);
 });
 
-test('Admin: Eröffnung der Welt planen – der Server prüft den Termin (Phase 153)', async ({ page }) => {
-  // Der Admin-Testserver wird geteilt: ein gültiger Termin hielte dort die Ticks an, deshalb nur die Prüfung
+test('Admin: Eröffnung der Welt – auf einer Welt mit laufender Season nur ein Hinweis (Phase 153, 166)', async ({ page }) => {
   await joinAdminServer(page, 'Eroeffnung');
+  await tickNow(page);
   await openTab(page, 'Admin');
   await adminSection(page, 'Seasons').click();
-  const form = page.getByRole('form', { name: 'Eröffnung der Welt' });
-  await expect(form).toContainText('Bis zur Eröffnung laufen keine Ticks');
-  await expect(form.getByRole('button', { name: 'Eröffnung planen' })).toBeDisabled();
-  await form.getByLabel('Eröffnung (deine Ortszeit)').fill('2020-01-01T12:00');
-  await form.getByRole('button', { name: 'Eröffnung planen' }).click();
-  await expect(form.getByRole('status')).toHaveText('Die Eröffnung muss in der Zukunft liegen.');
-  await expect(form.getByRole('button', { name: 'Eröffnung aufheben' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Eröffnung der Welt' })).toBeVisible();
+  await expect(page.getByText('Auf dieser Welt läuft schon eine Season')).toBeVisible();
+  await expect(page.getByRole('form', { name: 'Eröffnung der Welt' })).toHaveCount(0);
 });
 
 test('Admin: Server-Einstellungen ändern, im Verlauf sehen und auf den Standard zurücksetzen (Phase 100)', async ({ page }) => {

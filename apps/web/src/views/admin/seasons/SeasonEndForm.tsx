@@ -22,7 +22,7 @@ export function NewSeasonForm({ admin, season }: { admin: AdminApi; season: Seas
   const [confirm, setConfirm] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const request = useRequest(admin.seasons.startNew, admin.lastResult, (answer) =>
-    setNotice(answer.result.ok ? { ok: true, text: t.newStarted } : { ok: false, text: codeText(i18n, answer.result.reason) }),
+    setNotice(answer.result.ok ? { ok: true, text: t.newStarted } : { ok: false, text: t.newErrors[answer.result.reason] ?? codeText(i18n, answer.result.reason) }),
   );
   return (
     <section className="new-season" aria-label={t.newTitle}>

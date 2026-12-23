@@ -182,6 +182,7 @@ export const adminSeasons: Messages['adminSeasons'] = {
   openingErrors: {
     WORLD_OPENING_IN_PAST: 'Otwarcie musi być w przyszłości.',
     WORLD_OPENING_TOO_FAR: 'Otwarcie może być najwyżej za rok.',
+    WORLD_OPENING_RUNNING: 'W tym świecie trwa już sezon, dlatego nie można zaplanować otwarcia. Termin następnego sezonu ustawisz razem z końcem sezonu.',
   } as Record<string, string>,
   endReached: (at: N) => `Sezon zakończył się ${at}. Uruchom następny sezon przyciskiem „Rozpocznij nowy sezon”.`,
   pausedUntil: (at: N, next: N) => `Sezon zakończył się ${at}. Następny sezon zacznie się automatycznie ${next}; „Rozpocznij nowy sezon” uruchamia go od razu.`,
@@ -192,6 +193,9 @@ export const adminSeasons: Messages['adminSeasons'] = {
   newConfirm: 'Tak, rozpocznij nowy sezon',
   newCancel: 'Anuluj',
   newStarted: 'Rozpoczęto nowy sezon. Wszystkie połączenia są nawiązywane ponownie.',
+  newErrors: {
+    SEASON_NOT_SECURED: 'Stanu bieżącego sezonu nie da się teraz zabezpieczyć, dlatego nowy się nie rozpocznie. Sprawdź miejsce na dysku i dziennik serwera.',
+  } as Record<string, string>,
   showDetails: 'Ranking i historia',
   listTitle: 'Archiwum',
   empty: 'Brak jeszcze zarchiwizowanego sezonu.',

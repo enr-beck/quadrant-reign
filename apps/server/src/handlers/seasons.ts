@@ -20,13 +20,14 @@ export const seasonHandlers: HandlerTable<
 > = {
   /**
    * Neue Season starten (Phase 125): beendet eine laufende Season, archiviert sie und legt eine neue Partie an. Die
-   * Antwort kommt vor dem Trennen aller Verbindungen.
+   * Antwort kommt vor dem Trennen aller Verbindungen. Lässt sich der alte Stand nicht sichern, läuft er weiter (Phase 166).
    */
   ADMIN_SEASON_NEW: {
     needs: 'admin',
     handle(ctx, socket, conn, msg) {
-      ctx.send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result: { ok: true } });
-      ctx.startNewSeason(conn.account?.username ?? conn.empireId);
+      const answer = (result: ValidationResult) => ctx.send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result });
+      const started = ctx.startNewSeason(conn.account?.username ?? conn.empireId, () => answer({ ok: true }));
+      if (!started.ok) answer(started);
     },
   },
 
@@ -77,6 +78,7 @@ export const seasonHandlers: HandlerTable<
   /**
    * Eröffnung der Welt setzen, verschieben oder aufheben (Phase 153). Der Termin muss in der Zukunft liegen und höchstens
    * SEASON_END_MAX_DAYS entfernt sein; danach plant der Server neu (keine Ticks bis dahin) und schickt allen SEASON_UPDATE.
+   * Phase 166: Auf einer Welt mit laufender Season lehnt der Raum eine Eröffnung ab.
    */
   ADMIN_WORLD_OPENING: {
     needs: 'admin',
@@ -85,7 +87,7 @@ export const seasonHandlers: HandlerTable<
       let result: ValidationResult;
       if (msg.opensAt !== null && msg.opensAt <= now) result = { ok: false, reason: 'WORLD_OPENING_IN_PAST' };
       else if (msg.opensAt !== null && msg.opensAt > now + SEASON_END_MAX_DAYS * DAY_MS) result = { ok: false, reason: 'WORLD_OPENING_TOO_FAR' };
-      else result = ctx.room.setOpening(msg.opensAt);
+      else result = ctx.room.setOpening(msg.opensAt, ctx.adminEmpires());
       ctx.send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result });
       if (!result.ok) return;
       ctx.log(`Eröffnung der Welt ${msg.opensAt === null ? 'aufgehoben' : `geplant für ${new Date(msg.opensAt).toISOString()}`} von ${conn.account?.username ?? conn.empireId}`);

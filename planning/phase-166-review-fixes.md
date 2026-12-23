@@ -21,7 +21,7 @@
 - [x] Season-Wechsel mit offenen Verbindungen
 - [x] Fehler abfangen, Speichern wiederholen, `/health`
 - [x] Unlesbarer Spielstand, Zusammenspiel mit `deploy.sh`
-- [ ] Archiv vor jeder neuen Season, Eröffnung auf laufender Welt
+- [x] Archiv vor jeder neuen Season, Eröffnung auf laufender Welt
 - [ ] Version 0.113.0, CHANGELOG, Neuigkeiten, Prüfung von Hilfe und Anleitung
 
 ## Statuslog
@@ -30,5 +30,6 @@
 - 2026-12-23: Verbindungen verlieren beim Season-Wechsel ihr Imperium (`server/seasonChange.test.ts`).
 - 2026-12-23: Fehler in Handlern, Zeitgebern, beim Senden und Speichern werden abgefangen (`saver.ts`, Antwort `SERVER_ERROR`, `/health` mit `save-failed`). Neu: `saver.test.ts`, `main.test.ts` (echter Prozess), `server/errors.test.ts`; Server-Tests 348 grün, Typecheck grün.
 - 2026-12-23: Unlesbarer Spielstand bricht den Start ab (`main.test.ts` mit echtem Prozess), neue Partie nur mit `season discard`; `deploy.sh` prüft nach dem Zurückrollen, ob die Welten wieder antworten (`test-deploy.sh`).
+- 2026-12-23: Neue Season nur mit gesichertem alten Stand (Datei im Archiv-Ordner; sonst Ablehnung `SEASON_NOT_SECURED` bzw. neuer Versuch), Eröffnung nur ohne laufende Season (`WORLD_OPENING_RUNNING`); Admin-Ansicht zeigt dann einen Hinweis statt des Formulars. Neu: `server/seasonSafety.test.ts`.
 
 ## Offene Punkte

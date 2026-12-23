@@ -182,6 +182,7 @@ export const adminSeasons: Messages['adminSeasons'] = {
   openingErrors: {
     WORLD_OPENING_IN_PAST: 'Açılış gelecekte olmalı.',
     WORLD_OPENING_TOO_FAR: 'Açılış en fazla bir yıl sonra olabilir.',
+    WORLD_OPENING_RUNNING: 'Bu dünyada zaten bir sezon sürüyor, bu yüzden açılış planlanamaz. Sonraki sezonun tarihini sezon sonuyla birlikte belirlersin.',
   } as Record<string, string>,
   endReached: (at: N) => `Sezon bitti: ${at}. Sonraki sezonu “Yeni sezonu başlat” ile başlat.`,
   pausedUntil: (at: N, next: N) => `Sezon bitti: ${at}. Sonraki sezon otomatik başlar: ${next}; “Yeni sezonu başlat” onu hemen başlatır.`,
@@ -192,6 +193,9 @@ export const adminSeasons: Messages['adminSeasons'] = {
   newConfirm: 'Evet, yeni sezonu başlat',
   newCancel: 'İptal',
   newStarted: 'Yeni sezon başladı. Tüm bağlantılar yeniden kuruluyor.',
+  newErrors: {
+    SEASON_NOT_SECURED: 'Süren sezonun durumu şu anda güvenceye alınamıyor, bu yüzden yeni sezon başlamıyor. Lütfen disk alanını ve sunucu günlüğünü kontrol et.',
+  } as Record<string, string>,
   showDetails: 'Sıralama ve geçmiş',
   listTitle: 'Arşiv',
   empty: 'Henüz arşivlenmiş sezon yok.',

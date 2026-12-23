@@ -461,12 +461,14 @@ describe('Eröffnung einer Welt (Phase 153)', () => {
   it('keine Ticks und keine neuen Imperien bis zur Eröffnung, dann eine frische Season ohne Archiv', async () => {
     const store = SeasonStore.open(':memory:');
     const rawDir = join(mkdtempSync(join(tmpdir(), 'qr-opening-')), 'seasons');
-    const server = await start(40, {}, { adminAccounts: ['Cap', 'Boss'], seasons: { store, rawDir, sampleEvery: 100 } });
+    const server = await start(400, {}, { adminAccounts: ['Cap', 'Boss'], seasons: { store, rawDir, sampleEvery: 100 } });
     const health = async () => (await fetch(`http://127.0.0.1:${server.port}/health`)).status;
     const admin = await connect();
     await admin.join('Cap', 'collective');
     const player = await connect();
     await player.join('Test');
+    // die Welt wartet schon auf ihre Eröffnung; der Termin lässt sich verschieben (auf einer laufenden Welt nicht, siehe seasonSafety)
+    expect(room.setOpening(Date.now() + 60_000, room.playerIds())).toEqual({ ok: true });
 
     // nur Admins, nicht in der Vergangenheit, höchstens ein Jahr
     const denied = player.next('ERROR');

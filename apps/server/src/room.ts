@@ -95,6 +95,8 @@ export interface RoomSnapshot {
 
 /** Reason bzw. Fehlercode, solange die Season beendet ist (Phase 90). */
 export const SEASON_ENDED = 'SEASON_ENDED';
+/** Ablehnung einer Eröffnung auf einer Welt mit laufender Season (Phase 166) */
+export const WORLD_OPENING_RUNNING = 'WORLD_OPENING_RUNNING';
 
 export interface RoomOptions {
   /** Höchstzahl menschlicher Spieler */
@@ -370,9 +372,15 @@ export class GameRoom {
     return this.opening;
   }
 
-  /** Eröffnung setzen, verschieben oder (null) aufheben; nicht in einer beendeten Season. Zeitpunkte prüft der Server. */
-  setOpening(at: number | null): ValidationResult {
+  /**
+   * Eröffnung setzen, verschieben oder (null) aufheben; nicht in einer beendeten Season. Neu planen geht nur, solange die
+   * Season nicht läuft (Phase 166), denn zur Eröffnung startet eine frische: noch kein Tick und keine Imperien von
+   * Spielern außer denen in `setupEmpires` (Admins beim Einrichten). Zeitpunkte prüft der Server.
+   */
+  setOpening(at: number | null, setupEmpires: readonly EmpireId[] = []): ValidationResult {
     if (this.ended) return { ok: false, reason: SEASON_ENDED };
+    const running = this.opening === null && (this.gameState.tick > 0 || this.players.some((p) => !setupEmpires.includes(p.empireId)));
+    if (at !== null && running) return { ok: false, reason: WORLD_OPENING_RUNNING };
     this.opening = at;
     return { ok: true };
   }
@@ -385,6 +393,11 @@ export class GameRoom {
   /** Pause nach dem Ende vorbei (Phase 125): die Season ist beendet und der geplante Start erreicht. */
   restartDue(now: number): boolean {
     return this.ended && this.nextStart !== null && now >= this.nextStart;
+  }
+
+  /** Start der nächsten Season nach dem Ende festlegen oder verschieben (Phase 166: der alte Stand ist noch nicht gesichert). */
+  setNextStart(at: number): void {
+    if (this.ended) this.nextStart = at;
   }
 
   /** Das angekündigte Ende ist erreicht (`now` ≥ `endsAt`), die Season aber noch nicht beendet. */
