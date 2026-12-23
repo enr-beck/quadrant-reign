@@ -182,9 +182,9 @@ export const account: Messages['account'] = {
   exported: 'Descarga iniciada.',
   deleteTitle: 'Eliminar cuenta',
   deleteText:
-    'Elimina tu cuenta y todos los inicios de sesión. Tu imperio sigue en la galaxia, pero lo juega la IA con un nombre de IA; tus mensajes de chat se eliminan. No se puede deshacer.',
+    'Elimina tu cuenta y todos los inicios de sesión, en todos los mundos. Tus imperios siguen en la galaxia, pero los juega la IA con un nombre de IA; tus mensajes de chat se eliminan. No se puede deshacer.',
   deleteButton: 'Eliminar cuenta …',
-  confirmDelete: '¿Eliminar de verdad? El imperio pasa a la IA y la cuenta desaparece para siempre.',
+  confirmDelete: '¿Eliminar de verdad? Tus imperios en todos los mundos pasan a la IA y la cuenta desaparece para siempre.',
   deleteTextNoEmpire: 'Elimina tu cuenta y todos los inicios de sesión. No se puede deshacer.',
   confirmDeleteNoEmpire: '¿Eliminar de verdad? La cuenta desaparecerá para siempre.',
   deleteFinal: 'Eliminar para siempre',

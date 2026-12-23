@@ -189,9 +189,9 @@ export const account = {
   exported: 'Download gestartet.',
   deleteTitle: 'Konto löschen',
   deleteText:
-    'Löscht dein Konto und alle Anmeldungen. Dein Imperium bleibt in der Galaxie, wird aber unter einem KI-Namen von der KI weitergespielt; deine Chatnachrichten werden entfernt. Das lässt sich nicht rückgängig machen.',
+    'Löscht dein Konto und alle Anmeldungen, in allen Welten. Deine Imperien bleiben in der Galaxie, werden aber unter einem KI-Namen von der KI weitergespielt; deine Chatnachrichten werden entfernt. Das lässt sich nicht rückgängig machen.',
   deleteButton: 'Konto löschen …',
-  confirmDelete: 'Wirklich löschen? Das Imperium geht an die KI und das Konto ist endgültig weg.',
+  confirmDelete: 'Wirklich löschen? Deine Imperien in allen Welten gehen an die KI und das Konto ist endgültig weg.',
   deleteTextNoEmpire: 'Löscht dein Konto und alle Anmeldungen. Das lässt sich nicht rückgängig machen.',
   confirmDeleteNoEmpire: 'Wirklich löschen? Das Konto ist dann endgültig weg.',
   deleteFinal: 'Endgültig löschen',

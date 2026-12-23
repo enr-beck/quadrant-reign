@@ -182,9 +182,9 @@ export const account: Messages['account'] = {
   exported: 'Download iniciado.',
   deleteTitle: 'Excluir conta',
   deleteText:
-    'Exclui sua conta e todos os logins. Seu império continua na galáxia, mas passa a ser jogado pela IA com um nome de IA; suas mensagens de chat são removidas. Isto não pode ser desfeito.',
+    'Exclui sua conta e todos os logins, em todos os mundos. Seus impérios continuam na galáxia, mas passam a ser jogados pela IA com um nome de IA; suas mensagens de chat são removidas. Isto não pode ser desfeito.',
   deleteButton: 'Excluir conta …',
-  confirmDelete: 'Excluir mesmo? O império vai para a IA e a conta some para sempre.',
+  confirmDelete: 'Excluir mesmo? Seus impérios em todos os mundos vão para a IA e a conta some para sempre.',
   deleteTextNoEmpire: 'Exclui sua conta e todos os logins. Isto não pode ser desfeito.',
   confirmDeleteNoEmpire: 'Excluir mesmo? A conta então some para sempre.',
   deleteFinal: 'Excluir para sempre',

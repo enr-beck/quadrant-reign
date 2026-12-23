@@ -182,9 +182,9 @@ export const account: Messages['account'] = {
   exported: 'Download started.',
   deleteTitle: 'Delete account',
   deleteText:
-    'Deletes your account and all sign-ins. Your empire stays in the galaxy but is played on by the AI under an AI name; your chat messages are removed. This cannot be undone.',
+    'Deletes your account and all sign-ins, in all worlds. Your empires stay in the galaxy but are played on by the AI under an AI name; your chat messages are removed. This cannot be undone.',
   deleteButton: 'Delete account …',
-  confirmDelete: 'Really delete? The empire goes to the AI and the account is gone for good.',
+  confirmDelete: 'Really delete? Your empires in all worlds go to the AI and the account is gone for good.',
   deleteTextNoEmpire: 'Deletes your account and all sign-ins. This cannot be undone.',
   confirmDeleteNoEmpire: 'Really delete? The account is then gone for good.',
   deleteFinal: 'Delete for good',

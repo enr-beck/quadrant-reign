@@ -185,9 +185,9 @@ export const account: Messages['account'] = {
   exported: 'Pobieranie rozpoczęte.',
   deleteTitle: 'Usuń konto',
   deleteText:
-    'Usuwa twoje konto i wszystkie logowania. Twoje imperium zostaje w galaktyce, ale gra nim dalej SI pod nazwą SI; twoje wiadomości czatu zostają usunięte. Tego nie można cofnąć.',
+    'Usuwa twoje konto i wszystkie logowania, we wszystkich światach. Twoje imperia zostają w galaktyce, ale gra nimi dalej SI pod nazwą SI; twoje wiadomości czatu zostają usunięte. Tego nie można cofnąć.',
   deleteButton: 'Usuń konto …',
-  confirmDelete: 'Na pewno usunąć? Imperium przejdzie do SI, a konto zniknie na zawsze.',
+  confirmDelete: 'Na pewno usunąć? Twoje imperia we wszystkich światach przejdą do SI, a konto zniknie na zawsze.',
   deleteTextNoEmpire: 'Usuwa twoje konto i wszystkie logowania. Tego nie można cofnąć.',
   confirmDeleteNoEmpire: 'Na pewno usunąć? Konto zniknie wtedy na zawsze.',
   deleteFinal: 'Usuń na zawsze',
