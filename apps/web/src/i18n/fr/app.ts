@@ -219,6 +219,8 @@ export const settings: Messages['settings'] = {
   raceStyle: 'Style de votre race pour le menu, les panneaux et les boutons',
   raceStyles: { off: 'Désactivé', soft: 'Discret', full: 'Complet' },
   raceStyleHint: '« Discret » affiche des filets décoratifs, l’emblème et l’onglet actif dans la couleur de votre race. « Complet » change aussi la forme des panneaux et des boutons. Compatible avec tous les thèmes ; s’applique à ce navigateur.',
+  winterEffects: 'Effets d’hiver',
+  winterEffectsHint: 'Neige qui tombe et panneaux enneigés de décembre à février, avec guirlande lumineuse, bonnets et traîneau jusqu’au 6 janvier, et des vœux pour Noël et le Nouvel An. Si votre appareil réduit les animations, ni flocons ni traîneau n’apparaissent. S’applique à ce navigateur.',
   shareSpy: 'Partager les renseignements avec l’alliance',
   shareSpyHint: 'Valeur par défaut de la case « Partager avec l’alliance » au lancement d’un espionnage. Seuls les rapports de reconnaissance réussis sont partagés, et seulement tant que vous êtes dans une alliance. S’applique à ce navigateur.',
   illustrationsHint: 'Affiche une image de chaque bâtiment et vaisseau dans les vues Quadrants et Chantier. « Automatique » affiche les images sur grand écran et les masque sur smartphone. S’applique à ce navigateur.',
@@ -448,4 +450,12 @@ export const moveImport: Messages['moveImport'] = {
   takeMoved: 'Utiliser celle apportée',
   invalid: 'Les données apportées sont incomplètes ou endommagées. Ouvrez l’ancienne adresse et réessayez.',
   continue: 'Continuer vers le jeu',
+};
+
+export const winter: Messages['winter'] = {
+  dismiss: 'Merci, fermer',
+  greetings: {
+    christmas: { title: (name) => `Joyeux Noël, ${name}!`, text: 'Les chantiers sont au repos et les lumières brillent dans tous les quadrants. Des fêtes paisibles et un retour sans encombre pour vos flottes.' },
+    newYear: { title: (name) => `Bonne année, ${name}!`, text: 'Une nouvelle orbite commence. Que vos quadrants s’étendent et que vos boucliers tiennent.' },
+  },
 };

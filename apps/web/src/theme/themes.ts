@@ -49,6 +49,16 @@ export const THEME_VARIABLES = [
   'news-added',
   'news-changed',
   'news-fixed',
+  // Wintereffekte (Phase 162): Schnee, Flocken, Mütze und Schlitten, vier Lämpchen der Lichterkette
+  'snow',
+  'snow-shade',
+  'snow-flake',
+  'hat',
+  'hat-dark',
+  'light-1',
+  'light-2',
+  'light-3',
+  'light-4',
 ] as const;
 
 export type ThemeVariable = (typeof THEME_VARIABLES)[number];
@@ -58,6 +68,32 @@ export interface Theme {
   scheme: 'dark' | 'light';
   vars: Record<ThemeVariable, string>;
 }
+
+/** Wintereffekte auf dunklem Grund: für alle Themes dieser Helligkeit gleich */
+const WINTER_ON_DARK = {
+  snow: '#eef6ff',
+  'snow-shade': '#9dbbe0',
+  'snow-flake': '#eef6ff',
+  hat: '#d8343f',
+  'hat-dark': '#8f1c2b',
+  'light-1': '#ff5d5d',
+  'light-2': '#ffd166',
+  'light-3': '#66e08f',
+  'light-4': '#6cc4ff',
+} as const;
+
+/** Wintereffekte auf hellem Grund: Schnee leicht bläulich, damit er sich abhebt: für alle Themes dieser Helligkeit gleich */
+const WINTER_ON_LIGHT = {
+  snow: '#e4eefa',
+  'snow-shade': '#8fb0d6',
+  'snow-flake': '#8fb0d6',
+  hat: '#d8343f',
+  'hat-dark': '#8f1c2b',
+  'light-1': '#d93636',
+  'light-2': '#e09b12',
+  'light-3': '#1f9d55',
+  'light-4': '#2c7fd0',
+} as const;
 
 export const THEMES: Record<ThemeId, Theme> = {
   blue: {
@@ -103,6 +139,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-added': '#6fe3a1',
       'news-changed': '#5fd4ff',
       'news-fixed': '#ffc46b',
+      ...WINTER_ON_DARK,
     },
   },
   terminal: {
@@ -148,6 +185,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-added': '#7dff9a',
       'news-changed': '#5fd8ff',
       'news-fixed': '#ffa94d',
+      ...WINTER_ON_DARK,
     },
   },
   imperial: {
@@ -193,6 +231,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-added': '#a3d97c',
       'news-changed': '#7cc4ff',
       'news-fixed': '#ffa04d',
+      ...WINTER_ON_DARK,
     },
   },
   /** Labor Grau (0.90.0, vorher „Hell“): neutrales Grau ohne Farbstich mit Petrol als Akzent */
@@ -239,6 +278,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-added': '#157a3a',
       'news-changed': '#0f6b78',
       'news-fixed': '#955800',
+      ...WINTER_ON_LIGHT,
     },
   },
   /** Sand (0.63.2): helles, warmes Pergament mit Braun und Petrol */
@@ -285,6 +325,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-added': '#2f6b1c',
       'news-changed': '#1d5a96',
       'news-fixed': '#9a4a12',
+      ...WINTER_ON_LIGHT,
     },
   },
   /** Arktis (0.63.2): kühles, helles Eisblau mit Violett als Akzent */
@@ -331,6 +372,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-added': '#0f7a45',
       'news-changed': '#5b3cc4',
       'news-fixed': '#8f5200',
+      ...WINTER_ON_LIGHT,
     },
   },
   /** Biosphäre Grün (0.90.0): helles Mintgrün mit Waldgrün als Akzent; „gut“ ist hier Blau, damit es sich vom Akzent abhebt */
@@ -377,6 +419,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-added': '#1a5fb4',
       'news-changed': '#1f6f4a',
       'news-fixed': '#8f5200',
+      ...WINTER_ON_LIGHT,
     },
   },
   /** Nebel (0.63.2): Violett und Magenta auf tiefem Indigo */
@@ -423,6 +466,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-added': '#7ee8b0',
       'news-changed': '#d58bff',
       'news-fixed': '#ffc977',
+      ...WINTER_ON_DARK,
     },
   },
   /** Bernstein (0.63.2): warmer Monochrom-Monitor, Gegenstück zu Terminal Grün */
@@ -469,6 +513,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-added': '#c8e66a',
       'news-changed': '#7cc8ff',
       'news-fixed': '#ff9a4f',
+      ...WINTER_ON_DARK,
     },
   },
   /** Hoher Kontrast (0.63.2): Schwarz, Weiß und Gelb für gute Lesbarkeit */
@@ -515,6 +560,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-added': '#5dff7a',
       'news-changed': '#6ecbff',
       'news-fixed': '#ffb000',
+      ...WINTER_ON_DARK,
     },
   },
 };

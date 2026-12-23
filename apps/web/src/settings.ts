@@ -18,6 +18,8 @@ export interface Settings {
   racePattern: boolean;
   /** Phase 161: Stil-Elemente der eigenen Rasse an Menü, Panels und Knöpfen */
   raceStyle: RaceStyle;
+  /** Phase 162: Wintereffekte und Festtagsgrüße, zu sehen nur in der Jahreszeit (game/winter.ts) */
+  winterEffects: boolean;
   /** Phase 124: Vorgabe für „Mit Allianz teilen“ beim Start einer Spionage */
   shareSpyReports: boolean;
   /** 0.99.0: Darstellungsgröße der ganzen Oberfläche (Faktor auf die Grundschrift, eine der `UI_SCALES`) */
@@ -42,8 +44,8 @@ export function isUiScale(value: unknown): value is UiScale {
   return UI_SCALES.some((s) => s === value);
 }
 
-/** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. */
-export function loadSettings(storage: StorageLike | null, preferredLanguages: readonly string[]): Settings {
+/** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. `winterDefault`: siehe `initialSettings`. */
+export function loadSettings(storage: StorageLike | null, preferredLanguages: readonly string[], winterDefault = true): Settings {
   let stored: Record<string, unknown> = {};
   try {
     const raw = storage?.getItem(SETTINGS_KEY);
@@ -59,6 +61,7 @@ export function loadSettings(storage: StorageLike | null, preferredLanguages: re
     illustrations: typeof stored.illustrations === 'boolean' ? stored.illustrations : null,
     racePattern: typeof stored.racePattern === 'boolean' ? stored.racePattern : true,
     raceStyle: isRaceStyle(stored.raceStyle) ? stored.raceStyle : DEFAULT_RACE_STYLE,
+    winterEffects: typeof stored.winterEffects === 'boolean' ? stored.winterEffects : winterDefault,
     shareSpyReports: typeof stored.shareSpyReports === 'boolean' ? stored.shareSpyReports : true,
     uiScale: isUiScale(stored.uiScale) ? stored.uiScale : DEFAULT_UI_SCALE,
   };

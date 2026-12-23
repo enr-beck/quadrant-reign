@@ -418,6 +418,24 @@ forEachWidth((width) => {
     }
   });
 
+  test('Wintereffekte: Ansichten und Grußkarte passen, auch mit Rassen-Stil „Voll“ (Phase 162)', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-24T12:00:00'));
+    await loadSession(page, unprotectedSession());
+    await openTab(page, 'Einstellungen', 'tap');
+    await page.getByTestId('winter-effects-setting').getByRole('button', { name: 'An' }).tap();
+    await page.getByTestId('race-style-setting').getByRole('button', { name: 'Voll' }).tap();
+    await expectMobileLayout(page, width, 'Einstellungen, Winter');
+    for (const name of ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Galaxie'] as const) {
+      await openTab(page, name, 'tap');
+      await expectMobileLayout(page, width, `${name}, Winter`);
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-162-${name.replace(/\W+/g, '_')}.png`);
+    }
+    await openTab(page, 'Kommandozentrale', 'tap');
+    const greeting = page.getByTestId('holiday-greeting');
+    await greeting.getByRole('button', { name: 'Danke, schließen' }).tap();
+    await expect(greeting).toHaveCount(0);
+  });
+
   test('Darstellungsgröße: 150 % wird auf dem Smartphone zu 125 %, alle Ansichten passen; 80 % ebenso (0.99.0)', async ({ page }) => {
     test.slow();
     await loadSession(page, unprotectedSession());

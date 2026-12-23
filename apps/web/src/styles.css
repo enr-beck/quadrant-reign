@@ -41,6 +41,15 @@
   --news-added: #6fe3a1;
   --news-changed: #5fd4ff;
   --news-fixed: #ffc46b;
+  --snow: #eef6ff;
+  --snow-shade: #9dbbe0;
+  --snow-flake: #eef6ff;
+  --hat: #d8343f;
+  --hat-dark: #8f1c2b;
+  --light-1: #ff5d5d;
+  --light-2: #ffd166;
+  --light-3: #66e08f;
+  --light-4: #6cc4ff;
   color-scheme: dark;
   font-family: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
   /* Darstellungsgröße aus den Einstellungen (0.99.0), gesetzt in applySettings */
