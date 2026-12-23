@@ -33,7 +33,7 @@ describe('StateBroadcaster', () => {
 
   function setup() {
     const clients = new Map<WebSocket, Connection>();
-    const views: Record<EmpireId, unknown> = { a: { gold: 1 }, b: { gold: 1 }, admin: { gold: 1 } };
+    const views: Record<EmpireId, unknown> = { a: { gold: 1, self: { history: [] } }, b: { gold: 1 }, admin: { gold: 1 } };
     const overview = { log: 0 };
     const add = (empireId: EmpireId) => {
       const socket = new FakeSocket();
@@ -56,7 +56,7 @@ describe('StateBroadcaster', () => {
     for (const socket of Object.values(sockets)) socket.types();
     state.sendAdmin();
     sockets.admin.types();
-    return { state, views, overview, changed, ...sockets };
+    return { state, clients, views, overview, changed, ...sockets };
   }
 
   it('der Handelnde sofort, die anderen gebündelt nach höchstens einer Sekunde und nur bei Änderungen', () => {
@@ -132,6 +132,52 @@ describe('StateBroadcaster', () => {
     a.bufferedAmount = 0;
     vi.advanceTimersByTime(stateBroadcastMs);
     expect(a.types()).toEqual(['STATE_UPDATE']);
+  });
+
+  it('wer den Verlauf selbst führt, bekommt nur neue Messpunkte, die übrigen weiter alles (Phase 167)', () => {
+    const { state, views, clients, changed, a, b } = setup();
+    const point = (points: number) => ({ points });
+    const show = (history: unknown[], gold = 1) => (views.a = views.b = { gold, self: { history } });
+    [...clients.values()][0]!.keepsHistory = true;
+    let history = [point(1), point(2)];
+    show(history);
+    state.tick(1);
+    // noch nichts bekannt: alles
+    expect(a.messages[0]).toMatchObject({ view: { self: { history } } });
+    expect(a.messages[0]).not.toHaveProperty('historyTail');
+    a.types();
+    // älteste fällt weg, neue kommt dazu
+    history = [...history.slice(1), point(3)];
+    show(history);
+    state.tick(1);
+    expect(a.messages).toMatchObject([{ type: 'TICK_UPDATE', historyTail: true, view: { gold: 1, self: { history: [point(3)] } } }]);
+    expect(b.messages.at(-1)).toMatchObject({ view: { self: { history } } });
+    expect(b.messages.at(-1)).not.toHaveProperty('historyTail');
+    a.types();
+    // ohne Änderung nichts, auch nicht wegen des zuletzt mitgeschickten Messpunkts
+    changed();
+    vi.advanceTimersByTime(stateBroadcastMs);
+    expect(a.types()).toEqual([]);
+    show(history, 2);
+    changed();
+    vi.advanceTimersByTime(stateBroadcastMs);
+    expect(a.messages).toMatchObject([{ type: 'STATE_UPDATE', historyTail: true, view: { gold: 2, self: { history: [] } } }]);
+    a.types();
+    // Verpasstes holt die nächste Sicht nach
+    a.bufferedAmount = stateSkipBytes + 1;
+    for (const p of [4, 5]) {
+      history = [...history, point(p)];
+      show(history, 2);
+      state.tick(1);
+    }
+    a.bufferedAmount = 0;
+    vi.advanceTimersByTime(stateBroadcastMs);
+    expect(a.messages).toMatchObject([{ historyTail: true, view: { self: { history: [point(4), point(5)] } } }]);
+    a.types();
+    // ganz anderer Verlauf: wieder alles
+    show([point(9)]);
+    state.tick(1);
+    expect(a.messages[0]).not.toHaveProperty('historyTail');
   });
 
   it('nach dem Schließen kommt nichts mehr', () => {

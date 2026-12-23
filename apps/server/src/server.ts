@@ -568,6 +568,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       bucket: new TokenBucket(security.messagesPerSecond, security.messageBurst, now()),
       chatBucket: new TokenBucket(security.chatMessagesPerMinute / 60, security.chatBurst, now()),
       reactionBucket: new TokenBucket(security.chatReactionsPerMinute / 60, security.chatReactionBurst, now()),
+      keepsHistory: false,
       dropped: 0,
       alive: true,
       joinTimer: null,

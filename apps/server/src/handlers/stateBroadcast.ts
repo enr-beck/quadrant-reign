@@ -2,11 +2,12 @@
  * Verteilt die Spielersichten (Phase 167). Eine Sicht ist groß, deshalb:
  * - Der Handelnde bekommt seine sofort, alle anderen gebündelt nach höchstens `stateBroadcastMs` und nur, wenn sich für
  *   sie etwas geändert hat. Ein Tick geht immer an alle.
+ * - Führt der Client den Verlauf seines Imperiums selbst weiter (`keepsHistory`), kommen nur neue Messpunkte mit.
  * - Wer Gesendetes nicht abnimmt, bekommt keine weiteren Sichten, bis der Rückstand abgebaut ist; danach nur die aktuelle.
  */
 import { createHash } from 'node:crypto';
 import type { WebSocket } from 'ws';
-import type { EmpireId, PlayerView, ServerMessage } from '@quadrant-reign/game-core';
+import type { EmpireId, EmpireSample, PlayerView, ServerMessage } from '@quadrant-reign/game-core';
 import type { SecurityOptions } from '../security';
 import type { Connection } from './context';
 
@@ -16,6 +17,8 @@ type StateMessageType = 'STATE_UPDATE' | 'TICK_UPDATE';
 interface Sent {
   view: string | null;
   admin: string | null;
+  /** Verlauf, den der Client schon hat (dieselben Objekte wie im Spielstand, daher ohne eigene Kopie) */
+  history: readonly EmpireSample[];
   /** nicht zugestellt, weil der Client nichts abnahm: wird nachgeholt, auch ohne Änderung */
   missed: StateMessageType | null;
 }
@@ -80,7 +83,10 @@ export class StateBroadcaster {
 
   /** Diese Sicht hat der Client auf anderem Weg bekommen (WELCOME). */
   noteSent(socket: WebSocket, view: PlayerView, adminEmpires: EmpireId[]): void {
-    this.sentTo(socket).view = fingerprint(JSON.stringify(view) + JSON.stringify(adminEmpires));
+    const sent = this.sentTo(socket);
+    sent.history = view.self.history;
+    const { text } = this.encode(this.options.clients.get(socket)?.keepsHistory === true, view, sent);
+    sent.view = fingerprint(text + JSON.stringify(adminEmpires));
   }
 
   close(): void {
@@ -107,13 +113,27 @@ export class StateBroadcaster {
       return;
     }
     // Sicht nur einmal in Text wandeln: für den Vergleich und zum Senden
-    const view = JSON.stringify(options.view(conn.empireId));
-    const print = fingerprint(view + JSON.stringify(adminEmpires));
+    const view = options.view(conn.empireId);
+    const { text, tail } = this.encode(conn.keepsHistory, view, sent);
+    const admins = JSON.stringify(adminEmpires);
+    const print = fingerprint(text + admins);
     if (!force && print === sent.view) return;
-    const rest = type === 'TICK_UPDATE' ? { type, msUntilNextTick: msUntilNextTick ?? options.msUntilNextTick(), adminEmpires } : { type, adminEmpires };
-    sendText(socket, `${JSON.stringify(rest).slice(0, -1)},"view":${view}}`, options.security.maxBufferedBytes, options.log);
-    sent.view = print;
+    const extra = tail === null ? {} : { historyTail: true as const };
+    const rest = type === 'TICK_UPDATE' ? { type, msUntilNextTick: msUntilNextTick ?? options.msUntilNextTick(), adminEmpires, ...extra } : { type, adminEmpires, ...extra };
+    sendText(socket, `${JSON.stringify(rest).slice(0, -1)},"view":${text}}`, options.security.maxBufferedBytes, options.log);
+    if (conn.keepsHistory) sent.history = view.self.history;
+    // Mitgeschickte Messpunkte fehlen beim nächsten Mal: Vergleichswert ohne sie
+    sent.view = conn.keepsHistory && tail?.length !== 0 ? fingerprint(this.encode(true, view, sent).text + admins) : print;
     sent.missed = null;
+  }
+
+  /** Sicht als Text; `tail` = nur die neuen Messpunkte des Verlaufs, null = ganzer Verlauf. */
+  private encode(keepsHistory: boolean, view: PlayerView, sent: Sent): { text: string; tail: EmpireSample[] | null } {
+    const last = sent.history.at(-1);
+    const known = keepsHistory && last ? view.self.history.lastIndexOf(last) : -1;
+    if (known < 0) return { text: JSON.stringify(view), tail: null };
+    const tail = view.self.history.slice(known + 1);
+    return { text: JSON.stringify({ ...view, self: { ...view.self, history: tail } }), tail };
   }
 
   private sendAdmins(force: boolean): void {
@@ -138,7 +158,7 @@ export class StateBroadcaster {
 
   private sentTo(socket: WebSocket): Sent {
     let sent = this.sent.get(socket);
-    if (!sent) this.sent.set(socket, (sent = { view: null, admin: null, missed: null }));
+    if (!sent) this.sent.set(socket, (sent = { view: null, admin: null, history: [], missed: null }));
     return sent;
   }
 

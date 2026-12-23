@@ -138,6 +138,12 @@ describe('parseClientMessage', () => {
     });
   });
 
+  it('liest JOIN mit dem freiwilligen Zusatz keepsHistory; Unbekanntes darin zählt als nicht gesetzt (Phase 167)', () => {
+    const join = { type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'X', race: 'terran' };
+    expect(parseClientMessage({ ...join, keepsHistory: true })).toEqual({ ...join, keepsHistory: true });
+    expect(parseClientMessage({ ...join, keepsHistory: 'ja' })).toEqual(join);
+  });
+
   it('liest JOIN mit Wappen (Phase 67); falsche Wappen-Struktur macht die Nachricht ungültig', () => {
     const emblem = { shape: 1, pattern: 2, symbol: 3, colors: [4, 5, 6] };
     const base = { type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'X', race: 'terran' };

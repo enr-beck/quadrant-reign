@@ -40,9 +40,12 @@ export function withSamples(
   return result;
 }
 
-function appendSample(history: readonly EmpireSample[], sample: EmpireSample): EmpireSample[] {
-  return [...history, sample].slice(-EMPIRE_HISTORY_TICKS);
+/** Hängt Messpunkte an und behält die neuesten EMPIRE_HISTORY_TICKS (auch im Client, siehe `historyTail` im Protokoll). */
+export function appendHistory(history: readonly EmpireSample[], samples: readonly EmpireSample[]): EmpireSample[] {
+  return [...history, ...samples].slice(-EMPIRE_HISTORY_TICKS);
 }
+
+const appendSample = (history: readonly EmpireSample[], sample: EmpireSample): EmpireSample[] => appendHistory(history, [sample]);
 
 /** Tickende: jedes Imperium bekommt einen Messpunkt für den gerade abgeschlossenen Tick. */
 export function recordEmpireHistory(state: GameState): GameState {
