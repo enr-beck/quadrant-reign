@@ -1,5 +1,5 @@
 # One deployment of the game server to the chosen worlds, called by deploy-server.yml (phase 157): checks, packages and
-# uploads the commit, runs deploy/deploy.sh on the server. The environment decides on the approval: game-server (edge)
+# uploads the commit with its web build (phase 165: a world gets server and web interface together), runs deploy/deploy.sh on the server. The environment decides on the approval: game-server (edge)
 # needs none, game-server-stable (stable, all) waits until it is approved under "Review deployments".
 # Output stable_behind: stable worlds that an edge deployment left on another protocol (deploy.sh, "STABLE_BEHIND=").
 name: Deploy server (run)
@@ -16,7 +16,7 @@ on:
         type: string
         default: ''
       target:
-        description: 'edge, stable or all (deploy/deploy.sh)'
+        description: 'edge, stable, all or a world id (deploy/deploy.sh)'
         type: string
         required: true
       environment:
@@ -35,6 +35,11 @@ jobs:
   deploy:
     name: Deploy (${{ inputs.target }})
     runs-on: ubuntu-latest
+    # One deployment per target at a time; a run waiting for its approval only blocks later ones for the same target.
+    # Different targets may overlap: deploy.sh and deploy-web.sh take the same lock on the server.
+    concurrency:
+      group: deploy-server-${{ inputs.target }}
+      cancel-in-progress: false
     # Erscheint dadurch unter "Deployments" im Repository (wie GitHub Pages)
     environment:
       name: ${{ inputs.environment }}
@@ -69,10 +74,17 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build -w apps/web
+        env:
+          VITE_GAME_SERVER_URL: ${{ vars.VITE_GAME_SERVER_URL }}
+          # GITHUB_SHA is the commit of the workflow run, not of the deployed version
+          BUILD_SHA: ${{ inputs.sha }}
       - name: Package release
         run: |
           echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
-          git archive --format=tar.gz -o release.tgz HEAD
+          git archive --format=tar -o release.tar HEAD
+          tar -rf release.tar -C apps/web --transform 's,^dist,web-dist,' dist
+          gzip -c release.tar > release.tgz
       - name: SSH key and host key
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
