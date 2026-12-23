@@ -94,13 +94,15 @@ export function IconText({ name, children, textClass }: { name: IconName; childr
 }
 
 /** Menge einer Ressource: Zahl (lange Zahlen abgekürzt, mit `exact` immer ausgeschrieben) und Ressourcen-Icon statt „Cr“/„Ti“. */
-/** `textOnly`: abgekürzt als reiner Text, ohne Umschalter (z. B. innerhalb eines Tooltip-Knopfs, keine verschachtelte Klickfläche). */
+/** `textOnly`: abgekürzt als reiner Text, ohne Umschalter (z. B. innerhalb eines Tooltip-Knopfs, keine verschachtelte Klickfläche).
+ * Das Icon bleibt dort für Vorlesehilfen stumm, die Einheit nennt das Label des Knopfs. */
 export function Amount({ resource, value, exact = false, textOnly = false }: { resource: 'credits' | 'titanium' | 'nexium'; value: number; exact?: boolean; textOnly?: boolean }) {
   const { m, fmt, fmtShort } = useI18n();
   const short = { credits: m.common.creditsShort, titanium: m.common.titaniumShort, nexium: m.common.nexiumShort }[resource];
+  const icon = <Icon name={resource} label={short} title={m.common[resource]} />;
   return (
     <span className="amount">
-      {exact ? fmt(value) : textOnly ? fmtShort(value) : <Num value={value} />} <Icon name={resource} label={short} title={m.common[resource]} />
+      {exact ? fmt(value) : textOnly ? fmtShort(value) : <Num value={value} />} {textOnly ? <span aria-hidden="true">{icon}</span> : icon}
     </span>
   );
 }

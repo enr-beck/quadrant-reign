@@ -354,7 +354,9 @@ tr.ally > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .race-umbrite { --race-color: var(--race-umbrite); }
 .race-name { color: var(--race-color); }
 .race-fill { fill: var(--race-color); background: var(--race-color); }
-tr.locked > td:not(.actions) { opacity: 0.6; }
+/* Gesperrte Forschungen: gedämpfte Schriftfarbe statt Deckkraft, damit der Text in jedem Theme lesbar bleibt (Kontrast ≥ 4,5, e2e/accessibility.spec.ts) */
+tr.locked > td:not(.actions) { color: var(--dim); }
+tr.locked .research-art { opacity: 0.6; }
 
 /* Listen & Status */
 .list { list-style: none; margin: 0; padding: 0; }
@@ -395,6 +397,8 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .info-text .line { display: block; }
 /* Wert mit Tooltip (Werft, 0.60.4): sieht aus wie Text, gepunktet unterstrichen, wenn ein Bonus wirkt */
 .value-tip-button { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: inherit; cursor: help; }
+/* Hülle um den sichtbaren Wert, nur für den zugänglichen Namen; ohne eigene Box */
+.value-tip-value { display: contents; }
 .value-tip-button.marked { text-decoration: underline dotted; text-underline-offset: 3px; }
 .value-tip-button:hover, .value-tip-button[aria-expanded='true'] { color: var(--accent); }
 .value-tip-pop { position: fixed; z-index: 50; max-width: min(24rem, calc(100vw - 16px)); padding: 0.5rem 0.7rem; border: 1px solid var(--control-border); border-left: 3px solid var(--accent); border-radius: 3px; box-shadow: var(--float-shadow); font-size: 0.95rem; text-align: left; white-space: normal; font-weight: normal; }
@@ -409,6 +413,8 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .events li table { margin: 0.4rem 0 0.2rem; color: var(--text); }
 
 .dim { color: var(--dim); }
+/* Auf der hervorgehobenen Zeile ist der Grund heller: gedämpften Text etwas anheben (Kontrast ≥ 4,5) */
+tr.highlight .dim { color: color-mix(in srgb, var(--dim) 75%, var(--text)); }
 .small { font-size: 0.8rem; }
 .good { color: var(--good); }
 .bad { color: var(--bad); }

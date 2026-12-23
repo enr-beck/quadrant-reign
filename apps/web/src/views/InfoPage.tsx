@@ -23,6 +23,7 @@ export function InfoPage({ title, settingsMenu, children }: { title: string; set
         </nav>
       </header>
       <main className="content">
+        <h1 className="sr-only">{title}</h1>
         {children}
         <p className="gameplay-foot">{back}</p>
       </main>

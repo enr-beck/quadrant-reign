@@ -472,9 +472,12 @@ export function ValueTip({ label, marked, children, tip }: { label: string; mark
     <span className="value-tip">
       <button
         ref={buttonRef}
+        id={`${id}-button`}
         type="button"
         className={marked ? 'value-tip-button marked' : 'value-tip-button'}
         aria-label={label}
+        // Name = sichtbarer Wert, dann das Label (der Verweis auf sich selbst liest aria-label)
+        aria-labelledby={`${id}-value ${id}-button`}
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
         onClick={() => setPinned((p) => !p)}
@@ -489,9 +492,11 @@ export function ValueTip({ label, marked, children, tip }: { label: string; mark
           }
         }}
       >
-        {children}
+        <span id={`${id}-value`} className="value-tip-value">
+          {children}
+        </span>
       </button>
-      {/* Am body, damit er nichts vom Wert erbt (z. B. die Transparenz gesperrter Tabellenzeilen) */}
+      {/* Am body, damit er nichts vom Wert erbt (z. B. die Farbe gesperrter Tabellenzeilen) */}
       {open &&
         createPortal(
           <span id={id} ref={popRef} className="value-tip-pop" role="tooltip" style={style}>

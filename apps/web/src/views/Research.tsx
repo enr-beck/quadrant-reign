@@ -157,6 +157,12 @@ function ResearchCost({ empire, id }: { empire: Empire; id: ResearchId }) {
   const b = getResearchCostBreakdown(empire, id);
   const ticks = (v: number) => m.common.ticksShort(fmt(v));
   const nx = b.nexium;
+  const cost = { credits: b.credits, titanium: 0, nexium: nx?.value ?? 0 };
+  // Kosten mit Einheit für das Label; die Icons im Knopf sind für Vorlesehilfen stumm
+  const costLabel = [
+    (cost.credits > 0 || cost.nexium <= 0) && `${fmt(cost.credits)} ${m.common.creditsShort}`,
+    cost.nexium > 0 && `${fmt(cost.nexium)} ${m.common.nexiumShort}`,
+  ].filter((x): x is string => typeof x === 'string').join(' / ');
   const durationLine = t.duration(ticks(b.duration.base), ticks(b.duration.value), b.duration.race !== 0 ? t.race(fmtSignedPct(b.duration.race)) : '');
   // Meisterstufe (Phase 145): nur Nexium
   const masterLines = b.master && [
@@ -174,13 +180,13 @@ function ResearchCost({ empire, id }: { empire: Empire; id: ResearchId }) {
   ]).filter((x): x is string => typeof x === 'string');
   return (
     <ValueTip
-      label={t.label(m.research[id].name, fmt(b.credits))}
+      label={t.label(m.research[id].name, costLabel)}
       marked={b.race !== 0 || b.duration.race !== 0}
       tip={lines.map((line) => (
         <span key={line} className="line">{line}</span>
       ))}
     >
-      <Cost cost={{ credits: b.credits, titanium: 0, nexium: nx?.value ?? 0 }} available={empire.resources} textOnly />
+      <Cost cost={cost} available={empire.resources} textOnly />
     </ValueTip>
   );
 }

@@ -138,7 +138,7 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
 
   // Eigene Punkte mit Aufteilung (0.90.0), fremde ohne
   const ownRow = rows.filter({ has: page.locator('.tag', { hasText: 'Du' }) });
-  await ownRow.getByRole('button', { name: /^Deine Punkte: [\d.]+ – Aufteilung anzeigen$/ }).click();
+  await ownRow.getByRole('button', { name: /Deine Punkte: [\d.]+ – Aufteilung anzeigen$/ }).click();
   const tip = page.getByRole('tooltip');
   for (const part of ['Quadranten: ', 'Einrichtungen: ', 'Schiffe: ', 'Forschung: ']) await expect(tip).toContainText(part);
   await expect(panel.getByRole('button', { name: /Aufteilung anzeigen/ })).toHaveCount(1);

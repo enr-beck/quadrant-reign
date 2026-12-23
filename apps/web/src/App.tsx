@@ -556,6 +556,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         <WinterLights />
       </div>
       <main className="content">
+        <h1 className="sr-only">{m.app.tabs[current]}</h1>
         {threat.threats.length > 0 && <ThreatNotice threats={threat.threats} view={game.view} navigate={navigate} onDismiss={threat.dismiss} />}
         {game.online && (
           <SeasonEndNotice

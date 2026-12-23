@@ -64,7 +64,7 @@ test('Werft erklärt effektive Schiffswerte, Hilfe zeigt Formeln und eigene Daue
   // Seit 0.60.4: kein ⓘ am Namen, jeder Wert erklärt sich selbst (Überfahren, Klick, Tastatur)
   await expect(row.getByRole('button', { name: /^Effektive Werte/ })).toHaveCount(0);
   const tip = page.getByRole('tooltip');
-  const attack = row.getByRole('button', { name: /^Angriff Klauenjäger: [\d.,]+ – Herkunft anzeigen$/ });
+  const attack = row.getByRole('button', { name: /Angriff Klauenjäger: [\d.,]+ – Herkunft anzeigen$/ });
   await attack.hover();
   await expect(tip).toContainText(/Angriff: [\d.,]+ → [\d.,]+/);
   await expect(tip).toContainText('Boni werden multipliziert');
@@ -72,14 +72,14 @@ test('Werft erklärt effektive Schiffswerte, Hilfe zeigt Formeln und eigene Daue
   const shown = (await attack.innerText()).trim();
   await expect(tip).toContainText(`→ ${shown}`);
   await tip.screenshot({ path: 'e2e-screenshots/65-schiffswerte.png' });
-  await row.getByRole('button', { name: /^Verteidigung Klauenjäger: / }).hover();
+  await row.getByRole('button', { name: /Verteidigung Klauenjäger: / }).hover();
   await expect(tip).toHaveCount(1);
   await expect(tip).toContainText('Verteidigung:');
-  await row.getByRole('button', { name: /^Kosten je Stück Klauenjäger: / }).hover();
+  await row.getByRole('button', { name: /Kosten je Stück Klauenjäger: / }).hover();
   await expect(tip).toContainText('Kosten:');
   await page.mouse.move(0, 0);
   await expect(tip).toHaveCount(0);
-  const time = row.getByRole('button', { name: /^Bauzeit Klauenjäger: / });
+  const time = row.getByRole('button', { name: /Bauzeit Klauenjäger: / });
   await time.focus();
   await page.keyboard.press('Enter');
   await expect(tip).toContainText('Bauzeit:');
