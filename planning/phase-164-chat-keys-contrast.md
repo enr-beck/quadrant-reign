@@ -1,6 +1,6 @@
 # Phase 164: Chat-Optionen, Zifferntasten, Kontrast, Mütze auf dem Smartphone
 
-> Übersicht: [plan.md](plan.md) · Stand: umgesetzt, Pull Request offen (0.112.5)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen, veröffentlicht als v0.112.5 (2026-12-23)
 
 ## Ziel & Scope
 Vier kleine Ergänzungen für 0.112.5 (User, 2026-12-23), reiner Client; offene Optionen aus dem Backlog-Punkt „Einstellungen nach Kategorien neu ordnen, Rest“ und der offene Punkt aus Phase 162.
@@ -17,10 +17,11 @@ Vier kleine Ergänzungen für 0.112.5 (User, 2026-12-23), reiner Client; offene 
 - [x] Umsetzung, Texte und Hilfe in allen acht Sprachen
 - [x] Unit- und Browser-Tests, Desktop und Smartphone, Screenshots geprüft
 - [x] CHANGELOG, Neuigkeiten
-- [ ] Voller E2E-Lauf auf GitHub, Tag durch den User
+- [x] Voller E2E-Lauf auf GitHub, Tag durch den User
 
 ## Statuslog
 - 2026-12-23: Umgesetzt. Typecheck, Build und alle Unit-Tests grün; Browser-Tests lokal grün (settings, online/chat, online/trade-alliance, mobile/start-nav; Chromium). WebKit und die komplette Suite laufen auf GitHub.
+- 2026-12-23: PR #48 gemergt (8d0c289, enthält PR #47), Screenshots neu (c551b48). E2E auf 30aadbb voll grün (alle drei Projekte). Getaggt als `v0.112.5`: Release, Deploy web und Pages grün.
 
 ## Offene Punkte
 - Spielanleitung (`docs/gameplay*.md`) bei der nächsten Prüfung (0.113.0) um die Zifferntasten ergänzen.

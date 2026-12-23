@@ -53,7 +53,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 161 | Oberfläche im Rassen-Stil ✅ (0.112.1) | [phase-161-race-ui-style.md](phase-161-race-ui-style.md) |
 | 162 | Winter- und Weihnachtseffekte ✅ (0.112.2) | [phase-162-winter-effects.md](phase-162-winter-effects.md) |
 | 163 | Einstellungen in Unterseiten ✅ (0.112.3) | [phase-163-settings-subpages.md](phase-163-settings-subpages.md) |
-| 164 | Chat-Optionen, Zifferntasten, Kontrast (0.112.5) | [phase-164-chat-keys-contrast.md](phase-164-chat-keys-contrast.md) |
+| 164 | Chat-Optionen, Zifferntasten, Kontrast ✅ (0.112.5) | [phase-164-chat-keys-contrast.md](phase-164-chat-keys-contrast.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1141) verschieben (Überschrift dort mitziehen).
 
