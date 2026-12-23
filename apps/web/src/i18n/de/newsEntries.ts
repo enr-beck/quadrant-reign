@@ -11,6 +11,8 @@ export const newsEntries = {
       changed('Der Durchschnittspreis am Markt schwankt nicht mehr so stark: Er bleibt zwischen der Hälfte und dem Doppelten des Startpreises und ändert sich je Tick um höchstens 1 %. Das System kauft Titanium für höchstens 2 und Nexium für höchstens 50 Credits.'),
       changed('Der Server läuft auch bei Fehlern weiter und schützt den Spielstand und das Archiv der Seasons besser. Geht bei einem Befehl etwas schief, bekommst du einen Hinweis.'),
       changed('Die Spielanleitung beschreibt jetzt auch Einstellungen, Push-Meldungen und Zifferntasten.'),
+      changed('Allianzen: Für die Übergabe eines inaktiven Gründers zählen jetzt nur noch eigene Befehle, auch das Einreihen. Was die Warteschlange später von selbst startet, zählt nicht mehr.'),
+      changed('Gesperrte Forschungen sind in allen Farbschemas besser lesbar. Screenreader finden in jeder Ansicht eine Überschrift und lesen bei Kennzahlen den Wert mit vor.'),
     ],
   },
   '0.112.5': {

@@ -10,6 +10,8 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - `/health` reports `save-failed` (HTTP 503) with `saveFailure` (first failure, attempts, error code) while the game state cannot be written (phase 166).
 - `npm run season -- discard` sets an unreadable `game.json` aside; the next start then creates a new game.
 - Error code `SERVER_ERROR` for unexpected errors while the server handles a message, with a text in all eight languages. The protocol version stays 57.
+- Encrypted off-site copies of the backups on a PC (phase 168): `deploy/setup-offsite.sh`, `deploy/offsite-send.sh`, `deploy/offsite-pull.mjs` and the guide `docs/offsite-backup.md`. Not active until set up by hand. `deploy/test-offsite.sh` rehearses fetching and restoring in CI.
+- Accessibility checks with axe (`axe-core`, tests only) in `e2e/accessibility.spec.ts`, on desktop and phone widths.
 
 ### Changed
 - The average market price stays between half and twice the starting price (titanium 2–8, nexium 50–200) and changes by at most 1 % per tick; the system trader buys at no more than its price at the starting price (titanium 2, nexium 50). Values in `constants/market.ts`, explained in the help and the guide.
@@ -19,9 +21,13 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - An opening date can only be planned for a world without a running season; the admin area shows a note instead of the form.
 - `deploy.sh` checks after a rollback that the worlds answer again, and otherwise names the way back to the backup.
 - The guide mentions settings, push notifications and number keys.
+- Alliances: only a player's own actions, including queueing, count as activity for the founder handover and “last active”. Orders that the queue starts later no longer count.
+- Every game view has a level-one heading for screen readers, and the buttons that explain a value include the visible value in their name.
+- `deploy.sh` also rolls back when the restart command itself fails, and says so.
 
 ### Fixed
 - When a new season starts, open connections are separated from their old empire right away.
+- Locked research rows reach a text contrast of at least 4.5 in every theme.
 
 ## [0.112.5] - 2026-12-23
 
