@@ -165,6 +165,17 @@ export function seasonDetail(snapshot: RoomSnapshot, currentMatchId: string, sto
   };
 }
 
+/** Datei, in der der rohe Spielstand einer Partie im Archiv liegt */
+export const rawSnapshotFile = (options: Pick<SeasonAdminOptions, 'rawDir'>, matchId: string): string => join(options.rawDir, `${matchId}.json`);
+
+/** Legt den rohen Spielstand unter der Kennung der Partie ab; gibt die Datei zurück. */
+export function saveRawSnapshot(options: Pick<SeasonAdminOptions, 'rawDir'>, snapshot: RoomSnapshot, matchId: string): string {
+  mkdirSync(options.rawDir, { recursive: true });
+  const rawFile = rawSnapshotFile(options, matchId);
+  saveSnapshot(rawFile, snapshot);
+  return rawFile;
+}
+
 /**
  * Zwischenstand der laufenden Partie archivieren (wie `npm run season -- archive`, aber aus dem Spielstand im Speicher):
  * Rangliste ersetzen, fehlende Messpunkte ergänzen, rohen Spielstand nach `<rawDir>/<matchId>.json` schreiben.
@@ -179,9 +190,7 @@ export function archiveCurrent(
   version: string,
   ended = false,
 ): SeasonSummary {
-  mkdirSync(options.rawDir, { recursive: true });
-  const rawFile = join(options.rawDir, `${matchId}.json`);
-  saveSnapshot(rawFile, snapshot);
+  const rawFile = saveRawSnapshot(options, snapshot, matchId);
   options.store.archive({ snapshot, matchId, now, ended, tickSeconds, version, rawFile }, Math.max(1, options.sampleEvery));
   return toSeasonSummary(options.store.get(matchId)!);
 }

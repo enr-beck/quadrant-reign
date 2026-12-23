@@ -102,7 +102,8 @@ export function SeasonsOverview({ admin, season }: { admin: AdminApi; season: Se
       </Panel>
       {season.endedAt === null && (
         <Panel title={t.openingTitle} wide>
-          <WorldOpeningForm admin={admin} season={season} />
+          {/* Phase 166: auf einer Welt mit laufender Season lehnt der Server eine Eröffnung ab */}
+          {season.opensAt === undefined && c.tick > 0 ? <p className="dim">{t.openingErrors.WORLD_OPENING_RUNNING}</p> : <WorldOpeningForm admin={admin} season={season} />}
         </Panel>
       )}
       <Panel title={t.endTitle} wide>

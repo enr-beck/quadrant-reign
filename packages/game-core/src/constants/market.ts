@@ -22,5 +22,18 @@ export const TRADE_GOODS: readonly TradeGood[] = ['titanium', 'nexium'];
 export const MARKET_ORDER_LIFETIME_TICKS = 20_160;
 /** Ticks, über die der Durchschnittspreis (mengengewichtet) gebildet wird (≈ 1 Tag beim Standardtakt). */
 export const MARKET_REFERENCE_TICKS = 2_880;
+/**
+ * Spanne des Durchschnittspreises um den Startpreis der Ware (Phase 166): halb bis doppelt. Ohne Eingriffe liegen die
+ * Preise der KI in der Simulation darin (Titanium 2,0–4,0, Nexium 95–100).
+ */
+export const MARKET_REFERENCE_MIN_FACTOR = 0.5;
+export const MARKET_REFERENCE_MAX_FACTOR = 2;
+/** Höchste Änderung des Durchschnittspreises je Tick (Phase 166); vom Startpreis bis zum Doppelten dauert es damit mindestens 70 Ticks. */
+export const MARKET_REFERENCE_MAX_CHANGE = 0.01;
+/**
+ * Das System kauft höchstens zu dem Kurs, der beim Startpreis × diesem Faktor gilt (Phase 166), auch wenn der
+ * Durchschnittspreis höher liegt. Es zahlt damit immer weniger, als es an der unteren Grenze der Spanne verlangt.
+ */
+export const MARKET_SYSTEM_BUY_MAX_FACTOR = 1;
 /** Anzahl Ticks, deren Handel die Spielersicht für den Kursverlauf enthält. */
 export const MARKET_HISTORY_TICKS = 1000;

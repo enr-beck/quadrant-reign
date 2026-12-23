@@ -339,6 +339,23 @@ describe('npm run season', () => {
     store.close();
   });
 
+  it('discard: nur für einen unlesbaren Spielstand und bei gestopptem Server', () => {
+    const { dir, config } = setup(3);
+    const readable = run(['discard'], config);
+    expect(readable.code).toBe(1);
+    expect(readable.err.join()).toContain('season -- end');
+    expect(existsSync(config.dataFile)).toBe(true);
+    writeFileSync(config.dataFile, '{kaputt');
+    const lockFile = lockFileFor(config.dataFile);
+    writeFileSync(lockFile, JSON.stringify({ pid: 4711, role: 'server', startedAt: 0 }));
+    expect(run(['discard'], config, T0, { alive: () => true }).code).toBe(1);
+    expect(readFileSync(config.dataFile, 'utf8')).toBe('{kaputt');
+    rmSync(lockFile);
+    expect(run(['discard'], config).code).toBe(0);
+    expect(readdirSync(dir).filter((f) => f.startsWith('game.json'))).toEqual([`game.json.${T0}.bak`]);
+    expect(run(['discard'], config).code).toBe(1); // nichts mehr da
+  });
+
   it('end: bricht ab, solange der Server läuft', () => {
     const { config } = setup();
     const lockFile = lockFileFor(config.dataFile);

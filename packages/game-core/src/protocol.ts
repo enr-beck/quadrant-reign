@@ -650,6 +650,8 @@ export type ProtocolErrorCode =
   | 'GAME_FULL'
   /** zu viele Nachrichten in kurzer Zeit; die Nachricht wurde verworfen */
   | 'RATE_LIMITED'
+  /** unerwarteter Fehler im Server bei dieser Nachricht (Phase 166) */
+  | 'SERVER_ERROR'
   /** von dieser Adresse wurden zuletzt zu viele neue Imperien angelegt */
   | 'TOO_MANY_EMPIRES'
   /** Phase 153: Die Welt ist noch nicht eröffnet; neue Imperien gründen bis dahin nur Admins */

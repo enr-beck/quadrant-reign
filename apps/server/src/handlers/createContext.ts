@@ -91,13 +91,29 @@ export function createContext(options: ContextOptions): ServerContext {
     }
   }
 
+  /** Spielstand speichern; ein Fehler darf Tick und Aktionen nicht aufhalten (Phase 166, main.ts versucht es erneut). */
+  function save(): void {
+    try {
+      options.onChange(room);
+    } catch (error) {
+      log(`FEHLER beim Speichern: ${String(error)}`);
+    }
+  }
+
   function send(socket: WebSocket, message: ServerMessage): void {
     if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
   }
 
   function broadcast(make: (empireId: EmpireId) => ServerMessage, except?: WebSocket): void {
     for (const [socket, conn] of clients) {
-      if (conn.empireId !== null && socket !== except) send(socket, make(conn.empireId));
+      // erst die Verbindung prüfen, dann die Sicht berechnen: eine schließende bekommt nichts mehr
+      if (conn.empireId === null || socket === except || socket.readyState !== socket.OPEN) continue;
+      try {
+        send(socket, make(conn.empireId));
+      } catch (error) {
+        // ein Fehler bei einem Empfänger darf die übrigen nicht aufhalten (Phase 166)
+        log(`FEHLER beim Senden an ${conn.empireId}: ${String(error)}`);
+      }
     }
   }
 
@@ -169,7 +185,7 @@ export function createContext(options: ContextOptions): ServerContext {
       recordHostility();
       postAllyNotices();
       sendPush();
-      options.onChange(room);
+      save();
     },
     send,
     sendError: (socket, code) => send(socket, { type: 'ERROR', code }),

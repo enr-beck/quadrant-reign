@@ -184,6 +184,7 @@ export const adminSeasons = {
   openingErrors: {
     WORLD_OPENING_IN_PAST: 'Die Eröffnung muss in der Zukunft liegen.',
     WORLD_OPENING_TOO_FAR: 'Die Eröffnung darf höchstens ein Jahr entfernt sein.',
+    WORLD_OPENING_RUNNING: 'Auf dieser Welt läuft schon eine Season, deshalb lässt sich keine Eröffnung planen. Einen Termin für die nächste Season legst du unter „Ende der Season“ fest.',
   } as Record<string, string>,
   endReached: (at: N) => `Die Season ist am ${at} zu Ende gegangen. Die nächste Season startest du mit „Neue Season starten“.`,
   /** Pause bis zur nächsten Season (Phase 125) */
@@ -196,6 +197,9 @@ export const adminSeasons = {
   newConfirm: 'Ja, neue Season starten',
   newCancel: 'Abbrechen',
   newStarted: 'Neue Season gestartet. Alle Verbindungen werden neu aufgebaut.',
+  newErrors: {
+    SEASON_NOT_SECURED: 'Der Stand der laufenden Season lässt sich gerade nicht sichern, deshalb startet keine neue. Bitte Speicherplatz und Server-Log prüfen.',
+  } as Record<string, string>,
   showDetails: 'Rangliste und Verlauf',
   listTitle: 'Archiv',
   empty: 'Noch keine Season archiviert.',

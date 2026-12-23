@@ -47,6 +47,8 @@ Die Kommandozentrale ist deine Startansicht:
 
 Mit *Anordnen* änderst du Reihenfolge, Breite und (auf breiten Bildschirmen) Höhe der Panels und blendest weitere ein (Leerlauf, Schutz & Bedrohung, Prognose, Rangliste, Markt, Notizen). Über die Überschrift klappst du ein Panel ein. Beim Zahnrad stellst du einzelne Panels ein, zum Beispiel welche Ereignisse erscheinen. Anordnung und Einstellungen gehören zu deinem Imperium und sind auf jedem Gerät gleich.
 
+Unter *Einstellungen* im Menü stellst du Farbschema, Kontrast, Darstellungsgröße, Töne und Hinweise, den Chat und den Stil deiner Rasse ein. Mit Tastatur öffnen die Ziffern 1 bis 9 und 0 die ersten zehn Reiter. Mit Konto schaltest du dort auch **Push-Meldungen** ein, die dich bei geschlossenem Spiel zum Beispiel vor Angriffen warnen.
+
 Der Verlauf wechselt zwischen Punkten, Platz, Quadranten, Credits und Titanium. Beim Platz steht Platz 1 oben:
 
 ![Verlauf des Platzes über 100 Ticks](screenshots/de/03-history-rank.webp)
@@ -328,9 +330,9 @@ Einrichtungen, Schiffe, Quadranten und Forschung stehen in einer gemeinsamen War
 
 ![Markt mit Kursgraph, Formular und Angebotslisten](screenshots/de/07-market.webp)
 
-Auf dem Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, zum Preis ihres Angebots; was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. Die Listen fassen gleiche Preise zusammen und zeigen, wie viele Anbieter es gibt, ohne Namen; *Übernehmen* füllt das Formular mit einer Zeile. Wer ein wartendes Angebot annimmt, zahlt 2 % Gebühr. Die Ware eines Angebots wird sofort reserviert und kommt beim Zurückziehen oder Ablaufen zurück. Preise sind nur bis ±50 % um den Durchschnittspreis der letzten Handel erlaubt; das Diagramm zeigt seinen Verlauf. **Nexium** hat einen eigenen Markt mit denselben Regeln; oben wählst du die Ware.
+Auf dem Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, zum Preis ihres Angebots; was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. Die Listen fassen gleiche Preise zusammen und zeigen, wie viele Anbieter es gibt, ohne Namen; *Übernehmen* füllt das Formular mit einer Zeile. Wer ein wartendes Angebot annimmt, zahlt 2 % Gebühr. Die Ware eines Angebots wird sofort reserviert und kommt beim Zurückziehen oder Ablaufen zurück. Preise sind nur bis ±50 % um den Durchschnittspreis der letzten Handel erlaubt; das Diagramm zeigt seinen Verlauf. Der Durchschnittspreis bleibt zwischen der Hälfte und dem Doppelten des Startpreises und ändert sich höchstens um 1 % je Tick. **Nexium** hat einen eigenen Markt mit denselben Regeln; oben wählst du die Ware.
 
-Für den Notfall gibt es unten auf der Seite *Sofort mit dem System handeln*: Das System kauft Titanium und Nexium jederzeit zum niedrigsten erlaubten Preis (−50 %) und verkauft es zum höchsten (+50 %), sofort und ohne Gebühr. Diese Handel zählen nicht zum Durchschnittspreis.
+Für den Notfall gibt es unten auf der Seite *Sofort mit dem System handeln*: Das System kauft Titanium und Nexium jederzeit zum niedrigsten erlaubten Preis (−50 %) und verkauft es zum höchsten (+50 %), sofort und ohne Gebühr. Mehr als 2 Credits je Titanium und 50 je Nexium zahlt es nie. Diese Handel zählen nicht zum Durchschnittspreis.
 
 ## Galaxie: Spionage und Angriffe
 

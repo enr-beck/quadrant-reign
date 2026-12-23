@@ -358,7 +358,7 @@ describe('Schutzmaßnahmen', () => {
       const s = await start(10_000, {}, {
         now: () => t,
         version: '0.29.0',
-        healthDetails: () => ({ lastSave: { at: 5, ms: 4.2, bytes: 1234 }, lastBackup: { at: 6, ok: true, name: 'set', error: null } }),
+        healthDetails: () => ({ lastSave: { at: 5, ms: 4.2, bytes: 1234 }, saveFailure: null, lastBackup: { at: 6, ok: true, name: 'set', error: null } }),
       });
       const c = await connect();
       await c.join('Statusreich');
@@ -379,6 +379,7 @@ describe('Schutzmaßnahmen', () => {
         connections: 1,
         uptimeSeconds: 4,
         lastSave: { at: 5, ms: 4.2, bytes: 1234 },
+        saveFailure: null,
         lastBackup: { at: 6, ok: true, name: 'set', error: null },
       });
       expect(res.body).not.toContain('Statusreich');

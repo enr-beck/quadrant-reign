@@ -61,7 +61,7 @@ jobs:
             fi
             if [ "$code" != 200 ]; then
               [ -s health.json ] && cat health.json
-              echo "::error::World $id unhealthy: HTTP $code (000 = unreachable, 502 = service down, 503 = tick loop stalled)"
+              echo "::error::World $id unhealthy: HTTP $code (000 = unreachable, 502 = service down, 503 = tick loop stalled or game state not saved, see "status")"
               return 1
             fi
             jq . health.json

@@ -18,6 +18,7 @@ export const online: Messages['online'] = {
   INVALID_EMBLEM: 'Invalid emblem',
   GAME_FULL: 'The game is full',
   RATE_LIMITED: 'Too many commands in a short time – please wait a moment',
+  SERVER_ERROR: 'Unexpected server error – please try again',
   TOO_MANY_EMPIRES: 'Too many empires were founded from your address recently – please try again later',
   WORLD_NOT_OPEN: 'This world has not opened yet – until then you cannot found an empire there',
   CHAT_RATE_LIMITED: 'Too many chat messages in a short time – please wait a moment',

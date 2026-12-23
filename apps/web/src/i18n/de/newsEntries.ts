@@ -5,6 +5,14 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.113.0': {
+    title: 'Stabiler Markt, stabiler Server',
+    items: [
+      changed('Der Durchschnittspreis am Markt schwankt nicht mehr so stark: Er bleibt zwischen der Hälfte und dem Doppelten des Startpreises und ändert sich je Tick um höchstens 1 %. Das System kauft Titanium für höchstens 2 und Nexium für höchstens 50 Credits.'),
+      changed('Der Server läuft auch bei Fehlern weiter und schützt den Spielstand und das Archiv der Seasons besser. Geht bei einem Befehl etwas schief, bekommst du einen Hinweis.'),
+      changed('Die Spielanleitung beschreibt jetzt auch Einstellungen, Push-Meldungen und Zifferntasten.'),
+    ],
+  },
   '0.112.5': {
     title: 'Geschenke und mehr Komfort',
     items: [

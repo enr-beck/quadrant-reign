@@ -18,6 +18,7 @@ export const online: Messages['online'] = {
   INVALID_EMBLEM: 'Geçersiz arma',
   GAME_FULL: 'Oyun dolu',
   RATE_LIMITED: 'Kısa sürede çok fazla komut – lütfen biraz bekle',
+  SERVER_ERROR: 'Beklenmeyen sunucu hatası – lütfen tekrar dene',
   TOO_MANY_EMPIRES: 'Adresinden son zamanlarda çok fazla imparatorluk kuruldu – lütfen daha sonra tekrar dene',
   WORLD_NOT_OPEN: 'Bu dünya henüz açılmadı – o zamana kadar orada imparatorluk kuramazsın',
   CHAT_RATE_LIMITED: 'Kısa sürede çok fazla sohbet mesajı – lütfen biraz bekle',

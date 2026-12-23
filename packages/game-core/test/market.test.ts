@@ -82,11 +82,11 @@ describe('System-Händler (Phase 48)', () => {
 
   it('kauft zum unteren und verkauft zum oberen Rand des Preisbands, gerundet zugunsten des Systems', () => {
     const band = getPriceBand(MARKET_BASE_PRICE);
-    expect(getSystemTradeQuote(MARKET_BASE_PRICE, 'sell', 1000)).toEqual({ priceCents: band.minCents, credits: Math.floor((1000 * band.minCents) / 100) });
-    expect(getSystemTradeQuote(MARKET_BASE_PRICE, 'buy', 1000)).toEqual({ priceCents: band.maxCents, credits: creditsForAmount(1000, band.maxCents) });
+    expect(getSystemTradeQuote('titanium', MARKET_BASE_PRICE, 'sell', 1000)).toEqual({ priceCents: band.minCents, credits: Math.floor((1000 * band.minCents) / 100) });
+    expect(getSystemTradeQuote('titanium', MARKET_BASE_PRICE, 'buy', 1000)).toEqual({ priceCents: band.maxCents, credits: creditsForAmount(1000, band.maxCents) });
     // Rundung: 1 Titanium zu 2,01 bzw. 5,99 Credits
-    expect(getSystemTradeQuote(4.02, 'sell', 1).credits).toBe(2);
-    expect(getSystemTradeQuote(3.993, 'buy', 1).credits).toBe(6);
+    expect(getSystemTradeQuote('titanium', 4.02, 'sell', 1).credits).toBe(2);
+    expect(getSystemTradeQuote('titanium', 3.993, 'buy', 1).credits).toBe(6);
   });
 
   it('bucht Ressourcen sofort, meldet den Handel und lässt Umsatz, Verlauf und Durchschnittspreis unberührt', () => {
@@ -94,10 +94,10 @@ describe('System-Händler (Phase 48)', () => {
     const sell = sys(A, 'sell', 1000);
     expect(validateAction(s0, sell)).toEqual({ ok: true });
     const s1 = applyAction(s0, sell);
-    const q = getSystemTradeQuote(s0.markets.titanium.referencePrice, 'sell', 1000);
+    const q = getSystemTradeQuote('titanium', s0.markets.titanium.referencePrice, 'sell', 1000);
     expect(res(s1, A)).toEqual({ credits: RICH.credits + q.credits, titanium: RICH.titanium - 1000, nexium: 0 });
     const s2 = applyAction(s1, sys(A, 'buy', 500));
-    const b = getSystemTradeQuote(s0.markets.titanium.referencePrice, 'buy', 500);
+    const b = getSystemTradeQuote('titanium', s0.markets.titanium.referencePrice, 'buy', 500);
     expect(res(s2, A)).toEqual({ credits: RICH.credits + q.credits - b.credits, titanium: RICH.titanium - 500, nexium: 0 });
     expect(s2.markets.titanium).toEqual(s0.markets.titanium);
     const events = s2.events.filter((e) => e.type === 'SYSTEM_TRADE');
@@ -119,8 +119,8 @@ describe('System-Händler (Phase 48)', () => {
     expect(validateActionInView(getPlayerView(s, A), sys(A, 'buy', 100))).toEqual({ ok: false, reason: REASONS.INSUFFICIENT_CREDITS });
     // größte bezahlbare Menge
     const max = getMaxCount((a) => validateAction(s, a), sys(A, 'buy', 1));
-    expect(getSystemTradeQuote(s.markets.titanium.referencePrice, 'buy', max).credits).toBeLessThanOrEqual(100);
-    expect(getSystemTradeQuote(s.markets.titanium.referencePrice, 'buy', max + 1).credits).toBeGreaterThan(100);
+    expect(getSystemTradeQuote('titanium', s.markets.titanium.referencePrice, 'buy', max).credits).toBeLessThanOrEqual(100);
+    expect(getSystemTradeQuote('titanium', s.markets.titanium.referencePrice, 'buy', max + 1).credits).toBeGreaterThan(100);
   });
 });
 
@@ -271,7 +271,10 @@ describe('Prüfung', () => {
 
   it('nach Handel verschiebt sich das Preisband mit dem Durchschnittspreis', () => {
     let s = run(game(), order(B, 'sell', 1_000, 600), order(A, 'buy', 1_000, 600));
+    // Phase 166: höchstens 1 % je Tick, bis der Durchschnitt der Handel (6) erreicht ist
     s = advanceTick(s);
+    expect(s.markets.titanium.referencePrice).toBeCloseTo(4.04);
+    for (let i = 0; i < 50; i++) s = advanceTick(s);
     expect(s.markets.titanium.referencePrice).toBe(6);
     expect(validateAction(s, order(A, 'sell', 500, 900)).ok).toBe(true);
     expect(validateAction(s, order(A, 'buy', 500, 299))).toEqual({ ok: false, reason: REASONS.MARKET_PRICE_OUT_OF_BAND });
@@ -342,8 +345,8 @@ describe('Tickende', () => {
     expect(s.markets.titanium.current).toEqual({ amount: 0, credits: 0 });
     s = advanceTick(run(s, order(A, 'sell', 500, 500), order(C, 'buy', 1_000, 500, false)));
     expect(s.markets.titanium.history).toEqual({ amount: [500, 1_000], credits: [2_000, 2_000 + 2_500] });
-    expect(s.markets.titanium.referencePrice).toBeCloseTo(6_500 / 1_500);
-    s = advanceTick(s);
+    expect(s.markets.titanium.referencePrice).toBeCloseTo(4.04);
+    for (let i = 0; i < 10; i++) s = advanceTick(s);
     expect(s.markets.titanium.history.amount.at(-1)).toBe(0);
     expect(s.markets.titanium.referencePrice).toBeCloseTo(6_500 / 1_500);
   });

@@ -182,6 +182,7 @@ export const adminSeasons: Messages['adminSeasons'] = {
   openingErrors: {
     WORLD_OPENING_IN_PAST: 'L’ouverture doit être dans le futur.',
     WORLD_OPENING_TOO_FAR: 'L’ouverture peut être au plus dans un an.',
+    WORLD_OPENING_RUNNING: 'Une saison est déjà en cours sur ce monde : aucune ouverture ne peut être planifiée. La date de la prochaine saison se règle avec la fin de la saison.',
   } as Record<string, string>,
   endReached: (at: N) => `La saison s’est terminée le ${at}. Lancez la suivante avec « Lancer une nouvelle saison ».`,
   pausedUntil: (at: N, next: N) => `La saison s’est terminée le ${at}. La suivante commence automatiquement le ${next} ; « Lancer une nouvelle saison » la démarre tout de suite.`,
@@ -192,6 +193,9 @@ export const adminSeasons: Messages['adminSeasons'] = {
   newConfirm: 'Oui, lancer la nouvelle saison',
   newCancel: 'Annuler',
   newStarted: 'Nouvelle saison lancée. Toutes les connexions sont rétablies.',
+  newErrors: {
+    SEASON_NOT_SECURED: 'L’état de la saison en cours ne peut pas être sauvegardé pour le moment, aucune nouvelle saison n’est donc lancée. Vérifiez l’espace disque et le journal du serveur.',
+  } as Record<string, string>,
   showDetails: 'Classement et historique',
   listTitle: 'Archive',
   empty: 'Aucune saison archivée pour l’instant.',

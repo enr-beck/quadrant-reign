@@ -9,6 +9,8 @@
  *                                      aus HOSTILITY_FILE gelöscht (Phase 97; das Angriffsprotokoll bleibt immer)
  *   npm run season -- drop-reports [matchId]   Berichtsarchiv beendeter Seasons nachträglich löschen (ohne matchId: alle
  *                                      beendeten), nur bei gestopptem Server
+ *   npm run season -- discard          unlesbaren Spielstand beiseitelegen (nur bei gestopptem Server, Phase 166); der nächste
+ *                                      Serverstart legt eine neue Partie an. Einen lesbaren beendet `end`
  *   npm run season -- races [matchId]  Rassen-Auswertung (ohne matchId: zuletzt archivierte Season)
  *   npm run season -- list             archivierte Seasons
  * Dateien kommen aus DATA_FILE, SEASONS_FILE, HOSTILITY_FILE, TICK_SECONDS und SEASON_SAMPLE_TICKS, wie beim Server.
@@ -21,10 +23,10 @@ import { withStoredSettings } from './settings';
 import { HostilityStore } from './hostility';
 import { acquireLock, describeHolder, lockFileFor, processAlive } from './lock';
 import { rawDirFor, SeasonStore, type RaceSummary } from './seasons';
-import { loadSnapshot, setAsideSnapshot } from './storage';
+import { loadSnapshot, setAsideSnapshot, unreadableText } from './storage';
 import { serverVersion } from './version';
 
-const USAGE = 'Aufruf: npm run season -- archive | end [--keep-reports] | drop-reports [matchId] | races [matchId] | list';
+const USAGE = 'Aufruf: npm run season -- archive | end [--keep-reports] | discard | drop-reports [matchId] | races [matchId] | list';
 
 /** `hostilityFile` fehlt nur in Tests, die das Berichtsarchiv nicht betreffen. */
 type SeasonConfig = Pick<ServerConfig, 'dataFile' | 'seasonsFile' | 'tickSeconds' | 'seasonSampleTicks'> & Partial<Pick<ServerConfig, 'hostilityFile'>>;
@@ -45,7 +47,7 @@ function archive(store: SeasonStore, config: SeasonConfig, now: number, ended: b
   const dataFile = resolve(config.dataFile);
   const loaded = loadSnapshot(dataFile);
   if (loaded.status !== 'ok') {
-    err(loaded.status === 'none' ? `Kein Spielstand in ${dataFile}.` : `Spielstand ${dataFile} ist ${loaded.status === 'corrupt' ? 'beschädigt' : 'inkompatibel'}.`);
+    err(loaded.status === 'none' ? `Kein Spielstand in ${dataFile}.` : `Spielstand ${dataFile} ist ${unreadableText(loaded)}`);
     return null;
   }
   const { snapshot } = loaded;
@@ -134,6 +136,25 @@ function endCommand(store: SeasonStore, config: SeasonConfig, now: number, keepR
   });
 }
 
+/** Ausdrücklicher Wunsch nach einer neuen Partie anstelle eines unlesbaren Spielstands (Phase 166); die Datei bleibt als .bak. */
+function discardCommand(config: SeasonConfig, now: number, out: (line: string) => void, err: (line: string) => void, deps: SeasonDeps): number {
+  return withLock(config, now, 'Beiseitelegen', err, deps, () => {
+    const dataFile = resolve(config.dataFile);
+    const loaded = loadSnapshot(dataFile);
+    if (loaded.status === 'none') {
+      err(`Kein Spielstand in ${dataFile}.`);
+      return 1;
+    }
+    if (loaded.status === 'ok') {
+      err('Der Spielstand ist lesbar. Diese Season beenden und archivieren: npm run season -- end');
+      return 1;
+    }
+    out(`Spielstand ist ${unreadableText(loaded)}`);
+    out(`Beiseitegelegt: ${setAsideSnapshot(dataFile, now)}. Der nächste Serverstart legt eine neue Partie an.`);
+    return 0;
+  });
+}
+
 /** Berichtsarchiv beendeter Seasons nachträglich löschen; die laufende Partie ist nie dabei, da sie nicht beendet ist. */
 function dropReportsCommand(store: SeasonStore, config: SeasonConfig, now: number, args: readonly string[], out: (line: string) => void, err: (line: string) => void, deps: SeasonDeps): number {
   const ended = store.endedMatchIds();
@@ -201,7 +222,7 @@ export function runSeasonCommand(
 ): number {
   const [command, ...rest] = args;
   const valid =
-    command === 'archive' || command === 'list'
+    command === 'archive' || command === 'list' || command === 'discard'
       ? rest.length === 0
       : command === 'end'
         ? rest.length === 0 || (rest.length === 1 && rest[0] === '--keep-reports')
@@ -214,6 +235,7 @@ export function runSeasonCommand(
   try {
     if (command === 'archive') return archive(store, config, now, false, out, err, deps) !== null ? 0 : 1;
     if (command === 'end') return endCommand(store, config, now, rest[0] === '--keep-reports', out, err, deps);
+    if (command === 'discard') return discardCommand(config, now, out, err, deps);
     if (command === 'drop-reports') return dropReportsCommand(store, config, now, rest, out, err, deps);
     if (command === 'races') return racesCommand(store, rest, out, err);
     const seasons = store.list();

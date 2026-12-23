@@ -47,6 +47,8 @@ The command center is your home screen:
 
 *Arrange* changes the order, width and (on wide screens) height of the panels and turns on more of them (Idle, Protection & threats, Forecast, Ranking, Market, Notes). Click a panel title to collapse it. The gear opens settings for single panels, for example which events are shown. Layout and settings belong to your empire and are the same on every device.
 
+*Settings* in the menu lets you choose theme, contrast, display size, sounds and notices, the chat and the style of your race. With a keyboard, the digits 1 to 9 and 0 open the first ten tabs. With an account you can also turn on **push notifications** there, which warn you of attacks, for example, while the game is closed.
+
 The history switches between points, rank, quadrants, credits and titanium. For the rank, rank 1 is at the top:
 
 ![History chart showing the rank over 100 ticks](screenshots/en/03-history-rank.webp)
@@ -328,9 +330,9 @@ Facilities, ships, quadrants and research share one queue (tab *Queue*), with up
 
 ![Market with price chart, form and offer lists](screenshots/en/07-market.webp)
 
-At the market, empires trade titanium for credits with each other, including the AI. In the form you choose buy or sell, the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders, at the price of their offer; whatever is left can become your own offer. The lists group equal prices and show how many offers there are, without names; *Take* fills the form with a row. Whoever accepts a waiting offer pays a 2% fee. The goods of an offer are reserved right away and come back when you withdraw it or it expires. Prices are only allowed within ±50% of the average price of recent trades; the chart shows its history. **Nexium** has its own market with the same rules; pick the goods at the top.
+At the market, empires trade titanium for credits with each other, including the AI. In the form you choose buy or sell, the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders, at the price of their offer; whatever is left can become your own offer. The lists group equal prices and show how many offers there are, without names; *Take* fills the form with a row. Whoever accepts a waiting offer pays a 2% fee. The goods of an offer are reserved right away and come back when you withdraw it or it expires. Prices are only allowed within ±50% of the average price of recent trades; the chart shows its history. The average price stays between half and twice the starting price and changes by at most 1% per tick. **Nexium** has its own market with the same rules; pick the goods at the top.
 
-For emergencies, *Trade with the system right away* at the bottom of the page: the system buys titanium and nexium at any time at the lowest allowed price (−50%) and sells it at the highest (+50%), right away and without a fee. These trades do not count towards the average price.
+For emergencies, *Trade with the system right away* at the bottom of the page: the system buys titanium and nexium at any time at the lowest allowed price (−50%) and sells it at the highest (+50%), right away and without a fee. It never pays more than 2 credits per titanium and 50 per nexium. These trades do not count towards the average price.
 
 ## Galaxy: espionage and attacks
 

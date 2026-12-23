@@ -4,7 +4,7 @@
  * die Handler in diesem Ordner sind reine Funktionen über diesem Kontext.
  */
 import type { WebSocket } from 'ws';
-import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage, WorldInfo } from '@quadrant-reign/game-core';
+import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage, WorldInfo, ValidationResult } from '@quadrant-reign/game-core';
 import type { Account, AuthService } from '../accounts';
 import type { FeedbackStore } from '../feedback';
 import type { HostilityStore } from '../hostility';
@@ -87,8 +87,11 @@ export interface ServerContext {
   isAdminAccount: (account: Account) => boolean;
   /** Imperien von Admin-Konten (Etikett „Admin“ für alle Spieler, Phase 86) */
   adminEmpires: () => EmpireId[];
-  /** Neue Season per Admin-Knopf (Phase 125); `by` für das Log */
-  startNewSeason: (by: string) => void;
+  /**
+   * Neue Season per Admin-Knopf (Phase 125); `by` für das Log. Abgelehnt, wenn sich der alte Stand nicht sichern lässt
+   * (Phase 166); sonst läuft `accepted`, bevor alle Verbindungen getrennt werden.
+   */
+  startNewSeason: (by: string, accepted?: () => void) => ValidationResult;
   /** Ende der Season angekündigt oder aufgehoben: Zeitgeber neu planen und allen SEASON_UPDATE schicken (Phase 90). */
   seasonScheduleChanged: () => void;
   /** Nach jeder Änderung am Spielstand: protokollieren, dann speichern. */

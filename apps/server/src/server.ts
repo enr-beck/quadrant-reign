@@ -4,12 +4,12 @@
  * Schutzmaßnahmen (Origin, Verbindungs- und Nachrichtenlimits, Beitritts- und Anmeldelimits, Heartbeat) greifen hier;
  * die Bausteine dafür liegen in security.ts. Die Client-Nachrichten verteilt die Tabelle in handlers/index.ts an die Handler je Bereich.
  */
-import { createServer as createHttpServer, type IncomingMessage, type Server as HttpServer } from 'node:http';
+import { createServer as createHttpServer, type IncomingMessage, type Server as HttpServer, type ServerResponse } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
 import type { Duplex } from 'node:stream';
-import { WebSocketServer, type WebSocket } from 'ws';
+import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 import { randomBytes } from 'node:crypto';
-import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage, type WorldInfo } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage, type ValidationResult, type WorldInfo } from '@quadrant-reign/game-core';
 import type { AuthService } from './accounts';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
@@ -20,8 +20,9 @@ import type { HostilityStore } from './hostility';
 import type { PushService } from './push';
 import { RequestLog } from './requestLog';
 import type { GameRoom } from './room';
+import type { SaveFailure, SaveStats } from './saver';
 import { DEFAULT_CONFIG } from './config';
-import { archiveCurrent, type SeasonAdminOptions } from './seasonAdmin';
+import { archiveCurrent, rawSnapshotFile, saveRawSnapshot, type SeasonAdminOptions } from './seasonAdmin';
 import { ServerSettings, settingDefaults } from './settings';
 import {
   clientIp,
@@ -40,27 +41,27 @@ export const MAX_MESSAGE_BYTES = 16 * 1024;
 /** WebSocket-Close-Code „Policy Violation“: Flut von Nachrichten, kein Beitritt, keine Antwort auf Ping */
 export const CLOSE_CODE_POLICY = 1008;
 
+/** Nach einem Fehler in einem Zeitgeber frühestens so viel später der nächste Versuch; bei weiteren doppelt so lang bis TIMER_RETRY_MAX_MS */
+const TIMER_RETRY_MS = 5_000;
+const TIMER_RETRY_MAX_MS = 60_000;
+
 /** Längste Wartezeit, die setTimeout erlaubt (2^31 − 1 ms). */
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
 export { ADMIN_FEEDBACK_LIMIT } from './handlers/createContext';
 
-/** Letzte Speicherung des Spielstands (für /health) */
-export interface SaveStats {
-  at: number;
-  ms: number;
-  bytes: number;
-}
-
 /** Was main.ts zu /health beiträgt */
 export interface HealthDetails {
   lastSave: SaveStats | null;
+  /** andauernder Fehler beim Speichern (Phase 166); null, solange es klappt */
+  saveFailure: SaveFailure | null;
   lastBackup: BackupStatus | null;
 }
 
 /** Antwort von GET /health – ohne Namen und IP-Adressen */
 export interface HealthReport {
-  status: 'ok' | 'stalled';
+  /** `save-failed`: Der Spielstand lässt sich gerade nicht speichern (Phase 166) */
+  status: 'ok' | 'stalled' | 'save-failed';
   version: string;
   /** Kennung der Welt (Phase 153); null ohne Weltkonfiguration */
   world: string | null;
@@ -73,6 +74,7 @@ export interface HealthReport {
   connections: number;
   uptimeSeconds: number;
   lastSave: SaveStats | null;
+  saveFailure: SaveFailure | null;
   lastBackup: BackupStatus | null;
 }
 
@@ -132,6 +134,8 @@ export interface GameServerOptions {
   allAdmins?: boolean;
   /** Speicher- und Sicherungsstand für /health */
   healthDetails?: () => HealthDetails;
+  /** Mindestabstand bis zum nächsten Versuch nach einem Fehler in einem Zeitgeber (Tests) */
+  timerRetryMs?: number;
   now?: () => number;
   log?: (message: string) => void;
 }
@@ -218,7 +222,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       schedule();
       broadcastSeason();
     },
-    startNewSeason: (by) => startNewSeason(by),
+    startNewSeason: (by, accepted) => startNewSeason(by, accepted),
     adminAccounts: options.adminAccounts ?? [],
     allAdmins: options.allAdmins === true,
     onChange: options.onChange ?? (() => {}),
@@ -226,10 +230,11 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
 
   function healthReport(): HealthReport {
     const t = now();
-    const details = options.healthDetails?.() ?? { lastSave: null, lastBackup: null };
+    const details = options.healthDetails?.() ?? { lastSave: null, saveFailure: null, lastBackup: null };
+    // Nach dem Season-Ende (Phase 90) und vor der Eröffnung der Welt (Phase 156) ruhen die Ticks gewollt.
+    const stalled = !room.ended && room.opensAt === null && t - lastTickAt > stallTicks * tickIntervalMs;
     return {
-      // Nach dem Season-Ende (Phase 90) und vor der Eröffnung der Welt (Phase 156) ruhen die Ticks gewollt.
-      status: !room.ended && room.opensAt === null && t - lastTickAt > stallTicks * tickIntervalMs ? 'stalled' : 'ok',
+      status: stalled ? 'stalled' : details.saveFailure ? 'save-failed' : 'ok',
       version: ctx.version,
       world: ctx.world?.id ?? null,
       protocol: PROTOCOL_VERSION,
@@ -243,6 +248,21 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     };
   }
   let timer: ReturnType<typeof setTimeout> | null = null;
+  /** nach einem Fehler im Zeitgeber nicht vor diesem Zeitpunkt erneut (sonst liefe ein überfälliger Termin in einer Schleife) */
+  let retryAt = 0;
+  const retryMs = options.timerRetryMs ?? TIMER_RETRY_MS;
+  let retryDelay = retryMs;
+
+  /** Führt etwas aus, das den Server nicht beenden darf; ein Fehler steht im Log (Phase 166). */
+  function guarded(what: string, work: () => void): boolean {
+    try {
+      work();
+      return true;
+    } catch (error) {
+      log(`FEHLER (${what}): ${error instanceof Error ? (error.stack ?? String(error)) : String(error)}`);
+      return false;
+    }
+  }
   let heartbeat: ReturnType<typeof setInterval> | null = null;
 
   const httpServer: HttpServer = options.tls
@@ -250,6 +270,12 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     : createHttpServer();
   // Nur WebSocket und die Statusabfrage /health; andere HTTP-Anfragen bekommen keine Inhalte.
   httpServer.on('request', (req, res) => {
+    if (guarded('HTTP-Anfrage', () => handleRequest(req, res))) return;
+    if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain' });
+    res.end();
+  });
+
+  function handleRequest(req: IncomingMessage, res: ServerResponse): void {
     let path = '';
     try {
       path = new URL(req.url ?? '/', 'http://localhost').pathname;
@@ -281,7 +307,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
     res.writeHead(426, { 'Content-Type': 'text/plain', Upgrade: 'websocket' });
     res.end('WebSocket only\n');
-  });
+  }
 
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES });
 
@@ -317,29 +343,66 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     room.end(at, winnerId);
     log(`Season beendet: ${room.matchId} bei Tick ${room.state.tick}${winnerId !== undefined ? ` – Siegbedingung erfüllt von ${winnerId}` : ''}`);
     ctx.changed();
-    if (options.seasons) {
-      try {
-        const season = archiveCurrent(options.seasons, room.snapshot(), room.matchId, at, tickIntervalMs / 1000, ctx.version, true);
-        log(`Season archiviert: ${room.matchId} (Tick ${season.tick}, ${season.empires} Imperien)`);
-      } catch (error) {
-        log(`FEHLER beim Archivieren der beendeten Season: ${String(error)} – von Hand: npm run season -- end`);
-      }
-    }
+    archiveEnded();
     broadcastSeason();
     ctx.broadcastAdmin();
+  }
+
+  /** Beendete Season ins Archiv; bei einem Fehler versucht es secureSeason vor der nächsten Season erneut. */
+  function archiveEnded(): void {
+    if (!options.seasons) return;
+    try {
+      const season = archiveCurrent(options.seasons, room.snapshot(), room.matchId, room.season.endedAt ?? now(), tickIntervalMs / 1000, ctx.version, true);
+      log(`Season archiviert: ${room.matchId} (Tick ${season.tick}, ${season.empires} Imperien)`);
+    } catch (error) {
+      log(`FEHLER beim Archivieren der beendeten Season: ${String(error)} – ihr Spielstand gehört nach ${rawSnapshotFile(options.seasons, room.matchId)}`);
+    }
+  }
+
+  /**
+   * Vor jeder neuen Season (Phase 166): Der alte Stand muss als Datei im Archiv-Ordner liegen, sonst startet sie nicht.
+   * Fällt nur die Archiv-Datenbank aus, reicht diese Datei. Eine Welt, die auf ihre Eröffnung wartet, kommt als
+   * Zwischenstand ins Archiv, sofern sie schon Ticks hatte; ohne Ticks gibt es nichts zu sichern.
+   */
+  function secureSeason(): boolean {
+    const { seasons } = options;
+    if (!seasons) return true;
+    const waiting = room.opensAt !== null;
+    if (waiting && room.state.tick === 0) return true;
+    const secured = guarded('Sichern der alten Season', () => saveRawSnapshot(seasons, room.snapshot(), room.matchId));
+    if (!secured) return false;
+    if (waiting) {
+      guarded('Archivieren vor der Eröffnung', () => void archiveCurrent(seasons, room.snapshot(), room.matchId, now(), tickIntervalMs / 1000, ctx.version));
+    } else if (room.ended) {
+      let archived = false;
+      guarded('Lesen des Season-Archivs', () => (archived = (seasons.store.get(room.matchId)?.endedAt ?? null) !== null));
+      if (!archived) archiveEnded();
+    }
+    return true;
   }
 
   /**
    * Neue Season per Admin-Knopf (Phase 125): eine laufende Season zuerst beenden und archivieren, dann im laufenden
    * Server eine neue Partie anlegen, KI je Rasse auffüllen, speichern und alle Verbindungen trennen. Die Clients
    * verbinden sich neu und landen mit Konto bzw. Token wieder auf dem Beitrittsbildschirm.
+   * Lässt sich der alte Stand nicht sichern (Phase 166), bleibt alles, wie es ist. `accepted` läuft vor dem Trennen.
    */
-  function startNewSeason(by: string): void {
+  function startNewSeason(by: string, accepted?: () => void): ValidationResult {
+    if (!secureSeason()) {
+      log(`Neue Season (${by}) nicht gestartet: Der alte Stand lässt sich nicht sichern`);
+      return { ok: false, reason: 'SEASON_NOT_SECURED' };
+    }
+    accepted?.();
     // Phase 153: Vor der Eröffnung gibt es nichts zu archivieren (die Welt lief noch nicht)
     if (!room.ended && room.opensAt === null) endSeason();
     const old = room.matchId;
     const seed = randomBytes(4).readUInt32LE(0);
     room.restart(seed, options.aiOpponents ?? 3, now());
+    // Phase 166: Imperiums-IDs gelten nur in ihrer Season. Verbindungen, die das Schließen nicht beantworten, bleiben noch in der Liste.
+    for (const [socket, conn] of clients) {
+      conn.empireId = null;
+      socket.close(CLOSE_CODE_NEW_SEASON, 'new season');
+    }
     room.setVictoryShare(settings.get('seasonVictoryShare'));
     room.setRules(rulesFromSettings());
     const perRace = settings.get('aiPerRace');
@@ -349,7 +412,12 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     log(`Neue Season gestartet von ${by}: ${room.matchId} (Seed ${seed}, ${room.aiEmpireCount()} KI-Imperien; vorher ${old})`);
     ctx.changed();
     schedule();
-    for (const socket of clients.keys()) socket.close(CLOSE_CODE_NEW_SEASON, 'new season');
+    return { ok: true };
+  }
+
+  /** Neue Season zum Termin; nicht möglich = Fehler im Zeitgeber, er versucht es erneut. */
+  function startDueSeason(by: string): void {
+    if (!startNewSeason(by).ok) throw new Error('alter Stand nicht gesichert, neuer Versuch folgt');
   }
 
   /**
@@ -359,8 +427,12 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   function seasonOver(winnerId?: EmpireId): boolean {
     endSeason(winnerId);
     if (room.nextStartsAt !== null) return false;
-    startNewSeason('Season-Ende');
-    return true;
+    if (startNewSeason('Season-Ende').ok) return true;
+    // Phase 166: als Pause festhalten, damit es auch nach einem Neustart des Servers von selbst weitergeht
+    room.setNextStart(now() + retryMs);
+    ctx.changed();
+    broadcastSeason();
+    return false;
   }
 
   function runTick(): void {
@@ -395,64 +467,46 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   }
 
   /**
-   * Nächster Tick bzw. das angekündigte Ende, je nachdem, was früher kommt. Nach dem Ende nur noch der Start der
-   * nächsten Season (Pause, Phase 125); ohne geplanten Start kein Zeitgeber mehr.
+   * Zeitgeber für den nächsten Termin; danach wird immer neu geplant, auch nach einem Fehler (Phase 166, dann frühestens
+   * nach TIMER_RETRY_MS). setTimeout erlaubt höchstens ~24,8 Tage: überlange Wartezeiten nur neu planen.
    */
-  function schedule(): void {
-    if (timer) clearTimeout(timer);
-    timer = null;
-    if (room.ended) return scheduleRestart();
-    if (room.opensAt !== null) return scheduleOpening();
-    const endsAt = room.season.endsAt;
-    const endFirst = endsAt !== null && endsAt <= nextTickAt;
-    const wait = Math.max(0, (endFirst ? endsAt : nextTickAt) - now());
-    // setTimeout erlaubt höchstens ~24,8 Tage; ein weiter entferntes Ende wird unterwegs nur neu geplant.
+  function later(what: string, at: number, work: () => void): void {
+    const wait = Math.max(0, Math.max(at, retryAt) - now());
     const capped = wait > MAX_TIMEOUT_MS;
     timer = setTimeout(
       () => {
-        if (capped) {
-          // nur neu planen
-        } else if (endFirst) {
-          // setTimeout kann ~1 ms zu früh feuern: erst beenden, wenn das Ende wirklich erreicht ist, sonst neu planen
-          if (room.endDue(now()) && seasonOver()) return;
-        } else runTick();
+        timer = null;
+        if (!capped) {
+          const ok = guarded(what, work);
+          retryAt = ok ? 0 : now() + retryDelay;
+          retryDelay = ok ? retryMs : Math.min(TIMER_RETRY_MAX_MS, retryDelay * 2);
+        }
         schedule();
       },
       capped ? MAX_TIMEOUT_MS : wait,
     );
   }
 
-  /** Vor der Eröffnung (Phase 153): keine Ticks; zum Termin eine frische Season anlegen, überlange Wartezeiten nur neu planen. */
-  function scheduleOpening(): void {
-    const opensAt = room.opensAt;
-    if (opensAt === null) return;
-    const wait = Math.max(0, opensAt - now());
-    const capped = wait > MAX_TIMEOUT_MS;
-    timer = setTimeout(
-      () => {
-        timer = null;
-        if (!capped && room.openingDue(now())) startNewSeason('Eröffnung');
-        else schedule();
-      },
-      capped ? MAX_TIMEOUT_MS : wait,
-    );
-  }
-
-  /** Pause nach dem Ende (Phase 125): zum geplanten Start die nächste Season anlegen; überlange Wartezeiten nur neu planen. */
-  function scheduleRestart(): void {
-    const startsAt = room.nextStartsAt;
-    if (startsAt === null) return;
-    const wait = Math.max(0, startsAt - now());
-    const capped = wait > MAX_TIMEOUT_MS;
-    timer = setTimeout(
-      () => {
-        timer = null;
-        // setTimeout kann ~1 ms zu früh feuern: dann nur neu planen
-        if (!capped && room.restartDue(now())) startNewSeason('Zeitplan');
-        else schedule();
-      },
-      capped ? MAX_TIMEOUT_MS : wait,
-    );
+  /**
+   * Nächster Tick bzw. das angekündigte Ende, je nachdem, was früher kommt. Vor der Eröffnung (Phase 153) nur der Termin
+   * der Eröffnung, nach dem Ende nur der Start der nächsten Season (Pause, Phase 125); ohne geplanten Start kein Zeitgeber.
+   * setTimeout kann ~1 ms zu früh feuern: Ende, Start und Eröffnung prüfen deshalb noch einmal, ob sie fällig sind.
+   */
+  function schedule(): void {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    if (room.ended) {
+      const startsAt = room.nextStartsAt;
+      if (startsAt !== null) later('Start der nächsten Season', startsAt, () => void (room.restartDue(now()) && startDueSeason('Zeitplan')));
+      return;
+    }
+    if (room.opensAt !== null) {
+      later('Eröffnung', room.opensAt, () => void (room.openingDue(now()) && startDueSeason('Eröffnung')));
+      return;
+    }
+    const endsAt = room.season.endsAt;
+    if (endsAt !== null && endsAt <= nextTickAt) later('Season-Ende', endsAt, () => void (room.endDue(now()) && seasonOver()));
+    else later('Tick', nextTickAt, runTick);
   }
 
   /**
@@ -526,7 +580,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       requestLog.invalidMessage(conn, knownMessageType(parsed), now());
       ctx.sendError(socket, 'INVALID_MESSAGE');
     };
-    socket.on('message', (data, isBinary) => {
+    const onMessage = (data: RawData, isBinary: boolean): void => {
       if (!conn.bucket.take(now())) {
         conn.dropped++;
         // Wer trotz Hinweis weiter flutet, wird getrennt.
@@ -549,7 +603,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       const msg = parseClientMessage(parsed);
       if (!msg) return rejectMessage(parsed);
       dispatch(ctx, socket, conn, msg);
-    });
+    };
+    socket.on('message', (data, isBinary) => void guarded('Nachricht', () => onMessage(data, isBinary)));
     socket.on('close', () => {
       if (conn.joinTimer) clearTimeout(conn.joinTimer);
       if (clients.delete(socket)) connections.remove(ip);
@@ -579,7 +634,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       const port = typeof address === 'object' && address ? address.port : options.port;
       nextTickAt = now() + tickIntervalMs;
       schedule();
-      heartbeat = setInterval(checkHeartbeat, security.heartbeatMs);
+      heartbeat = setInterval(() => void guarded('Heartbeat', checkHeartbeat), security.heartbeatMs);
       resolve({
         port,
         nextTickAt: () => nextTickAt,

@@ -3,6 +3,14 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.113.0': {
+    title: 'Steady market, steady server',
+    items: [
+      changed('The average price on the market no longer swings as much: it stays between half and twice the starting price and changes by at most 1 % per tick. The system buys titanium for at most 2 and nexium for at most 50 credits.'),
+      changed('The server keeps running when errors occur and protects the game and the season archive better. If something goes wrong with a command, you get a notice.'),
+      changed('The guide now also covers settings, push notifications and number keys.'),
+    ],
+  },
   '0.112.5': {
     title: 'Gifts and more comfort',
     items: [

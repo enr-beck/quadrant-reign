@@ -5,8 +5,9 @@
  *   npm run feedback                            (Feedback lesen, siehe feedbackCli.ts)
  *   npm run backup                              (Sicherung von Hand, Wiederherstellen mit -- restore, siehe backupCli.ts)
  *   npm run season -- archive | end | races | list   (Season-Archiv, Runde beenden, siehe seasonCli.ts)
+ *   npm run season -- discard                   (unlesbaren Spielstand beiseitelegen; ohne das startet der Server damit nicht)
  *   Sperrdatei <DATA_FILE>.lock: solange der Server läuft, startet kein zweiter und kein Wiederherstellen
- * Statusabfrage: GET /health (JSON; HTTP 503, wenn der Tick hängt)
+ * Statusabfrage: GET /health (JSON; HTTP 503, wenn der Tick hängt oder das Speichern fehlschlägt)
  * Umgebungsvariablen (Übersicht in planning/phase-006-server-security.md):
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED
  *   Chat:       CHAT_FILE, CHAT_KEEP_DAYS, CHAT_HISTORY (Nachrichten je Kanal beim Beitritt), CHAT_ROOMS_PER_PLAYER, CHAT_REPORTS_PER_HOUR
@@ -40,8 +41,9 @@ import { acquireLock, describeHolder, lockFileFor } from './lock';
 import { GameRoom, type RoomOptions } from './room';
 import { PushService, PushStore } from './push';
 import { rawDirFor, SeasonStore } from './seasons';
-import { startGameServer, type SaveStats } from './server';
-import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
+import { Saver } from './saver';
+import { startGameServer } from './server';
+import { loadSnapshot, saveSnapshot, unreadableText } from './storage';
 import { ServerSettings, settingDefaults } from './settings';
 import { serverVersion } from './version';
 import { createPushSender } from './webPush';
@@ -76,15 +78,8 @@ async function main(): Promise<void> {
   /** Konfiguration mit den Werten beim Start; die zur Laufzeit änderbaren immer über `settings.get` lesen */
   const config = { ...envConfig, ...Object.fromEntries(settings.overridden().map((o) => [o.key, o.value])) };
 
-  let lastSave: SaveStats | null = null;
-  /** Speichern mit Messung; zu langsames Speichern landet als Warnung im Log */
-  const save = (r: GameRoom) => {
-    const started = performance.now();
-    const bytes = saveSnapshot(dataFile, r.snapshot());
-    const ms = performance.now() - started;
-    lastSave = { at: Date.now(), ms: Math.round(ms * 10) / 10, bytes };
-    if (ms > config.saveWarnMs) log(`WARNUNG: Speichern dauerte ${Math.round(ms)} ms (${Math.round(bytes / 1024)} KB, Grenze SAVE_WARN_MS=${config.saveWarnMs})`);
-  };
+  /** Während des Starts bricht ein Fehler beim Speichern ab (saveOrThrow), im Betrieb wird es erneut versucht (Phase 166) */
+  const saver = new Saver({ write: () => saveSnapshot(dataFile, room.snapshot()), warnMs: config.saveWarnMs, log });
   // Chat-Datenbank vor der Partie öffnen: der Raum liest und schreibt den Chat dort
   const chatFile = resolve(config.chatFile);
   const chat = ChatStore.open(chatFile);
@@ -105,25 +100,27 @@ async function main(): Promise<void> {
     room = GameRoom.fromSnapshot(loaded.snapshot, roomOptions);
     log(`Partie geladen: Tick ${room.state.tick}, ${room.playerIds().length} Spieler (${dataFile})`);
     // Spielstand vor Phase 33 bzw. 88: neue Kennung bzw. geschätzten Start der Partie gleich festhalten
-    if (loaded.snapshot.matchId === undefined || loaded.snapshot.startedAt === undefined) save(room);
+    if (loaded.snapshot.matchId === undefined || loaded.snapshot.startedAt === undefined) saver.saveOrThrow();
+  } else if (loaded.status !== 'none') {
+    // Phase 166: nie von selbst eine neue Partie an die Stelle eines vorhandenen Spielstands setzen
+    console.error(`Start abgebrochen: Spielstand ${dataFile} ist ${unreadableText(loaded)}`);
+    console.error('Die Datei bleibt unverändert. Möglichkeiten: Sicherung zurückspielen (npm run backup -- restore <Name>, auf dem Server quadrant-reign-backup),');
+    console.error('die passende Serverversion starten oder ausdrücklich eine neue Partie anlegen (npm run season -- discard, auf dem Server quadrant-reign-season).');
+    process.exit(1);
   } else {
-    if (loaded.status !== 'none') {
-      const backup = setAsideSnapshot(dataFile, Date.now());
-      log(`Spielstand ${loaded.status === 'corrupt' ? 'beschädigt' : 'inkompatibel'} – verschoben nach ${backup}`);
-    }
     const seed = config.seed ?? randomBytes(4).readUInt32LE(0);
     room = GameRoom.create(seed, config.aiOpponents, roomOptions);
-    save(room);
+    saver.saveOrThrow();
     newMatchSeed = seed;
   }
   // Eine beendete Season bleibt unverändert, bis der Betreiber eine neue Partie startet (Phase 90).
   const added = config.aiPerRace > 0 && !room.ended ? room.ensureAiPerRace(config.aiPerRace) : [];
   if (room.ended) log(`Season beendet (${new Date(room.season.endedAt!).toISOString()}): keine Ticks. Neue Partie: npm run season -- end, dann Neustart`);
-  if (added.length > 0) save(room);
+  if (added.length > 0) saver.saveOrThrow();
   // Phase 153: Eröffnung aus der Weltdatei nur für eine neu angelegte Welt (danach im Admin-Bereich)
   if (newMatchSeed !== undefined && worlds.opensAt !== null && worlds.opensAt > Date.now()) {
     room.setOpening(worlds.opensAt);
-    save(room);
+    saver.saveOrThrow();
     log(`Welt öffnet am ${new Date(worlds.opensAt).toISOString()}: bis dahin keine Ticks, neue Imperien nur für Admins`);
   }
   if (newMatchSeed !== undefined) {
@@ -140,7 +137,7 @@ async function main(): Promise<void> {
   // Nach dem Zurückspielen nur des Spielstands: Imperien gelöschter Konten übernimmt die KI
   const orphaned = room.releaseDeletedAccounts((id) => accounts.wasDeleted(id));
   if (orphaned.length > 0) {
-    save(room);
+    saver.saveOrThrow();
     log(`Imperien ohne Konto an die KI übergeben: ${orphaned.map((o) => `${o.empireId} (Konto #${o.accountId})`).join(', ')}`);
   }
   // Web-Push (Phase 158): eigene Datenbank neben den Konten, von allen Welten geteilt
@@ -299,7 +296,7 @@ async function main(): Promise<void> {
     tickIntervalMs: config.tickSeconds * 1000,
     room,
     onChange: (r) => {
-      save(r);
+      saver.save();
       recordSeasonSample(r);
     },
     version,
@@ -308,7 +305,7 @@ async function main(): Promise<void> {
     healthStallTicks: config.healthStallTicks,
     testTickEndpoint: config.testTickEndpoint,
     allAdmins: config.testAllAdmins,
-    healthDetails: () => ({ lastSave, lastBackup: backups.status() }),
+    healthDetails: () => ({ ...saver.status(), lastBackup: backups.status() }),
     log,
   });
   if (config.testTickEndpoint) log('WARNUNG: TEST_TICK_ENDPOINT ist an – POST /test/tick löst sofort einen Tick aus (nur für Tests)');
@@ -324,18 +321,24 @@ async function main(): Promise<void> {
     log('Server wird beendet …');
     if (backupTimer) clearInterval(backupTimer);
     clearInterval(pruneTimer);
-    void server.close().then(() => {
-      accounts.close();
-      pushStore?.close();
-      feedback.close();
-      hostility.close();
-      chat.close();
-      seasons.close();
+    void server.close().finally(() => {
+      if (!saver.close()) log(`FEHLER: Der letzte Spielstand ist nicht gespeichert, ${dataFile} enthält einen älteren`);
+      for (const store of [accounts, pushStore, feedback, hostility, chat, seasons]) {
+        try {
+          store?.close();
+        } catch (error) {
+          log(`FEHLER beim Schließen einer Datenbank: ${String(error)}`);
+        }
+      }
       process.exit(0);
     });
   };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
+  // Letztes Netz nach dem Start (Phase 166): Was Handler, Zeitgeber und Speichern nicht selbst abfangen, beendet den Server nicht
+  const unexpected = (error: unknown) => log(`UNERWARTETER FEHLER, Server läuft weiter: ${error instanceof Error ? (error.stack ?? String(error)) : String(error)}`);
+  process.on('uncaughtException', unexpected);
+  process.on('unhandledRejection', unexpected);
 }
 
 main().catch((error: unknown) => {
