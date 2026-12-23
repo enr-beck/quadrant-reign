@@ -5,6 +5,7 @@
  *   npm run feedback                            (Feedback lesen, siehe feedbackCli.ts)
  *   npm run backup                              (Sicherung von Hand, Wiederherstellen mit -- restore, siehe backupCli.ts)
  *   npm run season -- archive | end | races | list   (Season-Archiv, Runde beenden, siehe seasonCli.ts)
+ *   npm run season -- discard                   (unlesbaren Spielstand beiseitelegen; ohne das startet der Server damit nicht)
  *   Sperrdatei <DATA_FILE>.lock: solange der Server läuft, startet kein zweiter und kein Wiederherstellen
  * Statusabfrage: GET /health (JSON; HTTP 503, wenn der Tick hängt oder das Speichern fehlschlägt)
  * Umgebungsvariablen (Übersicht in planning/phase-006-server-security.md):
@@ -42,7 +43,7 @@ import { PushService, PushStore } from './push';
 import { rawDirFor, SeasonStore } from './seasons';
 import { Saver } from './saver';
 import { startGameServer } from './server';
-import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
+import { loadSnapshot, saveSnapshot, unreadableText } from './storage';
 import { ServerSettings, settingDefaults } from './settings';
 import { serverVersion } from './version';
 import { createPushSender } from './webPush';
@@ -100,11 +101,13 @@ async function main(): Promise<void> {
     log(`Partie geladen: Tick ${room.state.tick}, ${room.playerIds().length} Spieler (${dataFile})`);
     // Spielstand vor Phase 33 bzw. 88: neue Kennung bzw. geschätzten Start der Partie gleich festhalten
     if (loaded.snapshot.matchId === undefined || loaded.snapshot.startedAt === undefined) saver.saveOrThrow();
+  } else if (loaded.status !== 'none') {
+    // Phase 166: nie von selbst eine neue Partie an die Stelle eines vorhandenen Spielstands setzen
+    console.error(`Start abgebrochen: Spielstand ${dataFile} ist ${unreadableText(loaded)}`);
+    console.error('Die Datei bleibt unverändert. Möglichkeiten: Sicherung zurückspielen (npm run backup -- restore <Name>, auf dem Server quadrant-reign-backup),');
+    console.error('die passende Serverversion starten oder ausdrücklich eine neue Partie anlegen (npm run season -- discard, auf dem Server quadrant-reign-season).');
+    process.exit(1);
   } else {
-    if (loaded.status !== 'none') {
-      const backup = setAsideSnapshot(dataFile, Date.now());
-      log(`Spielstand ${loaded.status === 'corrupt' ? 'beschädigt' : 'inkompatibel'} – verschoben nach ${backup}`);
-    }
     const seed = config.seed ?? randomBytes(4).readUInt32LE(0);
     room = GameRoom.create(seed, config.aiOpponents, roomOptions);
     saver.saveOrThrow();

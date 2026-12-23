@@ -136,6 +136,15 @@ check "  and every chosen world goes back" runs prisma 0.5.0
 check "  Vega too" runs vega 0.4.0
 check "  the failed release is removed" bash -c '! compgen -G "$0/releases/0.6.0-*" > /dev/null' "$A"
 
+check "  and answers again" grep -q "quadrant-reign@vega is back on 0.4.0" "$WORK/out"
+
+touch "$R/state/broken-quadrant-reign-0.6.1" "$R/state/broken-quadrant-reign-0.5.0"
+deploy 0.6.1 57 f
+check "a world that does not come back after the rollback is reported" grep -q 'quadrant-reign is still down on 0.5.0' "$WORK/out"
+check "  with the way to the backup" grep -q 'quadrant-reign-backup list' "$WORK/out"
+check "  and stays on its previous release" runs prisma 0.5.0
+rm "$R/state/broken-quadrant-reign-0.5.0"
+
 deploy 0.7.0 57 g nightly
 check "an unknown target is refused" test "$STATUS" != 0
 

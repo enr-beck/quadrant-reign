@@ -206,7 +206,7 @@ chmod 755 /usr/local/bin/$APP-backup
 step "Season command (runs as $SERVICE_USER with the server configuration)"
 cat > /usr/local/bin/$APP-season <<EOF
 #!/bin/sh
-# Season archive CLI of the active release: $APP-season [--world <id>] [archive | end [--keep-reports] | drop-reports [matchId] | races [matchId] | list]
+# Season archive CLI of the active release: $APP-season [--world <id>] [archive | end [--keep-reports] | discard | drop-reports [matchId] | races [matchId] | list]
 set -e
 # --world <id> (phase 153): another world than $MAIN_WORLD
 WORLD=

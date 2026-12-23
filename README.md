@@ -197,6 +197,7 @@ npm run season -- races [matchId]  # results per race, AI and humans separately 
 npm run season -- list             # archived seasons
 npm run season -- end              # end the round: server must be stopped; archives, sets game.json aside and deletes the season's report archive
 npm run season -- end --keep-reports   # the same, but the report archive stays
+npm run season -- discard          # set an unreadable game.json aside so that the next start creates a new game (server stopped)
 npm run season -- drop-reports [matchId]   # delete the report archive of ended seasons later (default: all ended), server stopped
 ```
 
@@ -232,6 +233,7 @@ Then start the server again. Players lose everything that happened after the bac
 
 - **Server must be stopped:** while it runs, it holds the lock file `<DATA_FILE>.lock`, and the restore refuses to run. The lock also stops a second server on the same files. A lock left behind by a crashed server is ignored.
 - **Checks first:** every file of the set is unpacked next to its target and checked first. A broken or unknown set changes nothing.
+- **Unreadable game state:** if `DATA_FILE` is damaged or was written by an incompatible version, the server refuses to start, names the reason in the log and leaves the file unchanged. Restore a backup, start the matching version, or run `npm run season -- discard` if you really want a new game.
 - **Undo:** the current state is backed up first as `…-before-restore`. These sets are not part of the normal rotation and are not picked by `latest`, so you can undo with `npm run backup -- restore <name>-before-restore`. After each restore only the newest `BACKUP_KEEP_BEFORE_RESTORE` (default 5) of them are kept; the set just restored is never deleted.
 - **Server settings:** `settings.json` (changes from the admin area) is backed up, but restored only with `--with-settings`, so an old set does not silently undo current settings such as the tick length. It combines with `--game-only`.
 - **`--game-only`:** keeps password changes and new accounts from after the backup. Empires of accounts deleted since then are taken over by the AI when the server starts.

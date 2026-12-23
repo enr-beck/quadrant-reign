@@ -1,11 +1,14 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { STATE_VERSION } from '@quadrant-reign/game-core';
+import { GameRoom } from '../src/room';
+import { runSeasonCommand } from '../src/seasonCli';
 
-// Der echte Startpunkt main.ts als eigener Prozess (Phase 166): Speicherfehler im Betrieb
+// Der echte Startpunkt main.ts als eigener Prozess (Phase 166): Speicherfehler im Betrieb, unlesbarer Spielstand beim Start
 let dir: string;
 let dataFile: string;
 const children: ChildProcess[] = [];
@@ -77,5 +80,36 @@ describe('main.ts', () => {
     expect(await s.http('/health')).toMatchObject({ status: 200, body: { status: 'ok', saveFailure: null } });
     s.child.kill('SIGTERM');
     expect(await s.exit).toBe(0);
+  });
+
+  const snapshot = () => GameRoom.create(1, 1, { maxPlayers: 4, createToken: () => 't' }).snapshot();
+  const cases: [string, () => string, string][] = [
+    ['beschädigt', () => JSON.stringify(snapshot()).slice(0, 500), 'beschädigt'],
+    ['leer', () => '', 'beschädigt'],
+    ['aus einer neueren Version', () => JSON.stringify({ ...snapshot(), state: { ...snapshot().state, version: STATE_VERSION + 1 } }), `Version ${STATE_VERSION + 1}`],
+  ];
+  for (const [name, content, reason] of cases) {
+    it(`startet nicht, wenn der Spielstand ${name} ist, nennt den Grund und lässt die Datei unverändert`, { timeout: 30_000 }, async () => {
+      const text = content();
+      writeFileSync(dataFile, text);
+      const s = await launch();
+      expect(await Promise.race([s.exit, s.started().then(() => 'gestartet')])).toBe(1);
+      expect(s.output()).toContain('Start abgebrochen');
+      expect(s.output()).toContain(reason);
+      expect(s.output()).toContain(dataFile);
+      expect(readFileSync(dataFile, 'utf8')).toBe(text);
+      expect(readdirSync(dir).filter((f) => f.startsWith('game.json'))).toEqual(['game.json']);
+    });
+  }
+
+  it('legt nach „season discard“ eine neue Partie an, der alte Stand bleibt daneben liegen', { timeout: 30_000 }, async () => {
+    writeFileSync(dataFile, '{kaputt');
+    const config = { dataFile, seasonsFile: join(dir, 'seasons.db'), tickSeconds: 3600, seasonSampleTicks: 100 };
+    expect(runSeasonCommand(['discard'], config, 42, () => {}, () => {})).toBe(0);
+    expect(existsSync(dataFile)).toBe(false);
+    expect(readFileSync(`${dataFile}.42.bak`, 'utf8')).toBe('{kaputt');
+    const s = await launch();
+    await s.started();
+    expect(savedTick()).toBe(0);
   });
 });

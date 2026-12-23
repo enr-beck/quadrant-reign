@@ -10,7 +10,9 @@
 #    "all" = every world); a world without channel is edge
 # 4. back up the running game of every chosen world (only if its service is running)
 # 5. switch the chosen worlds' "current" links and restart their services
-# 6. wait for /health with the new version in every chosen world; otherwise switch them back to their previous release
+# 6. wait for /health with the new version in every chosen world; otherwise switch them back to their previous release and
+#    check that they answer again. A server never replaces a game state it cannot read (it refuses to start), so a world
+#    whose state only fits the failed version stays down with its data untouched until the backup from step 4 is restored
 # 7. keep the newest releases plus every release a world still runs, delete older ones and the archive
 #
 # Worlds (phase 153): the original service $APP plus one $APP@<id> per world that setup-server.sh installed
@@ -200,6 +202,19 @@ if [ -n "$FAILED" ]; then
     fi
   done
   restart_selected
+  for i in "${SELECTED[@]}"; do
+    unit=${UNITS[$i]}; previous=${PREVIOUS[${LINKS[$i]}]}
+    [ -n "$previous" ] && [ -d "$previous" ] || continue
+    old=$(basename "$previous"); old=${old%%-*}
+    if wait_for_health "$old" "${PORTS[$i]}"; then
+      echo "$unit is back on $old"
+    else
+      echo "$unit is still down on $old – log:" >&2
+      journalctl -u "$unit" -n 20 --no-pager >&2 || true
+      world=; [ "${ARGS[$i]}" = "-" ] || world="--world ${IDS[$i]} "
+      echo "::error::$unit is still down on $old. Its data is unchanged. If the log says the game state is unreadable, restore the backup made before this deployment: systemctl stop $unit; sudo -u quadrant $APP-backup ${world}list; sudo -u quadrant $APP-backup ${world}restore <name> --game-only; systemctl start $unit" >&2
+    fi
+  done
   rm -rf "$RELEASE"
   fail "deployment of $VERSION failed:$FAILED"
 fi
