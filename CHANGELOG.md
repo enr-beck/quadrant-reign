@@ -4,6 +4,12 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.113.0] - 2026-12-23
+
+### Changed
+- Spy volleys are limited (phase 159): an empire may launch at most 3 theft and sabotage missions combined against the same target per tick (`SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK`); recon does not count, recalled missions free their slot. Stored spy actions (operations reserve up to +30) could previously strip up to 79 % of a target's unprotected stock or combat fleet in a single tick. New rejection reason `SPY_TARGET_LIMIT_REACHED`; the count comes from the outbound spy fleets, so the save format is unchanged.
+- Help and guide reviewed for 0.111–0.113 (`planning/docs-review.md`): the world choice shows the server version of every world (help in all languages and guide), and the guide now mentions push notifications.
+
 ## [0.112.2] - 2026-12-23
 
 ### Added

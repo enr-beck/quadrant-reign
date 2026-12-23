@@ -281,6 +281,7 @@ export const reasons: Messages['reasons'] = {
   NOT_ENOUGH_SPIES: 'Yeterli casus gemisi yok',
   NOT_A_SPY_AGENT: 'Yalnızca casus saldırısı olan casus gemileri göreve çıkar',
   NO_SPY_ACTIONS_LEFT: 'Bu tur casusluk eylemi kalmadı',
+  SPY_TARGET_LIMIT_REACHED: 'Bu tur bu hedef için soygun ve sabotaj sınırına ulaşıldı',
   UNKNOWN_FLEET: 'Bu filo yok (artık)',
   FLEET_NOT_OUTBOUND: 'Filo zaten dönüş yolunda',
   INVALID_VALUE: 'Yalnızca 0 ile 1 trilyon arası tam sayılar (kadranlar için 1’den başlar)',

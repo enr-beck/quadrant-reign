@@ -51,6 +51,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 157 | Produktivwelten nur nach Freigabe deployen ✅ (0.111.0, Nachtrag 0.112.0) | [phase-157-stable-worlds.md](phase-157-stable-worlds.md) |
 | 158 | Web-Push-Benachrichtigungen 🚧 (0.112.0) | [phase-158-web-push.md](phase-158-web-push.md) |
 | 161 | Oberfläche im Rassen-Stil ✅ (0.112.1) | [phase-161-race-ui-style.md](phase-161-race-ui-style.md) |
+| 159 | Spionage-Salven auf ein Ziel begrenzen ✅ (0.113.0) | [phase-159-spy-volley-limit.md](phase-159-spy-volley-limit.md) |
 | 162 | Winter- und Weihnachtseffekte 🚧 (0.112.2) | [phase-162-winter-effects.md](phase-162-winter-effects.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1141) verschieben (Überschrift dort mitziehen).

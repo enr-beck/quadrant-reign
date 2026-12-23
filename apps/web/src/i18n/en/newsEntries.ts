@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.113.0': {
+    title: 'Spy volleys limited',
+    items: [
+      changed('Spy volleys limited: you can send at most three theft and sabotage missions combined to the same target per tick, even with stored actions. Recon and other targets stay unrestricted.'),
+      changed('Help and guide updated: the version shown for each world and push notifications are now described.'),
+    ],
+  },
   '0.112.2': {
     title: 'Winter and holidays in space',
     items: [

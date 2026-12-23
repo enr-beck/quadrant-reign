@@ -75,6 +75,13 @@ export const SPY_MISSION_FACTORS: Readonly<Record<SpyMission, number>> = {
   theft: 0.6,
   sabotage: 0.4,
 };
+/**
+ * Phase 159: Höchstzahl an Raub- und Sabotage-Missionen, die ein Imperium im selben Tick auf dasselbe Ziel schicken darf
+ * (beide zusammen gezählt; Aufklärung ist frei). Verhindert, dass angesparte Aktionen ein Ziel in einem Tick leerräumen.
+ */
+export const SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK = 3;
+/** Missionen, die unter SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK fallen. */
+export const SPY_HOSTILE_MISSIONS: readonly SpyMission[] = ['theft', 'sabotage'];
 /** Flugzeit der Spione zum Ziel und ebenso zurück, in Ticks (Phase 49; für alle Rassen gleich). */
 export const SPY_TRAVEL_TICKS = 2;
 

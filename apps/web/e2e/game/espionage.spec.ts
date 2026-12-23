@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { basicReconSession, intelHistorySession, loadSession, reconSession, repelledSpySession, spyPoolSession, threatSession, tracedSpySession } from '../fixtures';
+import { basicReconSession, intelHistorySession, loadSession, reconSession, repelledSpySession, spyPoolSession, spyVolleySession, threatSession, tracedSpySession } from '../fixtures';
 import { openTab } from '../nav';
 import { ticks, researchRow } from './helpers';
 
@@ -87,6 +87,27 @@ test('Spionage-Aktionspool: gespeicherte Aktionen, mehrere Missionen im selben T
   await openTab(page, 'Forschung');
   await expect(researchRow(page, 'Schnelle Einsatzplanung')).toContainText('+0,1 Spionageaktionen pro Tick und Stufe');
   await expect(researchRow(page, 'Einsatzreserve')).toContainText('+3 gespeicherte Spionageaktionen pro Stufe');
+});
+
+test('Spionage-Salven: höchstens drei Raub- und Sabotage-Missionen je Ziel und Tick, Aufklärung bleibt frei (Phase 159)', async ({ page }) => {
+  const { session, enemyName } = spyVolleySession();
+  await loadSession(page, session);
+  await openTab(page, 'Galaxie');
+  await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Spionage' }).click();
+  const spyForm = page.locator('.panel', { hasText: 'Mission starten' });
+  const start = spyForm.getByRole('button', { name: 'Mission starten' });
+  for (const mission of ['theft', 'sabotage', 'theft']) {
+    await spyForm.getByLabel('Mission').selectOption(mission);
+    await spyForm.getByLabel('Anzahl Nachtfalke', { exact: true }).fill('1');
+    await start.click();
+  }
+  await expect(spyForm).toContainText('Spionageaktionen: 2 von 7 bereit');
+  await spyForm.getByLabel('Anzahl Nachtfalke', { exact: true }).fill('1');
+  await expect(start).toBeDisabled();
+  await expect(spyForm).toContainText('Höchstzahl an Raub- und Sabotage-Missionen auf dieses Ziel in diesem Tick erreicht');
+  await page.screenshot({ path: 'e2e-screenshots/159-spionage-salve-limit.png', fullPage: true });
+  await spyForm.getByLabel('Mission').selectOption('recon');
+  await expect(start).toBeEnabled();
 });
 
 test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ page }) => {

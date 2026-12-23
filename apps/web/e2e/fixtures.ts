@@ -472,6 +472,18 @@ export function spyPoolSession() {
   return { ...recon, session: { ...session, state } };
 }
 
+/** Phase 159: fünf gespeicherte Spionageaktionen, um das Limit für Raub und Sabotage je Ziel und Tick zu erreichen. */
+export function spyVolleySession() {
+  const recon = reconSession();
+  const { session } = recon;
+  const state = updateEmpire(session.state, session.playerId, (e) => ({
+    ...e,
+    spyActions: 5,
+    research: { ...e.research, operationsReserve: 2 },
+  }));
+  return { ...recon, session: { ...session, state } };
+}
+
 /**
  * Forschungsbaum: Tiefenbohrer 2 (erfüllt Modulare Werften, Erweiterte Kapazität, Dockerweiterung), Modulare Werften 1
  * (Hyperraumantrieb braucht 3) und Wirtschaftsentwicklung 3 (erfüllt Siedlungslogistik; Kolonialverwaltung braucht Siedlungslogistik 2).
