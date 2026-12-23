@@ -1,6 +1,6 @@
 # Phase 162: Winter- und Weihnachtseffekte
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt, Pull Request offen (Version 0.112.2)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen, veröffentlicht als v0.112.2 (2026-12-23)
 
 ## Ziel & Scope
 - Winterlicher und weihnachtlicher Schmuck für alle Spieler und in allen Ansichten, passend zu jedem Theme und zum Rassen-Stil.
@@ -28,6 +28,7 @@
 ## Statuslog
 - 2026-12-23: Vorschau, Entscheidung des Users für Paket B, Umsetzung.
 - 2026-12-23: Typecheck, Build und 490 Unit-Tests in `apps/web` grün; Browser-Tests lokal grün (settings, game/start, mobile/start-nav: 78, Chromium). WebKit läuft auf GitHub.
+- 2026-12-23: PR #45 gemergt (2b0259d), E2E darauf voll grün (alle drei Projekte). Screenshots neu (2c7cf44, nur Versionsnummer). Getaggt als `v0.112.2`: Release, Deploy web und Pages grün, `version.json` 0.112.2. Vega und Altair vom User freigegeben und auf 0.112.2 (Lauf 51369171627, Status `ok`); Prisma bleibt auf 0.112.0.
 
 ## Offene Punkte
 - PRs #40 und #41 zielen auf 0.113.0; nach dem Merge dort die Abschnitte in CHANGELOG und Neuigkeiten zusammenführen.
