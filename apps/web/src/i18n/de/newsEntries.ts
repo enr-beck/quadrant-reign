@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.112.3': {
+    title: 'Einstellungen übersichtlicher',
+    items: [
+      changed('Die Einstellungen sind jetzt in vier Seiten aufgeteilt: Darstellung, Benachrichtigungen, Spiel und App. Sprache und Farbschema findest du auch unter „Darstellung“, „Aufklärung mit der Allianz teilen“ steht jetzt unter „Spiel“.'),
+    ],
+  },
   '0.112.2': {
     title: 'Winter und Festtage im All',
     items: [

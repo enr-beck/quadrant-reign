@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RACES } from '@quadrant-reign/game-core';
-import { loadSettings, RACE_STYLES, saveSettings, SETTINGS_KEY, UI_SCALES } from '../src/settings';
+import { loadSettings, RACE_STYLES, saveSettings, SETTINGS_KEY, SETTINGS_SECTIONS, settingsSection, UI_SCALES } from '../src/settings';
 import { DEFAULT_NOTIFICATIONS } from '../src/game/notifications';
 
 const notifications = DEFAULT_NOTIFICATIONS;
@@ -18,6 +18,12 @@ function memoryStorage(): StorageLike {
 }
 
 describe('Einstellungen', () => {
+  it('Unterseite aus der Adresse, sonst Darstellung (Phase 163)', () => {
+    for (const id of SETTINGS_SECTIONS) expect(settingsSection(id)).toBe(id);
+    expect(settingsSection(undefined)).toBe('display');
+    expect(settingsSection('unbekannt')).toBe('display');
+  });
+
   it('ohne gespeicherte Werte: Browsersprache und Standard-Theme', () => {
     expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });
     expect(loadSettings(null, ['it'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', winterEffects: true, shareSpyReports: true, uiScale: 1 });

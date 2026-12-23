@@ -227,6 +227,7 @@ export const help: Messages['help'] = {
         'Con "Comentarios" en la barra superior envías errores, ideas o notas de equilibrio directamente a los desarrolladores, también desde el modo un jugador. Solo se envían la versión, el modo de juego, el idioma, el tick, la raza, la pestaña y el ancho de pantalla; el diálogo los muestra antes.',
         'Muchos títulos tienen un «?» al lado: abre directamente el tema correspondiente de esta ayuda. La búsqueda de arriba encuentra términos en todos los temas.',
         'En el menú también eliges el idioma y el tema, y si aparecen gráficos extra de edificios y naves; en automático, el juego solo los muestra en pantallas grandes. El motivo de tu raza en el fondo se puede desactivar por separado en Ajustes → Pantalla; «Estilo de tu raza» da allí al menú, los paneles y los botones el aspecto de tu raza en dos niveles, o lo desactiva. También puedes desactivar allí los efectos de invierno. Allí también fijas el tamaño de la interfaz, que hace más pequeños o más grandes el texto, los espacios y los controles de toda la interfaz.',
+        'Los ajustes se dividen en «Pantalla», «Notificaciones», «Juego» y «App»; cada sección tiene su propia dirección, p. ej. #settings/notifications.',
         'La política de privacidad y el aviso legal están enlazados al pie de la pantalla de inicio y debajo de cada vista del juego. Explican qué datos guarda el juego, para qué y durante cuánto tiempo. Al lado aparece la versión del juego que estás usando.',
       ],
     },

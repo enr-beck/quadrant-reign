@@ -227,6 +227,7 @@ export const help: Messages['help'] = {
         'Avec « Retour » dans la barre du haut, vous envoyez bugs, idées ou remarques d’équilibrage directement aux développeurs – y compris en solo. Seuls version, mode de jeu, langue, tick, race, onglet et largeur d’écran sont joints ; la fenêtre les affiche d’abord.',
         'Beaucoup de titres ont un « ? » à côté : il ouvre directement le sujet correspondant de cette aide. La recherche en haut trouve les termes dans tous les sujets.',
         'Dans le menu, vous choisissez aussi la langue, le thème et l’affichage des illustrations des bâtiments et vaisseaux ; en automatique, le jeu ne les montre que sur grand écran. Le motif de votre race en arrière-plan se désactive séparément sous Paramètres → Affichage ; « Style de votre race » y donne au menu, aux panneaux et aux boutons l’apparence de votre race, en deux niveaux, ou la désactive. Les effets d’hiver des fêtes s’y désactivent aussi. Vous y réglez aussi la taille de l’interface, qui réduit ou agrandit texte, espacements et commandes de toute l’interface.',
+        'Les paramètres sont répartis en « Affichage », « Notifications », « Jeu » et « Application » ; chaque section a sa propre adresse, p. ex. #settings/notifications.',
         'La politique de confidentialité et les mentions légales sont liées en bas de l’écran d’accueil et sous chaque vue du jeu. Elles expliquent quelles données le jeu stocke, dans quel but et pour combien de temps. À côté figure la version du jeu que vous utilisez.',
       ],
     },

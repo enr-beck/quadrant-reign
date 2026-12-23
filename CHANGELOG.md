@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.112.3] - 2026-12-23
+
+### Changed
+- The settings view is split into four pages (phase 163): Display, Notifications, Game and App, with a tab bar like in the admin area and one address each (`#settings`, `#settings/notifications`, `#settings/game`, `#settings/app`; unknown addresses show Display). Every display and game setting is a row with title, explanation and control. Language and theme can now also be chosen on the Display page; both stay in the menu. “Share intelligence with the alliance” moved from Display to Game. Stored settings are unchanged. Client only; no change to server, protocol or save format.
+
 ## [0.112.2] - 2026-12-23
 
 ### Added
