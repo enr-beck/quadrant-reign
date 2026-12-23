@@ -16,10 +16,21 @@ export interface Settings {
   illustrations: boolean | null;
   /** Muster der eigenen Rasse im Spielhintergrund (0.91.2): einzeln abschaltbar, wirkt nur mit Zusatzgrafiken. */
   racePattern: boolean;
+  /** Phase 161: Stil-Elemente der eigenen Rasse an Menü, Panels und Knöpfen */
+  raceStyle: RaceStyle;
   /** Phase 124: Vorgabe für „Mit Allianz teilen“ beim Start einer Spionage */
   shareSpyReports: boolean;
   /** 0.99.0: Darstellungsgröße der ganzen Oberfläche (Faktor auf die Grundschrift, eine der `UI_SCALES`) */
   uiScale: UiScale;
+}
+
+/** Stufen des Rassen-Stils (Phase 161): `soft` nur Zierleiste, Emblem und aktiver Reiter, `full` auch die Form der Panels und Knöpfe. */
+export const RACE_STYLES = ['off', 'soft', 'full'] as const;
+export type RaceStyle = (typeof RACE_STYLES)[number];
+export const DEFAULT_RACE_STYLE: RaceStyle = 'soft';
+
+export function isRaceStyle(value: unknown): value is RaceStyle {
+  return RACE_STYLES.some((s) => s === value);
 }
 
 /** Wählbare Darstellungsgrößen (0.99.0); 1 = 100 % ist der Standard. */
@@ -47,6 +58,7 @@ export function loadSettings(storage: StorageLike | null, preferredLanguages: re
     notifications: parseNotificationSettings(stored.notifications),
     illustrations: typeof stored.illustrations === 'boolean' ? stored.illustrations : null,
     racePattern: typeof stored.racePattern === 'boolean' ? stored.racePattern : true,
+    raceStyle: isRaceStyle(stored.raceStyle) ? stored.raceStyle : DEFAULT_RACE_STYLE,
     shareSpyReports: typeof stored.shareSpyReports === 'boolean' ? stored.shareSpyReports : true,
     uiScale: isUiScale(stored.uiScale) ? stored.uiScale : DEFAULT_UI_SCALE,
   };

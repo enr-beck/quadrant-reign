@@ -181,6 +181,9 @@ for (const lang of LANGS) {
     await page.getByRole('button', { name: m.newGame.online, exact: true }).click();
     await expect(page.getByTestId('world-card')).toHaveCount(3);
     await expect(page.getByRole('heading', { name: m.newGame.worlds.seasonsOf('Vega') })).toBeVisible();
+    // erst fotografieren, wenn alle Welten und die Season-Übersicht geantwortet haben (sonst „lädt …“ im Bild)
+    await expect(page.getByTestId('world-card').filter({ hasText: m.newGame.worlds.loading })).toHaveCount(0);
+    await expect(page.getByText(m.newGame.seasons.loading)).toHaveCount(0);
     await shootFrom(page, `${SHOTS}/19-online-worlds.webp`, page.locator('nav.mode-tabs'));
 
     // Gründer und zwei Mitspieler

@@ -1,6 +1,6 @@
 {
   "name": "@quadrant-reign/server",
-  "version": "0.112.0",
+  "version": "0.113.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,8 +19,8 @@
   },
   "dependencies": {
     "@quadrant-reign/game-core": "*",
-    "tsx": "^4.23.15",
-    "ws": "^8.23.2"
+    "tsx": "^4.23.16",
+    "ws": "^8.23.3"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

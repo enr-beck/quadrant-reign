@@ -369,13 +369,13 @@ Eine Online-Partie ist eine **Season**. Die Spielleitung kündigt ihr Ende an; d
 
 ![Weltenwahl mit drei Welten und der Season-Übersicht der gewählten](screenshots/de/19-online-worlds.webp)
 
-Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld *Welt* neben der Tick-Anzeige direkt zu einer anderen Welt, in der du ein Imperium hast; *Andere Welt wählen …* führt zurück zur Auswahl. Eine neue Welt kann zu einem festen Termin öffnen; bis dahin zeigt die Startseite *öffnet am …*, und zur Eröffnung starten alle gleichzeitig.
+Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld *Welt* neben der Tick-Anzeige direkt zu einer anderen Welt, in der du ein Imperium hast; *Andere Welt wählen …* führt zurück zur Auswahl. Eine neue Welt kann zu einem festen Termin öffnen; bis dahin zeigt die Startseite *öffnet am …*, und zur Eröffnung starten alle gleichzeitig. Bei jeder Welt steht in der Auswahl auch die Version, mit der sie läuft; neue Versionen erreichen nicht alle Welten gleichzeitig.
 
 ## Während du weg warst
 
 Kommst du nach mindestens drei Ticks zurück – nach dem Neuladen, beim Öffnen der Online-Partie oder wenn du zum Tab zurückwechselst –, steht über dem Reiter eine Zusammenfassung: wie oft du angegriffen wurdest und wie viele Angriffe du abgewehrt hast, ein neues Racherecht, deine eigenen Angriffe, Spionage gegen dich und deine Spionageberichte, fertige Einrichtungen, Schiffe und Forschungsstufen, Platz und Punkte vorher und nachher sowie die neuesten Berichte als Links. Steht der Bau oder die Forschung still, führt ein Knopf direkt dorthin. *Verstanden* schließt die Zusammenfassung.
 
-Läuft das Spiel in einem Tab im Hintergrund, zählt der Tab-Titel neue Angriffe auf dich und bemerkte Spionage, z. B. „(2) Quadrant Reign“.
+Läuft das Spiel in einem Tab im Hintergrund, zählt der Tab-Titel neue Angriffe auf dich und bemerkte Spionage, z. B. „(2) Quadrant Reign“. Mit Konto meldet dir das Onlinespiel auf Wunsch auch per **Push**, wenn es geschlossen ist: Unter *Einstellungen* schaltest du Push auf diesem Gerät ein und wählst die Ereignisse (auf iPhone und iPad in der installierten App).
 
 ## Feedback
 

@@ -1,0 +1,160 @@
+/*
+ * Rassen-Stil der Oberfläche (Phase 161). App.tsx setzt im Spiel am <html> `data-ui-race="<rasse>"` und
+ * `data-race-ui="soft" | "full"`; bei „Aus“ und außerhalb des Spiels fehlen beide, dann gilt nichts aus dieser Datei.
+ * - soft: Zierleiste unter Menü und Panel-Köpfen, Emblem im Kopf, aktiver Reiter in der Rassenfarbe
+ * - full: zusätzlich Form der Panels und Knöpfe
+ * Farben nur über --race-<rasse> und die Theme-Variablen; „black“ in den SVG-Masken ist reine Deckung, keine Farbe.
+ * Abgeschnittene Ecken: clip-path schneidet, ein Verlauf je Ecke zeichnet die Kante nach (corner-shape kann noch nicht jeder Browser).
+ */
+[data-ui-race] {
+  --rui-line: color-mix(in srgb, var(--rui) 42%, var(--line));
+  --rui-ctl: color-mix(in srgb, var(--rui) 34%, var(--control-border));
+  /* Eckenschnitte im Uhrzeigersinn ab oben links: --p1…4 Panel, --b1…4 Knopf */
+  --p1: 0px; --p2: 0px; --p3: 0px; --p4: 0px;
+  --b1: 0px; --b2: 0px; --b3: 0px; --b4: 0px;
+  --p-radius: 0px; --b-radius: 0px;
+  --p-art: linear-gradient(transparent, transparent);
+  --b-art: linear-gradient(transparent, transparent);
+  /* Zierleiste: Motiv links, dahinter eine auslaufende Linie */
+  --trim-line: linear-gradient(90deg, black, transparent);
+}
+[data-ui-race='terran'] { --rui: var(--race-terran); }
+[data-ui-race='drakonid'] { --rui: var(--race-drakonid); }
+[data-ui-race='nyxari'] { --rui: var(--race-nyxari); }
+[data-ui-race='collective'] { --rui: var(--race-collective); }
+[data-ui-race='korund'] { --rui: var(--race-korund); }
+[data-ui-race='lumen'] { --rui: var(--race-lumen); }
+[data-ui-race='sylph'] { --rui: var(--race-sylph); }
+[data-ui-race='chitari'] { --rui: var(--race-chitari); }
+[data-ui-race='pyrarch'] { --rui: var(--race-pyrarch); }
+[data-ui-race='umbrite'] { --rui: var(--race-umbrite); }
+
+/* --- Dezent und Voll: Zierleiste, Emblem, aktiver Reiter --- */
+[data-ui-race] .panel:not(.collapsed) > .panel-head { position: relative; padding-bottom: 0.65rem; }
+[data-ui-race] .app-head .tabs { position: relative; border-bottom-color: transparent; padding-bottom: 0.7rem; }
+[data-ui-race] .panel:not(.collapsed) > .panel-head::after, [data-ui-race] .app-head .tabs::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; pointer-events: none; background: var(--rui); opacity: 0.8;
+  -webkit-mask: var(--trim) left center / var(--trim-w) 8px no-repeat, var(--trim-line) var(--trim-w) center / 100% 1px no-repeat;
+  mask: var(--trim) left center / var(--trim-w) 8px no-repeat, var(--trim-line) var(--trim-w) center / 100% 1px no-repeat;
+}
+/* Durchlaufendes Motiv (Nieten, Welle, Flammen), nach rechts ausgeblendet */
+:root:is([data-ui-race='korund'], [data-ui-race='sylph'], [data-ui-race='pyrarch']) .panel:not(.collapsed) > .panel-head::after, :root:is([data-ui-race='korund'], [data-ui-race='sylph'], [data-ui-race='pyrarch']) .app-head .tabs::after {
+  -webkit-mask: var(--trim) left center / var(--trim-w) 8px repeat-x, linear-gradient(90deg, black 20%, transparent 92%); -webkit-mask-composite: source-in;
+  mask: var(--trim) left center / var(--trim-w) 8px repeat-x, linear-gradient(90deg, black 20%, transparent 92%); mask-composite: intersect;
+}
+[data-ui-race] .app-head .tab-list button.active { border-bottom-color: var(--rui); }
+.race-mark { display: inline-flex; margin-right: -0.8rem; }
+/* Das Emblem nimmt im Kopf keinen Platz weg: Der Schriftzug daneben rückt um dessen Breite zusammen, damit alle Werte in einer Zeile bleiben (0.110.2) */
+.race-mark + .logo.small { letter-spacing: 0.07em; }
+/* Schmale Bildschirme: kein Emblem im Kopf, es bräuchte dort eine eigene Zeile */
+@media (max-width: 720px) { .race-mark { display: none; } }
+
+/* --- Voll: Form der Panels und Knöpfe --- */
+[data-race-ui='full'] .panel {
+  --c1: var(--p1); --c2: var(--p2); --c3: var(--p3); --c4: var(--p4); --cc: var(--rui-line); --art: var(--p-art);
+  border-color: var(--cc); border-radius: var(--p-radius);
+}
+/* :where hält die Spezifität klein, damit Regeln einzelner Knöpfe (z. B. .idle-chips button.bad) weiter gewinnen */
+:where([data-race-ui='full']) button:not(.link, .panel-toggle, .sort, .value-tip-button, .icon, .info-button, .emblem-swatch, .tab-list button), :where([data-race-ui='full']) a.button {
+  --c1: var(--b1); --c2: var(--b2); --c3: var(--b3); --c4: var(--b4); --cc: var(--rui-ctl); --art: var(--b-art);
+  border-color: var(--cc); border-radius: var(--b-radius);
+}
+[data-race-ui='full'] button.primary, [data-race-ui='full'] a.button.primary, [data-race-ui='full'] button:hover:not(:disabled) { --cc: var(--accent); }
+[data-race-ui='full'] button.active { --cc: var(--rui); }
+[data-race-ui='full'] button.danger:hover:not(:disabled) { --cc: var(--bad); }
+[data-race-ui='full'] .panel, :where([data-race-ui='full']) button:not(.link, .panel-toggle, .sort, .value-tip-button, .icon, .info-button, .emblem-swatch, .tab-list button), :where([data-race-ui='full']) a.button {
+  background-image: linear-gradient(135deg, transparent calc(50% - 1px), var(--cc) calc(50% - 1px), var(--cc) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(225deg, transparent calc(50% - 1px), var(--cc) calc(50% - 1px), var(--cc) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(315deg, transparent calc(50% - 1px), var(--cc) calc(50% - 1px), var(--cc) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(45deg, transparent calc(50% - 1px), var(--cc) calc(50% - 1px), var(--cc) calc(50% + 1px), transparent calc(50% + 1px)), var(--art);
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-position: left top, right top, right bottom, left bottom, 0 0;
+  background-size: var(--c1) var(--c1), var(--c2) var(--c2), var(--c3) var(--c3), var(--c4) var(--c4), auto;
+}
+:where(:root:not([data-ui-race='nyxari'], [data-ui-race='sylph'], [data-ui-race='umbrite'])[data-race-ui='full']) .panel, :where(:root:not([data-ui-race='nyxari'], [data-ui-race='sylph'], [data-ui-race='umbrite'])[data-race-ui='full']) button:not(.link, .panel-toggle, .sort, .value-tip-button, .icon, .info-button, .emblem-swatch, .tab-list button), :where(:root:not([data-ui-race='nyxari'], [data-ui-race='sylph'], [data-ui-race='umbrite'])[data-race-ui='full']) a.button {
+  clip-path: polygon(var(--c1) 0, calc(100% - var(--c2)) 0, 100% var(--c2), 100% calc(100% - var(--c3)), calc(100% - var(--c3)) 100%, var(--c4) 100%, 0 calc(100% - var(--c4)), 0 var(--c1));
+}
+/* Abgeschnittene Knöpfe: Fokusrahmen nach innen, außen würde er mit abgeschnitten */
+:root:not([data-ui-race='nyxari'], [data-ui-race='sylph'], [data-ui-race='umbrite'])[data-race-ui='full'] button:not(.link, .panel-toggle, .sort, .value-tip-button, .icon, .info-button, .emblem-swatch, .tab-list button):focus-visible, :root:not([data-ui-race='nyxari'], [data-ui-race='sylph'], [data-ui-race='umbrite'])[data-race-ui='full'] a.button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+/* Smartphone: Zähler in der Ecke der Menüknöpfe rückt um den Eckenschnitt nach innen, sonst wird er abgeschnitten */
+@media (max-width: 720px) {
+  [data-race-ui='full'] .nav-icon-button .badge { top: calc(1px + var(--c2) * 0.4); right: calc(1px + var(--c2) * 0.6); }
+}
+
+/* --- Die zehn Rassen --- */
+/* Terraner: Eckklammern wie im Zielgerät, Winkel */
+:root[data-ui-race='terran'] {
+  --trim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='8'%3E%3Cpath d='M1 0 5 4 1 8M9 0 13 4 9 8M17 0 21 4 17 8' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E"); --trim-w: 28px;
+  --b3: 7px;
+}
+[data-race-ui='full'][data-ui-race='terran'] .panel {
+  --k: linear-gradient(var(--rui), var(--rui));
+  background-image: var(--k), var(--k), var(--k), var(--k), var(--k), var(--k), var(--k), var(--k);
+  background-size: 18px 2px, 2px 18px, 18px 2px, 2px 18px, 18px 2px, 2px 18px, 18px 2px, 2px 18px;
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+}
+/* Drakoniden: schräge Klauenschnitte */
+:root[data-ui-race='drakonid'] {
+  --trim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8'%3E%3Cpath d='M0 8Q7 6 11 0Q9 6 4 8zM10 8Q17 6 21 0Q19 6 14 8zM20 8Q27 6 31 0Q29 6 24 8z'/%3E%3C/svg%3E"); --trim-w: 40px;
+  --p2: 24px; --p4: 14px; --b2: 9px; --b4: 9px;
+  --p-art: linear-gradient(225deg, color-mix(in srgb, var(--rui) 20%, transparent), transparent 130px);
+}
+/* Nyxari: Sichelbögen, Schleier */
+:root[data-ui-race='nyxari'] {
+  --trim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='8'%3E%3Cpath d='M6 0A4 4 0 1 0 6 8A5.5 5.5 0 0 1 6 0zM17 0A4 4 0 0 0 17 8zM32 0A4 4 0 1 1 32 8A5.5 5.5 0 0 0 32 0z'/%3E%3Ccircle cx='24' cy='4' r='3.8'/%3E%3C/svg%3E"); --trim-w: 44px;
+  --p-radius: 26px 4px 26px 4px; --b-radius: 12px 2px 12px 2px;
+  --p-art: radial-gradient(circle at 100% 0, color-mix(in srgb, var(--rui) 18%, transparent), transparent 220px);
+}
+/* Tech-Kollektiv: Leiterbahnen, Lötpunkte */
+:root[data-ui-race='collective'] {
+  --trim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='8'%3E%3Cpath d='M0 6H12L16 2H38L42 6H56' fill='none' stroke='black' stroke-width='1.3'/%3E%3Ccircle cx='27' cy='2' r='2'/%3E%3Ccircle cx='54' cy='6' r='1.8'/%3E%3C/svg%3E"); --trim-w: 56px;
+  --p1: 12px; --p3: 12px; --b1: 6px; --b3: 6px;
+  --p-art: repeating-linear-gradient(0deg, var(--rui-wash) 0 1px, transparent 1px 6px);
+  --b-art: linear-gradient(90deg, var(--rui) 0 3px, transparent 3px);
+}
+/* Korund-Clans: Panzerplatte mit Nieten */
+:root[data-ui-race='korund'] {
+  --trim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8'%3E%3Cpath d='M0 2H24V6H0z' fill-opacity='.35'/%3E%3Ccircle cx='12' cy='4' r='2.4'/%3E%3C/svg%3E"); --trim-w: 24px;
+  --p1: 14px; --p2: 14px; --p3: 14px; --p4: 14px; --b1: 5px; --b2: 5px; --b3: 5px; --b4: 5px;
+  --p-art: linear-gradient(color-mix(in srgb, var(--rui) 16%, transparent), transparent 70px);
+  --b-art: linear-gradient(transparent 0 calc(100% - 4px), color-mix(in srgb, var(--rui) 55%, transparent) calc(100% - 4px));
+}
+[data-race-ui='full'][data-ui-race='korund'] .panel { border-width: 2px; }
+/* Lumen-Orden: feiner Doppelrahmen, Raute, facettierte Knöpfe */
+:root[data-ui-race='lumen'] {
+  --trim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='8'%3E%3Cpath d='M9 0 13 4 9 8 5 4zM20 2 22 4 20 6 18 4z'/%3E%3Cpath d='M0 4H5M13 4H18M22 4H30' stroke='black'/%3E%3C/svg%3E"); --trim-w: 30px;
+  --b1: 8px; --b2: 8px; --b3: 8px; --b4: 8px;
+  --p-art: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--rui) 16%, transparent), transparent 60%);
+}
+[data-race-ui='full'][data-ui-race='lumen'] .panel { border: 4px double var(--rui-line); border-radius: 2px; }
+/* Sylphen: Windlinien, weiche Formen */
+:root[data-ui-race='sylph'] {
+  --trim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='8'%3E%3Cpath d='M0 4Q12-3 24 4T48 4' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E"); --trim-w: 48px;
+  --p-radius: 18px; --b-radius: 999px;
+  --p-art: linear-gradient(160deg, color-mix(in srgb, var(--rui) 13%, transparent), transparent 45%);
+}
+/* Chitari: Waben */
+:root[data-ui-race='chitari'] {
+  --trim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='8'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M4 .6 7.4 2.3V5.7L4 7.4.6 5.7V2.3zM22 .6 25.4 2.3V5.7L22 7.4 18.6 5.7V2.3z'/%3E%3C/g%3E%3Cpath d='M13 .6 16.4 2.3V5.7L13 7.4 9.6 5.7V2.3zM31 .6 34.4 2.3V5.7L31 7.4 27.6 5.7V2.3z'/%3E%3C/svg%3E"); --trim-w: 42px;
+  --p1: 20px; --p2: 20px; --b1: 10px; --b2: 10px; --b3: 10px; --b4: 10px;
+  --p-art: linear-gradient(color-mix(in srgb, var(--rui) 12%, transparent), transparent 110px);
+}
+/* Pyrarchen: Glut von unten, Flammenkante */
+:root[data-ui-race='pyrarch'] {
+  --trim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='8'%3E%3Cpath d='M0 8V6Q3 5 4 1Q7 4 7 6Q10 4 12 0Q15 4 15 6Q18 5 19 2Q23 5 26 6V8z'/%3E%3C/svg%3E"); --trim-w: 26px;
+  --p3: 16px; --p4: 16px; --b1: 6px; --b2: 6px;
+  --p-art: linear-gradient(0deg, color-mix(in srgb, var(--rui) 15%, transparent), transparent 110px);
+  --b-art: linear-gradient(0deg, color-mix(in srgb, var(--rui) 38%, transparent), transparent 70%);
+}
+/* Umbriten: Rahmen lösen sich auf, Finsternis in der Ecke */
+:root[data-ui-race='umbrite'] {
+  --trim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='8'%3E%3Cpath d='M0 4H26M32 4H46M52 4H60M66 4H71M78 4H80' stroke='black' stroke-width='2'/%3E%3C/svg%3E"); --trim-w: 90px; --trim-line: linear-gradient(transparent, transparent);
+  --p-radius: 2px; --b-radius: 2px;
+}
+[data-race-ui='full'][data-ui-race='umbrite'] .panel {
+  border-color: transparent;
+  --f: var(--rui-line);
+  background-image: linear-gradient(90deg, var(--f), transparent 70%), linear-gradient(180deg, var(--f), transparent 70%), linear-gradient(270deg, var(--f), transparent 70%), linear-gradient(0deg, var(--f), transparent 70%),
+    radial-gradient(circle at calc(100% - 6px) 6px, color-mix(in srgb, var(--bg) 70%, transparent) 0 50px, color-mix(in srgb, var(--rui) 30%, transparent) 51px, transparent 66px);
+  background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%, auto;
+  background-position: 0 0, 0 0, 0 100%, 100% 0, 0 0;
+}
+[data-race-ui='full'][data-ui-race='umbrite'] button:not(.link, .panel-toggle, .sort, .value-tip-button, .primary, .active, .tab-list button) { border-style: dashed; }

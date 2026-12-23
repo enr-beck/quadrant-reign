@@ -5,12 +5,19 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.113.0': {
+    title: 'Oberfläche im Stil deiner Rasse',
+    items: [
+      added('Menü, Panels und Knöpfe tragen jetzt den Stil deiner Rasse, etwa Krallenspuren bei den Drakoniden oder Waben bei den Chitari. Unter Einstellungen → Darstellung wählst du „Aus“, „Dezent“ (voreingestellt) oder „Voll“; bei „Voll“ ändert sich auch die Form von Panels und Knöpfen.'),
+      changed('Spionage-Salven begrenzt: Auf dasselbe Ziel schickst du je Tick höchstens drei Raub- und Sabotage-Missionen zusammen, auch mit gespeicherten Aktionen. Aufklärung und andere Ziele bleiben frei.'),
+      changed('Hilfe und Spielanleitung aktualisiert: Versionsanzeige der Welten und Push-Meldungen ergänzt.'),
+    ],
+  },
   '0.112.0': {
     title: 'Push-Meldungen bei geschlossenem Spiel',
     items: [
       added('Push-Meldungen: Mit Konto meldet dir das Spiel Angriffe, eigene Kämpfe und Direktnachrichten jetzt auch, wenn es geschlossen ist, aus jeder Welt, in der du ein Imperium hast. Einschalten unter „Einstellungen“; dort wählst du in der neuen Spalte „Push“ auch weitere Ereignisse. Auf iPhone und iPad geht das in der installierten App.'),
       added('In der Weltauswahl steht bei jeder Welt, welche Version des Spiels dort läuft. Die Welten bekommen neue Versionen nicht immer gleichzeitig.'),
-      changed('Spionage-Salven begrenzt: Auf dasselbe Ziel schickst du je Tick höchstens drei Raub- und Sabotage-Missionen zusammen, auch mit gespeicherten Aktionen. Aufklärung und andere Ziele bleiben frei.'),
       changed('Die Spielanleitung zeigt jetzt auch das Online-Spiel: die Wahl der Welt, eine Allianz mit ihrem Profil und den Allianz-Chat.'),
     ],
   },

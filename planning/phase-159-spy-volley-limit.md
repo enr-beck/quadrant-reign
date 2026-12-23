@@ -1,6 +1,6 @@
 # Phase 159: Spionage-Salven auf ein Ziel begrenzen
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-21 (Version 0.112.0; Backlog „Spionage-Salven auf ein Ziel begrenzen“, Auftrag des Users 2026-12-21)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-21 (Version 0.113.0; Backlog „Spionage-Salven auf ein Ziel begrenzen“, Auftrag des Users 2026-12-21)
 
 ## Ausgangslage
 Die Einsatzreserve vergrößert den Vorrat an Spionageaktionen (seit 0.105.0 +3 je Stufe, Stufe 10: +30, Meisterstufen +1). Wer anspart, kann viele Missionen in einem Tick auf dasselbe Ziel schicken. Der Ertrag je erfolgreicher Mission ist ein fester Anteil (Diebstahl 5 % des ungeschützten Vorrats, Sabotage 5 % je Kampfschifftyp), Missionen auf dasselbe Ziel summieren sich: 30 Missionen räumen bis zu 79 % ab, ohne dass das Ziel reagieren kann. Ein Limit je Ziel und Tick gab es nicht.
@@ -16,17 +16,18 @@ Die Einsatzreserve vergrößert den Vorrat an Spionageaktionen (seit 0.105.0 +3 
 - **Zählung ohne neuen Spielstand:** `countHostileSpyLaunches` (`spyActions.ts`) zählt die eigenen Spionageflotten auf dem Hinflug mit Raub/Sabotage, gleichem Ziel und `launch.tick` = aktueller Tick. Die Flugzeit ist für alle gleich (`SPY_TRAVEL_TICKS`), „je Start-Tick“ ist also auch „je Ankunfts-Tick“. Keine STATE-Migration; Flotten ohne `launch` (alte Spielstände) stammen aus früheren Ticks und zählen ohnehin nicht.
 - **Prüfung auch im Client:** `validateActionInView` nutzt `ctx.tick` und `view.self` (volles eigenes Imperium mit Flotten), dieselbe Regel greift also im Formular.
 - **KI:** schickt je Zug höchstens eine Raub-/Sabotage-Mission, bleibt unberührt.
-- **Version:** in die offene Version 0.112.0 eingearbeitet (noch nicht getaggt); Protokollversion bleibt 57 (0.112.0 hebt sie schon an).
+- **Version:** 0.113.0. Ursprünglich in die offene 0.112.0 eingearbeitet; die wurde vor dem Merge getaggt. Weil die Regel den Server betrifft, wird die ungetaggte Patch-Version 0.112.1 (Phase 161) zu 0.113.0 (Präzedenz 0.87.1 → 0.88.0). Protokollversion bleibt 57.
 
 ## Arbeitspakete
 - [x] game-core: Limit in `validateAction` (`SPY`), Grund `SPY_TARGET_LIMIT_REACHED`
 - [x] Unit-Tests (`test/spyActions.test.ts`): Limit für Raub+Sabotage zusammen, Aufklärung und andere Ziele frei, nächster Tick wieder frei, Rückruf gibt Platz frei
 - [x] Web: Ablehnungsgrund in allen 8 Sprachen (`i18n/<lang>/game.ts`), Hilfe Spionage (Fakt + Absatz, Wert `spyTargetLimit`), Anleitung `docs/gameplay*.md`
 - [x] Browser-Test `e2e/game/espionage.spec.ts` („Spionage-Salven …“), Screenshot geprüft; keine neue Ansicht, daher kein Smartphone-Test
-- [x] CHANGELOG und Neuigkeiten in 0.112.0
+- [x] CHANGELOG und Neuigkeiten in 0.113.0
 
 ## Statuslog
 - 2026-12-21: Phase angelegt und umgesetzt. Typecheck ✅, Unit-Tests 149 Dateien / 1.984 Tests ✅, Web-Build ✅, Playwright chromium (Spionage-Aktionspool, Spionage-Salven) ✅.
+- 2026-12-23: master gemergt; 0.112.0 war inzwischen getaggt, daher Umzug nach 0.113.0 (bisher 0.112.1).
 
 ## Offene Punkte
 - Live im Angriffsprotokoll beobachten, ob Spieler die Salven jetzt auf mehrere Ziele verteilen.

@@ -3,12 +3,19 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.113.0': {
+    title: 'An interface in the style of your race',
+    items: [
+      added('Menu, panels and buttons now carry the style of your race, such as claw marks for the Drakonids or honeycombs for the Chitari. Under Settings → Display you choose “Off”, “Subtle” (the default) or “Full”; “Full” also changes the shape of panels and buttons.'),
+      changed('Spy volleys limited: you can send at most three theft and sabotage missions combined to the same target per tick, even with stored actions. Recon and other targets stay unrestricted.'),
+      changed('Help and guide updated: the version shown for each world and push notifications are now described.'),
+    ],
+  },
   '0.112.0': {
     title: 'Push notifications while the game is closed',
     items: [
       added('Push notifications: with an account, the game now tells you about attacks, your own battles and direct messages even while it is closed, from every world where you have an empire. Turn them on under “Settings”, where the new “Push” column lets you pick more events. On iPhone and iPad this works in the installed app.'),
       added('The world choice shows which version of the game every world runs. The worlds do not always get new versions at the same time.'),
-      changed('Spy volleys limited: you can send at most three theft and sabotage missions combined to the same target per tick, even with stored actions. Recon and other targets stay unrestricted.'),
       changed('The guide now also shows the online game: choosing a world, an alliance with its profile and the alliance chat.'),
     ],
   },

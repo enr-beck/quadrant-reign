@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.113.0] - 2026-12-23
+
+### Added
+- Race style for the interface (phase 161): menu, panels and buttons take on the look of your race, for all ten races and in every theme. The new setting `raceStyle` (Settings → Display, stored per browser) has three levels: `off`, `soft` (default: trims below the menu and panel headings, the race emblem in the header, the active tab in the race color) and `full` (also reshapes panels and buttons). It is independent of the existing background pattern. All rules live in `apps/web/src/race-ui.css` and depend only on `data-ui-race` and `data-race-ui` on `<html>`, which are set only while a game is shown. Client only; no change to server, protocol or save format.
+
+### Changed
+- Spy volleys are limited (phase 159): an empire may launch at most 3 theft and sabotage missions combined against the same target per tick (`SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK`); recon does not count, recalled missions free their slot. Stored spy actions (operations reserve up to +30) could previously strip up to 79 % of a target's unprotected stock or combat fleet in a single tick. New rejection reason `SPY_TARGET_LIMIT_REACHED`; the count comes from the outbound spy fleets, so the save format is unchanged.
+- Help and guide reviewed for 0.111–0.113 (`planning/docs-review.md`): the world choice shows the server version of every world (help in all languages and guide), and the guide now mentions push notifications.
+
 ## [0.112.0] - 2026-12-21
 
 ### Added
@@ -11,7 +20,6 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - The world choice shows the server version of every world (phase 157): `SEASONS_INFO` has the optional field `serverVersion` (missing from older servers, `unknown` counts as missing), so players see when the live worlds Vega and Altair run another version than the dev world Prisma.
 
 ### Changed
-- Spy volleys are limited (phase 159): an empire may launch at most 3 theft and sabotage missions combined against the same target per tick (`SPY_HOSTILE_MISSIONS_PER_TARGET_PER_TICK`); recon does not count, recalled missions free their slot. Stored spy actions (operations reserve up to +30) could previously strip up to 79 % of a target's unprotected stock or combat fleet in a single tick. New rejection reason `SPY_TARGET_LIMIT_REACHED`; the count comes from the outbound spy fleets, so the save format is unchanged.
 - The guide shows the online game: new screenshots of the world choice with the season overview, an alliance with three members and its profile, and the alliance chat (20 images instead of 17). `npm run screenshots` now starts its own game server (port 8792, data in the temp folder) where three accounts per language found an alliance and write in its chat. The world choice is simulated by a WebSocket route, because the local server runs a single world; chat times, the tick countdown and the rolled emblems are fixed, so repeated runs produce identical images.
 - Stable deployments can no longer be bypassed (phase 157): when a tag changes `PROTOCOL_VERSION`, its edge deployment no longer switches the stable worlds; `deploy.sh` names them (`STABLE_BEHIND=`), and the job `stable-follow` of `deploy-server.yml` deploys the same tag to them after the approval of the environment `game-server-stable`. The steps of one deployment moved to the reusable `deploy-server-run.yml`.
 - `deploy-server.yml`: the manual input `tag` is now `ref` and also takes a branch or commit with `target=edge` (dev world Prisma only, without the E2E gate, with a warning if its protocol differs from the web interface).

@@ -369,13 +369,13 @@ An online game is a **season**. The game masters announce its end; then the rank
 
 ![World choice with three worlds and the season overview of the selected one](screenshots/en/19-online-worlds.webp)
 
-The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World* field next to the tick display switches straight to another world where you have an empire; *Choose another world …* takes you back to the choice. A new world can open at a set time; until then the start page shows *opens …*, and at the opening everyone starts at the same time.
+The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World* field next to the tick display switches straight to another world where you have an empire; *Choose another world …* takes you back to the choice. A new world can open at a set time; until then the start page shows *opens …*, and at the opening everyone starts at the same time. The choice also shows the version every world runs; new versions do not reach all worlds at the same time.
 
 ## While you were away
 
 When you come back after at least three ticks – after reloading, when opening the online game or when switching back to the tab – a summary appears above the tab: how often you were attacked and how many attacks you repelled, a new revenge right, your own attacks, espionage against you and your spy reports, finished facilities, ships and research levels, rank and points before and after, and the latest reports as links. If construction or research has stalled, a button leads straight there. *Got it* closes the summary.
 
-While the game runs in a background tab, the tab title counts new attacks on you and detected espionage, for example "(2) Quadrant Reign".
+While the game runs in a background tab, the tab title counts new attacks on you and detected espionage, for example "(2) Quadrant Reign". With an account, the online game can also notify you by **push** while it is closed: turn push on for this device under *Settings* and choose the events (on iPhone and iPad in the installed app).
 
 ## Feedback
 
