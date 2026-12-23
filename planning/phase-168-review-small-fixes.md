@@ -15,7 +15,7 @@
 
 ## Arbeitspakete
 - [x] Nr. 16: `restart_selected` merkt gescheiterte Neustarts, Rollback für alle gewählten Welten, `test-deploy.sh`
-- [ ] Stilpunkte
+- [x] Stilpunkte: `ROOM_NAME_MIN_LENGTH`, `ROOM_NAME_MAX_LENGTH`, `MAX_REPORT_REASON_LENGTH` in `constants/limits.ts`, neu `AI_TITANIUM_BUY_BELOW` = 0,5 in `constants/ai.ts`; Werte und Verhalten gleich
 - [ ] Nr. 18
 - [ ] Nr. 13
 - [ ] Nr. 17
@@ -23,6 +23,8 @@
 
 ## Statuslog
 - 2026-12-23: Phase angelegt. Nr. 16: `test-deploy.sh` um zwei Fälle ergänzt (Neustart scheitert einmal, scheitert auch beim Zurückrollen); 9 der neuen Prüfungen schlagen mit dem alten Skript fehl, mit dem neuen sind alle grün.
+
+- 2026-12-23: Stilpunkte: Typecheck grün, game-core 1189 Tests grün.
 
 ## Offene Punkte
 - `fsync` vor dem Umbenennen des Spielstands (Rest von Nr. 16).

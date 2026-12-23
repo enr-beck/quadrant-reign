@@ -52,6 +52,7 @@ import {
   AI_SPY_SHARE_PER_MISSION,
   AI_SPY_TARGET_COOLDOWN_TICKS,
   AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT,
+  AI_TITANIUM_BUY_BELOW,
   AI_TITANIUM_SELL_ABOVE,
   AI_TITANIUM_SELL_DOWN_TO,
   AI_TITANIUM_TARGET_PER_QUADRANT,
@@ -741,7 +742,7 @@ export function aiSellDiscount(profile: AiProfile, titanium: number, target: num
 
 /**
  * Handelt am Markt bei Mangel oder Überschuss an Titanium (Ziel: aiTitaniumTarget, hängt vom Preis ab).
- * Unter der Hälfte des Ziels stellt sie ein Kaufgesuch bis zum Ziel (höchstens AI_MARKET_BUDGET_SHARE der
+ * Unter AI_TITANIUM_BUY_BELOW × Ziel stellt sie ein Kaufgesuch bis zum Ziel (höchstens AI_MARKET_BUDGET_SHARE der
  * verfügbaren Credits) zum Durchschnittspreis + marketMargin, aber nie teurer als AI_MARKET_MAX_BUY_FACTOR ×
  * eigener Gleichgewichtspreis. Über AI_TITANIUM_SELL_ABOVE × Ziel bietet sie bis hinunter auf
  * AI_TITANIUM_SELL_DOWN_TO × Ziel an, mit einem Rabatt, der mit dem Überschuss wächst (aiSellDiscount).
@@ -782,7 +783,7 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
     return tryApply(s, { type: 'PLACE_ORDER', empireId: id, good: 'titanium', side: 'buy', count, priceCents, keepRest: true });
   }
 
-  if (titanium < target / 2) {
+  if (titanium < target * AI_TITANIUM_BUY_BELOW) {
     if (hasOrder('buy')) return s;
     const priceCents = Math.min(floorSafe(Math.min(ref * (1 + profile.marketMargin), breakEven * AI_MARKET_MAX_BUY_FACTOR) * 100), band.maxCents);
     if (priceCents < band.minCents) return s;

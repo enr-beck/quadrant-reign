@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allianceChannel, allianceReportsChannel, CHAT_GENERAL, dmChannel, dmPartner, formatSystemNotice, normalizeRoomName, parseSystemNotice, parseChannel, roomChannel, ROOM_NAME_MAX_LENGTH } from '../src/chat';
+import { allianceChannel, allianceReportsChannel, CHAT_GENERAL, dmChannel, dmPartner, formatSystemNotice, normalizeRoomName, parseSystemNotice, parseChannel, roomChannel } from '../src/chat';
+import { ROOM_NAME_MAX_LENGTH } from '../src/constants';
 
 describe('Chat-Kanäle', () => {
   it('Raumnamen: ohne #, Schlüssel klein, nur Buchstaben, Ziffern, - und _', () => {

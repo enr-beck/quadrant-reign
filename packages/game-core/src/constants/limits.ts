@@ -48,6 +48,13 @@ export const ALLIANCE_FOUNDER_INACTIVE_TICKS = 432;
 export const CHAT_REACTIONS = ['like', 'love', 'laugh', 'wow', 'sad', 'fire'] as const;
 export const CHAT_REACTIONS_PER_MESSAGE = 3;
 
+/** Länge eines Raumnamens im Chat in Zeichen */
+export const ROOM_NAME_MIN_LENGTH = 2;
+export const ROOM_NAME_MAX_LENGTH = 20;
+
+/** Längster Grund einer Meldung im Chat in Zeichen (nach dem Bereinigen) */
+export const MAX_REPORT_REASON_LENGTH = 300;
+
 /**
  * Anzahl der KI-Gegner im Einzelspiel. Gemessen (0.61.2): mit 15 KI ≈ 3 ms je Tick (KI-Züge + advanceTick)
  * und ≈ 1 MB Spielstand nach 600 Ticks – passt in den Browserspeicher.
