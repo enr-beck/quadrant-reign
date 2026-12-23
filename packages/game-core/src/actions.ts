@@ -248,6 +248,18 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
   return markActive(applyValidAction(state, action), action.empireId);
 }
 
+/**
+ * Startet einen Auftrag der Warteschlange (Phase 168): wie applyAction, zählt aber nicht als Aktivität des Spielers. Sonst
+ * hielte eine lange Warteschlange einen abwesenden Gründer im Amt.
+ */
+export function applyQueuedAction(state: GameState, action: PlayerAction): GameState {
+  const result = validateAction(state, action);
+  if (!result.ok) {
+    throw new Error(`applyQueuedAction: ungültige Aktion ${action.type} (${result.reason})`);
+  }
+  return applyValidAction(state, action);
+}
+
 /** Phase 134: letzte Aktion eines menschlichen Imperiums merken (Grundlage der Mitgliederübersicht und Gründerübergabe). */
 function markActive(state: GameState, empireId: EmpireId): GameState {
   const empire = state.empires[empireId];

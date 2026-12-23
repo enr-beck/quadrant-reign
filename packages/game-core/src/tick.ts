@@ -1,5 +1,5 @@
 import { refillSpyActions } from './spyActions';
-import { applyAction, validateAction } from './actions';
+import { applyQueuedAction, validateAction } from './actions';
 import { recordAiDefenseFloor } from './aiDefenseFloor';
 import { recordAiRebuild } from './aiRebuild';
 import { combatBreakdownFor, combatReportFor, resolveBattle } from './combat';
@@ -280,7 +280,7 @@ function processQueue(state: GameState, empireId: EmpireId, pending: EventEntry[
     if (step.step === 'waiting' || step.step === 'blocked') continue;
     next = updateEmpire(next, empireId, (e) => ({ ...e, queue: e.queue.filter((q) => q.id !== entry.id) }));
     if (step.step === 'start') {
-      next = applyAction(next, action);
+      next = applyQueuedAction(next, action);
       // Quadranten melden sich selbst (QUADRANTS_ANNEXED mit Kosten)
       if (entry.kind !== 'annex') pending.push({ empireId, payload: { type: 'QUEUE_STARTED', order: orderOf(entry) } });
     } else {
@@ -321,7 +321,7 @@ export function advanceTick(state: GameState): GameState {
   }
   for (const id of ids) next = completeMissions(next, id, pending);
   for (const id of ids) next = applyOverCapacityDecay(next, id, pending);
-  // Ereignisse dieses Ticks zuerst, damit gestartete Aufträge danach stehen (applyAction hängt eigene an)
+  // Ereignisse dieses Ticks zuerst, damit gestartete Aufträge danach stehen (applyQueuedAction hängt eigene an)
   const firstEventId = next.nextEventId;
   next = appendEvents(next, pending);
   // Zum Teilen markierte Aufklärung in den Speicher der Allianz (Phase 124; braucht die Ereignis-IDs)

@@ -792,5 +792,5 @@ export const alliance = {
   protection: 'Schutz',
   protectionLeft: (n: N) => `noch ${n} Ticks`,
   inactiveHint: (n: N) =>
-    `„Zuletzt aktiv“ zählt die Ticks seit der letzten Aktion. Ist der Gründer ${n} Ticks lang inaktiv, übernimmt das am längsten dabei gebliebene aktive Mitglied.`,
+    `„Zuletzt aktiv“ zählt die Ticks seit der letzten eigenen Aktion; Aufträge aus der Warteschlange zählen nicht. Ist der Gründer ${n} Ticks lang inaktiv, übernimmt das am längsten dabei gebliebene aktive Mitglied.`,
 };

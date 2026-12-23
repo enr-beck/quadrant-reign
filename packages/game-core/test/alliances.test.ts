@@ -592,6 +592,28 @@ describe('Phase 134: Aktivität und Gründerübergabe', () => {
     expect(handOverInactiveFounders(allIdle)).toBe(allIdle);
   });
 
+  it('Aufträge aus der Warteschlange zählen nicht als Aktivität, das Einreihen schon (Phase 168)', () => {
+    let s = act(allied(), { type: 'QUEUE_ADD', empireId: A, order: { kind: 'building', building: 'titaniumMine', count: 1 } });
+    const queuedAt = s.tick;
+    expect(s.empires[A]!.lastActionTick).toBe(queuedAt);
+    s = { ...s, tick: queuedAt + 5 };
+    s = advanceTick(s);
+    expect(s.empires[A]!.queue).toEqual([]);
+    expect(s.events.some((e) => e.empireId === A && e.type === 'QUEUE_STARTED')).toBe(true);
+    expect(s.empires[A]!.lastActionTick).toBe(queuedAt);
+  });
+
+  it('ein abwesender Gründer verliert die Führung, auch wenn seine Warteschlange noch läuft (Phase 168)', () => {
+    let s = act(allied(), { type: 'QUEUE_ADD', empireId: A, order: { kind: 'building', building: 'titaniumMine', count: 1 } });
+    const later = s.tick + ALLIANCE_FOUNDER_INACTIVE_TICKS - 2;
+    s = { ...s, tick: later, empires: { ...s.empires, [B]: { ...s.empires[B]!, lastActionTick: later } } };
+    s = advanceTick(s);
+    expect(s.empires[A]!.queue).toEqual([]);
+    expect(getAlliances(s)[0]!.founderId).toBe(A);
+    s = advanceTick(s);
+    expect(getAlliances(s)[0]!.founderId).toBe(B);
+  });
+
   it('advanceTick übergibt die Führung', () => {
     let s = act(allied(), invite(C), accept(C));
     s = { ...s, tick: s.tick + ALLIANCE_FOUNDER_INACTIVE_TICKS, empires: { ...s.empires, [B]: { ...s.empires[B]!, lastActionTick: s.tick + ALLIANCE_FOUNDER_INACTIVE_TICKS } } };

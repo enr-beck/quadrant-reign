@@ -769,5 +769,5 @@ export const alliance: Messages['alliance'] = {
   protection: 'Ochrona',
   protectionLeft: (n: N) => `jeszcze ${n} t`,
   inactiveHint: (n: N) =>
-    `„Ostatnio aktywny” liczy ticki od ostatniej akcji. Jeśli założyciel jest nieaktywny przez ${n} t, przejmuje go najdłużej obecny aktywny członek.`,
+    `„Ostatnio aktywny” liczy ticki od ostatniej własnej akcji; zlecenia uruchomione z kolejki się nie liczą. Jeśli założyciel jest nieaktywny przez ${n} t, przejmuje go najdłużej obecny aktywny członek.`,
 };

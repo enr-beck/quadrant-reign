@@ -766,5 +766,5 @@ export const alliance: Messages['alliance'] = {
   protection: 'Protección',
   protectionLeft: (n: N) => `quedan ${n} ticks`,
   inactiveHint: (n: N) =>
-    `«Última actividad» cuenta los ticks desde la última acción. Si el fundador está inactivo durante ${n} ticks, toma el relevo el miembro activo más antiguo.`,
+    `«Última actividad» cuenta los ticks desde la última acción propia; las órdenes iniciadas por la cola no cuentan. Si el fundador está inactivo durante ${n} ticks, toma el relevo el miembro activo más antiguo.`,
 };
