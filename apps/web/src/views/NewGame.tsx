@@ -8,6 +8,7 @@ import { WorldPicker } from '../components/WorldPicker';
 import { defaultWorld, worldForUrl, type WorldEntry } from '../game/worlds';
 import { useWorldSeasons } from '../game/useWorlds';
 import { StartHero } from '../components/StartHero';
+import { SantaHat } from '../components/WinterEffects';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
 import { cycleRaces, MAX_OPPONENTS, MIN_OPPONENTS, OPPONENT_RACE_MODES, type NewGameOptions, type OpponentRaceMode } from '../game/setup';
@@ -301,7 +302,12 @@ export function NewGame({
     <main className="newgame">
       {settingsMenu && <div className="newgame-settings">{settingsMenu}</div>}
       <StartHero />
-      <h1 className="logo">QUADRANT REIGN</h1>
+      <h1 className="logo">
+        <span className="hat-spot">
+          <SantaHat />
+        </span>
+        QUADRANT REIGN
+      </h1>
       <p className="tagline">{t.tagline}</p>
       <p className="guide-link">
         <a className="button" href={GAMEPLAY_HASH}>

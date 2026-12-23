@@ -2,6 +2,7 @@
 import type { FeedbackKind, PushKind } from '@quadrant-reign/game-core';
 import type { NotifyKind, NotifyToneChoice } from '../../game/notifications';
 import type { OnlineError } from '../../game/online';
+import type { Greeting } from '../../game/winter';
 import type { ThemeId } from '../../theme/themes';
 
 type N = string;
@@ -229,6 +230,9 @@ export const settings = {
   raceStyle: 'Stil deiner Rasse an Menü, Panels und Knöpfen',
   raceStyles: { off: 'Aus', soft: 'Dezent', full: 'Voll' },
   raceStyleHint: '„Dezent“ zeigt Zierleisten, das Emblem und den aktiven Reiter in der Farbe deiner Rasse. „Voll“ formt auch Panels und Knöpfe um. Passt zu jedem Farbschema und gilt für diesen Browser.',
+  /** Phase 162: Schmuck der Jahreszeit, Zeiträume siehe game/winter.ts */
+  winterEffects: 'Wintereffekte',
+  winterEffectsHint: 'Schneefall und Schneekappen von Dezember bis Februar, dazu bis zum 6. Januar Lichterkette, Mützen und ein Schlitten sowie Grüße zu Weihnachten und Neujahr. Wer auf dem Gerät Bewegungen reduziert, sieht keine fallenden Flocken und keinen Schlitten. Gilt für diesen Browser.',
   /** Phase 124: Vorgabe für „Mit Allianz teilen“ beim Start einer Spionage */
   shareSpy: 'Aufklärung mit der Allianz teilen',
   shareSpyHint: 'Vorgabe für das Häkchen „Mit Allianz teilen“ beim Start einer Spionage. Geteilt werden nur erfolgreiche Aufklärungsberichte, und nur, wenn du in einer Allianz bist. Gilt für diesen Browser.',
@@ -467,4 +471,13 @@ export const moveImport = {
   takeMoved: 'Das mitgebrachte übernehmen',
   invalid: 'Die mitgebrachten Daten sind unvollständig oder beschädigt. Öffne die alte Adresse und versuche es noch einmal.',
   continue: 'Weiter zum Spiel',
+};
+
+/** Phase 162: Grußkarte in der Kommandozentrale */
+export const winter = {
+  dismiss: 'Danke, schließen',
+  greetings: {
+    christmas: { title: (name: string) => `Frohe Weihnachten, ${name}!`, text: 'Die Werften stehen still, die Lichter brennen in allen Quadranten. Ruhige Feiertage und eine sichere Heimkehr für deine Flotten.' },
+    newYear: { title: (name: string) => `Frohes neues Jahr, ${name}!`, text: 'Ein neuer Umlauf beginnt. Mögen deine Quadranten wachsen und deine Schilde halten.' },
+  } satisfies Record<Greeting, { title: (name: string) => string; text: string }>,
 };

@@ -219,6 +219,8 @@ export const settings: Messages['settings'] = {
   raceStyle: 'Style of your race on menu, panels and buttons',
   raceStyles: { off: 'Off', soft: 'Subtle', full: 'Full' },
   raceStyleHint: '“Subtle” shows trims, the emblem and the active tab in the color of your race. “Full” also reshapes panels and buttons. Works with every theme and applies to this browser.',
+  winterEffects: 'Winter effects',
+  winterEffectsHint: 'Falling snow and snow caps from December to February, plus fairy lights, hats and a sleigh until January 6 and greetings for Christmas and New Year. If your device reduces motion, there are no falling flakes and no sleigh. Applies to this browser.',
   shareSpy: 'Share intelligence with the alliance',
   shareSpyHint: 'Default for the “Share with alliance” checkbox when starting espionage. Only successful recon reports are shared, and only while you are in an alliance. Applies to this browser.',
   illustrationsHint: 'Shows a picture of each building and ship in the Quadrants and Shipyard views. “Automatic” shows the pictures on large screens and hides them on smartphones. Applies to this browser.',
@@ -448,4 +450,12 @@ export const moveImport: Messages['moveImport'] = {
   takeMoved: 'Use the one I brought',
   invalid: 'The data you brought along is incomplete or damaged. Open the old address and try again.',
   continue: 'Continue to the game',
+};
+
+export const winter: Messages['winter'] = {
+  dismiss: 'Thanks, close',
+  greetings: {
+    christmas: { title: (name) => `Merry Christmas, ${name}!`, text: 'The shipyards are quiet and the lights are on in every quadrant. Peaceful holidays and a safe return for your fleets.' },
+    newYear: { title: (name) => `Happy New Year, ${name}!`, text: 'A new orbit begins. May your quadrants grow and your shields hold.' },
+  },
 };
