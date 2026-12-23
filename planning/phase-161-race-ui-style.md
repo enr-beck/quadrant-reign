@@ -1,6 +1,6 @@
 # Phase 161: Oberfläche im Rassen-Stil
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Wunsch des Users, 2026-12-23)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-23 (Version 0.112.1; Wunsch des Users)
 
 ## Ausgangslage
 Die eigene Rasse zeigt sich in der Oberfläche nur am Hintergrundmuster (0.91.1) und am Emblem. Menü, Panels und Knöpfe sehen bei allen Rassen gleich aus.
@@ -38,12 +38,13 @@ Die eigene Rasse zeigt sich in der Oberfläche nur am Hintergrundmuster (0.91.1)
 - [x] Texte und Hilfe in allen acht Sprachen
 - [x] Browser-Tests Desktop und Smartphone
 - [x] Version 0.112.1, CHANGELOG, Neuigkeiten
-- [ ] Screenshots der Anleitung (`npm run screenshots` auf dem Entwicklungsrechner, siehe offene Punkte)
+- [x] Screenshots der Anleitung (vom User auf dem Entwicklungsrechner erzeugt)
 
 ## Statuslog
 - 2026-12-23: Entwurf mit Vorschau, Entscheidung des Users für Aus / Dezent / Voll, Umsetzung.
 - 2026-12-23: Typecheck, Build und 1983 Unit-Tests grün; Browser-Tests lokal grün (settings, game/start, mobile/start-nav: 74, Chromium). WebKit und die komplette Suite laufen auf GitHub.
 - 2026-12-23: Erster voller Lauf auf GitHub: iPhone und Smartphone grün, `online/join` rot (Kopf bei 1260 px mit großen Werten zweizeilig, weil das Emblem Platz brauchte). Behoben: Der Schriftzug rückt neben dem Emblem um dessen Breite zusammen.
+- 2026-12-23: PR #43 gemergt (6371d51); CI und voller E2E-Lauf auf `master` grün (alle drei Projekte). Screenshots danach erneuert (081ce49).
 
 ## Offene Punkte
-- Screenshots der Anleitung vor dem Tag auf dem Entwicklungsrechner neu erzeugen: Der Lauf in der Cloud-Sitzung ist grün, hat aber eine andere Schrift und ändert alle Bilder, auch unberührte wie `01-start.webp`. Deshalb nicht eingecheckt.
+- Keine.
