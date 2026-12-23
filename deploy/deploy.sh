@@ -11,7 +11,7 @@
 # 4. back up the running game of every chosen world (only if its service is running)
 # 5. switch the chosen worlds' "current" links and restart their services
 # 6. wait for /health with the new version in every chosen world; otherwise switch them back to their previous release and
-#    check that they answer again. A server never replaces a game state it cannot read (it refuses to start), so a world
+#    check that they answer again. The same happens if the restart command itself fails (systemctl or sudo). A server never replaces a game state it cannot read (it refuses to start), so a world
 #    whose state only fits the failed version stays down with its data untouched until the backup from step 4 is restored
 # 7. keep the newest releases plus every release a world still runs, delete older ones and the archive
 #
@@ -169,10 +169,17 @@ for i in "${SELECTED[@]}"; do
   [ -n "${PREVIOUS[$link]+x}" ] || PREVIOUS[$link]=$(readlink -f "$link" 2>/dev/null || true)
 done
 
+# restart_selected: restarts every chosen world, also after a failed command; RESTART_FAILED names the units whose
+# restart command failed (the caller decides – set -e must not end the script between the switch and the rollback)
+RESTART_FAILED=
 restart_selected() {
   local i
-  for i in "${SELECTED[@]}"; do sudo -n systemctl restart "${UNITS[$i]}"; done
+  RESTART_FAILED=
+  for i in "${SELECTED[@]}"; do
+    sudo -n systemctl restart "${UNITS[$i]}" || RESTART_FAILED="$RESTART_FAILED ${UNITS[$i]}"
+  done
 }
+restart_failed() { case " $RESTART_FAILED " in *" $1 "*) return 0;; *) return 1;; esac; }
 
 step "Switch to $VERSION and restart"
 for link in "${!PREVIOUS[@]}"; do switch_to "$link" "$RELEASE"; done
@@ -181,7 +188,11 @@ restart_selected
 FAILED=
 for i in "${SELECTED[@]}"; do
   unit=${UNITS[$i]}
-  if wait_for_health "$VERSION" "${PORTS[$i]}"; then
+  if restart_failed "$unit"; then
+    echo "::error::the restart command for $unit failed – rolling back" >&2
+    journalctl -u "$unit" -n 40 --no-pager >&2 || true
+    FAILED="$FAILED $unit"
+  elif wait_for_health "$VERSION" "${PORTS[$i]}"; then
     echo "$unit $VERSION is healthy"
   else
     echo "$unit $VERSION did not report healthy within ${HEALTH_WAIT_SECONDS}s – log:" >&2
@@ -206,6 +217,9 @@ if [ -n "$FAILED" ]; then
     unit=${UNITS[$i]}; previous=${PREVIOUS[${LINKS[$i]}]}
     [ -n "$previous" ] && [ -d "$previous" ] || continue
     old=$(basename "$previous"); old=${old%%-*}
+    if restart_failed "$unit"; then
+      echo "::error::the restart command for $unit failed again during the rollback. Its link points to $old, but the running process may still be another version. Check it on the server as root: systemctl status $unit; systemctl restart $unit" >&2
+    fi
     if wait_for_health "$old" "${PORTS[$i]}"; then
       echo "$unit is back on $old"
     else
