@@ -429,7 +429,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         <header className="top">
           {settings.raceStyle !== 'off' && (
             <span className="race-mark" data-testid="race-mark">
-              <RaceEmblem race={game.view.self.race} size={30} />
+              <RaceEmblem race={game.view.self.race} size={28} />
             </span>
           )}
           <a className="logo small logo-link" href={routeHash('overview')} title={m.app.logoTitle}>

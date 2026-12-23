@@ -43,6 +43,7 @@ Die eigene Rasse zeigt sich in der Oberfläche nur am Hintergrundmuster (0.91.1)
 ## Statuslog
 - 2026-12-23: Entwurf mit Vorschau, Entscheidung des Users für Aus / Dezent / Voll, Umsetzung.
 - 2026-12-23: Typecheck, Build und 1983 Unit-Tests grün; Browser-Tests lokal grün (settings, game/start, mobile/start-nav: 74, Chromium). WebKit und die komplette Suite laufen auf GitHub.
+- 2026-12-23: Erster voller Lauf auf GitHub: iPhone und Smartphone grün, `online/join` rot (Kopf bei 1260 px mit großen Werten zweizeilig, weil das Emblem Platz brauchte). Behoben: Der Schriftzug rückt neben dem Emblem um dessen Breite zusammen.
 
 ## Offene Punkte
 - Screenshots der Anleitung vor dem Tag auf dem Entwicklungsrechner neu erzeugen: Der Lauf in der Cloud-Sitzung ist grün, hat aber eine andere Schrift und ändert alle Bilder, auch unberührte wie `01-start.webp`. Deshalb nicht eingecheckt.

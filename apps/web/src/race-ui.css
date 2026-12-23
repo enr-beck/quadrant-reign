@@ -43,7 +43,9 @@
   mask: var(--trim) left center / var(--trim-w) 8px repeat-x, linear-gradient(90deg, black 20%, transparent 92%); mask-composite: intersect;
 }
 [data-ui-race] .app-head .tab-list button.active { border-bottom-color: var(--rui); }
-.race-mark { display: inline-flex; margin-right: -0.6rem; }
+.race-mark { display: inline-flex; margin-right: -0.8rem; }
+/* Das Emblem nimmt im Kopf keinen Platz weg: Der Schriftzug daneben rückt um dessen Breite zusammen, damit alle Werte in einer Zeile bleiben (0.110.2) */
+.race-mark + .logo.small { letter-spacing: 0.07em; }
 /* Schmale Bildschirme: kein Emblem im Kopf, es bräuchte dort eine eigene Zeile */
 @media (max-width: 720px) { .race-mark { display: none; } }
 
