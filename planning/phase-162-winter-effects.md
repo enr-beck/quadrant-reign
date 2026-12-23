@@ -30,6 +30,7 @@
 - 2026-12-23: Vorschau, Entscheidung des Users für Paket B, Umsetzung.
 - 2026-12-23: Typecheck, Build und 490 Unit-Tests in `apps/web` grün; Browser-Tests lokal grün (settings, game/start, mobile/start-nav: 78, Chromium). WebKit läuft auf GitHub.
 - 2026-12-23: PR #45 gemergt (2b0259d), E2E darauf voll grün (alle drei Projekte). Screenshots neu (2c7cf44, nur Versionsnummer). Getaggt als `v0.112.2`: Release, Deploy web und Pages grün, `version.json` 0.112.2. Vega und Altair vom User freigegeben und auf 0.112.2 (Lauf 51369171627, Status `ok`); Prisma bleibt auf 0.112.0.
+- 2026-12-23: Schalter in „Saisonale Effekte“ umbenannt (9655bf5, 0.112.4); Typecheck, 492 Unit-Tests, Build und die betroffenen Browser-Tests grün, E2E auf GitHub voll grün. Getaggt als `v0.112.4`: Release, Deploy web und Pages grün, `version.json` 0.112.4. Vega und Altair bleiben vorerst auf 0.112.2 (User: später per `/promote`; nur Client geändert).
 
 ## Offene Punkte
 - PRs #40 und #41 zielen auf 0.113.0; nach dem Merge dort die Abschnitte in CHANGELOG und Neuigkeiten zusammenführen.
