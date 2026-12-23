@@ -1,6 +1,6 @@
 {
   "name": "quadrant-reign",
-  "version": "0.112.0",
+  "version": "0.113.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -24,7 +24,7 @@
     "docs": "npm run docs -w apps/web"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

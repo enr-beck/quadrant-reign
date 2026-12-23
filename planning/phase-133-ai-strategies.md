@@ -45,7 +45,16 @@
   - **espionage**: sehr viel Beute (Nyxari 133 Mio. Credits-Wert je Imperium), aber nur bei Terranern (8) und Chitari (18,7) ein guter Rang; verliert viele Sonden.
   - attack: viele Eroberungen, aber ebenso viele Verluste; nur Chitari (19,3) vorn.
 - 2026-12-14: Release vorbereitet: Version 0.98.0 (Phasen 129–133), CHANGELOG und Neuigkeiten, Screenshots unverändert; news.test.ts grün.
+- 2026-12-21: Zweiter Vergleich mit denselben Parametern (Stand 0.112.0, nach Phase 139/144, 3:35 min). Vorher Absturz der Auswertung behoben (`Math.min(...ticks)` über alle Aktionen in `simulateReport.ts` → Stack-Überlauf, jetzt `reduce`). Ø Rang unter 64 Imperien (standard / economy / defense / attack / espionage / rush):
+  - Terraner 23,7 / 39,7 / 38 / **21,3** / 24 / 24; Drakoniden 20 / 41 / 55,7 / 13,3 / 30 / **11**; Nyxari 27,7 / 57 / 33,3 / 14,7 / **13** / 31,7; Kollektiv 8 / 12,7 / 12 / **1** / 10,3 / 8,7; Korund **4,7** / 59 / 43,3 / 27,7 / 8,7 / 5,3
+  - Lumen 30 / 48,3 / 41 / **25,3** / 31 / 32,3; Sylphen 21,7 / 51,7 / 52,3 / 33 / **18,7** / 26,7; Chitari 21,3 / 35,3 / 53,7 / 34 / **10** / 13; Pyrarchen **38,7** / 45,7 / 60,3 / 45 / 55 / 44,3; Umbriten **39,3** / 58,3 / 60,3 / 44,7 / 53,3 / 47,3
+  - **economy kippt**: am 14.12. oft vorn, jetzt fast überall hinten (Rang 35–59, nur Kollektiv 12,7); vermutlich bestrafen Heimatflotten-Rücklage (Phase 139) und Wiederaufbau (Phase 144) die kleine Flotte.
+  - **defense verliert weiter bei jeder Rasse** (Rang 12–60).
+  - **Kollektiv dominiert weiter**: attack Rang 1 mit Ø 555k Punkten (mehr als das Doppelte der meisten), 0 Quadranten verloren.
+  - **Pyrarchen und Umbriten** mit jeder Strategie schwach (bestenfalls Rang 39): Problem im Rassenprofil bzw. in der Rasse, nicht in der Strategie.
+  - **Nyxari** profitieren stark von espionage/attack (13 bzw. 14,7 statt 27,7): Ansatz für „Schwache KI-Rassen“ im Backlog.
+  - Nur 3 Imperien je Feld: klare Muster belastbar, Abstände von wenigen Rängen nicht.
 
 ## Offene Punkte
-- Live-KI: zufällige Strategie je Imperium (eigener Schritt, nach den ersten Messungen).
-- Balancing-Folgen (eigene Schritte, Skill `balance-change`): defense-Strategie überarbeiten (oder Bunker/Hangar zu schwach?), Rassenprofile Richtung economy/rush verschieben, wo diese klar vorn liegen; Kollektiv abschwächen.
+- Live-KI: zufällige Strategie je Imperium (eigener Schritt). Laut Lauf vom 2026-12-21 nicht gleichverteilt einführen: economy und defense ziehen fast jede Rasse deutlich nach unten; vorher überarbeiten oder je Rasse gewichten.
+- Balancing-Folgen (eigene Schritte, Skill `balance-change`): defense-Strategie überarbeiten (oder Bunker/Hangar zu schwach?), Rassenprofile Richtung der jeweils besten Strategie verschieben (Stand 2026-12-21: Drakoniden rush, Nyxari espionage, Chitari espionage/rush); economy überarbeiten (seit Phase 139/144 fast überall hinten); Kollektiv abschwächen; Pyrarchen/Umbriten unabhängig von der Strategie stärken.

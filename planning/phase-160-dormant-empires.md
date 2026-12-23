@@ -1,6 +1,6 @@
 # Phase 160: Ruhende Imperien und Späteinsteiger-Auftrag
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 PR offen (Auftrag des Users über den Koordinator, 2026-12-21; Backlog A „Dauerhaft inaktive Spieler“ und „Einstiegshilfe für Späteinsteiger, Rest“)
+> Übersicht: [plan.md](plan.md) · Stand: 🚧 PR offen, Version 0.113.0 (0.112.0 wurde während der Arbeit getaggt; mit dieser Server-Änderung wird die offene 0.112.1 zu 0.113.0) (Auftrag des Users über den Koordinator, 2026-12-21; Backlog A „Dauerhaft inaktive Spieler“ und „Einstiegshilfe für Späteinsteiger, Rest“)
 
 ## Ausgangslage
 - Inaktive Imperien bleiben unbegrenzt in der Partie (offener Punkt aus Phase 4). Season-Analyse 2026-12-14: Ein Späteinsteiger war nur ≈ 20 Ticks aktiv und wurde danach von KIs abgegrast (9 verlorene Verteidigungen); die Beute füttert die KI und die Spitzenspieler.

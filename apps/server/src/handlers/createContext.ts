@@ -49,8 +49,12 @@ export function createContext(options: ContextOptions): ServerContext {
 
   const adminStateMessage = (): ServerMessage => ({ type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog(), accounts: empireAccounts() });
 
+  /**
+   * Konto mit einer offenen Verbindung zu dieser Welt? Eine schließende Verbindung (Close-Frame schon erhalten, `close`
+   * noch nicht ausgelöst) zählt nicht: Sie bekommt nichts mehr (siehe `send`), also soll stattdessen ein Push kommen.
+   */
   const accountConnected = (accountId: number): boolean => {
-    for (const conn of clients.values()) if (conn.empireId !== null && conn.account?.id === accountId) return true;
+    for (const [socket, conn] of clients) if (socket.readyState === socket.OPEN && conn.empireId !== null && conn.account?.id === accountId) return true;
     return false;
   };
 

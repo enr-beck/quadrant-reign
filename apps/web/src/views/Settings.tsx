@@ -19,7 +19,7 @@ import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
 import { pushSupport } from '../push';
 import { notificationPermission, requestNotificationPermission, type PermissionState } from '../systemNotify';
-import { DEFAULT_UI_SCALE, UI_SCALES } from '../settings';
+import { DEFAULT_UI_SCALE, RACE_STYLES, UI_SCALES } from '../settings';
 import { useSettingsContext } from '../useSettings';
 
 /** Einstellungen (0.57.1): Text- und Tonbenachrichtigungen je Ereignisart, Lautstärke und „alles stumm“; App installieren und Speicher (0.60.2). */
@@ -146,7 +146,7 @@ export function SettingsView({ game }: { game: GameApi; navigate: Navigate; sub?
   );
 }
 
-/** Darstellung (0.90.0): Darstellungsgröße (0.99.0); Zusatzgrafiken für Gebäude automatisch, an oder aus; Rassenmuster im Hintergrund an/aus (0.91.2). */
+/** Darstellung (0.90.0): Darstellungsgröße (0.99.0); Zusatzgrafiken für Gebäude automatisch, an oder aus; Rassenmuster im Hintergrund an/aus (0.91.2); Rassen-Stil in Stufen (Phase 161). */
 function DisplayPanel() {
   const { m, fmtPct } = useI18n();
   const t = m.settings;
@@ -209,6 +209,24 @@ function DisplayPanel() {
         ))}
       </div>
       <p className="dim small">{t.racePatternHint}</p>
+      <div className="inline" role="group" aria-label={t.raceStyle} data-testid="race-style-setting">
+        <span>{t.raceStyle}</span>
+        {RACE_STYLES.map((style) => {
+          const active = settings.raceStyle === style;
+          return (
+            <button
+              key={style}
+              type="button"
+              className={active ? 'toggle active' : 'toggle'}
+              aria-pressed={active}
+              onClick={() => setSettings({ ...settings, raceStyle: style })}
+            >
+              {t.raceStyles[style]}
+            </button>
+          );
+        })}
+      </div>
+      <p className="dim small">{t.raceStyleHint}</p>
       <div className="inline" role="group" aria-label={t.shareSpy} data-testid="share-spy-setting">
         <span>{t.shareSpy}</span>
         {[true, false].map((on) => (

@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react';
+import type { RaceId } from '@quadrant-reign/game-core';
 import { applyManifestLanguage } from './pwa';
 import { browserStorage } from './game/useGame';
-import { loadSettings, saveSettings, type Settings } from './settings';
+import { loadSettings, saveSettings, type RaceStyle, type Settings } from './settings';
 import { applyTheme, THEMES } from './theme/themes';
 
 function preferredLanguages(): readonly string[] {
@@ -36,6 +37,23 @@ export function useSettings(): [Settings, (s: Settings) => void] {
 
   const setSettings = useCallback((s: Settings) => setSettingsState(s), []);
   return [settings, setSettings];
+}
+
+/**
+ * Rassen-Stil (Phase 161) am `<html>`, damit er auch für Fenster und Hinweise außerhalb von `.app` gilt; race-ui.css
+ * hängt an den beiden Attributen. Vor dem Zeichnen gesetzt (kein Aufblitzen), beim Verlassen des Spiels wieder entfernt.
+ */
+export function useRaceStyle(race: RaceId | null, style: RaceStyle): void {
+  useLayoutEffect(() => {
+    if (race === null || style === 'off') return;
+    const { dataset } = document.documentElement;
+    dataset.uiRace = race;
+    dataset.raceUi = style;
+    return () => {
+      delete dataset.uiRace;
+      delete dataset.raceUi;
+    };
+  }, [race, style]);
 }
 
 /** Ab dieser Breite zeigt „Automatisch“ die Zusatzgrafiken; passt zur Kartenansicht der Tabellen (styles.css, max-width: 720px). */
