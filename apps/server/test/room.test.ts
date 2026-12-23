@@ -18,7 +18,7 @@ import {
   type RaceId,
 } from '@quadrant-reign/game-core';
 import { readConfig, DEFAULT_CONFIG } from '../src/config';
-import { aiPlayers, checkSnapshot, GameRoom, SNAPSHOT_FORMAT, type RoomOptions } from '../src/room';
+import { aiPlayers, checkSnapshot, GameRoom, SNAPSHOT_FORMAT, TICK_ENTROPY_KEEP, type RoomOptions } from '../src/room';
 import { hashToken } from '../src/security';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from '../src/storage';
 
@@ -119,9 +119,9 @@ describe('GameRoom – Aktionen und Ticks', () => {
     expect(view.empires['empire-01']).not.toHaveProperty('resources');
   });
 
-  it('ist bei gleichem Seed und gleichen Eingaben reproduzierbar', () => {
+  it('ist bei gleichem Seed und gleichen Eingaben (samt Zufall je Tick) reproduzierbar', () => {
     const run = () => {
-      const r = room();
+      const r = GameRoom.create(42, 3, { ...options(), tickEntropy: () => 7 });
       const { empireId } = r.join('A', 'terran') as { empireId: string };
       for (let i = 0; i < 20; i++) {
         r.act(empireId, { type: 'BUILD', empireId, building: 'titaniumMine', count: 1 });
@@ -645,6 +645,46 @@ describe('GameRoom – Konten', () => {
     expect(players({ tokenHash: null, empireId: 'empire-01' })).toBe(false);
     expect(players({ tokenHash: 'h', empireId: 'empire-01', accountId: 'x' })).toBe(false);
     expect(players({ tokenHash: 5, empireId: 'empire-01', accountId: 1 })).toBe(false);
+  });
+});
+
+describe('GameRoom – Zufall je Tick (Phase 167)', () => {
+  it('jeder Tick beginnt mit frischem Zufall, bleibt aber aus Spielstand und festgehaltenen Werten nachrechenbar', () => {
+    const start = room().snapshot();
+    const run = (entropy: number[]) => {
+      const values = [...entropy];
+      const r = GameRoom.fromSnapshot(start, { ...options(), tickEntropy: () => values.shift()! });
+      for (const _ of entropy) r.tick();
+      return r;
+    };
+    const a = run([11, 22]);
+    expect(run([11, 23]).state.rng).not.toBe(a.state.rng);
+    expect(a.snapshot().tickEntropy).toEqual([{ tick: 1, entropy: 11 }, { tick: 2, entropy: 22 }]);
+    // Nachrechnen mit den Werten aus der Datei
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(a.snapshot())));
+    if (!checked.ok) throw new Error('snapshot');
+    expect(run(checked.snapshot.tickEntropy!.map((t) => t.entropy)).state).toEqual(a.state);
+    // die Werte sind nie Teil der Spielersicht
+    const joined = a.join('Neu', 'terran');
+    if (!joined.ok) throw new Error('join');
+    expect(JSON.stringify(a.view(joined.empireId))).not.toMatch(/entropy|"rng"/i);
+    // ohne Vorgabe echter Zufall
+    const [x, y] = [0, 1].map(() => {
+      const r = GameRoom.fromSnapshot(start, options());
+      r.tick();
+      return r.state.rng;
+    });
+    expect(x).not.toBe(y);
+  });
+
+  it('hebt nur die letzten Werte auf und verwirft Ungültiges beim Laden', () => {
+    const r = room();
+    for (let i = 0; i < TICK_ENTROPY_KEEP + 5; i++) r.tick();
+    const kept = r.snapshot().tickEntropy!;
+    expect(kept).toHaveLength(TICK_ENTROPY_KEEP);
+    expect(kept.at(-1)!.tick).toBe(r.state.tick);
+    const checked = checkSnapshot({ ...r.snapshot(), tickEntropy: [{ tick: 'x' }, { tick: 3, entropy: 4 }] });
+    expect(checked.ok && checked.snapshot.tickEntropy).toEqual([{ tick: 3, entropy: 4 }]);
   });
 });
 

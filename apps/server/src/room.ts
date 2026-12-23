@@ -25,6 +25,7 @@ import {
   getAdminView,
   getPlayerView,
   migrateState,
+  mixEntropy,
   normalizeEmpireName,
   RACE_IDS,
   RACES,
@@ -48,7 +49,7 @@ import {
   type RaceId,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import type { AccountRef } from './accounts';
 import { AdminLog, checkAdminLog, DEFAULT_ADMIN_LOG_SIZE } from './adminLog';
 import { ChatStore } from './chat';
@@ -72,6 +73,16 @@ const ownedBy = (p: PlayerRecord, account: AccountRef): boolean =>
   p.accountId === account.id && (p.accountCreatedAt === undefined || p.accountCreatedAt === account.createdAt);
 
 export const SNAPSHOT_FORMAT = 2;
+
+/** Frischer Zufall, der vor diesem Tick eingemischt wurde (Phase 167). */
+export interface TickEntropy {
+  /** Tick, der damit berechnet wurde */
+  tick: number;
+  entropy: number;
+}
+
+/** So viele letzte Werte stehen im Spielstand: Damit lässt sich ein Tick aus einer Sicherung nachrechnen. */
+export const TICK_ENTROPY_KEEP = 100;
 
 /** Inhalt der Speicherdatei. */
 export interface RoomSnapshot {
@@ -98,6 +109,8 @@ export interface RoomSnapshot {
   winnerId?: EmpireId;
   /** Phase 153: Eröffnung der Welt; fehlt, wenn sie offen ist */
   opensAt?: number;
+  /** Phase 167: Zufall der letzten Ticks, älteste zuerst; fehlt, solange es keinen gab */
+  tickEntropy?: TickEntropy[];
 }
 
 /** Reason bzw. Fehlercode, solange die Season beendet ist (Phase 90). */
@@ -118,6 +131,8 @@ export interface RoomOptions {
   adminLogSize?: number;
   /** Zeitquelle für den Start einer neuen Partie (Standard Date.now) */
   now?: () => number;
+  /** Frischer Zufall je Tick als uint32 (Standard: Zufall des Betriebssystems; Tests geben feste Werte vor) */
+  tickEntropy?: () => number;
   /** Sekunden je Tick: schätzt den Start alter Spielstände ohne `startedAt` als jetzt − Tick × Tickdauer (Standard 0) */
   tickSeconds?: number;
 }
@@ -136,6 +151,8 @@ export type JoinResult =
       linked?: boolean;
     }
   | { ok: false; code: ProtocolErrorCode };
+
+const randomEntropy = (): number => randomBytes(4).readUInt32LE(0);
 
 /** KI-Gegner reihum über alle Rassen, mit zufälligen Namen aus dem Seed der Partie (Phase 76). */
 export function aiPlayers(seed: number, count: number): PlayerSetup[] {
@@ -174,6 +191,8 @@ export class GameRoom {
   private noticedEventId: number;
   /** Schon gemeldete geteilte Aufklärung (Phase 148): Speicher beim letzten Aufruf von postAllyNotices */
   private noticedIntel: readonly SharedSpyReport[];
+  /** Zufall der letzten Ticks (Phase 167) */
+  private tickEntropy: TickEntropy[];
 
   constructor(
     state: GameState,
@@ -182,10 +201,11 @@ export class GameRoom {
     adminLog: readonly AdminLogEntry[] = [],
     matchId: string = randomUUID(),
     startedAt?: number,
-    season: { endsAt?: number; endedAt?: number; nextStartsAt?: number; tickChanged?: boolean; victoryStreak?: VictoryStreak; winnerId?: EmpireId; opensAt?: number } = {},
+    season: { endsAt?: number; endedAt?: number; nextStartsAt?: number; tickChanged?: boolean; victoryStreak?: VictoryStreak; winnerId?: EmpireId; opensAt?: number; tickEntropy?: TickEntropy[] } = {},
   ) {
     this.nextStart = season.nextStartsAt ?? null;
     this.opening = season.opensAt ?? null;
+    this.tickEntropy = [...(season.tickEntropy ?? [])];
     this.victoryStreak = season.victoryStreak ?? null;
     this.winnerId = season.winnerId ?? null;
     this.matchId = matchId;
@@ -233,6 +253,7 @@ export class GameRoom {
     this.endTime = null;
     this.nextStart = null;
     this.opening = null;
+    this.tickEntropy = [];
     this.tickDurationChanged = false;
     this.victoryStreak = null;
     this.winnerId = null;
@@ -290,6 +311,7 @@ export class GameRoom {
       ...(snapshot.endedAt !== undefined ? { endedAt: snapshot.endedAt } : {}),
       ...(snapshot.nextStartsAt !== undefined ? { nextStartsAt: snapshot.nextStartsAt } : {}),
       ...(snapshot.opensAt !== undefined ? { opensAt: snapshot.opensAt } : {}),
+      ...(snapshot.tickEntropy ? { tickEntropy: snapshot.tickEntropy } : {}),
       ...(snapshot.tickChanged ? { tickChanged: true } : {}),
       ...(snapshot.victoryStreak ? { victoryStreak: snapshot.victoryStreak } : {}),
       ...(snapshot.winnerId !== undefined ? { winnerId: snapshot.winnerId } : {}),
@@ -312,6 +334,7 @@ export class GameRoom {
       ...(this.endTime !== null ? { endedAt: this.endTime } : {}),
       ...(this.nextStart !== null ? { nextStartsAt: this.nextStart } : {}),
       ...(this.opening !== null ? { opensAt: this.opening } : {}),
+      ...(this.tickEntropy.length > 0 ? { tickEntropy: [...this.tickEntropy] } : {}),
       ...(this.tickDurationChanged ? { tickChanged: true as const } : {}),
       ...(this.victoryStreak ? { victoryStreak: this.victoryStreak } : {}),
       ...(this.winnerId !== null ? { winnerId: this.winnerId } : {}),
@@ -621,10 +644,15 @@ export class GameRoom {
     return getAdminView(this.gameState);
   }
 
-  /** Ein Spielzug: erst ziehen die KI-Imperien, dann wird der Tick berechnet. */
+  /**
+   * Ein Spielzug: erst ziehen die KI-Imperien, dann wird der Tick berechnet. Vorher kommt frischer Zufall in den
+   * Generator (Phase 167); die Werte stehen im Spielstand, damit ein Tick nachrechenbar bleibt.
+   */
   tick(): void {
     if (this.ended) return;
-    this.gameState = advanceTick(runAiTurns(this.gameState));
+    const entropy = (this.options.tickEntropy ?? randomEntropy)() >>> 0;
+    this.gameState = advanceTick(runAiTurns({ ...this.gameState, rng: mixEntropy(this.gameState.rng, entropy) }));
+    this.tickEntropy = [...this.tickEntropy, { tick: this.gameState.tick, entropy }].slice(-TICK_ENTROPY_KEEP);
   }
 
   view(empireId: EmpireId): PlayerView {
@@ -728,6 +756,11 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   const endedAt = time((value as { endedAt?: unknown }).endedAt);
   const nextStartsAt = time((value as { nextStartsAt?: unknown }).nextStartsAt);
   const opensAt = time((value as { opensAt?: unknown }).opensAt);
+  // Phase 167: nur fürs Nachrechnen; Ungültiges fällt still weg
+  const rawEntropy = (value as { tickEntropy?: unknown }).tickEntropy;
+  const tickEntropy = (Array.isArray(rawEntropy) ? (rawEntropy as Partial<TickEntropy>[]) : []).flatMap((e) =>
+    Number.isSafeInteger(e?.tick) && Number.isSafeInteger(e?.entropy) ? [{ tick: e.tick!, entropy: e.entropy! }] : [],
+  );
   const tickChanged = (value as { tickChanged?: unknown }).tickChanged === true;
   // Phase 125: Serie der Siegbedingung und Sieger; Ungültiges fällt still weg
   const rawStreak = (value as { victoryStreak?: unknown }).victoryStreak as { empireId?: unknown; since?: unknown } | undefined;
@@ -748,6 +781,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
       ...(endedAt !== undefined ? { endedAt } : {}),
       ...(nextStartsAt !== undefined ? { nextStartsAt } : {}),
       ...(opensAt !== undefined ? { opensAt } : {}),
+      ...(tickEntropy.length > 0 ? { tickEntropy } : {}),
       ...(tickChanged ? { tickChanged: true as const } : {}),
       ...(victoryStreak ? { victoryStreak } : {}),
       ...(winnerId !== undefined ? { winnerId } : {}),

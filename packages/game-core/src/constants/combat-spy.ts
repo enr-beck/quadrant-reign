@@ -26,6 +26,9 @@ export const SIZE_PROTECTION_EXPONENT = 2;
 /** Zufallsschwankung der Kampfkraft je Seite: Faktor in [1 − v, 1 + v]. */
 export const COMBAT_RANDOM_VARIANCE = 0.1;
 
+/** Nachkommastellen des Glücksfaktors in Kampfberichten (Phase 167); gerechnet wird mit dem genauen Wert. */
+export const REPORT_LUCK_DECIMALS = 2;
+
 /**
  * Einschätzung im Kampfbericht des Angreifers (Phase 65): statt der Verteidigungskraft nur eine Stufe des
  * Verhältnisses Angriff ÷ Verteidigung (beide mit Glück). Je Stufe die untere Grenze (einschließlich), absteigend;
