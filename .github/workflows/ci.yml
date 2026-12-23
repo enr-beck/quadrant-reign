@@ -15,15 +15,6 @@ on:
       - 'deploy/**'
       - '.github/workflows/ci.yml'
   pull_request:
-    paths:
-      - 'apps/**'
-      - 'packages/**'
-      - 'docs/gameplay*.md'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'tsconfig*.json'
-      - 'deploy/**'
-      - '.github/**'
   workflow_dispatch:
 
 permissions:
