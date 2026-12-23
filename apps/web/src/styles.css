@@ -1072,6 +1072,9 @@ tr[data-empire]:focus { outline: none; }
 .hostile-notice { margin-bottom: 1rem; }
 /* Angekündigtes bzw. erreichtes Season-Ende (Phase 90) */
 .season-end-notice { margin: 0 0 1rem; padding: 0.6rem 0.9rem; background: var(--bg-panel); border: 1px solid var(--warn); border-radius: 4px; overflow-wrap: anywhere; }
+.save-failed { margin: 0 0 1rem; padding: 0.6rem 0.9rem; background: var(--bg-panel); border: 1px solid var(--warn); border-radius: 4px; overflow-wrap: anywhere; }
+.save-failed strong { color: var(--warn); }
+.error-page { max-width: 34rem; margin: 4rem auto; padding: 1rem; }
 .season-end-notice.ended { border-color: var(--bad); }
 .hostile-notice.lost { border-color: var(--bad); }
 .hostile-notice.lost h2 { color: var(--bad); }

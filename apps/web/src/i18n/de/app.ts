@@ -453,6 +453,15 @@ export const update = {
   later: 'Später',
 };
 
+/** Voller Browserspeicher und Fehlerseite (Phase 167) */
+export const failure = {
+  saveTitle: 'Der Spielstand konnte nicht gespeichert werden.',
+  saveBody: 'Der Speicher des Browsers ist voll oder gesperrt. Du kannst weiterspielen, aber ohne freien Speicher fehlt beim nächsten Öffnen alles seit dem letzten gespeicherten Stand.',
+  errorTitle: 'Etwas ist schiefgelaufen',
+  errorBody: 'Diese Seite konnte nicht dargestellt werden. Lade sie neu; dein zuletzt gespeicherter Spielstand bleibt erhalten.',
+  reload: 'Neu laden',
+};
+
 export const install = {
   manifestDescription: 'Weltraum-Strategie im Browser: Quadranten erschließen, Flotten bauen, Imperien herausfordern.',
   title: 'App',

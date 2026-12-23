@@ -9,7 +9,8 @@ import {
   saveSession,
   type StorageLike,
 } from '../src/game/persistence';
-import { ONLINE_KEY } from '../src/game/online';
+import { ONLINE_KEY, saveOnlineRecord } from '../src/game/online';
+import { loadSettings, saveSettings } from '../src/settings';
 import { createSession } from '../src/game/setup';
 
 function memoryStorage(): StorageLike & { data: Map<string, string> } {
@@ -31,6 +32,23 @@ describe('persistence', () => {
     s.state = advanceTick(s.state);
     saveSession(storage, s, 1000);
     expect(loadSession(storage)).toEqual({ status: 'ok', session: s });
+  });
+
+  it('wirft nicht bei vollem Speicher, sondern meldet es; der letzte Stand bleibt lesbar (Phase 167)', () => {
+    const storage = memoryStorage();
+    const s = session();
+    expect(saveSession(storage, s, 0)).toBe(true);
+    const full: StorageLike = {
+      ...storage,
+      setItem: () => {
+        throw new DOMException('voll', 'QuotaExceededError');
+      },
+    };
+    expect(saveSession(full, { ...s, autoTickSeconds: 60 }, 1)).toBe(false);
+    expect(loadSession(full)).toEqual({ status: 'ok', session: s });
+    // die übrigen Einträge ebenso: Einstellungen und Anmeldung gelten dann nur bis zum Neuladen
+    expect(() => saveSettings(full, loadSettings(null, ['de']))).not.toThrow();
+    expect(() => saveOnlineRecord(full, { url: 'ws://x', active: true, session: 's', username: 'u', token: null, playerId: null, name: null })).not.toThrow();
   });
 
   it('meldet fehlende Spielstände', () => {

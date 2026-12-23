@@ -43,6 +43,8 @@ export interface LocalControls {
   nextTurn: () => void;
   autoTickSeconds: AutoTickSeconds;
   setAutoTick: (seconds: AutoTickSeconds) => void;
+  /** Der letzte Stand ließ sich nicht im Browser speichern (Speicher voll oder gesperrt, Phase 167) */
+  saveFailed: boolean;
 }
 
 /** Verbindungsdaten, die es nur im Online-Modus gibt. */
@@ -270,10 +272,11 @@ export function useLocalGame(): LocalGameController {
   const sessionRef = useRef(session);
   sessionRef.current = session;
 
-  // Speichern nach jeder Änderung
+  // Speichern nach jeder Änderung; geht das nicht, läuft das Spiel weiter und zeigt einen Hinweis
+  const [saveFailed, setSaveFailed] = useState(false);
   useEffect(() => {
     const s = browserStorage();
-    if (s && session) saveSession(s, session, Date.now());
+    setSaveFailed(session !== null && !(s !== null && saveSession(s, session, Date.now())));
   }, [session]);
 
   const nextTurn = useCallback(() => {
@@ -329,11 +332,11 @@ export function useLocalGame(): LocalGameController {
             view,
             check,
             dispatch,
-            local: { nextTurn, autoTickSeconds: session.autoTickSeconds, setAutoTick },
+            local: { nextTurn, autoTickSeconds: session.autoTickSeconds, setAutoTick, saveFailed },
             online: null,
           }
         : null,
-    [session, view, check, dispatch, nextTurn, setAutoTick],
+    [session, view, check, dispatch, nextTurn, setAutoTick, saveFailed],
   );
 
   return { game, initialLoad, startNewGame, abandonGame };

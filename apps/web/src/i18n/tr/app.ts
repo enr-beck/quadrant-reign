@@ -429,6 +429,14 @@ export const update: Messages['update'] = {
   later: 'Sonra',
 };
 
+export const failure: Messages['failure'] = {
+  saveTitle: 'Oyun kaydedilemedi.',
+  saveBody: 'Tarayıcının depolama alanı dolu veya engellenmiş. Oynamaya devam edebilirsin, ancak boş alan olmazsa oyunu bir sonraki açışında son kayıttan sonraki her şey eksik olur.',
+  errorTitle: 'Bir şeyler ters gitti',
+  errorBody: 'Bu sayfa görüntülenemedi. Sayfayı yenile; son kaydedilen oyunun korunur.',
+  reload: 'Yenile',
+};
+
 export const install: Messages['install'] = {
   manifestDescription: 'Tarayıcında uzay stratejisi: kadranları ele geçir, filolar kur, imparatorluklara meydan oku.',
   title: 'Uygulama',

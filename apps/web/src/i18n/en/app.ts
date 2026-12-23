@@ -429,6 +429,14 @@ export const update: Messages['update'] = {
   later: 'Later',
 };
 
+export const failure: Messages['failure'] = {
+  saveTitle: 'Your game could not be saved.',
+  saveBody: 'The browser storage is full or blocked. You can keep playing, but without free storage everything since the last saved state will be missing the next time you open the game.',
+  errorTitle: 'Something went wrong',
+  errorBody: 'This page could not be displayed. Reload it; your last saved game is kept.',
+  reload: 'Reload',
+};
+
 export const install: Messages['install'] = {
   manifestDescription: 'Space strategy in your browser: claim quadrants, build fleets, challenge empires.',
   title: 'App',

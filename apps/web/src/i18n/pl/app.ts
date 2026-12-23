@@ -432,6 +432,14 @@ export const update: Messages['update'] = {
   later: 'Później',
 };
 
+export const failure: Messages['failure'] = {
+  saveTitle: 'Nie udało się zapisać gry.',
+  saveBody: 'Pamięć przeglądarki jest pełna lub zablokowana. Możesz grać dalej, ale bez wolnego miejsca przy następnym otwarciu zabraknie wszystkiego od ostatniego zapisu.',
+  errorTitle: 'Coś poszło nie tak',
+  errorBody: 'Nie udało się wyświetlić tej strony. Przeładuj ją; ostatnio zapisana gra zostanie zachowana.',
+  reload: 'Przeładuj',
+};
+
 export const install: Messages['install'] = {
   manifestDescription: 'Kosmiczna strategia w przeglądarce: zajmuj kwadranty, buduj floty, rzucaj wyzwanie imperiom.',
   title: 'Aplikacja',

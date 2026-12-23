@@ -429,6 +429,14 @@ export const update: Messages['update'] = {
   later: 'Más tarde',
 };
 
+export const failure: Messages['failure'] = {
+  saveTitle: 'No se pudo guardar la partida.',
+  saveBody: 'El almacenamiento del navegador está lleno o bloqueado. Puedes seguir jugando, pero sin espacio libre faltará todo lo posterior al último guardado cuando vuelvas a abrir el juego.',
+  errorTitle: 'Algo ha salido mal',
+  errorBody: 'No se pudo mostrar esta página. Vuelve a cargarla; tu última partida guardada se conserva.',
+  reload: 'Recargar',
+};
+
 export const install: Messages['install'] = {
   manifestDescription: 'Estrategia espacial en tu navegador: reclama cuadrantes, construye flotas, desafía imperios.',
   title: 'App',

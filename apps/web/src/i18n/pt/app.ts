@@ -429,6 +429,14 @@ export const update: Messages['update'] = {
   later: 'Depois',
 };
 
+export const failure: Messages['failure'] = {
+  saveTitle: 'Não foi possível salvar o jogo.',
+  saveBody: 'O armazenamento do navegador está cheio ou bloqueado. Você pode continuar jogando, mas sem espaço livre tudo depois do último salvamento vai faltar na próxima vez que abrir o jogo.',
+  errorTitle: 'Algo deu errado',
+  errorBody: 'Não foi possível exibir esta página. Recarregue-a; seu último jogo salvo é mantido.',
+  reload: 'Recarregar',
+};
+
 export const install: Messages['install'] = {
   manifestDescription: 'Estratégia espacial no navegador: conquiste quadrantes, monte frotas, desafie impérios.',
   title: 'App',

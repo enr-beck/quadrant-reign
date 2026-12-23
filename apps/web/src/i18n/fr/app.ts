@@ -429,6 +429,14 @@ export const update: Messages['update'] = {
   later: 'Plus tard',
 };
 
+export const failure: Messages['failure'] = {
+  saveTitle: 'La partie n’a pas pu être sauvegardée.',
+  saveBody: 'Le stockage du navigateur est plein ou bloqué. Vous pouvez continuer à jouer, mais sans espace libre, tout ce qui suit la dernière sauvegarde manquera à la prochaine ouverture.',
+  errorTitle: 'Une erreur est survenue',
+  errorBody: 'Cette page n’a pas pu être affichée. Rechargez-la ; votre dernière sauvegarde est conservée.',
+  reload: 'Recharger',
+};
+
 export const install: Messages['install'] = {
   manifestDescription: 'Stratégie spatiale dans votre navigateur : conquérez des quadrants, bâtissez des flottes, défiez des empires.',
   title: 'Application',

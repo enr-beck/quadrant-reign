@@ -17,12 +17,26 @@ export const LEGACY_STORAGE_KEYS: Readonly<Record<string, string>> = {
   'void-dominion.online': 'quadrant-reign.online',
 };
 
+/**
+ * Schreibt einen Eintrag; false, wenn der Speicher voll oder gesperrt ist (Phase 167). Nie direkt `setItem` in einem
+ * Effekt aufrufen: Der Fehler würde die ganze Oberfläche beenden.
+ */
+export function trySetItem(storage: StorageLike, key: string, value: string): boolean {
+  try {
+    storage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Übernimmt Spielstände unter alten Schlüsseln, sofern unter dem neuen noch nichts liegt. */
 export function migrateLegacyKeys(storage: StorageLike): void {
   for (const [oldKey, newKey] of Object.entries(LEGACY_STORAGE_KEYS)) {
     const old = storage.getItem(oldKey);
     if (old === null) continue;
-    if (storage.getItem(newKey) === null) storage.setItem(newKey, old);
+    // Kein Platz für die Kopie: den alten Eintrag behalten, damit nichts verloren geht
+    if (storage.getItem(newKey) === null && !trySetItem(storage, newKey, old)) continue;
     storage.removeItem(oldKey);
   }
 }
@@ -49,9 +63,10 @@ export type LoadResult =
   | { status: 'incompatible'; version: unknown }
   | { status: 'corrupt' };
 
-export function saveSession(storage: StorageLike, session: Session, now: number): void {
+/** Speichert den Spielstand; false, wenn das nicht ging (dann bleibt der zuletzt gespeicherte Stand erhalten). */
+export function saveSession(storage: StorageLike, session: Session, now: number): boolean {
   const file: SaveFile = { format: 1, savedAt: now, session };
-  storage.setItem(SAVE_KEY, JSON.stringify(file));
+  return trySetItem(storage, SAVE_KEY, JSON.stringify(file));
 }
 
 export function clearSession(storage: StorageLike): void {

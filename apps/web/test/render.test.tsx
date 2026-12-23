@@ -116,7 +116,7 @@ function api(
     view: getPlayerView(session.state, session.playerId),
     check: (a) => validateAction(session.state, a),
     dispatch: (a) => validateAction(session.state, a),
-    local: mode === 'local' ? { nextTurn: () => {}, autoTickSeconds: 0, setAutoTick: () => {} } : null,
+    local: mode === 'local' ? { nextTurn: () => {}, autoTickSeconds: 0, setAutoTick: () => {}, saveFailed: false } : null,
     online:
       mode === 'online'
         ? {

@@ -31,7 +31,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { applyReactions, keepJoinedRooms, mergeChat } from './chat';
 import { sameServer } from './worlds';
-import type { StorageLike } from './persistence';
+import { trySetItem, type StorageLike } from './persistence';
 
 // ---------------------------------------------------------------------------
 // Gespeicherte Zugangsdaten
@@ -58,7 +58,8 @@ export interface OnlineRecord {
 }
 
 export function saveOnlineRecord(storage: StorageLike, record: OnlineRecord): void {
-  storage.setItem(ONLINE_KEY, JSON.stringify(record));
+  // Speicher voll oder gesperrt: nach dem Neuladen muss man sich dann neu anmelden
+  trySetItem(storage, ONLINE_KEY, JSON.stringify(record));
 }
 
 /** Darf der Spieler die Serveradresse selbst wählen? Nur mit VITE_SERVER_SELECTION=true (Browser-Tests mit eigenen Servern). */
