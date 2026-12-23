@@ -588,6 +588,7 @@ export type MissionId =
   | 'reach200Quadrants'
   | 'researchTier3'
   | 'researchLevel10'
+  | 'lateJoinDefense'
   | 'reach500Quadrants'
   | 'repelAttack';
 
@@ -618,6 +619,8 @@ export type MissionGoal =
   | { type: 'research'; research: ResearchId; level: number }
   /** Verteidigungskraft im Heimatsektor (getDefensePower, abgerundet; Phase 55) */
   | { type: 'defensePower'; power: number }
+  /** Verteidigungskraft je eigenem Raumquadranten (Ziel = Quadranten × power, aufgerundet; Phase 160) */
+  | { type: 'defensePerQuadrant'; power: number }
   /** Spionageabwehr (getSpyDefensePower, abgerundet; Phase 56) */
   | { type: 'spyDefensePower'; power: number }
   /** Irgendeine Forschung mindestens auf dieser Stufe (Phase 56) */
@@ -634,6 +637,8 @@ export type MissionGoal =
 /** Voraussetzungen, damit ein Auftrag erscheint (Phase 56): erledigte Aufträge und erfüllte Bedingungen im Spiel. */
 export interface MissionRequirements {
   missions?: readonly MissionId[];
+  /** Nur für Späteinsteiger (Phase 160, isLateJoiner) */
+  lateJoin?: boolean;
   conditions?: readonly MissionGoal[];
 }
 
@@ -742,6 +747,8 @@ export interface GameRules {
   aiAllianceMaxMembers?: number;
   /** Höchstanteil verbündeter KI in Prozent (fehlt = AI_ALLIANCE_MAX_SHARE_PERCENT; Bereich _MIN–_MAX, 0 = keine KI-Allianzen) */
   aiAllianceMaxShare?: number;
+  /** Ticks ohne Aktion bis zum Ruhen (Phase 160; fehlt = DORMANT_AFTER_INACTIVE_TICKS); der Server setzt sie aus der Tickdauer */
+  dormantAfterTicks?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -835,6 +842,8 @@ export interface PublicEmpire {
   protectedUntilTick: number;
   /** Angriffs-Status zum Tick der Sicht (Phase 38) */
   siege: SiegeStatus;
+  /** Ruht zum Tick der Sicht (Phase 160, isDormant); fehlt sonst */
+  dormant?: true;
   /** Allianz des Imperiums (Phase 91); fehlt ohne Allianz */
   allianceId?: AllianceId;
 }

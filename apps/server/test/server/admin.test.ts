@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AI_ALLIANCE_MAX_MEMBERS_MAX, AI_ALLIANCE_MAX_SHARE_PERCENT, aiAllianceMaxMembers, aiAllianceMaxShare, appendEvents, dmChannel, getPlayerView, PROTOCOL_VERSION } from '@quadrant-reign/game-core';
+import { AI_ALLIANCE_MAX_MEMBERS_MAX, AI_ALLIANCE_MAX_SHARE_PERCENT, aiAllianceMaxMembers, aiAllianceMaxShare, appendEvents, dmChannel, dormantTicksForInterval, getPlayerView, PROTOCOL_VERSION } from '@quadrant-reign/game-core';
 import { HostilityStore } from '../../src/hostility';
 import { ServerSettings, settingDefaults } from '../../src/settings';
 import { DEFAULT_CONFIG } from '../../src/config';
@@ -294,6 +294,9 @@ describe('Server-Einstellungen im Admin-Bereich (Phase 100)', () => {
     expect(changed.history[0]).toMatchObject({ admin: 'Cap', key: 'tickSeconds', before: 60, after: 120, reset: false });
     expect(room.tickChanged).toBe(true);
     expect(room.snapshot().tickChanged).toBe(true);
+    // Phase 160: 72 Stunden bis zum Ruhen, umgerechnet in Ticks der neuen Dauer
+    expect(room.state.rules?.dormantAfterTicks).toBe(dormantTicksForInterval(120_000));
+    expect(dormantTicksForInterval(120_000)).toBe(2_160);
     // neue Spieler bekommen die neue Dauer schon beim Beitritt
     const late = await connect();
     expect((await late.join('Spaet')).tickIntervalMs).toBe(120_000);
@@ -327,7 +330,7 @@ describe('Server-Einstellungen im Admin-Bereich (Phase 100)', () => {
     const settings = new ServerSettings({ ...settingDefaults(DEFAULT_CONFIG), aiAllianceMaxMembers: 4 });
     await start(60_000, {}, { adminAccounts: ['Cap'], settings });
     // beim Start übernommen
-    expect(room.state.rules).toEqual({ aiAllianceMaxMembers: 4, aiAllianceMaxShare: AI_ALLIANCE_MAX_SHARE_PERCENT });
+    expect(room.state.rules).toEqual({ aiAllianceMaxMembers: 4, aiAllianceMaxShare: AI_ALLIANCE_MAX_SHARE_PERCENT, dormantAfterTicks: 4_320 });
     expect(aiAllianceMaxMembers(room.state)).toBe(4);
     const admin = await connect();
     await admin.join('Cap', 'collective');
@@ -354,7 +357,7 @@ describe('Server-Einstellungen im Admin-Bereich (Phase 100)', () => {
     result = admin.next('ADMIN_RESULT');
     admin.send({ type: 'ADMIN_SETTING_SET', requestId: 4, key: 'aiAllianceMaxShare', value: 0 });
     expect((await result).result).toEqual({ ok: true });
-    expect(room.state.rules).toEqual({ aiAllianceMaxMembers: 4, aiAllianceMaxShare: 0 });
+    expect(room.state.rules).toEqual({ aiAllianceMaxMembers: 4, aiAllianceMaxShare: 0, dormantAfterTicks: 4_320 });
     expect(aiAllianceMaxShare(room.state)).toBe(0);
     result = admin.next('ADMIN_RESULT');
     admin.send({ type: 'ADMIN_SETTING_SET', requestId: 5, key: 'aiAllianceMaxShare', value: 101 });

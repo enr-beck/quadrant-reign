@@ -621,6 +621,8 @@ export const galaxy: Messages['galaxy'] = {
   race: 'Rasa',
   score: 'Wynik',
   protectedUntil: (n: N) => `Ochrona nowicjusza do ticku ${n}`,
+  dormant: 'uśpione',
+  dormantTitle: 'Gracz od dawna nieaktywny: nie można go zaatakować ani szpiegować i nic nie produkuje, dopóki nie wróci',
   statusNote: 'Cele bez etykiety obok nazwy można zaatakować od razu; ograniczenia jak odnowienie czy prawo zemsty pojawiają się jako etykieta obok nazwy.',
   cooldown: (n: N) => `Odnowienie · jeszcze ${n} t`,
   revenge: (n: N) => `Zemsta · jeszcze ${n} t`,

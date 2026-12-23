@@ -136,6 +136,7 @@ export const quests: Messages['quests'] = {
     researchTier3: { title: () => 'Rechercher une technologie de palier 3', hint: 'Le palier 3 propose Hyperpropulsion et Administration coloniale.' },
     researchLevel10: { title: (n: N) => `Porter une recherche au niveau ${n}`, hint: 'Chaque recherche monte jusqu’au niveau 10. Concentrez-vous sur celle dont l’effet vous aide le plus.' },
     reach500Quadrants: { title: (n: N) => `Atteindre ${n} quadrants`, hint: 'Annexion, conquête et pionniers comptent tous. Administration coloniale et Logistique coloniale vous aident à croître.' },
+    lateJoinDefense: { title: (n: N) => `Atteindre une puissance défensive de ${n} par quadrant`, hint: 'En arrivant en cours de partie, vous avez reçu un capital de départ. Investissez-en une partie dans des vaisseaux à forte défense avant la fin de votre protection des débutants : c’est à peu près la puissance d’attaque des empires IA de votre taille. L’objectif augmente avec vos quadrants.' },
     repelAttack: { title: () => 'Repousser une attaque', hint: 'Gardez assez de défense dans votre secteur d’origine. Les attaques repoussées apparaissent dans les rapports et les statistiques.' },
   },
 };

@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.113.0] - 2026-12-23
+
+### Added
+- Dormant empires (phase 160): a player who has neither acted nor logged in for 72 hours becomes dormant. A dormant empire cannot be attacked or spied on (not even with a right of revenge); fleets and spies on their way turn back. It produces nothing (resources, pioneers, ship brood), only orders already started finish. The next action or login wakes it at once. The server converts the 72 hours into ticks per world (`GameRules.dormantAfterTicks`, at least 24 ticks, following admin changes of the tick duration); without the rule (single player) 432 ticks apply. Starting queued orders no longer counts as player activity. Galaxy and ranking show a "dormant" label (`PublicEmpire.dormant`).
+- Late joiners get their own mission `lateJoinDefense` (phase 160): defense power of 100 per quadrant (new goal type `defensePerQuadrant`), reward 100,000 credits; the late-join capital covers its cost for every race. Mission totals count it only for late joiners.
+
+### Changed
+- Help and guide reviewed for 0.110.1–0.113.0 (`planning/docs-review.md`): push notifications, race style, the version per world and the test world Prisma added where missing; next review due with 0.116.0.
+
 ## [0.112.2] - 2026-12-23
 
 ### Added

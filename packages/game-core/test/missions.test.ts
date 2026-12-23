@@ -40,7 +40,7 @@ describe('Auftragskette', () => {
     }
   });
 
-  it('das Tutorial ist eine Kette, alle späteren Aufträge setzen sein Ende voraus', () => {
+  it('das Tutorial ist eine Kette, alle späteren Aufträge setzen sein Ende voraus (außer denen nur für Späteinsteiger)', () => {
     const tutorial = MISSIONS.slice(0, TUTORIAL_MISSION_COUNT);
     expect(tutorial[0]!.requires).toBeUndefined();
     for (let i = 1; i < tutorial.length; i++) expect(tutorial[i]!.requires).toEqual({ missions: [tutorial[i - 1]!.id] });
@@ -49,7 +49,7 @@ describe('Auftragskette', () => {
       const m = MISSIONS[indexOf(id)]!;
       return (m.requires?.missions ?? []).some((r) => r === last || needsTutorial(r));
     };
-    for (const m of MISSIONS.slice(TUTORIAL_MISSION_COUNT)) expect(needsTutorial(m.id), m.id).toBe(true);
+    for (const m of MISSIONS.slice(TUTORIAL_MISSION_COUNT)) expect(needsTutorial(m.id) || m.requires?.lateJoin === true, m.id).toBe(true);
   });
 
   it('Voraussetzungen: erledigte Aufträge und Bedingungen im Spiel', () => {

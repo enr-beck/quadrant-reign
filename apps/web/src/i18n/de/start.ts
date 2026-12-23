@@ -138,6 +138,7 @@ export const quests = {
     researchTier3: { title: () => 'Erforsche eine Technologie der Ebene 3', hint: 'Ebene 3 bietet Hyperraumantrieb und Kolonialverwaltung.' },
     researchLevel10: { title: (n: N) => `Bringe eine Forschung auf Stufe ${n}`, hint: 'Jede Forschung reicht bis Stufe 10. Konzentriere dich auf eine, deren Wirkung dir am meisten bringt.' },
     reach500Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Annexion, Eroberung und Pioniere – alles zählt. Kolonialverwaltung und Siedlungslogistik helfen beim Wachsen.' },
+    lateJoinDefense: { title: (n: N) => `Erreiche eine Verteidigungskraft von ${n} je Quadrant`, hint: 'Als Späteinsteiger hast du Startkapital bekommen. Steck einen Teil davon in Schiffe mit hoher Verteidigung, bevor dein Anfängerschutz endet: Etwa so viel Angriffskraft bringen KI-Imperien deiner Größe mit. Das Ziel wächst mit deinen Quadranten.' },
     repelAttack: { title: () => 'Wehre einen Angriff ab', hint: 'Halte genug Verteidigung im Heimatsektor. Abgewehrte Angriffe siehst du in den Berichten und in der Statistik.' },
   } satisfies Record<MissionId, { title: (n: N) => string; hint: string }>,
 };

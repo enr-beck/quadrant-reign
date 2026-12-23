@@ -1,3 +1,4 @@
+import { LATE_JOIN_DEFENSE_PER_QUADRANT } from './rules';
 import type { FirstStepDef, MissionDef, MissionId, MissionRequirements } from '../types';
 
 // ---------------------------------------------------------------------------
@@ -52,6 +53,14 @@ export const MISSIONS: readonly MissionDef[] = [
     requires: { missions: ['researchTier2'], conditions: [{ type: 'researchMaxLevel', level: 5 }] },
   },
   { id: 'reach500Quadrants', goal: { type: 'quadrants', count: 500 }, reward: { credits: 2_600_000, titanium: 0, nexium: 0 }, requires: after('reach200Quadrants') },
+  // Phase 160: nur für Späteinsteiger, sofort neben dem Tutorial – das Startkapital in die Abwehr lenken, solange der Schutz läuft.
+  // Das Zusatzkapital deckt die Kosten schon (Unit-Test), die Belohnung ist ein Anreiz und zählt nicht zum Kostenmodell.
+  {
+    id: 'lateJoinDefense',
+    goal: { type: 'defensePerQuadrant', power: LATE_JOIN_DEFENSE_PER_QUADRANT },
+    reward: { credits: 100_000, titanium: 0, nexium: 0 },
+    requires: { lateJoin: true },
+  },
 ];
 /** Anzahl der Aufträge, die zum Tutorial gehören (die ersten in MISSIONS, bis zum ersten Angriff). */
 export const TUTORIAL_MISSION_COUNT = 11;

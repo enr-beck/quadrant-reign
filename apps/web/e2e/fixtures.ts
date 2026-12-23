@@ -55,6 +55,17 @@ export function lateJoinSession() {
   return { ...s, state: joined.state, playerId: joined.empireId };
 }
 
+/**
+ * Phase 160: wie lateJoinSession, der Späteinsteiger-Auftrag ist schon freigeschaltet, und der Mitspieler vom Spielstart
+ * („E2E-Imperium“) hat seit Tick 0 nichts getan: Sein Imperium ruht.
+ */
+export function dormantLateJoinSession() {
+  const s = lateJoinSession();
+  let state = updateEmpire(s.state, 'empire-01', (e) => ({ ...e, lastActionTick: 0 }));
+  state = updateEmpire(state, s.playerId, (e) => withUnlockedMissions(e));
+  return { session: { ...s, state }, dormantName: state.empires['empire-01']!.name };
+}
+
 /** Wie attackedSession, aber das Racherecht gegen den Angreifer läuft in wenigen Ticks ab (Phase 105). */
 export function revengeExpiringSession() {
   const a = attackedSession();

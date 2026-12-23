@@ -263,6 +263,7 @@ export const reasons: Messages['reasons'] = {
   SELF_TARGET: 'Нельзя выбрать целью свою империю',
   ATTACKER_PROTECTED: 'Невозможно во время защиты новичка',
   TARGET_PROTECTED: 'Цель под защитой новичка',
+  TARGET_DORMANT: 'Цель спит (игрок давно неактивен)',
   TARGET_TOO_SMALL: 'Цель слишком мала (коридор размеров)',
   TARGET_TOO_LARGE: 'Цель слишком велика (коридор размеров)',
   ATTACK_COOLDOWN: 'Цель недавно атаковали (перезарядка)',

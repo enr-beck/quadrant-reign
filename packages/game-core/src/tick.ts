@@ -1,5 +1,5 @@
 import { refillSpyActions } from './spyActions';
-import { applyAction, validateAction } from './actions';
+import { applyQueuedAction, validateAction } from './actions';
 import { recordAiDefenseFloor } from './aiDefenseFloor';
 import { recordAiRebuild } from './aiRebuild';
 import { combatBreakdownFor, combatReportFor, resolveBattle } from './combat';
@@ -7,7 +7,7 @@ import { RACES, SHIP_BROOD_FALLBACK_SHIP, SHIPS, SPY_TRAVEL_TICKS } from './cons
 import { appendEvents, type EventEntry } from './events';
 import { recordEmpireHistory } from './history';
 import { closeMarketTick } from './market';
-import { grantRevenge } from './protection';
+import { getDormantAfterTicks, grantRevenge, isDormant } from './protection';
 import { completeMissions } from './missions';
 import { decayOverCapacity } from './overcapacity';
 import { allyCombatEvents, areAllied, handOverInactiveFounders, storeSharedReports } from './alliances';
@@ -33,11 +33,13 @@ import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts, 
  * 2. Ankunft gekaufter Quadranten  3. Gebäude-Bauschleife  4. Schiffs-Bauschleife  5. Forschung  6. Schiffsbrut
  * `tick` ist die Nummer des neuen Ticks.
  */
-function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: GameEventPayload[] } {
+function advanceEmpire(empire: Empire, tick: number, dormantAfter: number): { empire: Empire; events: GameEventPayload[] } {
   const events: GameEventPayload[] = [];
 
+  // Ruhende Imperien (Phase 160) produzieren nichts (Rohstoffe, Pioniere, Brut); begonnene Aufträge laufen weiter
+  const dormant = isDormant(empire, tick, dormantAfter);
   // 1. Produktion; die Raffinerien (Phase 89) wandeln aus dem Vorrat nach der Produktion um
-  const { resources } = getResourcesAfterProduction(empire);
+  const resources = dormant ? empire.resources : getResourcesAfterProduction(empire).resources;
 
   // 2. Gekaufte Quadranten kommen an (vor den Gebäuden, damit der Platz sofort nutzbar ist)
   let quadrants = empire.quadrants;
@@ -52,7 +54,7 @@ function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: 
     }
   }
   // Pioniere erschließen Quadranten (Phase 53); Bruchteile sammeln sich
-  let pioneerProgress = tidyFraction(empire.pioneerProgress + getPioneerQuadrantsPerTick(empire));
+  let pioneerProgress = dormant ? empire.pioneerProgress : tidyFraction(empire.pioneerProgress + getPioneerQuadrantsPerTick(empire));
   const pioneered = floorSafe(pioneerProgress);
   if (pioneered > 0) {
     quadrants += pioneered;
@@ -120,6 +122,7 @@ function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: 
     spyActions: refillSpyActions({ race: empire.race, research, spyActions: empire.spyActions }),
   };
 
+  if (dormant) return { empire: advanced, events };
   // 6. Schiffsbrut (Phase 84), mit dem Stand nach den Fertigstellungen dieses Ticks; ohne Ereignis (sonst jeden Tick eines)
   const brood = getShipBrood(advanced);
   const bred = brood ? { ...advanced, ships: addShips(advanced.ships, brood.bred), broodProgress: brood.progress } : advanced;
@@ -192,8 +195,9 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       remaining.push({ ...fleet, ticksLeft });
       continue;
     }
-    if (fleet.phase === 'outbound' && areAllied(next, ownerId, fleet.targetId)) {
-      // Inzwischen verbündet (Phase 91): kein Kampf und keine Mission, die Flotte kehrt um
+    const target = next.empires[fleet.targetId];
+    if (fleet.phase === 'outbound' && (areAllied(next, ownerId, fleet.targetId) || (target !== undefined && isDormant(target, next.tick, getDormantAfterTicks(next))))) {
+      // Inzwischen verbündet (Phase 91) oder das Ziel ruht (Phase 160): kein Kampf und keine Mission, die Flotte kehrt um
       const travelTicks = fleet.mission ? SPY_TRAVEL_TICKS : getFleetTravelTicks(state.empires[ownerId]!, fleet.ships);
       remaining.push({ ...fleet, phase: 'returning', ticksLeft: travelTicks });
     } else if (fleet.phase === 'outbound' && fleet.mission) {
@@ -280,7 +284,7 @@ function processQueue(state: GameState, empireId: EmpireId, pending: EventEntry[
     if (step.step === 'waiting' || step.step === 'blocked') continue;
     next = updateEmpire(next, empireId, (e) => ({ ...e, queue: e.queue.filter((q) => q.id !== entry.id) }));
     if (step.step === 'start') {
-      next = applyAction(next, action);
+      next = applyQueuedAction(next, action);
       // Quadranten melden sich selbst (QUADRANTS_ANNEXED mit Kosten)
       if (entry.kind !== 'annex') pending.push({ empireId, payload: { type: 'QUEUE_STARTED', order: orderOf(entry) } });
     } else {
@@ -308,10 +312,12 @@ export function advanceTick(state: GameState): GameState {
   const empires = { ...state.empires };
   const pending: EventEntry[] = [];
   const ids = getSortedEmpireIds(state);
+  const dormantAfter = getDormantAfterTicks(state);
 
   for (const id of ids) {
-    const result = advanceEmpire(state.empires[id]!, state.tick + 1);
-    empires[id] = result.empire;
+    const result = advanceEmpire(state.empires[id]!, state.tick + 1, dormantAfter);
+    // Ab hier zählt die Zeit bis zum Ruhen (Phase 160) auch für Spieler ohne bekannte Aktion (ältere Spielstände, nie gehandelt)
+    empires[id] = !result.empire.isAI && result.empire.lastActionTick === undefined ? { ...result.empire, lastActionTick: state.tick + 1 } : result.empire;
     for (const payload of result.events) pending.push({ empireId: id, payload });
   }
 

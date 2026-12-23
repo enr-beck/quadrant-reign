@@ -136,6 +136,7 @@ export const quests: Messages['quests'] = {
     researchTier3: { title: () => 'Pesquise uma tecnologia do estágio 3', hint: 'O estágio 3 oferece Hiperpropulsor e Administração Colonial.' },
     researchLevel10: { title: (n: N) => `Leve uma pesquisa ao nível ${n}`, hint: 'Toda pesquisa vai até o nível 10. Foque naquela cujo efeito mais ajuda você.' },
     reach500Quadrants: { title: (n: N) => `Alcance ${n} quadrantes`, hint: 'Anexação, conquista e pioneiros contam. Administração Colonial e Logística de Assentamento ajudam você a crescer.' },
+    lateJoinDefense: { title: (n: N) => `Alcance um poder de defesa de ${n} por quadrante`, hint: 'Como jogador que entrou depois, você recebeu capital inicial. Invista parte dele em naves com alta defesa antes que sua proteção de novato termine: é mais ou menos o poder de ataque de impérios de IA do seu tamanho. A meta cresce com seus quadrantes.' },
     repelAttack: { title: () => 'Repila um ataque', hint: 'Mantenha defesa suficiente no seu setor natal. Ataques repelidos aparecem nos relatórios e nas estatísticas.' },
   },
 };

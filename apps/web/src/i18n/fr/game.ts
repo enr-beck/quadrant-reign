@@ -263,6 +263,7 @@ export const reasons: Messages['reasons'] = {
   SELF_TARGET: 'Vous ne pouvez pas cibler votre propre empire',
   ATTACKER_PROTECTED: 'Impossible pendant la protection des débutants',
   TARGET_PROTECTED: 'La cible est sous protection des débutants',
+  TARGET_DORMANT: 'La cible est en sommeil (joueur inactif depuis longtemps)',
   TARGET_TOO_SMALL: 'Cible trop petite (corridor de taille)',
   TARGET_TOO_LARGE: 'Cible trop grande (corridor de taille)',
   ATTACK_COOLDOWN: 'Cible attaquée récemment (délai)',

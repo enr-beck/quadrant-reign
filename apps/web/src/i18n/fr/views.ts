@@ -618,6 +618,8 @@ export const galaxy: Messages['galaxy'] = {
   race: 'Race',
   score: 'Score',
   protectedUntil: (n: N) => `Protection des débutants jusqu’au tick ${n}`,
+  dormant: 'en sommeil',
+  dormantTitle: 'Joueur inactif depuis longtemps : ne peut être ni attaqué ni espionné et ne produit rien jusqu’à son retour',
   statusNote: 'Les cibles sans étiquette à côté du nom peuvent être attaquées immédiatement ; les restrictions comme un délai ou un droit de revanche apparaissent comme étiquette à côté du nom.',
   cooldown: (n: N) => `Délai · encore ${n} t`,
   revenge: (n: N) => `Revanche · encore ${n} t`,

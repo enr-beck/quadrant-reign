@@ -6,6 +6,9 @@ import {
   REVENGE_TICKS,
   REVENGE_WARNING_TICKS,
   BUILDING_IDS,
+  DORMANT_AFTER_INACTIVE_HOURS,
+  DORMANT_AFTER_INACTIVE_TICKS,
+  DORMANT_MIN_TICKS,
   SIEGE_LOSS_FACTOR,
   SIEGE_WINDOW_TICKS,
   SCORE_PER_BUILDING,
@@ -152,7 +155,7 @@ export function getSizeProtectionFactor(attackerQuadrants: number, defenderQuadr
 }
 
 /** Öffentliche Daten eines Imperiums (für alle Spieler sichtbar) zum Tick `tick`. */
-export function toPublicEmpire(empire: Empire, tick: number, allianceId?: AllianceId): PublicEmpire {
+export function toPublicEmpire(empire: Empire, tick: number, allianceId?: AllianceId, dormantAfter = DORMANT_AFTER_INACTIVE_TICKS): PublicEmpire {
   return {
     id: empire.id,
     name: empire.name,
@@ -163,8 +166,30 @@ export function toPublicEmpire(empire: Empire, tick: number, allianceId?: Allian
     quadrants: empire.quadrants,
     protectedUntilTick: empire.protectedUntilTick,
     siege: getSiegeStatus({ tick }, empire),
+    ...(isDormant(empire, tick, dormantAfter) ? { dormant: true as const } : {}),
     ...(allianceId !== undefined ? { allianceId } : {}),
   };
+}
+
+/**
+ * Ruht das Imperium (Phase 160)? Nur Spieler, deren letzte Aktion oder Anmeldung mindestens `afterTicks`
+ * (getDormantAfterTicks) zurückliegt; ohne bekannten Zeitpunkt (vor dem ersten Tick) nie. Öffentliche Imperien tragen das
+ * Ergebnis als `dormant`.
+ */
+export function isDormant(empire: Pick<Empire, 'isAI' | 'lastActionTick'>, tick: number, afterTicks = DORMANT_AFTER_INACTIVE_TICKS): boolean {
+  return !empire.isAI && empire.lastActionTick !== undefined && tick - empire.lastActionTick >= afterTicks;
+}
+
+/** Ticks ohne Aktion bis zum Ruhen: Regel im Spielstand (ganze Zahl, mindestens DORMANT_MIN_TICKS), sonst DORMANT_AFTER_INACTIVE_TICKS. */
+export function getDormantAfterTicks(state: Pick<GameState, 'rules'>): number {
+  const value = state.rules?.dormantAfterTicks;
+  return value === undefined || !Number.isInteger(value) ? DORMANT_AFTER_INACTIVE_TICKS : Math.max(DORMANT_MIN_TICKS, value);
+}
+
+/** DORMANT_AFTER_INACTIVE_HOURS in Ticks einer Welt mit `tickMs` Millisekunden je Tick (für die Regel des Servers). */
+export function dormantTicksForInterval(tickMs: number): number {
+  if (!(tickMs > 0)) return DORMANT_AFTER_INACTIVE_TICKS;
+  return Math.max(DORMANT_MIN_TICKS, Math.round((DORMANT_AFTER_INACTIVE_HOURS * 3_600_000) / tickMs));
 }
 
 /** Akzeptiert den vollen Spielstand wie auch eine Spielersicht (beide haben `tick`). */
@@ -221,11 +246,12 @@ export function contextFromState(state: GameState, actorId: EmpireId): RuleConte
   if (!actor) return undefined;
   const alliances = getAlliances(state);
   const allianceIds = allianceIdsByMember(alliances);
+  const dormantAfter = getDormantAfterTicks(state);
   return {
     tick: state.tick,
     market: (good) => getMarketView(state.markets[good], actorId),
     actor,
-    target: (id) => (hasOwn(state.empires, id) ? toPublicEmpire(state.empires[id]!, state.tick, allianceIds.get(id)) : undefined),
+    target: (id) => (hasOwn(state.empires, id) ? toPublicEmpire(state.empires[id]!, state.tick, allianceIds.get(id), dormantAfter) : undefined),
     alliances,
     allianceExits: getAllianceExits(state),
     hasIncomingFleet: (fromIds, targetId) =>
@@ -259,6 +285,8 @@ function checkTarget(ctx: RuleContext, targetId: EmpireId): ValidationResult {
   if (isFormerAllyProtected(ctx.allianceExits, ctx.tick, ctx.actor.id, targetId)) return fail(REASONS.TARGET_FORMER_ALLY);
   if (isNewbieProtected(ctx, ctx.actor)) return fail(REASONS.ATTACKER_PROTECTED);
   if (isNewbieProtected(ctx, target)) return fail(REASONS.TARGET_PROTECTED);
+  // Ruhende Imperien (Phase 160) sind aus dem Spiel genommen, bis ihr Spieler zurückkehrt; auch Rache gilt dort nicht
+  if (target.dormant === true) return fail(REASONS.TARGET_DORMANT);
   // Racherecht hebt nur den Korridor auf; Anfängerschutz und Cooldown gelten weiter.
   if (hasRevengeRight(ctx, ctx.actor, targetId)) return OK;
   return checkSizeCorridor(ctx.actor, target);

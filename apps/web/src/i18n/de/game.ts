@@ -270,6 +270,7 @@ export const reasons = {
   SELF_TARGET: 'Eigenes Imperium kann nicht Ziel sein',
   ATTACKER_PROTECTED: 'Während des Anfängerschutzes nicht möglich',
   TARGET_PROTECTED: 'Ziel steht unter Anfängerschutz',
+  TARGET_DORMANT: 'Ziel ruht (Spieler länger nicht aktiv)',
   TARGET_TOO_SMALL: 'Ziel ist zu klein (Größenkorridor)',
   TARGET_TOO_LARGE: 'Ziel ist zu groß (Größenkorridor)',
   ATTACK_COOLDOWN: 'Ziel wurde kürzlich angegriffen (Cooldown)',

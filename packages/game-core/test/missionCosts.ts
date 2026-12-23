@@ -57,6 +57,8 @@ export function missionCosts(race: RaceId): number[] {
     const goal = mission.goal;
     let cost = 0;
     if (getMissionProgress(e, goal).done) return 0;
+    // Nur für Späteinsteiger (Phase 160): bezahlt aus dem Zusatzkapital, eigener Test in lateJoin.test.ts
+    if (mission.requires?.lateJoin) return 0;
     switch (goal.type) {
       case 'buildings': {
         const target = goal.count + (goal.beyondStart ? STARTING_BUILDINGS[goal.building] : 0);

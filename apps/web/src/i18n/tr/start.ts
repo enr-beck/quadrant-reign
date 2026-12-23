@@ -136,6 +136,7 @@ export const quests: Messages['quests'] = {
     researchTier3: { title: () => '3. kademe bir teknoloji araştır', hint: '3. kademe Hiper Sürücü ve Koloni Yönetimi sunar.' },
     researchLevel10: { title: (n: N) => `Bir araştırmayı seviye ${n} yap`, hint: 'Her araştırma seviye 10’a kadar çıkar. Etkisi sana en çok yarayana odaklan.' },
     reach500Quadrants: { title: (n: N) => `${n} kadrana ulaş`, hint: 'İlhak, fetih ve öncüler hepsi sayılır. Koloni Yönetimi ve Yerleşim Lojistiği büyümene yardım eder.' },
+    lateJoinDefense: { title: (n: N) => `Kadran başına ${n} savunma gücüne ulaş`, hint: 'Oyuna geç katıldığın için başlangıç sermayesi aldın. Acemi korumanın bitmesinden önce bir kısmını savunması yüksek gemilere yatır: Senin büyüklüğündeki YZ imparatorlukları yaklaşık bu kadar saldırı gücü getirir. Hedef kadranlarınla birlikte büyür.' },
     repelAttack: { title: () => 'Bir saldırıyı püskürt', hint: 'Ana sektöründe yeterli savunma tut. Püskürtülen saldırılar raporlarda ve istatistiklerde görünür.' },
   },
 };

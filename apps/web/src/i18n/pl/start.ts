@@ -136,6 +136,7 @@ export const quests: Messages['quests'] = {
     researchTier3: { title: () => 'Zbadaj technologię etapu 3', hint: 'Etap 3 oferuje Hipernapęd i Administrację kolonialną.' },
     researchLevel10: { title: (n: N) => `Doprowadź badanie do poziomu ${n}`, hint: 'Każde badanie sięga do poziomu 10. Skup się na tym, którego efekt najbardziej ci pomaga.' },
     reach500Quadrants: { title: (n: N) => `Osiągnij liczbę kwadrantów: ${n}`, hint: 'Liczą się aneksja, podboje i pionierzy. Administracja kolonialna i Logistyka osadnicza pomagają ci rosnąć.' },
+    lateJoinDefense: { title: (n: N) => `Osiągnij siłę obrony ${n} na kwadrant`, hint: 'Jako późno dołączający gracz otrzymałeś kapitał startowy. Zainwestuj jego część w statki o wysokiej obronie, zanim skończy się ochrona nowicjusza: mniej więcej taką siłę ataku mają imperia SI twojej wielkości. Cel rośnie razem z liczbą kwadrantów.' },
     repelAttack: { title: () => 'Odeprzyj atak', hint: 'Trzymaj dość obrony w sektorze domowym. Odparte ataki pojawiają się w raportach i statystykach.' },
   },
 };

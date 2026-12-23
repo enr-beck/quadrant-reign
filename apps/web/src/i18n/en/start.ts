@@ -136,6 +136,7 @@ export const quests: Messages['quests'] = {
     researchTier3: { title: () => 'Research a tier 3 technology', hint: 'Tier 3 offers Hyperdrive and Colonial Administration.' },
     researchLevel10: { title: (n: N) => `Bring a research to level ${n}`, hint: 'Every research goes up to level 10. Focus on the one whose effect helps you most.' },
     reach500Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'Annexation, conquest and pioneers all count. Colonial Administration and Settlement Logistics help you grow.' },
+    lateJoinDefense: { title: (n: N) => `Reach a defense power of ${n} per quadrant`, hint: 'As a late joiner you received starting capital. Put part of it into ships with high defense before your newcomer protection ends: AI empires of your size bring about this much attack power. The goal grows with your quadrants.' },
     repelAttack: { title: () => 'Repel an attack', hint: 'Keep enough defense in your home sector. Repelled attacks show up in the reports and the statistics.' },
   },
 };

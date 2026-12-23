@@ -7,6 +7,8 @@ import {
   allianceReportsChannel,
   CHAT_SYSTEM_EMPIRE,
   createInitialState,
+  DORMANT_AFTER_INACTIVE_TICKS,
+  isDormant,
   getBuildingCost,
   initialMarket,
   isValidEmblem,
@@ -63,6 +65,16 @@ describe('GameRoom – Beitritt', () => {
       rejoined: true,
     });
     expect(Object.keys(r.state.empires)).toHaveLength(4);
+  });
+
+  it('die Anmeldung weckt ein ruhendes Imperium (Phase 160)', () => {
+    const r = room();
+    const { empireId } = r.join('A', 'terran') as { empireId: string };
+    for (let i = 0; i < DORMANT_AFTER_INACTIVE_TICKS; i++) r.tick();
+    expect(isDormant(r.state.empires[empireId]!, r.state.tick)).toBe(true);
+    r.join('A', 'terran', 'token-1');
+    expect(r.state.empires[empireId]!.lastActionTick).toBe(r.state.tick);
+    expect(isDormant(r.state.empires[empireId]!, r.state.tick)).toBe(false);
   });
 
   it('lehnt unbekannte Tokens, ungültige Namen/Rassen und volle Partien ab', () => {

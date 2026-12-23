@@ -263,6 +263,7 @@ export const reasons: Messages['reasons'] = {
   SELF_TARGET: 'Nie możesz wybrać własnego imperium jako celu',
   ATTACKER_PROTECTED: 'Niemożliwe podczas ochrony nowicjusza',
   TARGET_PROTECTED: 'Cel jest pod ochroną nowicjusza',
+  TARGET_DORMANT: 'Cel jest uśpiony (gracz od dawna nieaktywny)',
   TARGET_TOO_SMALL: 'Cel jest za mały (korytarz wielkości)',
   TARGET_TOO_LARGE: 'Cel jest za duży (korytarz wielkości)',
   ATTACK_COOLDOWN: 'Cel był niedawno atakowany (odnowienie)',

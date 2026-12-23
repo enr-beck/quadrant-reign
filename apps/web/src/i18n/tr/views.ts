@@ -618,6 +618,8 @@ export const galaxy: Messages['galaxy'] = {
   race: 'Irk',
   score: 'Puan',
   protectedUntil: (n: N) => `Acemi koruması tur ${n} sonuna kadar`,
+  dormant: 'uykuda',
+  dormantTitle: 'Oyuncu uzun süredir etkin değil: dönene kadar saldırılamaz, casusluk yapılamaz ve hiçbir şey üretmez',
   statusNote: 'Adının yanında etiket olmayan hedeflere hemen saldırılabilir; bekleme süresi veya intikam hakkı gibi kısıtlamalar adın yanında etiket olarak görünür.',
   cooldown: (n: N) => `Bekleme · ${n} t kaldı`,
   revenge: (n: N) => `İntikam · ${n} t kaldı`,
