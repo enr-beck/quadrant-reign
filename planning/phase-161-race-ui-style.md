@@ -1,6 +1,6 @@
 # Phase 161: Oberfläche im Rassen-Stil
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Wunsch des Users, 2026-12-23)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen, veröffentlicht als v0.112.1 (2026-12-23)
 
 ## Ausgangslage
 Die eigene Rasse zeigt sich in der Oberfläche nur am Hintergrundmuster (0.91.1) und am Emblem. Menü, Panels und Knöpfe sehen bei allen Rassen gleich aus.
@@ -44,6 +44,7 @@ Die eigene Rasse zeigt sich in der Oberfläche nur am Hintergrundmuster (0.91.1)
 - 2026-12-23: Entwurf mit Vorschau, Entscheidung des Users für Aus / Dezent / Voll, Umsetzung.
 - 2026-12-23: Typecheck, Build und 1983 Unit-Tests grün; Browser-Tests lokal grün (settings, game/start, mobile/start-nav: 74, Chromium). WebKit und die komplette Suite laufen auf GitHub.
 - 2026-12-23: Erster voller Lauf auf GitHub: iPhone und Smartphone grün, `online/join` rot (Kopf bei 1260 px mit großen Werten zweizeilig, weil das Emblem Platz brauchte). Behoben: Der Schriftzug rückt neben dem Emblem um dessen Breite zusammen.
+- 2026-12-23: PR #43 gemergt (6371d51), Screenshots auf dem Entwicklungsrechner neu erzeugt (f9a98cc im Branch, 081ce49 nach dem Kopf-Fix auf `master`). E2E auf 6371d51 voll grün (alle drei Projekte). Getaggt als `v0.112.1`: Release, Deploy web und Pages grün, `version.json` 0.112.1. Vega und Altair vom User freigegeben und auf 0.112.1 (Lauf 51328228358, Status `ok`); Prisma bleibt auf 0.112.0 (Patch-Tag).
 
 ## Offene Punkte
-- Screenshots der Anleitung vor dem Tag auf dem Entwicklungsrechner neu erzeugen: Der Lauf in der Cloud-Sitzung ist grün, hat aber eine andere Schrift und ändert alle Bilder, auch unberührte wie `01-start.webp`. Deshalb nicht eingecheckt.
+- Keine.
