@@ -1,6 +1,6 @@
 # Phase 163: Einstellungen in Unterseiten
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt, Pull Request offen (Version 0.112.3)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen, veröffentlicht als v0.112.3 (2026-12-23)
 
 ## Ausgangslage
 Benachrichtigungen, Darstellung und App standen auf einer langen Seite untereinander. Sprache und Theme gab es nur im Menü, „Aufklärung mit der Allianz teilen“ stand unter „Darstellung“.
@@ -29,6 +29,7 @@ Benachrichtigungen, Darstellung und App standen auf einer langen Seite untereina
 
 ## Statuslog
 - 2026-12-23: Aufteilung vom User bestätigt, umgesetzt. Typecheck und Unit-Tests in `apps/web` grün; 45 betroffene Browser-Tests grün (Chromium, Desktop und Smartphone).
+- 2026-12-23: PR #46 gemergt (f971f1e), E2E darauf voll grün (alle drei Projekte). Screenshots neu (18f8c3c, nur Versionsnummer). Getaggt als `v0.112.3`: Release, Deploy web und Pages grün, `version.json` 0.112.3. Vega und Altair bleiben vorerst auf 0.112.2 (User: später per `/promote`; nur Client geändert); Prisma auf 0.112.0.
 
 ## Offene Punkte
 - PRs #40 und #41 zielen auf 0.113.0; nach dem Merge dort CHANGELOG und Neuigkeiten zusammenführen.

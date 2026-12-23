@@ -52,7 +52,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 158 | Web-Push-Benachrichtigungen 🚧 (0.112.0) | [phase-158-web-push.md](phase-158-web-push.md) |
 | 161 | Oberfläche im Rassen-Stil ✅ (0.112.1) | [phase-161-race-ui-style.md](phase-161-race-ui-style.md) |
 | 162 | Winter- und Weihnachtseffekte ✅ (0.112.2) | [phase-162-winter-effects.md](phase-162-winter-effects.md) |
-| 163 | Einstellungen in Unterseiten 🚧 (0.112.3) | [phase-163-settings-subpages.md](phase-163-settings-subpages.md) |
+| 163 | Einstellungen in Unterseiten ✅ (0.112.3) | [phase-163-settings-subpages.md](phase-163-settings-subpages.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1141) verschieben (Überschrift dort mitziehen).
 
