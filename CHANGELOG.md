@@ -4,6 +4,25 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.113.0] - 2026-12-23
+
+### Added
+- `/health` reports `save-failed` (HTTP 503) with `saveFailure` (first failure, attempts, error code) while the game state cannot be written (phase 166).
+- `npm run season -- discard` sets an unreadable `game.json` aside; the next start then creates a new game.
+- Error code `SERVER_ERROR` for unexpected errors while the server handles a message, with a text in all eight languages. The protocol version stays 57.
+
+### Changed
+- The average market price stays between half and twice the starting price (titanium 2–8, nexium 50–200) and changes by at most 1 % per tick; the system trader buys at no more than its price at the starting price (titanium 2, nexium 50). Values in `constants/market.ts`, explained in the help and the guide.
+- Errors in message handlers, timers, broadcasts and saving are logged and no longer stop the server. A failed save is retried after 5 seconds, then at growing intervals up to a minute, and on every change.
+- The server refuses to start with a damaged or incompatible game state, names the reason and leaves the file unchanged. Before, it set the file aside and created a new game.
+- A new season starts only once the state of the old one is stored in the archive folder; otherwise the admin gets a message, and scheduled starts try again. A world that ticked before its opening is archived as a snapshot.
+- An opening date can only be planned for a world without a running season; the admin area shows a note instead of the form.
+- `deploy.sh` checks after a rollback that the worlds answer again, and otherwise names the way back to the backup.
+- The guide mentions settings, push notifications and number keys.
+
+### Fixed
+- When a new season starts, open connections are separated from their old empire right away.
+
 ## [0.112.5] - 2026-12-23
 
 ### Added

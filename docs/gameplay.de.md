@@ -47,6 +47,8 @@ Die Kommandozentrale ist deine Startansicht:
 
 Mit *Anordnen* änderst du Reihenfolge, Breite und (auf breiten Bildschirmen) Höhe der Panels und blendest weitere ein (Leerlauf, Schutz & Bedrohung, Prognose, Rangliste, Markt, Notizen). Über die Überschrift klappst du ein Panel ein. Beim Zahnrad stellst du einzelne Panels ein, zum Beispiel welche Ereignisse erscheinen. Anordnung und Einstellungen gehören zu deinem Imperium und sind auf jedem Gerät gleich.
 
+Unter *Einstellungen* im Menü stellst du Farbschema, Kontrast, Darstellungsgröße, Töne und Hinweise, den Chat und den Stil deiner Rasse ein. Mit Tastatur öffnen die Ziffern 1 bis 9 und 0 die ersten zehn Reiter. Mit Konto schaltest du dort auch **Push-Meldungen** ein, die dich bei geschlossenem Spiel zum Beispiel vor Angriffen warnen.
+
 Der Verlauf wechselt zwischen Punkten, Platz, Quadranten, Credits und Titanium. Beim Platz steht Platz 1 oben:
 
 ![Verlauf des Platzes über 100 Ticks](screenshots/de/03-history-rank.webp)

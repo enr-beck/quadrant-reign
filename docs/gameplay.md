@@ -47,6 +47,8 @@ The command center is your home screen:
 
 *Arrange* changes the order, width and (on wide screens) height of the panels and turns on more of them (Idle, Protection & threats, Forecast, Ranking, Market, Notes). Click a panel title to collapse it. The gear opens settings for single panels, for example which events are shown. Layout and settings belong to your empire and are the same on every device.
 
+*Settings* in the menu lets you choose theme, contrast, display size, sounds and notices, the chat and the style of your race. With a keyboard, the digits 1 to 9 and 0 open the first ten tabs. With an account you can also turn on **push notifications** there, which warn you of attacks, for example, while the game is closed.
+
 The history switches between points, rank, quadrants, credits and titanium. For the rank, rank 1 is at the top:
 
 ![History chart showing the rank over 100 ticks](screenshots/en/03-history-rank.webp)

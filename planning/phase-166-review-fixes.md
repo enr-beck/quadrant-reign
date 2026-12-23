@@ -22,7 +22,7 @@
 - [x] Fehler abfangen, Speichern wiederholen, `/health`
 - [x] Unlesbarer Spielstand, Zusammenspiel mit `deploy.sh`
 - [x] Archiv vor jeder neuen Season, Eröffnung auf laufender Welt
-- [ ] Version 0.113.0, CHANGELOG, Neuigkeiten, Prüfung von Hilfe und Anleitung
+- [x] Version 0.113.0, CHANGELOG, Neuigkeiten, Prüfung von Hilfe und Anleitung
 
 ## Statuslog
 - 2026-12-23: Phase angelegt.
@@ -31,5 +31,8 @@
 - 2026-12-23: Fehler in Handlern, Zeitgebern, beim Senden und Speichern werden abgefangen (`saver.ts`, Antwort `SERVER_ERROR`, `/health` mit `save-failed`). Neu: `saver.test.ts`, `main.test.ts` (echter Prozess), `server/errors.test.ts`; Server-Tests 348 grün, Typecheck grün.
 - 2026-12-23: Unlesbarer Spielstand bricht den Start ab (`main.test.ts` mit echtem Prozess), neue Partie nur mit `season discard`; `deploy.sh` prüft nach dem Zurückrollen, ob die Welten wieder antworten (`test-deploy.sh`).
 - 2026-12-23: Neue Season nur mit gesichertem alten Stand (Datei im Archiv-Ordner; sonst Ablehnung `SEASON_NOT_SECURED` bzw. neuer Versuch), Eröffnung nur ohne laufende Season (`WORLD_OPENING_RUNNING`); Admin-Ansicht zeigt dann einen Hinweis statt des Formulars. Neu: `server/seasonSafety.test.ts`.
+- 2026-12-23: Version 0.113.0 mit CHANGELOG, Neuigkeiten und Prüfung von Hilfe und Anleitung (nächste fällig mit 0.116.0).
 
 ## Offene Punkte
+- Screenshots der Anleitung vor dem Tag auf dem Rechner des Users erneuern (`npm run screenshots`), falls sich die Hilfe- oder Marktbilder ändern; aus der Cloud nicht einchecken.
+- Merge, Tag und Freigabe für die Live-Welten macht der User.
