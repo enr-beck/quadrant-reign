@@ -9,6 +9,7 @@ import { importFromHash } from './move/transfer';
 import { listenForInstall, registerServiceWorker, setupInstalledApp } from './pwa';
 import { applySettings, initialSettings } from './useSettings';
 import './styles.css';
+import './race-ui.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root fehlt in index.html');

@@ -186,6 +186,35 @@ test('App installieren: eigener Knopf, sobald der Browser es anbietet', async ({
   await app.screenshot({ path: 'e2e-screenshots/69-einstellungen-app.png' });
 });
 
+test('Rassen-Stil: Dezent ist voreingestellt, Voll formt Panels und Knöpfe um, Aus schaltet alles ab (Phase 161)', async ({ page }) => {
+  await resetStorage(page);
+  const html = page.locator('html');
+  // Startbildschirm: ohne Spiel kein Rassen-Stil
+  await expect(html).not.toHaveAttribute('data-ui-race');
+  await startLocalGame(page, { race: 'Drakoniden', reset: false });
+  await expect(html).toHaveAttribute('data-ui-race', 'drakonid');
+  await expect(html).toHaveAttribute('data-race-ui', 'soft');
+  await expect(page.getByTestId('race-mark')).toBeVisible();
+  const clip = () => page.locator('.panel').first().evaluate((el) => getComputedStyle(el).clipPath);
+  expect(await clip()).toBe('none');
+
+  await openTab(page, 'Einstellungen');
+  const setting = page.getByTestId('race-style-setting');
+  await expect(setting.getByRole('button', { name: 'Dezent' })).toHaveAttribute('aria-pressed', 'true');
+  await setting.getByRole('button', { name: 'Voll' }).click();
+  await expect(html).toHaveAttribute('data-race-ui', 'full');
+  expect(await clip()).toContain('polygon');
+  await page.screenshot({ path: 'e2e-screenshots/161-rassenstil-einstellungen.png', fullPage: true });
+  await page.reload();
+  await expect(html).toHaveAttribute('data-race-ui', 'full');
+
+  await setting.getByRole('button', { name: 'Aus' }).click();
+  await expect(html).not.toHaveAttribute('data-race-ui');
+  await expect(html).not.toHaveAttribute('data-ui-race');
+  await expect(page.getByTestId('race-mark')).toHaveCount(0);
+  expect(await clip()).toBe('none');
+});
+
 test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galaxie', async ({ page }) => {
   // Anfängerschutz vorbei (mit Ereignissen der ersten Ticks), damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
   await loadSession(page, unprotectedSession());

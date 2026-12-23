@@ -225,6 +225,10 @@ export const settings = {
   /** Muster der eigenen Rasse im Spielhintergrund (0.91.2) */
   racePattern: 'Muster deiner Rasse im Hintergrund',
   racePatternHint: 'Legt im Spiel das Muster deiner Rasse dezent hinter die Panels. Nur zu sehen, wenn die Zusatzgrafiken an sind.',
+  /** Phase 161: Stil-Elemente der eigenen Rasse, Stufen siehe RACE_STYLES in settings.ts */
+  raceStyle: 'Stil deiner Rasse an Menü, Panels und Knöpfen',
+  raceStyles: { off: 'Aus', soft: 'Dezent', full: 'Voll' },
+  raceStyleHint: '„Dezent“ zeigt Zierleisten, das Emblem und den aktiven Reiter in der Farbe deiner Rasse. „Voll“ formt auch Panels und Knöpfe um. Passt zu jedem Farbschema und gilt für diesen Browser.',
   /** Phase 124: Vorgabe für „Mit Allianz teilen“ beim Start einer Spionage */
   shareSpy: 'Aufklärung mit der Allianz teilen',
   shareSpyHint: 'Vorgabe für das Häkchen „Mit Allianz teilen“ beim Start einer Spionage. Geteilt werden nur erfolgreiche Aufklärungsberichte, und nur, wenn du in einer Allianz bist. Gilt für diesen Browser.',

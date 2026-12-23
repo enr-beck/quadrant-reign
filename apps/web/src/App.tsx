@@ -9,6 +9,7 @@ import { RevengeNotice } from './components/RevengeNotice';
 import { ThreatNotice } from './components/ThreatNotice';
 import { SeasonEndNotice } from './components/SeasonEndNotice';
 import { NewSeasonNotice } from './components/NewSeasonNotice';
+import { RaceEmblem } from './components/RaceEmblem';
 import { SettingsMenu } from './components/SettingsMenu';
 import { HeaderMenu } from './components/HeaderMenu';
 import { StatusBar } from './components/StatusBar';
@@ -30,7 +31,7 @@ import { useLanguageI18n } from './i18n/useLanguageI18n';
 import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './news';
 import { routeHash, useRoute } from './route';
 import { CURRENT_BUILD, useUpdateCheck } from './update';
-import { SettingsContext, useIllustrations, useSettings, useSettingsContext } from './useSettings';
+import { SettingsContext, useIllustrations, useRaceStyle, useSettings, useSettingsContext } from './useSettings';
 import { Toasts } from './components/Toasts';
 import { useBackgroundAlerts } from './game/useBackgroundAlerts';
 import { useNotifications } from './game/useNotifications';
@@ -173,6 +174,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const { settings } = useSettingsContext();
   const illustrations = useIllustrations();
   const racePattern = illustrations && settings.racePattern;
+  useRaceStyle(game && !showGameplay && !legalPage ? game.view.self.race : null, settings.raceStyle);
   const background = useBackgroundAlerts(i18n, settings.notifications, game?.online?.chat.unreadTotal ?? 0);
   const notifications = useNotifications(game, settings.notifications, route.kind === 'tab' && route.tab === 'chat', background.onBatch);
   // Phase 158: Push-Abo dieses Geräts mit dem Server abgleichen (Auswahl und Sprache)
@@ -425,6 +427,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           </div>
         )}
         <header className="top">
+          {settings.raceStyle !== 'off' && (
+            <span className="race-mark" data-testid="race-mark">
+              <RaceEmblem race={game.view.self.race} size={28} />
+            </span>
+          )}
           <a className="logo small logo-link" href={routeHash('overview')} title={m.app.logoTitle}>
             QUADRANT REIGN
           </a>

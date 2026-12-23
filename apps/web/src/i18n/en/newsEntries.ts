@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.112.1': {
+    title: 'An interface in the style of your race',
+    items: [
+      added('Menu, panels and buttons now carry the style of your race, such as claw marks for the Drakonids or honeycombs for the Chitari. Under Settings → Display you choose “Off”, “Subtle” (the default) or “Full”; “Full” also changes the shape of panels and buttons.'),
+    ],
+  },
   '0.112.0': {
     title: 'Push notifications while the game is closed',
     items: [
