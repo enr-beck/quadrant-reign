@@ -23,6 +23,7 @@
 - **Weiterleitung (User):** Mit gespeicherter Anmeldung leitet `/` in die zuletzt gespielte Welt bzw. ins Einzelspiel. „Zur Weltauswahl“ führt zurück, ohne sofort wieder weiterzuleiten.
 - **Direkter Weltwechsel (User):** Die vorhandene Auswahl „Welt: …“ im Kopf bleibt und wechselt per Seitenwechsel auf `/play/<andere-id>/` (neuer Build, ohne Umweg über `/`, ohne neue Anmeldung).
 - **`/worlds.json` als Vertrag (User):** Die Liste der Welten kommt für jeden Build (alt wie neu) und die Übersicht aus einer build-unabhängigen Datei `/worlds.json` (Vorbild: `/imprint.json` aus `$PUBLIC_CONF_DIR`). Ihr Format und das Format der Sitzung in localStorage dürfen nur um Felder wachsen, nie umbenannt oder gekürzt werden; Unit-Tests halten beide fest.
+- **Patch-Tags (User, 2026-12-23):** stellen Übersicht, Einzelspiel und die Oberfläche der edge-Welten (Prisma) um, ohne Server-Deploy; Vega/Altair bekommen eine neue Oberfläche nur über `/promote` bzw. einen stable-Deploy, immer zusammen mit ihrem Server.
 - **Server-Pfade bleiben:** `/w/vega`, `/w/altair` und `/` (Prisma) für WebSocket und `/health` unverändert.
 - **Version:** nächste Minor-Version 0.113.0 (Deploy, Server, Protokollfeld); dieselbe Version, auf die PRs #40/#41 zielen, also dort zusammenführen. Protokollversion: nur optionale Felder, Nummer bleibt, sofern nichts anderes nötig wird.
 
@@ -32,7 +33,7 @@ Erst planen und die offenen Fragen (unten) mit dem User klären, dann umsetzen.
 - [ ] Workflows (Bestand 2026-12-23: `deploy-server-run.yml` lädt nur `git archive` hoch, ohne Web-Build; `deploy-web.yml` baut die Oberfläche mit `VITE_GAME_SERVER_URL` bei jedem Tag und schaltet `$WEB_DIR/current`):
   - `deploy-server-run.yml`: Web-Build (`npm run build -w apps/web`, gleiche `vars`) zusammen mit dem Server-Archiv hochladen; `deploy.sh` schaltet Server- und Web-Link einer Welt gemeinsam. Damit passen auch `stable-follow`, `/promote`, Rollback und edge-Deploys per `ref` (ungetaggt) automatisch. Empfehlung statt Builds nach Version in `deploy-web.yml` vorzuhalten.
   - Ein Build je Version für alle Modi: Modus und Welt-id zur Laufzeit aus `location.pathname` ableiten (vite base `./`), keine Builds je Welt.
-  - `deploy-web.yml`: schaltet nur Übersicht `/` und `/play/solo/` (neuester Tag) und erzeugt `/worlds.json`. Patch-Tags: zusätzlich die Oberfläche der edge-Welten (Server unverändert, nur Client); stable nur über `/promote`. Mit dem User bestätigen.
+  - `deploy-web.yml`: schaltet nur Übersicht `/` und `/play/solo/` (neuester Tag) und erzeugt `/worlds.json`. Patch-Tags: zusätzlich die Oberfläche der edge-Welten (Server unverändert, nur Client); stable nur über `/promote` (User, 2026-12-23).
   - Gemeinsame `concurrency`-Gruppe für `deploy-web.yml` und `deploy-server-run.yml` (beide schalten Web-Links, bei Minor-Tags laufen sie parallel).
   - `ci.yml`: `test-deploy.sh` deckt die neuen Links ab; `e2e.yml` und `e2e-gate.yml` voraussichtlich unverändert, Playwright-Testserver muss die App unter `/play/<id>/` ausliefern (`playwright.config.ts`). `pages.yml` und `release.yml` unverändert.
 - [ ] `/worlds.json`: beim Deploy aus `deploy/worlds.json` erzeugt, no-cache ausgeliefert; Felder mindestens `formatVersion`, `worlds[]` mit `id`, `name`, `webPath`, `channel`, `opensAt`, Eintrag fürs Einzelspiel. Typen in game-core (nur Typen/Format). Ist die Datei nicht erreichbar, zeigt ein Build nur die eigene Welt, ohne Fehler.
@@ -52,10 +53,10 @@ Erst planen und die offenen Fragen (unten) mit dem User klären, dann umsetzen.
 
 ## Statuslog
 - 2026-12-23: Phase angelegt; Entscheidungen mit dem User geklärt (Übersicht unter `/`, Welten unter `/play/<id>/`, Einzelspiel `/play/solo/`, Weiterleitung, direkter Weltwechsel, `/worlds.json`).
+- 2026-12-23: Arbeitspaket Workflows ergänzt; Patch-Tags nehmen die Oberfläche von Prisma mit, stable nur per `/promote` (User).
 
 ## Offene Punkte
 - Web-Build im Server-Archiv mitliefern (Empfehlung, siehe Arbeitspaket Workflows) oder in `deploy-web.yml` nach Version vorhalten?
-- Patch-Tags: Oberfläche der edge-Welten mitnehmen, stable nur per `/promote`?
 - Antwortet der Server auf `SEASONS_INFO` auch bei abweichendem Protokoll? Sonst sieht die Übersicht zurückliegende Welten nicht.
 - Anmeldung, wenn Prisma per `ref` auf einem ungetaggten Stand mit anderem Protokoll läuft.
 - Reihenfolge mit PRs #40/#41 (beide 0.113.0, Protokolländerung): diese Phase zuerst oder gemeinsam.
