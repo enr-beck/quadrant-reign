@@ -134,7 +134,7 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
       if (conn.joinTimer) clearTimeout(conn.joinTimer);
       conn.joinTimer = null;
       if (msg.mode === 'register') log(`Neues Konto: ${result.account.username} (${conn.ip})`);
-      const empireId = ctx.room.accountEmpire(result.account.id);
+      const empireId = ctx.room.accountEmpire(result.account);
       ctx.send(socket, {
         type: 'AUTH_OK',
         username: result.account.username,
@@ -178,7 +178,7 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
       const done = await withPassword(ctx, socket, conn, msg.requestId, 'deleteAccount', (account) =>
         // Erst das Imperium freigeben, dann das Konto löschen
         ctx.auth.deleteAccount(account.id, msg.password, () => {
-          released = room.releaseAccount(account.id);
+          released = room.releaseAccount(account);
           ctx.push?.removeAccount(account.id);
           ctx.feedback?.anonymizeAccount(account.id);
           if (ctx.seasons) anonymizeArchivedAccount(ctx.seasons, account.id);
@@ -209,7 +209,7 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
       const { room } = ctx;
       const data = conn.account ? ctx.auth.exportAccount(conn.account.id, conn.session) : null;
       if (!conn.account || !data) return sendAccountResult(ctx, socket, msg.requestId, 'exportData', { ok: false, code: 'NOT_AUTHENTICATED' });
-      const empireId = room.accountEmpire(conn.account.id);
+      const empireId = room.accountEmpire(conn.account);
       const game =
         empireId === null ? { empire: null, chat: [], chatRooms: [], chatBlocked: [], chatReports: [], chatReactions: [], adminLog: [] } : room.exportEmpire(empireId);
       ctx.send(socket, {

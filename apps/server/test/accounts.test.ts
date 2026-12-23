@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AccountStore, AuthService } from '../src/accounts';
 import { runAccountsCommand } from '../src/accountsCli';
@@ -98,7 +99,32 @@ describe('Konten', () => {
 });
 
 describe('Gelöschte Konten erkennen', () => {
-  it('nur vergebene IDs, die fehlen, gelten als gelöscht', () => {
+  it('Datenbank einer älteren Version: frühere Löschungen werden einmal nachgetragen, eine alte Version löscht mit Eintrag (Phase 167)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'qr-accounts-'));
+    const file = join(dir, 'accounts.db');
+    try {
+      let store = AccountStore.open(file);
+      const [a, b, c] = ['Eins', 'Zwei', 'Drei'].map((name) => store.create(name, 'hash', 7)!);
+      store.deleteAccount(a!.id);
+      store.close();
+      // wie vor Phase 167: ohne Liste und Trigger, Schema-Version unverändert
+      const raw = new DatabaseSync(file);
+      expect(raw.prepare('PRAGMA user_version').get()).toEqual({ user_version: 1 });
+      raw.exec('DROP TRIGGER accounts_deleted; DROP TABLE deleted_accounts');
+      raw.close();
+      store = AccountStore.open(file);
+      expect([a, b, c].map((x) => store.wasDeleted(x!.id, 7))).toEqual([true, false, false]);
+      const other = new DatabaseSync(file);
+      other.prepare('DELETE FROM accounts WHERE id = ?').run(b!.id);
+      other.close();
+      expect(store.wasDeleted(b!.id, 7)).toBe(true);
+      store.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('nur ausdrücklich gelöschte Konten gelten als gelöscht', () => {
     const store = AccountStore.open(':memory:');
     // leere Datenbank (z. B. falsche ACCOUNTS_FILE): nichts gilt als gelöscht
     expect(store.wasDeleted(1)).toBe(false);
@@ -109,6 +135,11 @@ describe('Gelöschte Konten erkennen', () => {
     expect(store.wasDeleted(b.id)).toBe(false);
     // ID größer als jede vergebene: Datenbank ist älter als der Spielstand, kein Löschen
     expect(store.wasDeleted(b.id + 1)).toBe(false);
+    // Phase 167: übersprungene Nummern (Zähler nach dem Einspielen erhöht) und andere Konten mit derselben Nummer auch nicht
+    store.reserveIds(b.id + 5);
+    expect(store.wasDeleted(b.id + 1)).toBe(false);
+    expect(store.wasDeleted(a.id, 99)).toBe(false);
+    expect(store.create('Dritter', 'hash', 0)!.id).toBe(b.id + 6);
     store.close();
   });
 });

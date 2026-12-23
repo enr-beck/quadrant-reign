@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { STATE_VERSION } from '@quadrant-reign/game-core';
 import { GameRoom } from '../src/room';
 import { runSeasonCommand } from '../src/seasonCli';
+import { Client } from './server/helpers';
 
 // Der echte Startpunkt main.ts als eigener Prozess (Phase 166): Speicherfehler im Betrieb, unlesbarer Spielstand beim Start
 let dir: string;
@@ -59,12 +60,38 @@ async function launch(env: Record<string, string> = {}) {
     const res = await fetch(`http://127.0.0.1:${port}${path}`, { method });
     return { status: res.status, body: (await res.json()) as Record<string, unknown> };
   };
-  return { child, exit, http, output: () => output, started: () => expect.poll(() => output, { timeout: 20_000, interval: 50 }).toContain('Spielserver') };
+  return { child, port, exit, http, output: () => output, started: () => expect.poll(() => output, { timeout: 20_000, interval: 50 }).toContain('Spielserver') };
 }
 
 const savedTick = () => (JSON.parse(readFileSync(dataFile, 'utf8')) as { state: { tick: number } }).state.tick;
 
 describe('main.ts', () => {
+  it('nach dem Einspielen einer älteren Kontendatenbank bekommt ein neues Konto nie ein fremdes Imperium (Phase 167)', { timeout: 60_000 }, async () => {
+    const first = await launch();
+    await first.started();
+    const alice = await Client.connect(first.port);
+    const { playerId } = await alice.join('Alice');
+    first.child.kill('SIGTERM');
+    await first.exit;
+    // Sicherung von vor Alices Anmeldung: Ihr Konto fehlt, ihr Imperium steht noch im Spielstand
+    const saved = () => JSON.parse(readFileSync(dataFile, 'utf8')) as { state: { empires: Record<string, { isAI: boolean }> }; players: { empireId: string; accountId: number }[] };
+    const { accountId } = saved().players[0]!;
+    for (const suffix of ['', '-wal', '-shm']) rmSync(join(dir, `accounts.db${suffix}`), { force: true });
+
+    const second = await launch();
+    await second.started();
+    expect(second.output()).toContain(`Imperien ohne Konto, bleiben unverändert stehen: ${playerId} (Konto #${accountId})`);
+    const bob = await Client.connect(second.port);
+    expect(await bob.auth('Bob')).toMatchObject({ empireId: null });
+    expect((await bob.joinOnly('Bobs Reich')).playerId).not.toBe(playerId);
+    second.child.kill('SIGTERM');
+    await second.exit;
+    // Alices Imperium steht weiter da und spielt nicht als KI; Bobs Konto hat eine eigene Nummer
+    expect(saved().state.empires[playerId]!.isAI).toBe(false);
+    expect(saved().players.map((p) => p.empireId)).toContain(playerId);
+    expect(new Set(saved().players.map((p) => p.accountId)).size).toBe(2);
+  });
+
   it('läuft bei einem Fehler beim Speichern weiter, meldet ihn und speichert, sobald es wieder geht', { timeout: 40_000 }, async () => {
     const s = await launch();
     await s.started();

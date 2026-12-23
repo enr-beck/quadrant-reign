@@ -49,6 +49,7 @@ import {
   type ValidationResult,
 } from '@quadrant-reign/game-core';
 import { randomUUID } from 'node:crypto';
+import type { AccountRef } from './accounts';
 import { AdminLog, checkAdminLog, DEFAULT_ADMIN_LOG_SIZE } from './adminLog';
 import { ChatStore } from './chat';
 import { ChatService, type ChatLimits } from './chatService';
@@ -62,7 +63,13 @@ export interface PlayerRecord {
   tokenHash: string | null;
   empireId: EmpireId;
   accountId?: number;
+  /** Anlagezeitpunkt des Kontos (Phase 167); fehlt in älteren Spielständen, bis der Server ihn beim Start ergänzt */
+  accountCreatedAt?: number;
 }
+
+/** Gehört das Imperium diesem Konto? Ohne Anlagezeitpunkt (älterer Spielstand) zählt nur die Nummer. */
+const ownedBy = (p: PlayerRecord, account: AccountRef): boolean =>
+  p.accountId === account.id && (p.accountCreatedAt === undefined || p.accountCreatedAt === account.createdAt);
 
 export const SNAPSHOT_FORMAT = 2;
 
@@ -451,7 +458,7 @@ export class GameRoom {
    * Legt ein neues menschliches Imperium an (Name, Rasse und Wappen werden geprüft).
    * Ohne Wappen vergibt addEmpire ein Zufallswappen; danach ist es im Match nicht mehr änderbar (Phase 67).
    */
-  private createEmpire(name: string, race: string, owner: { accountId: number } | { tokenHash: string }, emblem?: unknown): JoinResult & { ok: true } | { ok: false; code: ProtocolErrorCode } {
+  private createEmpire(name: string, race: string, owner: { account: AccountRef } | { tokenHash: string }, emblem?: unknown): JoinResult & { ok: true } | { ok: false; code: ProtocolErrorCode } {
     if (this.ended) return { ok: false, code: SEASON_ENDED };
     const cleanName = normalizeEmpireName(name);
     if (!cleanName || !Object.prototype.hasOwnProperty.call(RACES, race)) return { ok: false, code: 'INVALID_NAME' };
@@ -460,7 +467,7 @@ export class GameRoom {
     if (this.players.length >= this.maxPlayers) return { ok: false, code: 'GAME_FULL' };
     const { state, empireId } = addEmpire(this.gameState, { name: cleanName, race: race as RaceId, isAI: false, ...(emblem !== undefined ? { emblem } : {}) });
     this.gameState = state;
-    if ('accountId' in owner) this.players.push({ tokenHash: null, empireId, accountId: owner.accountId });
+    if ('account' in owner) this.players.push({ tokenHash: null, empireId, accountId: owner.account.id, accountCreatedAt: owner.account.createdAt });
     else this.players.push({ tokenHash: owner.tokenHash, empireId });
     return { ok: true, empireId, rejoined: false };
   }
@@ -480,22 +487,46 @@ export class GameRoom {
     return result.ok ? { ...result, token: newToken } : result;
   }
 
-  /** Imperien mit Konto: je Konto-ID das Imperium (für das Admin-Etikett, Phase 86). */
-  accountEmpires(): { accountId: number; empireId: EmpireId }[] {
-    return this.players.flatMap((p) => (p.accountId === undefined ? [] : [{ accountId: p.accountId, empireId: p.empireId }]));
+  /** Imperien mit Konto und wem sie gehören; ob es das Konto noch gibt, prüft der Aufrufer (`ownedBy` wie beim Beitritt). */
+  accountEmpires(): { accountId: number; accountCreatedAt?: number; empireId: EmpireId }[] {
+    return this.players.flatMap((p) =>
+      p.accountId === undefined
+        ? []
+        : [{ accountId: p.accountId, ...(p.accountCreatedAt === undefined ? {} : { accountCreatedAt: p.accountCreatedAt }), empireId: p.empireId }],
+    );
+  }
+
+  /** Imperien, deren Konto es gibt, mit diesem Konto (Phase 167). */
+  ownedEmpires<T extends AccountRef>(find: (accountId: number) => T | null): { account: T; empireId: EmpireId }[] {
+    return this.players.flatMap((p) => {
+      const account = p.accountId === undefined ? null : find(p.accountId);
+      return account !== null && ownedBy(p, account) ? [{ account, empireId: p.empireId }] : [];
+    });
+  }
+
+  /** Ergänzt fehlende Anlagezeitpunkte aus der Kontendatenbank (Spielstände vor Phase 167); true, wenn sich etwas geändert hat. */
+  completeAccounts(createdAt: (accountId: number) => number | null): boolean {
+    let changed = false;
+    this.players = this.players.map((p) => {
+      const at = p.accountId === undefined || p.accountCreatedAt !== undefined ? null : createdAt(p.accountId);
+      if (at === null) return p;
+      changed = true;
+      return { ...p, accountCreatedAt: at };
+    });
+    return changed;
   }
 
   /** Imperium eines Kontos in dieser Partie oder null. */
-  accountEmpire(accountId: number): EmpireId | null {
-    return this.players.find((p) => p.accountId === accountId)?.empireId ?? null;
+  accountEmpire(account: AccountRef): EmpireId | null {
+    return this.players.find((p) => ownedBy(p, account))?.empireId ?? null;
   }
 
   /**
    * Beitritt mit Konto: Hat das Konto ein Imperium, wird es übernommen. Sonst verknüpft `token` ein
    * Imperium ohne Konto (dessen Token wird ungültig), oder Name und Rasse legen ein neues an.
    */
-  joinAccount(accountId: number, name: string, race: string, token?: string, emblem?: unknown): JoinResult {
-    const own = this.accountEmpire(accountId);
+  joinAccount(account: AccountRef, name: string, race: string, token?: string, emblem?: unknown): JoinResult {
+    const own = this.accountEmpire(account);
     if (own !== null) return { ok: true, empireId: own, rejoined: true };
     if (token !== undefined) {
       const hash = hashToken(token);
@@ -503,10 +534,10 @@ export class GameRoom {
       if (index < 0) return { ok: false, code: 'UNKNOWN_TOKEN' };
       const player = this.players[index]!;
       if (player.accountId !== undefined) return { ok: false, code: 'ALREADY_LINKED' };
-      this.players[index] = { tokenHash: null, empireId: player.empireId, accountId };
+      this.players[index] = { tokenHash: null, empireId: player.empireId, accountId: account.id, accountCreatedAt: account.createdAt };
       return { ok: true, empireId: player.empireId, rejoined: true, linked: true };
     }
-    return this.createEmpire(name, race, { accountId }, emblem);
+    return this.createEmpire(name, race, { account }, emblem);
   }
 
   /**
@@ -514,24 +545,30 @@ export class GameRoom {
    * Seine Chatnachrichten, Raummitgliedschaften und Blockierungen verschwinden, im Änderungsprotokoll steht der neue Name.
    * Gibt das freigegebene Imperium zurück (null, wenn das Konto keins hat).
    */
-  releaseAccount(accountId: number): EmpireId | null {
-    const index = this.players.findIndex((p) => p.accountId === accountId);
+  releaseAccount(account: AccountRef): EmpireId | null {
+    return this.releasePlayer((p) => ownedBy(p, account))?.empireId ?? null;
+  }
+
+  private releasePlayer(match: (p: PlayerRecord) => boolean): PlayerRecord | null {
+    const index = this.players.findIndex(match);
     if (index < 0) return null;
-    const { empireId } = this.players[index]!;
+    const player = this.players[index]!;
+    const { empireId } = player;
     this.players.splice(index, 1);
     this.gameState = abandonEmpire(this.gameState, empireId);
     this.chat.removeEmpire(empireId);
     this.adminLogBook.rename(empireId, this.gameState.empires[empireId]!.name);
-    return empireId;
+    return player;
   }
 
   /**
-   * Imperien, deren Konto es nicht mehr gibt, gibt der Server wie beim Löschen eines Kontos frei (die KI übernimmt).
+   * Imperien, deren Konto gelöscht wurde, gibt der Server wie beim Löschen eines Kontos frei (die KI übernimmt).
    * Das passiert, wenn nur der Spielstand aus einer Sicherung zurückgespielt wurde und Konten seitdem gelöscht wurden.
    */
-  releaseDeletedAccounts(wasDeleted: (accountId: number) => boolean): { accountId: number; empireId: EmpireId }[] {
-    const missing = this.players.filter((p) => p.accountId !== undefined && wasDeleted(p.accountId)).map((p) => p.accountId!);
-    return missing.map((accountId) => ({ accountId, empireId: this.releaseAccount(accountId)! }));
+  releaseDeletedAccounts(wasDeleted: (accountId: number, createdAt?: number) => boolean): { accountId: number; empireId: EmpireId }[] {
+    const deleted = this.players.filter((p) => p.accountId !== undefined && wasDeleted(p.accountId, p.accountCreatedAt));
+    for (const player of deleted) this.releasePlayer((p) => p === player);
+    return deleted.map((p) => ({ accountId: p.accountId!, empireId: p.empireId }));
   }
 
   /** Spieldaten eines Imperiums für den Datenexport des Kontos. */
@@ -662,7 +699,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   if (!state) return { ok: false, reason: 'incompatible' };
   const players: PlayerRecord[] = [];
   for (const raw of v.players as unknown[]) {
-    const p = (typeof raw === 'object' && raw !== null ? raw : {}) as { token?: unknown; tokenHash?: unknown; empireId?: unknown; accountId?: unknown };
+    const p = (typeof raw === 'object' && raw !== null ? raw : {}) as { token?: unknown; tokenHash?: unknown; empireId?: unknown; accountId?: unknown; accountCreatedAt?: unknown };
     if (typeof p.empireId !== 'string' || !Object.prototype.hasOwnProperty.call(state.empires, p.empireId)) {
       return { ok: false, reason: 'corrupt' };
     }
@@ -678,7 +715,8 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
     if ((p.tokenHash !== null && p.tokenHash !== undefined && tokenHash === null) || (tokenHash === null && accountId === undefined)) {
       return { ok: false, reason: 'corrupt' };
     }
-    players.push(accountId === undefined ? { tokenHash, empireId: p.empireId } : { tokenHash, empireId: p.empireId, accountId });
+    const accountCreatedAt = Number.isSafeInteger(p.accountCreatedAt) ? { accountCreatedAt: p.accountCreatedAt as number } : {};
+    players.push(accountId === undefined ? { tokenHash, empireId: p.empireId } : { tokenHash, empireId: p.empireId, accountId, ...accountCreatedAt });
   }
   const adminLog = checkAdminLog((value as { adminLog?: unknown }).adminLog);
   const rawMatchId = (value as { matchId?: unknown }).matchId;

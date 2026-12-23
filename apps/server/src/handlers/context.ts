@@ -61,6 +61,8 @@ export interface ServerContext {
   push: PushService | null;
   /** Hat das Konto gerade eine Verbindung zu dieser Welt (beigetreten)? Dann kein Push. */
   accountConnected: (accountId: number) => boolean;
+  /** Imperien, deren Konto es gibt, mit diesem Konto (Phase 167) */
+  ownedEmpires: () => { account: Account; empireId: EmpireId }[];
   /** ohne Archiv meldet die Season-Übersicht `available: false` */
   seasons: SeasonAdminOptions | null;
   /** Serverversion (`unknown` ohne Angabe) */

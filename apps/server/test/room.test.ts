@@ -22,6 +22,9 @@ import { aiPlayers, checkSnapshot, GameRoom, SNAPSHOT_FORMAT, type RoomOptions }
 import { hashToken } from '../src/security';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from '../src/storage';
 
+/** Konto-Verweis für Tests */
+const account = (id: number, createdAt = id) => ({ id, createdAt });
+
 /** Name beginnt mit einem Präfix der Rasse (Phase 76). */
 const hasRacePrefix = (race: RaceId, name: string) => AI_NAME_PARTS[race].prefixes.some((p) => name.startsWith(p));
 
@@ -240,7 +243,7 @@ describe('GameRoom – Kennung der Partie', () => {
 describe('GameRoom – Season-Ende (Phase 90)', () => {
   it('kündigt das Ende an, beendet die Season und friert die Welt ein; Speichern und Laden behalten beides', () => {
     const r = room();
-    const join = r.joinAccount(1, 'Sol', 'terran');
+    const join = r.joinAccount(account(1), 'Sol', 'terran');
     expect(join.ok).toBe(true);
     const empireId = join.ok ? join.empireId : '';
     expect(r.season).toMatchObject({ endsAt: null, endedAt: null });
@@ -259,9 +262,9 @@ describe('GameRoom – Season-Ende (Phase 90)', () => {
     expect(r.act(empireId, { type: 'END_PROTECTION', empireId })).toEqual({ ok: false, reason: 'SEASON_ENDED' });
     expect(r.adminAct(empireId, { type: 'ADMIN_SET_EMPIRE', targetId: empireId, changes: { credits: 5 } }, 1)).toEqual({ ok: false, reason: 'SEASON_ENDED' });
     expect(r.scheduleEnd(null)).toEqual({ ok: false, reason: 'SEASON_ENDED' });
-    expect(r.joinAccount(2, 'Spät', 'terran')).toEqual({ ok: false, code: 'SEASON_ENDED' });
+    expect(r.joinAccount(account(2), 'Spät', 'terran')).toEqual({ ok: false, code: 'SEASON_ENDED' });
     // Wiederverbinden des eigenen Imperiums geht weiter (Ansehen, Chat, Berichte)
-    expect(r.joinAccount(1, 'Sol', 'terran')).toEqual({ ok: true, empireId, rejoined: true });
+    expect(r.joinAccount(account(1), 'Sol', 'terran')).toEqual({ ok: true, empireId, rejoined: true });
 
     const checked = checkSnapshot(JSON.parse(JSON.stringify(r.snapshot())));
     expect(checked.ok && [checked.snapshot.endsAt, checked.snapshot.endedAt]).toEqual([1000, 1005]);
@@ -593,30 +596,30 @@ describe('readConfig – Admin', () => {
 describe('GameRoom – Konten', () => {
   it('Konto-Imperium anlegen, übernehmen; ein Imperium je Konto', () => {
     const r = room();
-    const first = r.joinAccount(7, 'Reich', 'terran');
+    const first = r.joinAccount(account(7), 'Reich', 'terran');
     expect(first).toEqual({ ok: true, empireId: 'empire-04', rejoined: false });
-    expect(r.accountEmpire(7)).toBe('empire-04');
-    expect(r.joinAccount(7, 'Anderes', 'nyxari')).toEqual({ ok: true, empireId: 'empire-04', rejoined: true });
-    expect(r.joinAccount(8, '', 'terran')).toEqual({ ok: false, code: 'INVALID_NAME' });
-    expect(r.accountEmpire(8)).toBeNull();
+    expect(r.accountEmpire(account(7))).toBe('empire-04');
+    expect(r.joinAccount(account(7), 'Anderes', 'nyxari')).toEqual({ ok: true, empireId: 'empire-04', rejoined: true });
+    expect(r.joinAccount(account(8), '', 'terran')).toEqual({ ok: false, code: 'INVALID_NAME' });
+    expect(r.accountEmpire(account(8))).toBeNull();
   });
 
   it('übernimmt ein gewähltes Wappen beim Anlegen; ungültige werden abgelehnt, im Match nicht änderbar (Phase 67)', () => {
     const r = room();
     const emblem = { shape: 2, pattern: 1, symbol: 5, colors: [0, 3, 6] as [number, number, number] };
-    expect(r.joinAccount(9, 'Wappen', 'terran', undefined, { ...emblem, colors: [0, 3, 0] })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
-    expect(r.joinAccount(9, 'Wappen', 'terran', undefined, { ...emblem, symbol: 99 })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
+    expect(r.joinAccount(account(9), 'Wappen', 'terran', undefined, { ...emblem, colors: [0, 3, 0] })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
+    expect(r.joinAccount(account(9), 'Wappen', 'terran', undefined, { ...emblem, symbol: 99 })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
     // 0.99.0: Symbol in kontrastarmer Farbe (Magenta auf Rot) ist für neue Wappen nicht wählbar
-    expect(r.joinAccount(9, 'Wappen', 'terran', undefined, { ...emblem, colors: [0, 3, 9] })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
-    expect(r.accountEmpire(9)).toBeNull();
-    const joined = r.joinAccount(9, 'Wappen', 'terran', undefined, emblem);
+    expect(r.joinAccount(account(9), 'Wappen', 'terran', undefined, { ...emblem, colors: [0, 3, 9] })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
+    expect(r.accountEmpire(account(9))).toBeNull();
+    const joined = r.joinAccount(account(9), 'Wappen', 'terran', undefined, emblem);
     if (!joined.ok) throw new Error('join');
     expect(r.state.empires[joined.empireId]!.emblem).toEqual(emblem);
     // Wiederverbinden mit anderem Wappen ändert nichts
-    r.joinAccount(9, 'Wappen', 'terran', undefined, { ...emblem, symbol: 1 });
+    r.joinAccount(account(9), 'Wappen', 'terran', undefined, { ...emblem, symbol: 1 });
     expect(r.state.empires[joined.empireId]!.emblem).toEqual(emblem);
     // Ohne Wahl vergibt der Server ein gültiges Zufallswappen
-    const other = r.joinAccount(10, 'Ohne', 'terran');
+    const other = r.joinAccount(account(10), 'Ohne', 'terran');
     if (!other.ok) throw new Error('join');
     expect(isValidEmblem(r.state.empires[other.empireId]!.emblem)).toBe(true);
   });
@@ -625,13 +628,13 @@ describe('GameRoom – Konten', () => {
     const r = room();
     const legacy = r.join('Alt', 'terran');
     if (!legacy.ok || !legacy.token) throw new Error('join');
-    expect(r.joinAccount(3, '', 'terran', 'falsch')).toEqual({ ok: false, code: 'UNKNOWN_TOKEN' });
-    expect(r.joinAccount(3, '', 'terran', legacy.token)).toEqual({ ok: true, empireId: legacy.empireId, rejoined: true, linked: true });
+    expect(r.joinAccount(account(3), '', 'terran', 'falsch')).toEqual({ ok: false, code: 'UNKNOWN_TOKEN' });
+    expect(r.joinAccount(account(3), '', 'terran', legacy.token)).toEqual({ ok: true, empireId: legacy.empireId, rejoined: true, linked: true });
     expect(r.join('', 'terran', legacy.token)).toEqual({ ok: false, code: 'UNKNOWN_TOKEN' });
     const checked = checkSnapshot(JSON.parse(JSON.stringify(r.snapshot())));
-    expect(checked.ok && checked.snapshot.players).toEqual([{ tokenHash: null, empireId: legacy.empireId, accountId: 3 }]);
+    expect(checked.ok && checked.snapshot.players).toEqual([{ tokenHash: null, empireId: legacy.empireId, accountId: 3, accountCreatedAt: 3 }]);
     if (!checked.ok) return;
-    expect(GameRoom.fromSnapshot(checked.snapshot, options()).accountEmpire(3)).toBe(legacy.empireId);
+    expect(GameRoom.fromSnapshot(checked.snapshot, options()).accountEmpire(account(3))).toBe(legacy.empireId);
   });
 
   it('Speicherdatei: Spieler braucht Token-Hash oder Konto', () => {
@@ -648,8 +651,8 @@ describe('GameRoom – Konten', () => {
 describe('GameRoom – Konto löschen', () => {
   it('gibt das Imperium an die KI, entfernt Chat und anonymisiert das Änderungsprotokoll', () => {
     const r = room();
-    const own = r.joinAccount(5, 'Mein Reich', 'terran');
-    const other = r.joinAccount(6, 'Nachbar', 'nyxari');
+    const own = r.joinAccount(account(5), 'Mein Reich', 'terran');
+    const other = r.joinAccount(account(6), 'Nachbar', 'nyxari');
     if (!own.ok || !other.ok) throw new Error('join');
     r.chat.send(own.empireId, 'general', 'Hallo', 1);
     r.chat.send(other.empireId, 'general', 'Servus', 2);
@@ -665,11 +668,11 @@ describe('GameRoom – Konto löschen', () => {
     expect(exported.chatRooms).toEqual(['Bund']);
     expect(exported.adminLog).toHaveLength(2);
 
-    expect(r.releaseAccount(5)).toBe(own.empireId);
+    expect(r.releaseAccount(account(5))).toBe(own.empireId);
     const empire = r.state.empires[own.empireId]!;
     expect(empire.isAI).toBe(true);
     expect(empire.name).not.toBe('Mein Reich');
-    expect(r.accountEmpire(5)).toBeNull();
+    expect(r.accountEmpire(account(5))).toBeNull();
     expect(r.playerIds()).toEqual([other.empireId]);
     expect(r.chat.history(other.empireId).map((m) => m.text)).toEqual(['Servus']);
     expect(r.chat.state(other.empireId)).toEqual({ rooms: [{ key: 'bund', name: 'Bund', members: 1 }], blocked: [] });
@@ -680,18 +683,38 @@ describe('GameRoom – Konto löschen', () => {
     ]);
     // Die KI spielt das Imperium weiter; der Platz ist frei
     r.tick();
-    expect(r.releaseAccount(5)).toBeNull();
+    expect(r.releaseAccount(account(5))).toBeNull();
+  });
+
+  it('ein Konto mit gleicher Nummer, aber anderem Anlagezeitpunkt bekommt das Imperium nicht (Phase 167)', () => {
+    const r = room();
+    const own = r.joinAccount(account(5, 100), 'Original', 'terran');
+    if (!own.ok) throw new Error('join');
+    expect(r.accountEmpire(account(5, 200))).toBeNull();
+    expect(r.releaseAccount(account(5, 200))).toBeNull();
+    const other = r.joinAccount(account(5, 200), 'Fremd', 'terran');
+    expect(other).toMatchObject({ ok: true, rejoined: false });
+    expect(r.accountEmpire(account(5, 100))).toBe(own.empireId);
+    // bleibt beim Speichern erhalten; ältere Spielstände bekommen den Zeitpunkt beim Start
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(r.snapshot())));
+    if (!checked.ok) throw new Error('snapshot');
+    expect(checked.snapshot.players[0]).toMatchObject({ accountId: 5, accountCreatedAt: 100 });
+    const legacy = GameRoom.fromSnapshot({ ...checked.snapshot, players: [{ tokenHash: null, empireId: own.empireId, accountId: 5 }] }, options());
+    expect(legacy.accountEmpire(account(5, 100))).toBe(own.empireId);
+    expect(legacy.completeAccounts(() => 100)).toBe(true);
+    expect(legacy.completeAccounts(() => 100)).toBe(false);
+    expect(legacy.accountEmpire(account(5, 200))).toBeNull();
   });
 
   it('gibt beim Start Imperien gelöschter Konten frei (nach Zurückspielen nur des Spielstands)', () => {
     const r = room();
-    const kept = r.joinAccount(5, 'Bleibt', 'terran');
-    const gone = r.joinAccount(6, 'Weg', 'nyxari');
+    const kept = r.joinAccount(account(5), 'Bleibt', 'terran');
+    const gone = r.joinAccount(account(6), 'Weg', 'nyxari');
     const legacy = r.join('Alt', 'terran');
     if (!kept.ok || !gone.ok || !legacy.ok) throw new Error('join');
     expect(r.releaseDeletedAccounts((id) => id === 6)).toEqual([{ accountId: 6, empireId: gone.empireId }]);
     expect(r.state.empires[gone.empireId]!.isAI).toBe(true);
-    expect(r.accountEmpire(5)).toBe(kept.empireId);
+    expect(r.accountEmpire(account(5))).toBe(kept.empireId);
     expect(r.playerIds()).toEqual([kept.empireId, legacy.empireId]);
     expect(r.releaseDeletedAccounts(() => true)).toEqual([{ accountId: 5, empireId: kept.empireId }]);
   });

@@ -12,6 +12,9 @@ import { rawDirFor, runSeasonCommand } from '../src/seasonCli';
 import { SeasonStore, samplesFromHistory, standingsFrom, summarizeRaces, thinSamples } from '../src/seasons';
 import { loadSnapshot, saveSnapshot } from '../src/storage';
 
+/** Konto-Verweis für Tests */
+const account = (id: number, createdAt = id) => ({ id, createdAt });
+
 const T0 = Date.UTC(2026, 11, 11, 12, 0, 0);
 const dirs: string[] = [];
 
@@ -28,7 +31,7 @@ afterEach(() => {
 /** Partie mit 3 KI-Imperien und einem Konto-Spieler, `ticks` Ticks gespielt. */
 function room(ticks = 0): GameRoom {
   const r = GameRoom.create(1, 3, { maxPlayers: 4, createToken: () => 't' });
-  const joined = r.joinAccount(7, 'Mensch', 'terran');
+  const joined = r.joinAccount(account(7), 'Mensch', 'terran');
   if (!joined.ok) throw new Error('join');
   for (let i = 0; i < ticks; i++) r.tick();
   return r;
@@ -280,7 +283,7 @@ describe('anonymizeArchivedAccount (Phase 138)', () => {
     const dir = tempDir();
     const store = SeasonStore.open(':memory:');
     const r = room(2);
-    const other = r.joinAccount(8, 'Andere', 'terran');
+    const other = r.joinAccount(account(8), 'Andere', 'terran');
     if (!other.ok) throw new Error('join');
     const rawFile = join(dir, 'raw', `${r.matchId}.json`);
     saveSnapshot(rawFile, r.snapshot());

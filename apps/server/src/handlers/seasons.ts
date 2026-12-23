@@ -7,7 +7,7 @@ import type { HandlerTable, ServerContext } from './context';
 function accountEmpireName(ctx: ServerContext, session: string): string | null {
   const auth = ctx.auth.resume(session, ctx.now());
   if (!auth.ok) return null;
-  const id = ctx.room.accountEmpire(auth.account.id);
+  const id = ctx.room.accountEmpire(auth.account);
   return id === null ? null : (ctx.room.state.empires[id]?.name ?? null);
 }
 

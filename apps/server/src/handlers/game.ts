@@ -13,14 +13,14 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
       // Ohne Konto nur noch Wiederverbinden mit Token; neue Imperien brauchen ein Konto.
       if (!account && msg.token === undefined) return ctx.sendError(socket, 'ACCOUNT_REQUIRED');
       // Neue Imperien sind pro Adresse begrenzt; Wiederverbinden und Verknüpfen nicht.
-      const creates = account !== null && msg.token === undefined && room.accountEmpire(account.id) === null;
+      const creates = account !== null && msg.token === undefined && room.accountEmpire(account) === null;
       // Phase 153: Vor der Eröffnung gründen nur Admins (zum Einrichten); vorhandene Imperien melden sich weiter an
       if (creates && room.opensAt !== null && !ctx.isAdminAccount(account)) return ctx.sendError(socket, 'WORLD_NOT_OPEN');
       if (creates && !limits.newEmpires.allows(conn.ip, now())) {
         log(`Beitritt abgelehnt (zu viele neue Imperien): ${conn.ip}`);
         return ctx.sendError(socket, 'TOO_MANY_EMPIRES');
       }
-      const result = account ? room.joinAccount(account.id, msg.name, msg.race, msg.token, msg.emblem) : room.join(msg.name, msg.race, msg.token, msg.emblem);
+      const result = account ? room.joinAccount(account, msg.name, msg.race, msg.token, msg.emblem) : room.join(msg.name, msg.race, msg.token, msg.emblem);
       if (!result.ok) return ctx.sendError(socket, result.code);
       if (!result.rejoined) limits.newEmpires.record(conn.ip, now());
 

@@ -8,10 +8,10 @@ function pushDirectMessage(ctx: ServerContext, sender: EmpireId, message: ChatMe
   if (!ctx.push) return;
   const partner = dmPartner(message.channel, sender);
   if (partner === null || !ctx.room.chat.canSee(partner, message)) return;
-  const owner = ctx.room.accountEmpires().find((e) => e.empireId === partner);
-  if (!owner || ctx.accountConnected(owner.accountId)) return;
+  const owner = ctx.ownedEmpires().find((e) => e.empireId === partner);
+  if (!owner || ctx.accountConnected(owner.account.id)) return;
   try {
-    ctx.push.notify(owner.accountId, 'messages', { name: message.name });
+    ctx.push.notify(owner.account.id, 'messages', { name: message.name });
   } catch (error) {
     ctx.log(`Fehler beim Push einer Direktnachricht: ${String(error)}`);
   }

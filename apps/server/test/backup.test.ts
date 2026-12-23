@@ -20,6 +20,7 @@ import {
   STALE_TMP_MS,
   type BackupSource,
 } from '../src/backup';
+import { AccountStore } from '../src/accounts';
 import { fileSources, restoreTargets, runBackupCommand } from '../src/backupCli';
 import { backupDirFor, readConfig, type ServerConfig } from '../src/config';
 import { ServerSettings, settingDefaults, withStoredSettings } from '../src/settings';
@@ -269,6 +270,27 @@ describe('npm run backup', () => {
 describe('Wiederherstellen', () => {
   const DAY = 24 * HOUR;
 
+  it('vergibt nach dem Zurückspielen keine Kontonummer erneut (Phase 167)', () => {
+    const dir = tempDir();
+    const config = readConfig({ DATA_FILE: join(dir, 'game.json'), ACCOUNTS_FILE: join(dir, 'accounts.db'), PUSH_FILE: join(dir, 'push.db') });
+    saveSnapshot(config.dataFile, room().snapshot());
+    const accounts = <T>(work: (store: AccountStore) => T): T => {
+      const store = AccountStore.open(config.accountsFile);
+      try {
+        return work(store);
+      } finally {
+        store.close();
+      }
+    };
+    const old = accounts((s) => s.create('Alt', 'hash', 1)!);
+    expect(runBackupCommand([], config, T0, () => {}, () => {})).toBe(0);
+    const later = accounts((s) => s.create('Neu', 'hash', 2)!);
+    expect(runBackupCommand(['restore', 'latest'], config, T0 + HOUR, () => {}, () => {})).toBe(0);
+    const next = accounts((s) => s.create('Danach', 'hash', 3)!);
+    expect(next.id).toBeGreaterThan(later.id);
+    expect(accounts((s) => s.account(old.id)?.username)).toBe('Alt');
+  });
+
   /** Zeilen einer Testdatenbank (Tabelle t aus sampleDb) */
   function rows(file: string): number {
     const db = new DatabaseSync(file, { readOnly: true });
@@ -334,12 +356,12 @@ describe('Wiederherstellen', () => {
     const { code, out, err } = run(['restore', set.name], config);
     expect(err).toEqual([]);
     expect(code).toBe(0);
+    expect(existsSync(`${config.accountsFile}-wal`)).toBe(false);
+    expect(existsSync(`${config.accountsFile}-shm`)).toBe(false);
     expect(tickOf(config.dataFile)).toBe(1);
     expect(rows(config.accountsFile)).toBe(1);
     expect(rows(config.hostilityFile)).toBe(1);
     expect(rows(config.chatFile)).toBe(1);
-    expect(existsSync(`${config.accountsFile}-wal`)).toBe(false);
-    expect(existsSync(`${config.accountsFile}-shm`)).toBe(false);
     expect(existsSync(lockFileFor(config.dataFile))).toBe(false);
     expect(readdirSync(join(config.dataFile, '..')).filter((f) => f.endsWith('.restore-tmp'))).toEqual([]);
 
@@ -352,6 +374,7 @@ describe('Wiederherstellen', () => {
       'Server-Einstellungen bleiben auf dem aktuellen Stand (zurückspielen mit --with-settings).',
       `Vorheriger Stand gesichert: ${before.name} (die neuesten 5 dieser Art bleiben)`,
       `Rückgängig machen: npm run backup -- restore ${before.name}`,
+      'Neue Konten bekommen nur Nummern, die noch nie vergeben waren (Phase 167).',
       'Jetzt den Server starten.',
     ]);
 

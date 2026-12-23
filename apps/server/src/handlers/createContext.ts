@@ -26,25 +26,18 @@ export function createContext(options: ContextOptions): ServerContext {
   const isAdminAccount = (account: Account): boolean => allAdmins || adminAccounts.has(usernameKey(account.username));
   const isAdmin = (conn: Connection): boolean => conn.empireId !== null && conn.account !== null && isAdminAccount(conn.account);
 
+  const ownedEmpires = () => room.ownedEmpires((id) => options.auth.account(id));
+
   function adminEmpires(): EmpireId[] {
     if (!allAdmins && adminAccounts.size === 0) return [];
-    return room
-      .accountEmpires()
-      .filter(({ accountId }) => {
-        const account = options.auth.account(accountId);
-        return account !== null && (allAdmins || adminAccounts.has(usernameKey(account.username)));
-      })
+    return ownedEmpires()
+      .filter(({ account }) => isAdminAccount(account))
       .map(({ empireId }) => empireId);
   }
 
   /** Benutzername je Imperium mit Konto, nur für Admins (Phase 147). */
   function empireAccounts(): Record<EmpireId, string> {
-    return Object.fromEntries(
-      room.accountEmpires().flatMap(({ accountId, empireId }) => {
-        const account = options.auth.account(accountId);
-        return account === null ? [] : [[empireId, account.username]];
-      }),
-    );
+    return Object.fromEntries(ownedEmpires().map(({ account, empireId }) => [empireId, account.username]));
   }
 
   const adminStateMessage = (): ServerMessage => ({ type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog(), accounts: empireAccounts() });
@@ -62,7 +55,7 @@ export function createContext(options: ContextOptions): ServerContext {
   function sendPush(): void {
     if (!push) return;
     try {
-      push.afterChange(room.state, room.accountEmpires(), accountConnected);
+      push.afterChange(room.state, ownedEmpires().map(({ account, empireId }) => ({ accountId: account.id, empireId })), accountConnected);
     } catch (error) {
       log(`Fehler beim Push: ${String(error)}`);
     }
@@ -178,6 +171,7 @@ export function createContext(options: ContextOptions): ServerContext {
     seasonScheduleChanged: options.seasonScheduleChanged,
     startNewSeason: options.startNewSeason,
     accountConnected,
+    ownedEmpires,
     isAdmin,
     isAdminAccount,
     adminEmpires,

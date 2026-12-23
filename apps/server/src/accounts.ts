@@ -4,14 +4,19 @@
  * Der Spielstand bleibt in game.json; dort verweist ein Spieler über accountId auf sein Konto.
  */
 import { randomBytes } from 'node:crypto';
-import type { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync } from 'node:sqlite';
 import { isValidPassword, normalizeUsername, usernameKey, type AccountExport, type ProtocolErrorCode } from '@quadrant-reign/game-core';
 import { DEFAULT_SCRYPT, hashPassword, verifyPassword, type ScryptParams } from './passwords';
 import { hashToken } from './security';
 import { openDatabase, SqliteStore } from './sqlite';
 
-export interface Account {
+/** Konto, auf das ein Imperium verweist: Nummer und Anlagezeitpunkt zusammen, damit auch eine erneut vergebene Nummer nie passt (Phase 167). */
+export interface AccountRef {
   id: number;
+  createdAt: number;
+}
+
+export interface Account extends AccountRef {
   username: string;
 }
 
@@ -35,15 +40,53 @@ const MIGRATIONS = [
   `,
 ];
 
+/**
+ * Liste gelöschter Konten (Phase 167). Bewusst keine Migration mit neuer `user_version`: Alle Welten teilen sich diese
+ * Datenbank, und eine Welt mit älterer Version startet mit einem neueren Schema nicht. Der Trigger füllt die Liste auch,
+ * wenn eine solche Welt das Konto löscht.
+ */
+const DELETED_ACCOUNTS = `
+  CREATE TABLE deleted_accounts (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id INTEGER NOT NULL,
+    created_at INTEGER,
+    deleted_at INTEGER NOT NULL
+  );
+  CREATE TRIGGER accounts_deleted AFTER DELETE ON accounts BEGIN
+    INSERT INTO deleted_accounts (account_id, created_at, deleted_at) VALUES (OLD.id, OLD.created_at, CAST(strftime('%s', 'now') AS INTEGER) * 1000);
+  END;
+  -- einmalig: früher gelöschte Konten, erkennbar an vergebenen Nummern ohne Konto
+  INSERT INTO deleted_accounts (account_id, created_at, deleted_at)
+    WITH RECURSIVE used(id) AS (SELECT 1 UNION ALL SELECT id + 1 FROM used WHERE id < (SELECT seq FROM sqlite_sequence WHERE name = 'accounts'))
+    SELECT id, NULL, CAST(strftime('%s', 'now') AS INTEGER) * 1000 FROM used
+    WHERE id <= (SELECT seq FROM sqlite_sequence WHERE name = 'accounts') AND id NOT IN (SELECT id FROM accounts);
+`;
+
+const lastIdOf = (db: DatabaseSync): number =>
+  (db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'accounts'").get() as { seq: number } | undefined)?.seq ?? 0;
+
 /** Datenzugriff ohne Logik: Konten anlegen und finden, Sitzungen verwalten. */
 export class AccountStore extends SqliteStore {
   private constructor(db: DatabaseSync) {
     super(db, 'Kontendatenbank', MIGRATIONS);
+    this.transaction(() => {
+      if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'deleted_accounts'").get() === undefined) db.exec(DELETED_ACCOUNTS);
+    });
   }
 
   /** Öffnet (oder erzeugt) die Datenbank; `:memory:` für Tests. */
   static open(file: string): AccountStore {
     return new AccountStore(openDatabase(file, { foreignKeys: true }));
+  }
+
+  /** Höchste vergebene Kontonummer einer Datei, ohne sie zu ändern (vor dem Zurückspielen, Phase 167); wirft, wenn sie unlesbar ist. */
+  static lastIdIn(file: string): number {
+    const db = new DatabaseSync(file);
+    try {
+      return lastIdOf(db);
+    } finally {
+      db.close();
+    }
   }
 
   /** Legt ein Konto an; null, wenn der Name (ohne Groß-/Kleinschreibung) vergeben ist. */
@@ -52,28 +95,46 @@ export class AccountStore extends SqliteStore {
     const result = this.db
       .prepare('INSERT INTO accounts (username, username_key, password_hash, created_at) VALUES (?, ?, ?, ?)')
       .run(username, usernameKey(username), passwordHash, now);
-    return { id: Number(result.lastInsertRowid), username };
+    return { id: Number(result.lastInsertRowid), username, createdAt: now };
   }
 
   findByUsername(username: string): (Account & { passwordHash: string }) | null {
-    const row = this.db.prepare('SELECT id, username, password_hash FROM accounts WHERE username_key = ?').get(usernameKey(username)) as
-      | { id: number; username: string; password_hash: string }
+    const row = this.db.prepare('SELECT id, username, password_hash, created_at FROM accounts WHERE username_key = ?').get(usernameKey(username)) as
+      | { id: number; username: string; password_hash: string; created_at: number }
       | undefined;
-    return row ? { id: row.id, username: row.username, passwordHash: row.password_hash } : null;
+    return row ? { id: row.id, username: row.username, createdAt: row.created_at, passwordHash: row.password_hash } : null;
   }
 
   account(id: number): Account | null {
-    const row = this.db.prepare('SELECT id, username FROM accounts WHERE id = ?').get(id) as Account | undefined;
-    return row ? { id: row.id, username: row.username } : null;
+    const row = this.db.prepare('SELECT id, username, created_at AS createdAt FROM accounts WHERE id = ?').get(id) as Account | undefined;
+    return row ? { id: row.id, username: row.username, createdAt: row.createdAt } : null;
   }
 
   /**
-   * Wurde dieses Konto gelöscht? Nur dann, wenn die ID schon vergeben war (AUTOINCREMENT vergibt keine ID zweimal)
-   * und das Konto fehlt. Eine leere oder fremde Datenbank meldet so keine Konten als gelöscht.
+   * Wurde dieses Konto ausdrücklich gelöscht (Liste der gelöschten Konten, Phase 167)? Ein Konto, das nur fehlt, weil
+   * eine ältere Kontendatenbank eingespielt wurde, gilt nicht als gelöscht. Ohne `createdAt` zählt nur die Nummer.
    */
-  wasDeleted(id: number): boolean {
-    const row = this.db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'accounts'").get() as { seq: number } | undefined;
-    return id <= (row?.seq ?? 0) && this.account(id) === null;
+  wasDeleted(id: number, createdAt?: number): boolean {
+    const existing = this.account(id);
+    if (existing && (createdAt === undefined || existing.createdAt === createdAt)) return false;
+    const at = createdAt ?? null;
+    return (
+      this.db.prepare('SELECT 1 AS ok FROM deleted_accounts WHERE account_id = ? AND (created_at IS NULL OR ? IS NULL OR created_at = ?)').get(id, at, at) !== undefined
+    );
+  }
+
+  /** Höchste bisher vergebene Kontonummer */
+  lastId(): number {
+    return lastIdOf(this.db);
+  }
+
+  /** Neue Konten bekommen nur noch Nummern über `id` (nach dem Einspielen einer älteren Datenbank, Phase 167). */
+  reserveIds(id: number): void {
+    this.transaction(() => {
+      if (id <= this.lastId()) return;
+      const updated = this.db.prepare("UPDATE sqlite_sequence SET seq = ? WHERE name = 'accounts'").run(id);
+      if (updated.changes === 0) this.db.prepare("INSERT INTO sqlite_sequence (name, seq) VALUES ('accounts', ?)").run(id);
+    });
   }
 
   addSession(tokenHash: string, accountId: number, now: number, expiresAt: number): void {
@@ -84,11 +145,11 @@ export class AccountStore extends SqliteStore {
   useSession(tokenHash: string, now: number, newExpiresAt: number): Account | null {
     this.db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now);
     const row = this.db
-      .prepare('SELECT a.id AS id, a.username AS username FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token_hash = ?')
+      .prepare('SELECT a.id AS id, a.username AS username, a.created_at AS createdAt FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token_hash = ?')
       .get(tokenHash) as Account | undefined;
     if (!row) return null;
     this.db.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?').run(newExpiresAt, tokenHash);
-    return { id: row.id, username: row.username };
+    return { id: row.id, username: row.username, createdAt: row.createdAt };
   }
 
   /** Ist die Sitzung (Hash des Tokens) noch gültig? Ohne Verlängerung (Phase 158: Push-Abos hängen an der Sitzung). */
@@ -198,7 +259,7 @@ export class AuthService {
       return { ok: false, code: 'BAD_CREDENTIALS' };
     }
     if (!(await verifyPassword(password, found.passwordHash))) return { ok: false, code: 'BAD_CREDENTIALS' };
-    const account = { id: found.id, username: found.username };
+    const account = { id: found.id, username: found.username, createdAt: found.createdAt };
     return { ok: true, account, session: this.startSession(account, now) };
   }
 
