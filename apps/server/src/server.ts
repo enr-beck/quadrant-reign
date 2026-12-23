@@ -11,6 +11,7 @@ import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 import { randomBytes } from 'node:crypto';
 import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage, type ValidationResult, type WorldInfo } from '@quadrant-reign/game-core';
 import type { AuthService } from './accounts';
+import { ACCOUNT_SYNC_MS, AccountSync } from './accountSync';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
 import { createContext } from './handlers/createContext';
@@ -134,6 +135,8 @@ export interface GameServerOptions {
   allAdmins?: boolean;
   /** Speicher- und Sicherungsstand für /health */
   healthDetails?: () => HealthDetails;
+  /** Abstand des Abgleichs mit der gemeinsamen Kontendatenbank (Tests; Standard ACCOUNT_SYNC_MS) */
+  accountSyncMs?: number;
   /** Mindestabstand bis zum nächsten Versuch nach einem Fehler in einem Zeitgeber (Tests) */
   timerRetryMs?: number;
   now?: () => number;
@@ -264,6 +267,9 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       return false;
     }
   }
+  const accountSync = new AccountSync(ctx);
+  const syncAccounts = () => void guarded('Abgleich der Konten', () => accountSync.run());
+  let accountTimer: ReturnType<typeof setInterval> | null = null;
   let heartbeat: ReturnType<typeof setInterval> | null = null;
 
   const httpServer: HttpServer = options.tls
@@ -633,6 +639,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       const port = typeof address === 'object' && address ? address.port : options.port;
       nextTickAt = now() + tickIntervalMs;
       schedule();
+      syncAccounts();
+      accountTimer = setInterval(syncAccounts, options.accountSyncMs ?? ACCOUNT_SYNC_MS);
       heartbeat = setInterval(() => void guarded('Heartbeat', checkHeartbeat), security.heartbeatMs);
       resolve({
         port,
@@ -645,6 +653,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
           new Promise<void>((done) => {
             if (timer) clearTimeout(timer);
             timer = null;
+            if (accountTimer) clearInterval(accountTimer);
+            accountTimer = null;
             if (heartbeat) clearInterval(heartbeat);
             heartbeat = null;
             ctx.state.close();

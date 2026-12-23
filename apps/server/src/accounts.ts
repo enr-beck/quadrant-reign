@@ -20,6 +20,15 @@ export interface Account extends AccountRef {
   username: string;
 }
 
+/** Eintrag der Liste gelöschter Konten (Phase 167) */
+export interface DeletedAccount {
+  /** laufende Nummer des Eintrags */
+  seq: number;
+  id: number;
+  /** null bei Konten, die vor Einführung der Liste gelöscht wurden */
+  createdAt: number | null;
+}
+
 /** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. */
 const MIGRATIONS = [
   `
@@ -121,6 +130,13 @@ export class AccountStore extends SqliteStore {
     return (
       this.db.prepare('SELECT 1 AS ok FROM deleted_accounts WHERE account_id = ? AND (created_at IS NULL OR ? IS NULL OR created_at = ?)').get(id, at, at) !== undefined
     );
+  }
+
+  /** Gelöschte Konten nach dem Eintrag `afterSeq`, älteste zuerst; auch von anderen Welten gelöschte. */
+  deletedAccounts(afterSeq: number): DeletedAccount[] {
+    return this.db
+      .prepare('SELECT seq, account_id AS id, created_at AS createdAt FROM deleted_accounts WHERE seq > ? ORDER BY seq')
+      .all(afterSeq) as unknown as DeletedAccount[];
   }
 
   /** Höchste bisher vergebene Kontonummer */
@@ -275,6 +291,11 @@ export class AuthService {
 
   account(id: number): Account | null {
     return this.store.account(id);
+  }
+
+  /** Gelöschte Konten nach dem Eintrag `afterSeq` (Phase 167). */
+  deletedAccounts(afterSeq: number): DeletedAccount[] {
+    return this.store.deletedAccounts(afterSeq);
   }
 
   private get scrypt(): ScryptParams {

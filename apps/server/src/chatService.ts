@@ -317,6 +317,11 @@ export class ChatService {
     this.store.removeEmpire(this.matchId, empireId);
   }
 
+  /** Dasselbe in einer früheren Season (Phase 167). */
+  removeEmpireOf(matchId: string, empireId: EmpireId): void {
+    this.store.removeEmpire(matchId, empireId);
+  }
+
   /** Chatdaten eines Imperiums für den Datenexport. */
   exportFor(empireId: EmpireId): Pick<AccountExport, 'chat' | 'chatRooms' | 'chatBlocked' | 'chatReports' | 'chatReactions'> {
     return {
