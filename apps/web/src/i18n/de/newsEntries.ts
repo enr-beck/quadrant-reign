@@ -6,7 +6,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.112.5': {
-    title: 'Geschenke vom Schlitten',
+    title: 'Geschenke und mehr Komfort',
     items: [
       added('Klick den Weihnachtsmann oder seinen Sack an, wenn der Schlitten vorbeifliegt: Dann fallen Pakete herunter und bleiben kurz liegen. Pack sie aus! Sie sind nur Schmuck und ändern nichts an deinem Imperium.'),
       added('Mit Tastatur öffnest du die ersten zehn Reiter jetzt mit den Ziffern 1 bis 9 und 0. Welche Ziffer wohin führt, steht unter Einstellungen → Spiel; dort schaltest du es auch ab.'),

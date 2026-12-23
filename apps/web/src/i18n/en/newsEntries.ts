@@ -4,7 +4,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.112.5': {
-    title: 'Gifts from the sleigh',
+    title: 'Gifts and more comfort',
     items: [
       added('Click Santa or his sack when the sleigh flies past, and presents drop down and lie there for a while. Unwrap them! They are decoration only and change nothing in your empire.'),
       added('With a keyboard, the digits 1 to 9 and 0 now open the first ten tabs. Settings → Game shows which digit leads where; you can turn it off there too.'),
