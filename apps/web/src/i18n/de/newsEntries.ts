@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.112.2': {
+    title: 'Winter und Festtage im All',
+    items: [
+      added('Es schneit: Bis Ende Februar fallen Flocken hinter den Panels, und auf ihren Kanten liegt Schnee. Bis zum 6. Januar kommen eine Lichterkette, Weihnachtsmützen und ein Schlitten dazu, der ab und zu vorbeifliegt. Abschalten kannst du das unter Einstellungen → Darstellung.'),
+      added('Zu Weihnachten und zum Jahreswechsel begrüßt dich in der Kommandozentrale eine Grußkarte, die du wegklicken kannst.'),
+    ],
+  },
   '0.112.1': {
     title: 'Oberfläche im Stil deiner Rasse',
     items: [

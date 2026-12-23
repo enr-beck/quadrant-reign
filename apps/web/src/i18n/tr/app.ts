@@ -219,6 +219,8 @@ export const settings: Messages['settings'] = {
   raceStyle: 'Menü, panel ve düğmelerde ırkının stili',
   raceStyles: { off: 'Kapalı', soft: 'Hafif', full: 'Tam' },
   raceStyleHint: '“Hafif” süs çizgilerini, amblemi ve etkin sekmeyi ırkının renginde gösterir. “Tam” panellerin ve düğmelerin biçimini de değiştirir. Her temayla uyumludur ve bu tarayıcı için geçerlidir.',
+  winterEffects: 'Kış efektleri',
+  winterEffectsHint: 'Aralıktan şubata kadar kar yağışı ve karlı paneller; 6 Ocak’a kadar ayrıca ışık zinciri, şapkalar ve bir kızak, Noel ve yeni yıl kutlamaları. Cihazın hareketi azaltıyorsa kar taneleri ve kızak görünmez. Bu tarayıcı için geçerlidir.',
   shareSpy: 'İstihbaratı ittifakla paylaş',
   shareSpyHint: 'Casusluk başlatırken “İttifakla paylaş” kutusunun varsayılanı. Yalnızca başarılı keşif raporları ve yalnızca bir ittifaktayken paylaşılır. Bu tarayıcı için geçerli.',
   illustrationsHint: 'Kadranlar ve Tersane görünümlerinde her bina ve geminin resmini gösterir. “Otomatik” resimleri büyük ekranlarda gösterir, akıllı telefonlarda gizler. Bu tarayıcı için geçerli.',
@@ -448,4 +450,12 @@ export const moveImport: Messages['moveImport'] = {
   takeMoved: 'Getirdiğimi kullan',
   invalid: 'Getirdiğin veriler eksik veya bozuk. Eski adresi aç ve tekrar dene.',
   continue: 'Oyuna devam et',
+};
+
+export const winter: Messages['winter'] = {
+  dismiss: 'Teşekkürler, kapat',
+  greetings: {
+    christmas: { title: (name) => `Mutlu Noeller, ${name}!`, text: 'Tersaneler sessiz, ışıklar bütün kadranlarda yanıyor. Huzurlu bayramlar ve filolarına güvenli bir dönüş.' },
+    newYear: { title: (name) => `Mutlu yıllar, ${name}!`, text: 'Yeni bir yörünge başlıyor. Kadranların büyüsün, kalkanların dayansın.' },
+  },
 };

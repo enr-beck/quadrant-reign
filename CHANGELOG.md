@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.112.2] - 2026-12-23
+
+### Added
+- Winter effects (phase 162), shown by the date of the device in every view and theme: quiet snowfall behind the panels and snow caps on their top edge from December to the end of February; fairy lights below the menu, Santa hats on the race emblem and the start screen logo, and a sleigh that flies past at most every ten minutes from December 1 to January 6. The command center shows a greeting card on December 24–26 and one with fireworks on December 31 and January 1, each until it is closed (once per year and browser). The new setting `winterEffects` (Settings → Display, stored per browser, on by default) turns everything off. With `prefers-reduced-motion` there are no flakes, no sleigh and no twinkling. Dates live in `apps/web/src/game/winter.ts`, styles in `winter.css` (depends only on `data-winter` on `<html>`), colors in new theme variables. Browser tests and documentation screenshots start with `VITE_WINTER_EFFECTS=off`, so they do not depend on the date. Client only; no change to server, protocol or save format.
+
 ## [0.112.1] - 2026-12-23
 
 ### Added
