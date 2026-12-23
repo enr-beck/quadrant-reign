@@ -39,5 +39,5 @@
 - 2026-12-24: Verlauf nur ergänzend senden (eigener Pull Request): `keepsHistory` in `JOIN`, `historyTail` in `TICK_UPDATE`/`STATE_UPDATE`. Gesendet je Aktion 0,17 → 0,10 MB. Tests: `stateBroadcast.test.ts`, `server/connection.test.ts`, `online.test.ts`.
 
 ## Offene Punkte
-- Datenschutztext: Freigabe durch den User.
+- Datenschutztext: vom User am 2026-12-24 freigegeben, wie im Entwurf.
 - Merge, Tag und Freigabe für die Live-Welten macht der User.
