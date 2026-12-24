@@ -29,7 +29,7 @@ export interface DeletedAccount {
   createdAt: number | null;
 }
 
-/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. */
+/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. Von allen Welten geteilt: nur ergänzen (`shared` in sqlite.ts). */
 const MIGRATIONS = [
   `
   CREATE TABLE IF NOT EXISTS accounts (
@@ -77,7 +77,7 @@ const lastIdOf = (db: DatabaseSync): number =>
 /** Datenzugriff ohne Logik: Konten anlegen und finden, Sitzungen verwalten. */
 export class AccountStore extends SqliteStore {
   private constructor(db: DatabaseSync) {
-    super(db, 'Kontendatenbank', MIGRATIONS);
+    super(db, 'Kontendatenbank', MIGRATIONS, { shared: true });
     this.transaction(() => {
       if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'deleted_accounts'").get() === undefined) db.exec(DELETED_ACCOUNTS);
     });

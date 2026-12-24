@@ -371,7 +371,7 @@ Eine Online-Partie ist eine **Season**. Die Spielleitung kündigt ihr Ende an; d
 
 ![Weltenwahl mit drei Welten und der Season-Übersicht der gewählten](screenshots/de/19-online-worlds.webp)
 
-Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld *Welt* neben der Tick-Anzeige direkt zu einer anderen Welt, in der du ein Imperium hast; *Andere Welt wählen …* führt zurück zur Auswahl. Eine neue Welt kann zu einem festen Termin öffnen; bis dahin zeigt die Startseite *öffnet am …*, und zur Eröffnung starten alle gleichzeitig.
+Der Server bietet mehrere **Welten** mit eigenem Tempo, etwa eine Stunde oder 30 Minuten je Tick. Jede Welt hat ihre eigene Galaxie, ihre eigenen Seasons, ihren Chat und ihre Hall of Fame. Du wählst die Welt auf der Startseite; dein Konto gilt in allen Welten, in jeder gründest du ein eigenes Imperium. Im Spiel wechselst du mit dem Auswahlfeld *Welt: …* neben der Tick-Anzeige (auf dem Smartphone im Menü) ohne neue Anmeldung direkt in eine andere Welt oder ins Einzelspiel; *Zur Weltauswahl* führt zurück zur Startseite. Rufst du das Spiel später wieder auf, landest du gleich in der zuletzt gespielten Welt. Eine neue Welt kann zu einem festen Termin öffnen; bis dahin zeigt die Startseite *öffnet am …*, und zur Eröffnung starten alle gleichzeitig.
 
 ## Während du weg warst
 

@@ -8,6 +8,7 @@ import { group, openTab, tab } from '../nav';
 // Jeder Test legt eigene Konten und Imperien an und läuft parallel (fullyParallel).
 
 test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', async ({ browser }) => {
+  test.slow(); // zwei Spieler und mehrmaliges Neuladen: allein 13 bis 19 s, unter Last über der Grenze von 30 s
   const alpha = await joinOnline(browser, 'Funkturm', 'Terraner');
   const beta = await joinOnline(browser, 'Nachtwache', 'Drakoniden');
 

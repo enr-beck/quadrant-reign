@@ -42,7 +42,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 162 | Winter- und Weihnachtseffekte ✅ (0.112.2, Geschenke 0.112.5) | [phase-162-winter-effects.md](phase-162-winter-effects.md) |
 | 163 | Einstellungen in Unterseiten ✅ (0.112.3) | [phase-163-settings-subpages.md](phase-163-settings-subpages.md) |
 | 164 | Chat-Optionen, Zifferntasten, Kontrast ✅ (0.112.5) | [phase-164-chat-keys-contrast.md](phase-164-chat-keys-contrast.md) |
-| 165 | Weltauswahl unter / und eigene Oberfläche je Welt 🚧 (0.113.0) | [phase-165-world-web.md](phase-165-world-web.md) |
+| 165 | Weltauswahl unter / und eigene Oberfläche je Welt ✅ (0.113.0, Veröffentlichung offen) | [phase-165-world-web.md](phase-165-world-web.md) |
 | 166 | Stabilität: Marktpreis, Season-Wechsel, Fehler, Spielstand 🚧 (0.113.0) | [phase-166-review-fixes.md](phase-166-review-fixes.md) |
 | 167 | Konten, Zufall, Last und Fehleranzeige 🚧 (0.113.0) | [phase-167-review-fixes-2.md](phase-167-review-fixes-2.md) |
 
