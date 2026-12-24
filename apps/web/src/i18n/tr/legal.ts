@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Gizlilik',
   imprintLink: 'Künye',
   versionLabel: (version: string) => `Sürüm ${version}`,
-  updated: '21 Aralık 2026 itibarıyla',
+  updated: '24 Aralık 2026 itibarıyla',
   backToStart: 'Başlangıca dön',
   backToGame: 'Oyuna dön',
   loading: 'Bilgiler yükleniyor …',
@@ -77,7 +77,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Hesabını silme ve verilerini dışa aktarma',
         paragraphs: [
-          '“Hesap” sekmesinde verilerini istediğin zaman indirebilir ve hesabını silebilirsin. Silmede imparatorluğunu yeni bir adla YZ devralır, sohbet mesajların kaldırılır, geri bildirimler ve arşivlenmiş sıralamalar hesabınla bağlantısını kaybeder. Geçmiş sezonların son sıralamalarındaki imparatorluk adları oyun sonucu olarak kalır.',
+          '“Hesap” sekmesinde verilerini istediğin zaman indirebilir ve hesabını silebilirsin. Silmede tüm dünyalardaki imparatorluklarını yeni bir adla YZ devralır, önceki sezonlardakiler dahil sohbet mesajların kaldırılır, geri bildirimler ve arşivlenmiş sıralamalar hesabınla bağlantısını kaybeder. Geçmiş sezonların son sıralamalarındaki imparatorluk adları oyun sonucu olarak kalır. Diğer dünyalarda bu birkaç saniye sonra gerçekleşir; o sırada çalışmayan bir dünya bunu bir sonraki başlangıcında yapar. Bunun için sunucu, silinen hesabın dahili numarasını ve oluşturulma ile silinme zamanlarını saklar, ancak ad saklamaz.',
         ],
       },
       {

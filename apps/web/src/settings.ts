@@ -2,7 +2,7 @@
  * Anzeige-Einstellungen (Sprache, Theme, Benachrichtigungen, Zusatzgrafiken) – unabhängig vom Spielstand gespeichert.
  */
 import { parseNotificationSettings, type NotificationSettings } from './game/notifications';
-import type { StorageLike } from './game/persistence';
+import { trySetItem, type StorageLike } from './game/persistence';
 import { detectLanguage, isLanguage, type Language } from './i18n/i18n';
 import { DEFAULT_THEME, isContrastLevel, isThemeId, type ContrastLevel, type ThemeId } from './theme/themes';
 
@@ -106,6 +106,32 @@ export function loadSettings(storage: StorageLike | null, preferredLanguages: re
   };
 }
 
-export function saveSettings(storage: StorageLike, settings: Settings): void {
-  storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** `stored` mit den Werten aus `next`, die sich gegenüber `base` geändert haben oder noch fehlen; alles andere bleibt. */
+function mergeChanges(stored: Record<string, unknown>, base: Record<string, unknown> | null, next: Record<string, unknown>): Record<string, unknown> {
+  const merged = { ...stored };
+  for (const [key, value] of Object.entries(next)) {
+    const before = base?.[key];
+    if (isObject(value) && isObject(stored[key])) merged[key] = mergeChanges(stored[key], isObject(before) ? before : null, value);
+    else if (!(key in stored) || base === null || JSON.stringify(before) !== JSON.stringify(value)) merged[key] = value;
+  }
+  return merged;
+}
+
+/**
+ * Speichert die Einstellungen. Alle Welten teilen sich den Eintrag, ihre Oberflächen laufen aber auf verschiedenen Versionen
+ * (Phase 165): Unbekannte Schlüssel bleiben stehen, und mit `base` (dem zuletzt geladenen Stand) auch unbekannte Werte,
+ * z. B. ein Theme einer neueren Version, solange der Spieler hier nichts daran ändert.
+ */
+export function saveSettings(storage: StorageLike, settings: Settings, base: Settings | null = null): void {
+  let stored: unknown = null;
+  try {
+    stored = JSON.parse(storage.getItem(SETTINGS_KEY) ?? 'null');
+  } catch {
+    // defekt → überschreiben
+  }
+  const merged = mergeChanges(isObject(stored) ? stored : {}, base as Record<string, unknown> | null, settings as unknown as Record<string, unknown>);
+  // Speicher voll oder gesperrt: die Wahl gilt dann nur bis zum Neuladen
+  trySetItem(storage, SETTINGS_KEY, JSON.stringify(merged));
 }

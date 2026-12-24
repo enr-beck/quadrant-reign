@@ -1,6 +1,7 @@
 import { expect, test } from '../test';
 import { E2E_PASSWORD, registerOnline, rememberOlderSeason, routeWorlds } from '../online-helpers';
-import { openTab, resetStorage } from '../nav';
+import { openMenu, openTab, resetStorage } from '../nav';
+import { OVERVIEW_PATH } from '../paths';
 import { expectMobileLayout, forEachWidth } from './helpers';
 
 // Smartphone: Chat, Allianz und Konto (Online-Server)
@@ -12,9 +13,10 @@ test.describe.configure({ mode: 'parallel' });
 forEachWidth((width) => {
   test('Weltauswahl passt auf den Bildschirm (Phase 153)', async ({ page }) => {
     await routeWorlds(page);
-    await resetStorage(page);
-    await page.getByRole('button', { name: 'Online' }).tap();
+    await resetStorage(page, OVERVIEW_PATH);
     const cards = page.getByTestId('world-card');
+    // Einzelspiel als weitere Karte (Phase 165)
+    await expect(page.getByTestId('solo-card')).toContainText('Einzelspieler');
     await expect(cards).toHaveCount(2);
     await expect(cards.nth(0)).toContainText('Tick alle 60 min');
     await expect(cards.nth(1)).toContainText('Tick alle 2 s');
@@ -23,17 +25,25 @@ forEachWidth((width) => {
     await cards.nth(1).tap();
     await expect(cards.nth(1)).toHaveClass(/selected/);
     await expect(page.getByRole('heading', { name: 'Season-Übersicht: Prisma' })).toBeVisible();
+    await page.getByTestId('solo-card').tap();
+    await expect(page.getByRole('link', { name: 'Zum Einzelspieler' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Weltauswahl mit Einzelspiel');
   });
 
-  test('Weltauswahl neben der Tick-Anzeige passt auf den Bildschirm (Phase 153)', async ({ page }) => {
+  test('Weltauswahl im Menü passt auf den Bildschirm (Phase 153, 165)', async ({ page }) => {
     await routeWorlds(page);
-    await resetStorage(page);
-    await page.getByRole('button', { name: 'Online' }).tap();
+    await resetStorage(page, '/w/vega/');
     await registerOnline(page, { empire: `Wanderer ${width}`, touch: true });
     const worldSelect = page.getByRole('combobox', { name: 'Welt', exact: true });
-    await expect(worldSelect.locator('option')).toHaveCount(3);
+    await expect(worldSelect).toHaveCount(0);
+    await openMenu(page, 'tap');
+    await expect(worldSelect.locator('option')).toHaveText(['Welt: Vega', 'Welt: Prisma', 'Einzelspieler', 'Zur Weltauswahl']);
     await expectMobileLayout(page, width, 'Weltauswahl im Spiel');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-welt-auswahl.png` });
+    // Wechsel mit derselben Anmeldung
+    await worldSelect.selectOption({ label: 'Welt: Prisma' });
+    await expect(page).toHaveURL(/\/w\/prisma\/$/);
+    await expect(page.getByRole('heading', { name: new RegExp(`Wanderer ${width}`) })).toBeVisible();
   });
 
   test('Chat passt auf den Bildschirm', async ({ page }) => {

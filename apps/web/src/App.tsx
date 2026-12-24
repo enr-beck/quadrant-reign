@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppMenu } from './components/AppMenu';
 import { WorldSwitch } from './components/WorldSwitch';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { IconText, type IconName } from './components/Icon';
 import { AwayPanel } from './components/AwayPanel';
 import { FeedbackButton } from './components/FeedbackDialog';
@@ -18,22 +19,23 @@ import { SantaHat, WinterEffects, WinterLights } from './components/WinterEffect
 import { UpdateBanner } from './components/UpdateBanner';
 import { useHeightVar } from './components/useHeightVar';
 import { feedbackContext, sendFeedbackOnce, type FeedbackDraft } from './game/feedback';
-import { defaultServerUrl, serverSelectionEnabled } from './game/online';
+import type { OnlineRecord } from './game/online';
 import { useHostileNotice } from './game/hostileNotice';
 import { useRevengeNotice } from './game/revengeNotice';
 import { useThreatNotice } from './game/threatNotice';
 import { useAway } from './game/useAway';
 import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
-import { useWorlds } from './game/useWorlds';
 import { worldForUrl } from './game/worlds';
-import type { FeedbackContext } from '@quadrant-reign/game-core';
+import { OVERVIEW_HREF, rememberLastPlayed } from './mode';
+import { DEFAULT_SERVER_URL, SERVER_SELECTION, type Site } from './site';
+import { SOLO_WEB_PATH, type FeedbackContext } from '@quadrant-reign/game-core';
 import { I18nContext, useI18n } from './i18n/I18nContext';
 import { useLanguageI18n } from './i18n/useLanguageI18n';
 import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './news';
 import { routeHash, useRoute } from './route';
 import { CURRENT_BUILD, useUpdateCheck } from './update';
-import { SettingsContext, useIllustrations, useRaceStyle, useSettings, useSettingsContext } from './useSettings';
+import { SettingsContext, useIllustrations, useRaceStyle, useSettings, useSettingsContext, useWideScreen } from './useSettings';
 import { useTabKeys } from './useTabKeys';
 import { useWinterDecor, WinterContext } from './useWinter';
 import { Toasts } from './components/Toasts';
@@ -42,7 +44,7 @@ import { useNotifications } from './game/useNotifications';
 import { usePushSync } from './game/pushSync';
 import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, keyOfTab, MENU_TABS, ONLINE_ONLY_TABS, TAB_GROUPS, TAB_IDS, tabGroupOf, type Navigate, type TabGroupId, type TabId } from './tabs';
 // Kontoansicht nicht nachgeladen: Der Startbildschirm braucht ihr Löschformular ohnehin
-import { Account } from './views/Account';
+import { Account, AccountPanels } from './views/Account';
 import { NewGame } from './views/NewGame';
 import { Overview } from './views/Overview';
 import { InfoPage } from './views/InfoPage';
@@ -121,15 +123,8 @@ const VIEWS: Record<TabId, ViewComponent> = {
 };
 const TABS = TAB_IDS.map((id) => ({ id, View: VIEWS[id] }));
 
-const DEFAULT_SERVER_URL = defaultServerUrl(
-  import.meta.env,
-  typeof location === 'undefined' ? undefined : location.hostname,
-  typeof location === 'undefined' ? undefined : location.protocol,
-);
-/** Ohne Serverwahl verbindet sich der Client immer mit DEFAULT_SERVER_URL (auf GitHub Pages: der Spielserver auf Hetzner). */
-const SERVER_SELECTION = serverSelectionEnabled(import.meta.env);
-
-export function App() {
+/** `site`: Bereich der Seite (Übersicht, Welt oder Einzelspiel) und die Welten, geladen in main.tsx (Phase 165) */
+export function App({ site }: { site: Site }) {
   const [settings, setSettings] = useSettings();
   const i18n = useLanguageI18n(settings.language);
   const { update, dismiss } = useUpdateCheck();
@@ -140,22 +135,34 @@ export function App() {
       <SettingsContext.Provider value={settingsContext}>
         <WinterContext.Provider value={winter}>
           {update && <UpdateBanner update={update} onDismiss={dismiss} />}
-          <Game settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
-          <WinterEffects />
+          <ErrorBoundary>
+            <Game site={site} settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
+            <WinterEffects />
+          </ErrorBoundary>
         </WinterContext.Provider>
       </SettingsContext.Provider>
     </I18nContext.Provider>
   );
 }
 
-function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
+function Game({ site, settingsMenu }: { site: Site; settingsMenu: React.ReactNode }) {
   const i18n = useI18n();
   const { m, fmt, lang } = i18n;
-  const local = useLocalGame();
-  const online = useOnlineGame(SERVER_SELECTION ? null : DEFAULT_SERVER_URL);
-  // Phase 153: Welten des festen Spielservers (Weltauswahl auf der Startseite, Weltauswahl neben der Tick-Anzeige)
-  const worlds = useWorlds(DEFAULT_SERVER_URL);
-  const currentWorld = worldForUrl(worlds ?? [], online.state.request?.url ?? online.savedRecord?.url);
+  const { mode, worlds, world } = site;
+  const overview = mode.kind === 'overview';
+  /** Mit Serverwahl (Tests) kann die gespeicherte Anmeldung zu einem Server gehören, den die Weltliste nicht kennt; der gilt dann */
+  const foreignServer = (record: OnlineRecord | null): record is OnlineRecord =>
+    SERVER_SELECTION && record !== null && record.url !== DEFAULT_SERVER_URL && worldForUrl(worlds, record.url) === null;
+  const serverFor = (record: OnlineRecord | null) => (foreignServer(record) ? record.url : (world?.url ?? DEFAULT_SERVER_URL));
+  const local = useLocalGame(mode.kind === 'solo');
+  const online = useOnlineGame({ fixedUrl: SERVER_SELECTION ? null : DEFAULT_SERVER_URL, serverFor, play: world !== null });
+  const pageServer = serverFor(online.savedRecord);
+  /** Seite eines anderen Bereichs öffnen; in eine Welt mit derselben Anmeldung (Phase 165) */
+  const goTo = (path: string) => {
+    const target = worlds.find((w) => w.webPath === path);
+    if (target && !foreignServer(online.savedRecord)) online.prepareSwitch(target.url);
+    window.location.assign(path);
+  };
   // Der Reiter steht nur in der Adresse: Lesezeichen, Zurück-Taste und Neuladen führen in denselben Reiter
   const { route, hash, go, clear } = useRoute();
   const tab: TabId = route.kind === 'tab' ? route.tab : 'overview';
@@ -167,14 +174,22 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     if (route.kind !== 'gameplay' && route.kind !== 'legal') setBackHash(hash || '#');
   }, [route.kind, hash]);
   const [newsSeen, setNewsSeen] = useState(() => loadSeenVersion(browserStorage()));
-  /** nach dem Abmelden mit dem Online-Reiter zum Startbildschirm */
-  const [loggedOut, setLoggedOut] = useState(false);
   const showGameplay = route.kind === 'gameplay';
   const legalPage = route.kind === 'legal' ? route.page : null;
-  // Eine laufende Online-Partie hat Vorrang; der lokale Spielstand bleibt dabei erhalten.
-  const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
+  const game = online.game ?? local.game;
+  const playing = game !== null;
+  useEffect(() => {
+    if (playing) rememberLastPlayed(browserStorage(), mode);
+  }, [playing, mode]);
   // Ohne Spiel sind Hilfe und Neuigkeiten eigene Seiten (0.63.1); im Spiel bleiben sie Reiter
   const infoPage = game === null && route.kind === 'tab' && (route.tab === 'help' || route.tab === 'news') ? route.tab : null;
+  // Konto ohne Spiel (Phase 165): auf der Übersicht mit der gespeicherten Sitzung, ohne einem Imperium beizutreten
+  const accountPage = overview && route.kind === 'tab' && route.tab === 'account' && online.savedRecord?.session != null;
+  const { join: connect } = online;
+  const accountSession = accountPage && online.state.phase === 'idle' ? online.savedRecord!.session : null;
+  useEffect(() => {
+    if (accountSession !== null) connect({ url: pageServer, session: accountSession });
+  }, [accountSession, connect, pageServer]);
   const away = useAway(game);
   const hostile = useHostileNotice(game);
   const revenge = useRevengeNotice(game);
@@ -195,12 +210,12 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   }, [tab]);
 
   // Feedback: in einer Online-Partie über deren Verbindung, sonst über eine kurze eigene Verbindung
-  const feedbackServer = game?.online ? null : (online.savedRecord?.url ?? DEFAULT_SERVER_URL);
+  const feedbackServer = game?.online ? null : pageServer;
   const { sendFeedback: sendOnlineFeedback } = online;
   const sendFeedback = useCallback(
     (draft: FeedbackDraft, context: FeedbackContext) =>
-      sendOnlineFeedback(draft, context) ?? sendFeedbackOnce(online.savedRecord?.url ?? DEFAULT_SERVER_URL, draft, context),
-    [sendOnlineFeedback, online.savedRecord?.url],
+      sendOnlineFeedback(draft, context) ?? sendFeedbackOnce(pageServer, draft, context),
+    [sendOnlineFeedback, pageServer],
   );
   const routeTab = route.kind === 'tab' ? route.tab : null;
   const gameView = game?.view ?? null;
@@ -218,24 +233,9 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     [gameOnline, lang, gameView, routeTab],
   );
   const feedbackButton = <FeedbackButton context={currentFeedbackContext} send={sendFeedback} serverUrl={feedbackServer} />;
-  // Phase 153: Weltauswahl neben der Tick-Anzeige: Welten mit eigenem Imperium; die Anmeldung bleibt und gilt in jeder Welt
-  const worldSwitch =
-    online.game && currentWorld && worlds && worlds.length > 1 ? (
-      <WorldSwitch
-        worlds={worlds}
-        current={currentWorld}
-        session={online.savedRecord?.session ?? null}
-        onSwitch={(url) => {
-          clear();
-          online.leave();
-          online.resume(url);
-        }}
-        onPicker={() => {
-          clear();
-          online.leave();
-        }}
-      />
-    ) : null;
+  // Phase 153/165: alle Welten und das Einzelspiel, am Desktop neben der Tick-Anzeige, auf dem Smartphone im Menü
+  const wideScreen = useWideScreen();
+  const worldSwitch = <WorldSwitch worlds={worlds} current={world?.webPath ?? SOLO_WEB_PATH} solo={mode.kind === 'solo' ? SOLO_WEB_PATH : site.solo} onGo={goTo} />;
 
   // Auf schmalen Bildschirmen scrollt die Tab-Leiste seitlich: den offenen Reiter sichtbar halten,
   // auch nach Direktaufruf oder Zurück-Taste. Nur die Leiste scrollt, nicht die Seite.
@@ -310,9 +310,31 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     );
   }
 
+  if (accountPage) {
+    const { account, state } = online;
+    return (
+      <InfoPage title={m.account.title} settingsMenu={<HeaderMenu>{settingsMenu}</HeaderMenu>}>
+        {state.error && (
+          <p className="notice" role="alert">
+            {m.online[state.error]}
+          </p>
+        )}
+        {account ? (
+          <AccountPanels account={account} connected={state.phase === 'authenticated'} seasons={false} />
+        ) : (
+          !state.error && <p className="dim">{m.newGame.connecting}</p>
+        )}
+      </InfoPage>
+    );
+  }
+
   if (!game) {
+    const record = online.savedRecord;
     return (
       <NewGame
+        site={site}
+        loginUrl={pageServer}
+        onEnter={(target) => goTo(target.webPath)}
         newsNew={hasUnseenNews(newsSeen)}
         settingsMenu={
           <>
@@ -320,7 +342,6 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
             <HeaderMenu>{settingsMenu}</HeaderMenu>
           </>
         }
-        startOnline={loggedOut || accountDeleted}
         loadStatus={local.initialLoad.status}
         // Ein Reiter-Hash bleibt stehen: nach dem Start öffnet sich der verlinkte Reiter
         onStart={local.startNewGame}
@@ -328,12 +349,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           phase: online.state.phase,
           error: online.state.error,
           username: online.state.username,
-          savedRecord: online.savedRecord,
-          defaultUrl: online.savedRecord?.url ?? DEFAULT_SERVER_URL,
+          // Ein Imperium ohne Konto gibt es nur in seiner Welt
+          savedRecord: overview || record?.session || record?.url === pageServer ? record : null,
           serverSelection: SERVER_SELECTION,
-          worlds,
           onJoin: online.join,
-          onResume: online.resume,
+          onResume: () => online.resume(pageServer),
           onForget: online.forget,
           onLogout: online.logout,
           onCreateEmpire: online.createEmpire,
@@ -453,7 +473,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
             {settings.raceStyle === 'off' && <span className="hat-spot"><SantaHat /></span>}
             QUADRANT REIGN
           </a>
-          <StatusBar game={game} worldSwitch={worldSwitch} />
+          <StatusBar game={game} worldSwitch={wideScreen ? worldSwitch : undefined} />
         </header>
         <nav className="tabs" aria-label={m.app.tabsLabel}>
           <div className="tab-groups">
@@ -478,6 +498,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
             <AppMenu badge={menuBadge}>
               {(close) => (
                 <>
+                  {!wideScreen && worldSwitch}
                   {settingsMenu}
                   {menuTabs.map((id) => (
                     <button
@@ -493,31 +514,20 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
                       {tabBadges(id)}
                     </button>
                   ))}
+                  <button onClick={() => goTo(OVERVIEW_HREF)}>{m.app.toWorlds}</button>
                   {game.online ? (
-                    <>
+                    online.state.username && (
                       <button
                         className="danger"
+                        title={m.app.logoutTitle(online.state.username)}
                         onClick={() => {
                           clear();
-                          online.leave();
+                          online.logout();
                         }}
                       >
-                        {m.app.leave}
+                        {m.app.logout}
                       </button>
-                      {online.state.username && (
-                        <button
-                          className="danger"
-                          title={m.app.logoutTitle(online.state.username)}
-                          onClick={() => {
-                            clear();
-                            setLoggedOut(true);
-                            online.logout();
-                          }}
-                        >
-                          {m.app.logout}
-                        </button>
-                      )}
-                    </>
+                    )
                   ) : (
                     <button
                       className="danger"
@@ -557,6 +567,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
       </div>
       <main className="content">
         <h1 className="sr-only">{m.app.tabs[current]}</h1>
+        {game.local?.saveFailed && (
+          <div className="save-failed" role="status" data-testid="save-failed">
+            <strong>{m.failure.saveTitle}</strong> {m.failure.saveBody}
+          </div>
+        )}
         {threat.threats.length > 0 && <ThreatNotice threats={threat.threats} view={game.view} navigate={navigate} onDismiss={threat.dismiss} />}
         {game.online && (
           <SeasonEndNotice

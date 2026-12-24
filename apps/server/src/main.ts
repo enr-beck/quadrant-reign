@@ -28,6 +28,7 @@
  *               JOIN_TIMEOUT_SECONDS, HEARTBEAT_SECONDS,
  *               TLS_CERT_FILE, TLS_KEY_FILE
  */
+import { worldWebPath } from '@quadrant-reign/game-core';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -135,11 +136,18 @@ async function main(): Promise<void> {
   const auth = new AuthService(accounts, { sessionTtlMs: config.sessionDays * 24 * 60 * 60 * 1000 });
   log(`Kontendatenbank: ${accountsFile}`);
   // Nach dem Zurückspielen nur des Spielstands: Imperien gelöschter Konten übernimmt die KI
-  const orphaned = room.releaseDeletedAccounts((id) => accounts.wasDeleted(id));
+  const orphaned = room.releaseDeletedAccounts((id, createdAt) => accounts.wasDeleted(id, createdAt));
   if (orphaned.length > 0) {
     saver.saveOrThrow();
     log(`Imperien ohne Konto an die KI übergeben: ${orphaned.map((o) => `${o.empireId} (Konto #${o.accountId})`).join(', ')}`);
   }
+  // Phase 167: Ist die Kontendatenbank älter als der Spielstand (Sicherung eingespielt), vergibt sie keine Nummer erneut,
+  // auf die ein Imperium verweist; Imperien ohne Konto bleiben stehen und gehören niemandem.
+  if (room.completeAccounts((id) => accounts.createdAt(id))) saver.saveOrThrow();
+  accounts.reserveIds(Math.max(0, ...room.accountEmpires().map((e) => e.accountId)));
+  const owned = new Set(room.ownedEmpires((id) => accounts.account(id)).map((e) => e.empireId));
+  const ownerless = room.accountEmpires().filter((e) => !owned.has(e.empireId));
+  if (ownerless.length > 0) log(`WARNUNG: Imperien ohne Konto, bleiben unverändert stehen: ${ownerless.map((o) => `${o.empireId} (Konto #${o.accountId})`).join(', ')}`);
   // Web-Push (Phase 158): eigene Datenbank neben den Konten, von allen Welten geteilt
   const pushFile = resolve(config.pushFile);
   const pushStore = config.pushEnabled ? PushStore.open(pushFile) : null;
@@ -152,6 +160,7 @@ async function main(): Promise<void> {
       sender: createPushSender({ keys, subject: pushSubject }),
       keys,
       worldName: worlds.world?.name ?? null,
+      worldPath: worlds.world ? worldWebPath(worlds.world.id) : null,
       sessionValid: (hash) => auth.sessionValid(hash, Date.now()),
       log,
     });
@@ -295,8 +304,9 @@ async function main(): Promise<void> {
     adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,
     room,
-    onChange: (r) => {
-      saver.save();
+    onChange: (r, urgent) => {
+      if (urgent) saver.save();
+      else saver.saveSoon();
       recordSeasonSample(r);
     },
     version,

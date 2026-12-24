@@ -6,13 +6,20 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.113.0': {
-    title: 'Stabiler Markt, stabiler Server',
+    title: 'Welten auf einen Blick, stabiler Markt',
     items: [
+      added('Neue Startseite mit allen Welten und dem Einzelspiel. Beim nächsten Besuch landest du gleich dort, wo du zuletzt gespielt hast; „Zur Weltauswahl“ bringt dich zurück.'),
+      added('Mit dem Auswahlfeld „Welt: …“ wechselst du ohne neue Anmeldung direkt in eine andere Welt oder ins Einzelspiel. Ein angefangener Chattext bleibt erhalten.'),
+      added('Ist der Speicher deines Browsers voll, läuft das Einzelspiel weiter und zeigt dir einen Hinweis. Lässt sich eine Ansicht nicht darstellen, kannst du sie mit einem Knopf neu laden.'),
+      changed('Jede Welt läuft jetzt mit ihrer eigenen Version des Spiels: Neuerungen kommen in Vega und Altair erst an, wenn sie sich auf Prisma bewährt haben.'),
       changed('Der Durchschnittspreis am Markt schwankt nicht mehr so stark: Er bleibt zwischen der Hälfte und dem Doppelten des Startpreises und ändert sich je Tick um höchstens 1 %. Das System kauft Titanium für höchstens 2 und Nexium für höchstens 50 Credits.'),
       changed('Der Server läuft auch bei Fehlern weiter und schützt den Spielstand und das Archiv der Seasons besser. Geht bei einem Befehl etwas schief, bekommst du einen Hinweis.'),
       changed('Die Spielanleitung beschreibt jetzt auch Einstellungen, Push-Meldungen und Zifferntasten.'),
+      changed('Löschst du dein Konto, übernimmt die KI deine Imperien in allen Welten, und auch deine Chatnachrichten aus früheren Seasons verschwinden. Nach einer Passwortänderung enden Anmeldungen auf anderen Geräten in allen Welten. Der Datenschutztext beschreibt das.'),
+      changed('Aktionen im Online-Spiel gehen schneller. Was andere Spieler tun, siehst du höchstens eine Sekunde später.'),
       changed('Allianzen: Für die Übergabe eines inaktiven Gründers zählen jetzt nur noch eigene Befehle, auch das Einreihen. Was die Warteschlange später von selbst startet, zählt nicht mehr.'),
       changed('Gesperrte Forschungen sind in allen Farbschemas besser lesbar. Screenreader finden in jeder Ansicht eine Überschrift und lesen bei Kennzahlen den Wert mit vor.'),
+      fixed('Formulare bleiben nach einem Fehler im Server nicht mehr gesperrt.'),
     ],
   },
   '0.112.5': {

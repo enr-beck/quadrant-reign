@@ -142,13 +142,13 @@ export const app: Messages['app'] = {
     info: 'Info',
   },
   menu: 'Menú',
-  leave: 'Salir del juego',
+  /** Phase 165: führt aus einer Welt bzw. dem Einzelspiel auf die Übersicht */
+  toWorlds: 'A la selección de mundo',
   logout: 'Cerrar sesión',
   logoutTitle: (name: string) => `Cerrar sesión de ${name}`,
-  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  /** Phase 153: Auswahl der Welt im Spiel */
   world: 'Mundo',
   worldOption: (world: string) => `Mundo: ${world}`,
-  otherWorld: 'Elegir otro mundo …',
   newGame: 'Nueva partida',
   confirmNewGame: '¿Descartar la partida actual y empezar una nueva?',
 };
@@ -182,9 +182,9 @@ export const account: Messages['account'] = {
   exported: 'Descarga iniciada.',
   deleteTitle: 'Eliminar cuenta',
   deleteText:
-    'Elimina tu cuenta y todos los inicios de sesión. Tu imperio sigue en la galaxia, pero lo juega la IA con un nombre de IA; tus mensajes de chat se eliminan. No se puede deshacer.',
+    'Elimina tu cuenta y todos los inicios de sesión, en todos los mundos. Tus imperios siguen en la galaxia, pero los juega la IA con un nombre de IA; tus mensajes de chat se eliminan. No se puede deshacer.',
   deleteButton: 'Eliminar cuenta …',
-  confirmDelete: '¿Eliminar de verdad? El imperio pasa a la IA y la cuenta desaparece para siempre.',
+  confirmDelete: '¿Eliminar de verdad? Tus imperios en todos los mundos pasan a la IA y la cuenta desaparece para siempre.',
   deleteTextNoEmpire: 'Elimina tu cuenta y todos los inicios de sesión. No se puede deshacer.',
   confirmDeleteNoEmpire: '¿Eliminar de verdad? La cuenta desaparecerá para siempre.',
   deleteFinal: 'Eliminar para siempre',
@@ -427,6 +427,14 @@ export const update: Messages['update'] = {
   body: 'Recarga la página para usarla. Tu partida se conserva.',
   reload: 'Recargar ahora',
   later: 'Más tarde',
+};
+
+export const failure: Messages['failure'] = {
+  saveTitle: 'No se pudo guardar la partida.',
+  saveBody: 'El almacenamiento del navegador está lleno o bloqueado. Puedes seguir jugando, pero sin espacio libre faltará todo lo posterior al último guardado cuando vuelvas a abrir el juego.',
+  errorTitle: 'Algo ha salido mal',
+  errorBody: 'No se pudo mostrar esta página. Vuelve a cargarla; tu última partida guardada se conserva.',
+  reload: 'Recargar',
 };
 
 export const install: Messages['install'] = {

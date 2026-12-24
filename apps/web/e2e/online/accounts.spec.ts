@@ -1,3 +1,4 @@
+import { WORLD_PATH } from '../paths';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '../test';
 import { E2E_PASSWORD, registerOnline, uniqueUsername } from '../online-helpers';
@@ -8,14 +9,13 @@ import { openMenu, openTab, settingsTab } from '../nav';
 
 test('Konten: Anmelden auf einem zweiten Gerät, Abmelden, falsches Passwort', async ({ browser }) => {
   const first = await (await browser.newContext()).newPage();
-  await first.goto('/');
+  await first.goto(WORLD_PATH);
   const username = await registerOnline(first, { empire: 'Wanderer', race: 'Nyxari' });
   await first.screenshot({ path: 'e2e-screenshots/45-konto-registriert.png', fullPage: true });
 
   // Anderes Gerät (eigener localStorage): falsches Passwort, dann richtig – gleiches Imperium
   const second = await (await browser.newContext()).newPage();
-  await second.goto('/');
-  await second.getByRole('button', { name: 'Online' }).click();
+  await second.goto(WORLD_PATH);
   await second.getByLabel('Benutzername').fill(username.toUpperCase());
   await second.getByLabel('Passwort').fill('falsches-passwort');
   await second.locator('button[type="submit"]', { hasText: 'Anmelden' }).click();
@@ -39,18 +39,16 @@ test('Konten: Anmelden auf einem zweiten Gerät, Abmelden, falsches Passwort', a
   await expect(second.locator('button[type="submit"]', { hasText: 'Anmelden' })).toBeVisible();
   await expect(second.getByText('Gespeicherte Anmeldung')).toHaveCount(0);
   await second.reload();
-  await expect(second.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+  await expect(second.locator('button[type="submit"]', { hasText: 'Anmelden' })).toBeVisible();
   await expect(second.getByText('● online')).toHaveCount(0);
-  await second.getByRole('button', { name: 'Online', exact: true }).click();
   await expect(second.getByText('Gespeicherte Anmeldung')).toHaveCount(0);
 });
 
 test('Konten: vergebener Name und zu kurzes Passwort', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(WORLD_PATH);
   const username = await registerOnline(page, { empire: 'Erstbesitz' });
   const other = await (await page.context().browser()!.newContext()).newPage();
-  await other.goto('/');
-  await other.getByRole('button', { name: 'Online' }).click();
+  await other.goto(WORLD_PATH);
   await other.getByRole('button', { name: 'Registrieren', exact: true }).click();
   await other.getByLabel('Benutzername').fill(username.toLowerCase());
   await other.getByLabel('Passwort').fill('kurz');
@@ -63,13 +61,12 @@ test('Konten: vergebener Name und zu kurzes Passwort', async ({ page }) => {
 
 test('Konten: Passwort ändern, Daten herunterladen, Konto löschen', async ({ browser }) => {
   const first = await (await browser.newContext()).newPage();
-  await first.goto('/');
+  await first.goto(WORLD_PATH);
   const username = await registerOnline(first, { empire: 'Kontoreich', race: 'Terraner' });
 
   // Zweites Gerät meldet sich an; das erste behält seine (alte) Sitzung im Browser
   const second = await (await browser.newContext({ acceptDownloads: true })).newPage();
-  await second.goto('/');
-  await second.getByRole('button', { name: 'Online' }).click();
+  await second.goto(WORLD_PATH);
   await second.getByLabel('Benutzername').fill(username);
   await second.getByLabel('Passwort').fill(E2E_PASSWORD);
   await second.locator('button[type="submit"]', { hasText: 'Anmelden' }).click();
@@ -131,9 +128,8 @@ test('Konten: Passwort ändern, Daten herunterladen, Konto löschen', async ({ b
 });
 
 test('Konto ohne Imperium löschen: auf dem Bildschirm „Imperium gründen“ (Phase 112)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(WORLD_PATH);
   const username = uniqueUsername('Ohnereich');
-  await page.getByRole('button', { name: 'Online', exact: true }).click();
   await page.getByRole('button', { name: 'Registrieren', exact: true }).click();
   await page.getByLabel('Benutzername').fill(username);
   await page.getByLabel('Passwort').fill(E2E_PASSWORD);
@@ -154,7 +150,7 @@ test('Konto ohne Imperium löschen: auf dem Bildschirm „Imperium gründen“ (
 });
 
 test('Push-Meldungen: Einstellungen im Onlinespiel mit Konto (Phase 158)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(WORLD_PATH);
   await registerOnline(page, { empire: 'Pushreich', race: 'Terraner' });
   await openMenu(page);
   await openTab(page, 'Einstellungen');

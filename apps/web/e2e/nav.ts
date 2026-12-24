@@ -1,14 +1,15 @@
 import type { Locator, Page } from '@playwright/test';
+import { SOLO_PATH } from './paths';
 import { expect } from './test';
 
-/** Leert den `localStorage` und lädt neu (bzw. öffnet `path`): Startbildschirm ohne gespeicherte Partie. */
-export async function resetStorage(page: Page, path?: string): Promise<void> {
-  await page.goto('/');
+/** Leert den `localStorage` und öffnet `path` (Standard: Einzelspiel): Startbildschirm ohne gespeicherte Partie. */
+export async function resetStorage(page: Page, path = SOLO_PATH): Promise<void> {
+  await page.goto(SOLO_PATH);
   // Eine geladene Partie speichert sich beim Einhängen erneut; läuft das erst nach dem Leeren
   // (langsame CI-Runner), ist sie nach dem Neuladen wieder da. Dann noch einmal leeren.
   await expect(async () => {
     await page.evaluate(() => window.localStorage.clear());
-    if (path === undefined) await page.reload();
+    if (path === SOLO_PATH) await page.reload();
     else await page.goto(path);
     expect(await page.evaluate(() => window.localStorage.getItem('quadrant-reign.save'))).toBeNull();
   }).toPass({ timeout: 10_000 });
@@ -90,7 +91,7 @@ export async function openTab(page: Page, name: string, how: 'click' | 'tap' = '
   await expect(page.locator(`main .view[data-view="${name}"]`)).toBeAttached();
 }
 
-/** Öffnet das Menü rechts (Sprache, Theme, Konto, Admin, Partie verlassen …), falls es noch zu ist. */
+/** Öffnet das Menü rechts (Sprache, Theme, Konto, Admin, Zur Weltauswahl …), falls es noch zu ist. */
 export async function openMenu(page: Page, how: 'click' | 'tap' = 'click'): Promise<void> {
   const button = nav(page).getByRole('button', { name: /^(Menü|Menu)$/ });
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button[how]();

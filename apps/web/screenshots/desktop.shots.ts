@@ -15,7 +15,7 @@ for (const lang of LANGS) {
   const SHOTS = shotsDir(lang);
 
   test(`Startbildschirm (${lang})`, async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/solo/');
     await page.evaluate(
       ([key, language]) => {
         localStorage.clear();

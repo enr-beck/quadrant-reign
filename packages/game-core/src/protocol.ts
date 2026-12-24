@@ -758,7 +758,8 @@ export type ServerMessage =
   | { type: 'TICK_TIMING'; tickIntervalMs: number; msUntilNextTick: number }
   | { type: 'STATE_UPDATE'; view: PlayerView; adminEmpires: EmpireId[] }
   | { type: 'ACTION_RESULT'; requestId: number; result: ValidationResult }
-  | { type: 'ERROR'; code: ProtocolErrorCode }
+  /** `requestId` nur bei SERVER_ERROR auf eine Anfrage mit Nummer: Diese Anfrage bekommt keine andere Antwort mehr (Phase 167) */
+  | { type: 'ERROR'; code: ProtocolErrorCode; requestId?: number }
   /**
    * Chatverlauf: ohne `channel` direkt nach WELCOME die letzten Nachrichten aller sichtbaren Kanäle (ersetzt den Verlauf),
    * mit `channel` nur dieser Kanal, z. B. nach dem Betreten eines Raums (wird ergänzt)
@@ -809,6 +810,8 @@ export type ServerMessage =
       empire?: string | null;
       /** Version des Servers dieser Welt (Phase 157: Welten können auf verschiedenen Versionen laufen); fehlt bei älteren Servern */
       serverVersion?: string;
+      /** Protokollnummer des Servers (Phase 165): Die Übersicht erkennt daran, ob sie sich hier anmelden kann; fehlt bei älteren Servern */
+      protocol?: number;
     }
   /** Antwort auf ACCOUNT_SEASONS_QUERY (Phase 125): beendete Seasons des Kontos, neueste zuerst; `available` false ohne Archiv */
   | { type: 'ACCOUNT_SEASONS'; requestId: number; available: boolean; seasons: AccountSeason[] }

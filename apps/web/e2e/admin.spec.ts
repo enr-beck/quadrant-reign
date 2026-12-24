@@ -1,3 +1,4 @@
+import { WORLD_PATH } from './paths';
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
@@ -207,8 +208,9 @@ test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) 
   await expect(page.locator('table.ranking .admin-tag')).toHaveCount(0);
 
   await openMenu(page);
-  await page.getByRole('button', { name: 'Partie verlassen' }).click();
-  await page.getByRole('button', { name: 'Einzelspieler', exact: true }).click();
+  await page.getByRole('button', { name: 'Zur Weltauswahl' }).click();
+  await page.getByTestId('solo-card').click();
+  await page.getByRole('link', { name: 'Zum Einzelspieler' }).click();
   await page.getByRole('button', { name: 'Spiel starten' }).click();
   await expect(tab(page, 'Kommandozentrale')).toBeVisible();
   await openMenu(page);
@@ -229,7 +231,8 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   };
   await endProtection();
   await openMenu(page);
-  await page.getByRole('button', { name: 'Partie verlassen' }).click();
+  await page.getByRole('button', { name: 'Zur Weltauswahl' }).click();
+  await expect(page.getByTestId('solo-card')).toBeVisible();
 
   // Täter: Schutz beenden, per Admin-Editor Spione und Jäger geben
   await joinAdminServer(page, actorName);
@@ -474,9 +477,38 @@ test('Admin: Server-Einstellungen ändern, im Verlauf sehen und auf den Standard
   await expect(history.locator('tbody tr').first()).toContainText('(auf Standard)');
 });
 
+test('Admin: Formulare sind nach einem Fehler im Server wieder frei (Phase 167)', async ({ page }) => {
+  // Diese Route beantwortet die erste Anfrage zum Zurücksetzen so, wie der Server es bei einer Ausnahme tut
+  let failed = 0;
+  await page.routeWebSocket(/:8789/, (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((data) => {
+      if (typeof data === 'string' && data.includes('"ADMIN_RESET_PASSWORD"') && failed === 0) {
+        failed += 1;
+        const { requestId } = JSON.parse(data) as { requestId: number };
+        ws.send(JSON.stringify({ type: 'ERROR', code: 'SERVER_ERROR', requestId }));
+      } else server.send(data);
+    });
+  });
+  await joinAdminServer(page, 'Fehlerfall');
+  await openTab(page, 'Admin');
+  await adminSection(page, 'Server').click();
+  const panel = page.locator('.panel', { has: page.getByRole('heading', { name: 'Passwort zurücksetzen' }) });
+  await panel.getByLabel('Benutzername').fill('gibt-es-nicht');
+  const submit = panel.getByRole('button', { name: 'Passwort zurücksetzen …' });
+  await submit.click();
+  await panel.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
+  await expect(page.getByText('Unerwarteter Fehler im Server')).toBeVisible();
+  await expect(submit).toBeEnabled();
+  // Der zweite Versuch geht an den echten Server und bekommt seine Antwort
+  await submit.click();
+  await panel.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
+  await expect(panel.getByTestId('password-reset-result')).toBeVisible();
+});
+
 test('Admin: Passwort zurücksetzen trennt den Spieler, das Übergangspasswort gilt (Phase 112)', async ({ page, browser }) => {
   const player = await (await browser.newContext()).newPage();
-  await player.goto('/');
+  await player.goto(WORLD_PATH);
   const username = await registerOnline(player, { empire: 'Vergessreich', server: ADMIN_SERVER });
 
   await joinAdminServer(page, 'Kontoleitung');
@@ -507,8 +539,7 @@ test('Admin: Passwort zurücksetzen trennt den Spieler, das Übergangspasswort g
   // Der Spieler ist abgemeldet und kommt mit dem Übergangspasswort wieder hinein
   await expect(player.getByText('● online')).toHaveCount(0);
   const fresh = await (await browser.newContext()).newPage();
-  await fresh.goto('/');
-  await fresh.getByRole('button', { name: 'Online', exact: true }).click();
+  await fresh.goto(WORLD_PATH);
   await fresh.getByLabel('Server').fill(ADMIN_SERVER);
   await fresh.getByLabel('Benutzername').fill(username);
   await fresh.getByLabel('Passwort').fill(password!);

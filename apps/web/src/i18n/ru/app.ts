@@ -145,13 +145,13 @@ export const app: Messages['app'] = {
     info: 'Инфо',
   },
   menu: 'Меню',
-  leave: 'Покинуть игру',
+  /** Phase 165: führt aus einer Welt bzw. dem Einzelspiel auf die Übersicht */
+  toWorlds: 'К выбору мира',
   logout: 'Выйти',
   logoutTitle: (name: string) => `Выйти из аккаунта ${name}`,
-  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  /** Phase 153: Auswahl der Welt im Spiel */
   world: 'Мир',
   worldOption: (world: string) => `Мир: ${world}`,
-  otherWorld: 'Выбрать другой мир …',
   newGame: 'Новая игра',
   confirmNewGame: 'Отменить текущую игру и начать новую?',
 };
@@ -185,9 +185,9 @@ export const account: Messages['account'] = {
   exported: 'Загрузка началась.',
   deleteTitle: 'Удалить аккаунт',
   deleteText:
-    'Удаляет ваш аккаунт и все входы. Ваша империя остаётся в галактике, но ею под именем ИИ играет ИИ; ваши сообщения в чате удаляются. Это нельзя отменить.',
+    'Удаляет ваш аккаунт и все входы во всех мирах. Ваши империи остаются в галактике, но ими под именем ИИ играет ИИ; ваши сообщения в чате удаляются. Это нельзя отменить.',
   deleteButton: 'Удалить аккаунт …',
-  confirmDelete: 'Точно удалить? Империя перейдёт к ИИ, а аккаунт исчезнет навсегда.',
+  confirmDelete: 'Точно удалить? Ваши империи во всех мирах перейдут к ИИ, а аккаунт исчезнет навсегда.',
   deleteTextNoEmpire: 'Удаляет ваш аккаунт и все входы. Это нельзя отменить.',
   confirmDeleteNoEmpire: 'Точно удалить? Аккаунт исчезнет навсегда.',
   deleteFinal: 'Удалить навсегда',
@@ -430,6 +430,14 @@ export const update: Messages['update'] = {
   body: 'Перезагрузите страницу, чтобы её использовать. Ваша игра сохранится.',
   reload: 'Перезагрузить',
   later: 'Позже',
+};
+
+export const failure: Messages['failure'] = {
+  saveTitle: 'Не удалось сохранить игру.',
+  saveBody: 'Хранилище браузера заполнено или заблокировано. Можно играть дальше, но без свободного места при следующем открытии пропадёт всё, что было после последнего сохранения.',
+  errorTitle: 'Что-то пошло не так',
+  errorBody: 'Не удалось показать эту страницу. Перезагрузите её; последнее сохранение останется.',
+  reload: 'Перезагрузить',
 };
 
 export const install: Messages['install'] = {

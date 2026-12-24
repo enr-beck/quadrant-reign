@@ -17,6 +17,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { ActionPipeline, NOT_CONNECTED } from './actionPipeline';
 import { downloadJson } from './download';
+import { failRequest } from './failedRequest';
 import { FEEDBACK_TIMEOUT_MS, feedbackMessage, type FeedbackDraft, type FeedbackOutcome } from './feedback';
 import {
   clearOnlineRecord,
@@ -63,8 +64,8 @@ export interface OnlineController {
   createEmpire: (name: string, race: RaceId, emblem: Emblem) => void;
   /** Angemeldet ohne Imperium: das im Browser gespeicherte Imperium ohne Konto übernehmen */
   linkEmpire: () => void;
-  /** Verbindung trennen; der Zugang bleibt zum Fortsetzen gespeichert */
-  leave: () => void;
+  /** Vor dem Wechsel auf die Seite einer anderen Welt (Phase 165): Zugang auf ihre Adresse umstellen; ihre Seite verbindet damit selbst */
+  prepareSwitch: (url: string) => void;
   /** Sitzung auf dem Server beenden und hier vergessen */
   logout: () => void;
   /** Gespeicherten Zugang löschen */
@@ -79,8 +80,16 @@ export interface OnlineController {
   dismissNewSeason: () => void;
 }
 
-/** @param fixedUrl fester Spielserver (ohne Serverwahl); gespeicherte Anmeldungen bei anderen Servern werden verworfen */
-export function useOnlineGame(fixedUrl: string | null): OnlineController {
+export interface OnlineGameOptions {
+  /** fester Spielserver (ohne Serverwahl); gespeicherte Anmeldungen bei anderen Servern werden verworfen */
+  fixedUrl: string | null;
+  /** Server dieser Seite: in einer Welt ihrer, sonst der gemeinsame; mit Serverwahl (Tests) eine unbekannte gespeicherte Adresse */
+  serverFor: (record: OnlineRecord | null) => string;
+  /** in einer Welt (Phase 165): beim Laden mit gespeichertem Zugang verbinden und dem Imperium beitreten; die Übersicht meldet nur an */
+  play: boolean;
+}
+
+export function useOnlineGame({ fixedUrl, serverFor, play }: OnlineGameOptions): OnlineController {
   const [state, dispatchEvent] = useReducer(onlineReducer, INITIAL_ONLINE_STATE);
   const [savedRecord, setSavedRecord] = useState<OnlineRecord | null>(() => {
     const s = browserStorage();
@@ -97,6 +106,9 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
   const requestIdRef = useRef(0);
   /** offene Feedback-Anfragen dieser Verbindung */
   const feedbackWaiters = useRef(new Map<number, (outcome: FeedbackOutcome) => void>());
+
+  const serverForRef = useRef(serverFor);
+  serverForRef.current = serverFor;
 
   const savedRef = useRef(savedRecord);
   const storeRecord = useCallback((record: OnlineRecord | null) => {
@@ -196,6 +208,10 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
         if (message.type === 'FEEDBACK_RESULT') {
           feedbackWaiters.current.get(message.requestId)?.(message.result.ok ? { ok: true } : message.result);
         }
+        if (message.type === 'ERROR' && message.requestId !== undefined) {
+          feedbackWaiters.current.get(message.requestId)?.({ ok: false, code: message.code });
+          failRequest({ requestId: message.requestId, code: message.code });
+        }
         if (message.type === 'ACCOUNT_RESULT' && message.result.ok) {
           if (message.request === 'exportData' && message.export) {
             downloadJson(exportFileName(message.export.account.username, message.export.exportedAt), message.export);
@@ -211,7 +227,9 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
           const record = recordFor(url);
           storeRecord({ ...record, session: message.session, username: message.username, name: message.empireName ?? record.name });
           // Das Konto hat ein Imperium: gleich beitreten
-          if (message.empireId !== null) socket.send(JSON.stringify(joinMessage({})));
+          if (message.empireId !== null && play) socket.send(JSON.stringify(joinMessage({})));
+          // Die Übersicht tritt nie bei: Für sie ist die Anmeldung immer abgeschlossen (Phase „authenticated“)
+          if (!play) message.empireId = null;
         }
         if (message.type === 'WELCOME') {
           joined = true;
@@ -226,7 +244,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
           }
         }
         const authenticated = stateRef.current.phase === 'authenticated';
-        if (message.type === 'ERROR' && !joined && !authenticated) {
+        if (message.type === 'ERROR' && message.requestId === undefined && !joined && !authenticated) {
           const record = savedRef.current;
           if (record && message.code === 'UNKNOWN_TOKEN') storeRecord(record.session ? { ...record, token: null, playerId: null } : null);
           if (record && message.code === 'SESSION_EXPIRED') {
@@ -239,6 +257,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
         stateRef.current = onlineReducer(stateRef.current, { type: 'message', message, receivedAt: Date.now() });
         // Erst nach dem neuen Stand: wartende Aktionen werden gegen ihn geprüft
         if (message.type === 'ACTION_RESULT') pipeline.onResult(message.requestId, message.result.ok);
+        if (message.type === 'ERROR' && message.requestId !== undefined) pipeline.onResult(message.requestId, false);
         if (message.type === 'STATE_UPDATE' || message.type === 'TICK_UPDATE') pipeline.onState();
       };
       socket.onclose = (ev) => {
@@ -249,7 +268,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
         dispatchEvent({ type: 'socketClosed', code: ev.code });
       };
     },
-    [storeRecord, accountGone, pipeline],
+    [storeRecord, accountGone, pipeline, play],
   );
 
   const join = useCallback(
@@ -282,16 +301,12 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     if (token) send(socketRef.current, joinMessage({ token }));
   }, []);
 
-  const leave = useCallback(() => {
-    const socket = socketRef.current;
-    socketRef.current = null;
-    socket?.close();
-    const record = savedRef.current;
-    if (record) storeRecord({ ...record, active: false });
-    pipeline.reset();
-    dispatchEvent({ type: 'leave' });
-    stateRef.current = INITIAL_ONLINE_STATE;
-  }, [storeRecord]);
+  const prepareSwitch = useCallback(
+    (url: string) => {
+      if (savedRef.current?.session) storeRecord(recordFor(url));
+    },
+    [storeRecord],
+  );
 
   const logout = useCallback(() => {
     const record = savedRef.current;
@@ -304,7 +319,8 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       socket?.close();
       if (record?.session) {
         try {
-          const once = new WebSocket(record.url);
+          // Über den Server dieser Seite: Nur er spricht sicher ihr Protokoll, die Sitzungen teilen sich alle Welten
+          const once = new WebSocket(serverForRef.current(record));
           const session = record.session;
           once.onopen = () => once.send(JSON.stringify(openingMessage({ ...INITIAL_ONLINE_STATE, session })));
           once.onmessage = () => {
@@ -400,20 +416,21 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [sendRequest],
   );
 
-  // Beim Laden der Seite automatisch fortsetzen, wenn die letzte Online-Partie aktiv war;
+  // Beim Laden der Seite einer Welt mit dem gespeicherten Zugang verbinden (ein Token nur bei der Welt, zu der es gehört);
   // beim Abbau die Verbindung schließen. (StrictMode baut im Dev-Modus einmal ab und wieder auf –
   // deshalb beides in einem Effekt, damit nach dem Neuaufbau wieder verbunden wird.)
   const initialRecord = useRef(savedRecord);
   useEffect(() => {
     const record = initialRecord.current;
-    if (record?.active && record.session) join({ url: record.url, session: record.session });
-    else if (record?.active && record.token) join({ url: record.url, token: record.token });
+    const url = serverForRef.current(record);
+    if (play && record?.session) join({ url, session: record.session });
+    else if (play && record?.token && record.url === url) join({ url, token: record.token });
     return () => {
       const socket = socketRef.current;
       socketRef.current = null;
       socket?.close();
     };
-  }, [join]);
+  }, [join, play]);
 
   // Wiederverbinden mit wachsender Wartezeit
   useEffect(() => {
@@ -437,9 +454,10 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
   const seasonStartedAt = state.seasonStartedAt;
   useEffect(() => {
     const s = browserStorage();
-    if (!serverUrl || !s || seasonStartedAt === null) return;
+    // Nur in der Welt selbst: Die Übersicht würde den Hinweis sonst verbrauchen (Phase 165)
+    if (!play || !serverUrl || !s || seasonStartedAt === null) return;
     if (noteSeason(s, serverUrl, seasonStartedAt)) setNewSeason(true);
-  }, [serverUrl, seasonStartedAt]);
+  }, [play, serverUrl, seasonStartedAt]);
   const dismissNewSeason = useCallback(() => setNewSeason(false), []);
   const [chatPrefs, setChatPrefs] = useState<ChatPrefs>(EMPTY_CHAT_PREFS);
   useEffect(() => {
@@ -631,5 +649,5 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [live, state, check, dispatch, dismissNotice, chat, admin, account, push, reports],
   );
 
-  return { game, state, savedRecord, account, join, resume, createEmpire, linkEmpire, leave, logout, forget, sendFeedback, newSeason, dismissNewSeason };
+  return { game, state, savedRecord, account, join, resume, createEmpire, linkEmpire, prepareSwitch, logout, forget, sendFeedback, newSeason, dismissNewSeason };
 }

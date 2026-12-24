@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Prywatność',
   imprintLink: 'Nota prawna',
   versionLabel: (version: string) => `Wersja ${version}`,
-  updated: 'Stan na 21 grudnia 2026',
+  updated: 'Stan na 24 grudnia 2026',
   backToStart: 'Powrót do startu',
   backToGame: 'Powrót do gry',
   loading: 'Wczytywanie danych …',
@@ -77,7 +77,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Usuwanie konta i eksport danych',
         paragraphs: [
-          'W zakładce „Konto” możesz w każdej chwili pobrać swoje dane i usunąć konto. Po usunięciu twoje imperium przejmuje SI pod nową nazwą, twoje wiadomości czatu zostają usunięte, a opinie i zarchiwizowane rankingi tracą powiązanie z twoim kontem. Nazwy imperiów w rankingach końcowych minionych sezonów pozostają jako wyniki gry.',
+          'W zakładce „Konto” możesz w każdej chwili pobrać swoje dane i usunąć konto. Po usunięciu twoje imperia we wszystkich światach przejmuje SI pod nową nazwą, twoje wiadomości czatu zostają usunięte, także te z wcześniejszych sezonów, a opinie i zarchiwizowane rankingi tracą powiązanie z twoim kontem. Nazwy imperiów w rankingach końcowych minionych sezonów pozostają jako wyniki gry. W pozostałych światach dzieje się to kilka sekund później; świat, który akurat nie działa, nadrabia to przy następnym uruchomieniu. W tym celu serwer zapamiętuje wewnętrzny numer usuniętego konta oraz czas jego założenia i usunięcia, ale nie nazwę.',
         ],
       },
       {

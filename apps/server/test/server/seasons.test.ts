@@ -525,5 +525,7 @@ describe('Öffentliche Season-Übersicht: Version der Welt (Phase 157)', () => {
     const info = guest.next('SEASONS_INFO');
     guest.send({ type: 'SEASONS_INFO_QUERY', requestId: 1 });
     expect((await info).serverVersion).toBe('0.42.1');
+    // Phase 165: Protokollnummer für die Übersicht
+    expect((await info).protocol).toBe(PROTOCOL_VERSION);
   });
 });

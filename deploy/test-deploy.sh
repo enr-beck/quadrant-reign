@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Dry run of deploy/deploy.sh (phase 157) with stubbed sudo, systemctl, curl, npm and journalctl in a temporary folder:
-# which worlds a target (edge, stable, all) switches, the protocol guard, the rollback and the release cleanup.
+# Dry run of deploy/deploy.sh (phase 157) and deploy/deploy-web.sh (phase 165) with stubbed sudo, systemctl, curl, npm and journalctl in a temporary folder:
+# which worlds a target (edge, stable, all, a world id) switches, that server and web interface of a world move together,
+# the protocol guard, the rollback, the cleanup and /worlds.json.
 #
 #   bash deploy/test-deploy.sh
 #
@@ -17,8 +18,9 @@ fi
 
 R=$WORK/root
 A=$R/opt/quadrant-reign
+W=$R/var/www/quadrant-reign
 BIN=$WORK/bin
-mkdir -p "$BIN" "$A/releases" "$R/etc/quadrant-reign/worlds" "$R/etc/systemd/system" "$R/usr/local/bin" "$R/state"
+mkdir -p "$BIN" "$A/releases" "$W/releases" "$R/etc/quadrant-reign/worlds" "$R/etc/systemd/system" "$R/usr/local/bin" "$R/state"
 export DEPLOY_TEST_ROOT=$R DEPLOY_TEST_HEALTH_WAIT=3
 
 # node: the load check of the server (node --import tsx …) passes, everything else is the real node
@@ -80,16 +82,35 @@ runs() { # runs <world> <version>: the world's link points to a release of that 
 }
 logged() { grep -qxF "$1" "$R/state/log"; }
 not_logged() { ! grep -qxF "$1" "$R/state/log"; }
+web_is() { grep -q "\"$2\"" "$W/worlds/$1/current/version.json" 2>/dev/null; }
+overview_is() { grep -q "\"$1\"" "$W/current/version.json"; }
+web_kept() { compgen -G "$W/releases/$1-*" > /dev/null; }
 release_kept() { compgen -G "$A/releases/$1-*" > /dev/null; }
 
+web_files() { # web_files <folder> <version>
+  mkdir -p "$1"
+  touch "$1/index.html" "$1/sw.js"
+  echo "{\"version\":\"$2\",\"build\":\"test\"}" > "$1/version.json"
+}
 STATUS=0
+deploy_web() { # deploy_web <version> <protocol>
+  echo; echo "deploy web $1 (protocol $2)"
+  web_files "$WORK/web-$1" "$1"
+  node "$REPO/deploy/worlds-json.mjs" > "$WORK/web-$1/worlds.json"
+  tar -czf "$WORK/web-$1.tgz" -C "$WORK/web-$1" .
+  STATUS=0
+  bash "$REPO/deploy/deploy-web.sh" "$1" "$WORK/web-$1.tgz" "$2" > "$WORK/out" 2>&1 || STATUS=$?
+  grep -E '::(warning|error)::' "$WORK/out" | sed -E 's/^::(warning|error)::/       \1: /' || true
+  sleep 1
+}
 deploy() { # deploy <version> <protocol> <game-core content> [target]
   echo; echo "deploy $1 (protocol $2, target ${4:-edge})"
   local src=$WORK/src-$1
-  mkdir -p "$src/deploy" "$src/packages/game-core/src" "$src/apps/server/src"
+  mkdir -p "$src/web-dist" "$src/deploy" "$src/packages/game-core/src" "$src/apps/server/src"
   cp "$REPO/deploy/worlds.json" "$src/deploy/"
   echo "export const PROTOCOL_VERSION = $2;" > "$src/packages/game-core/src/protocol.ts"
   echo "$3" > "$src/packages/game-core/src/costs.ts"
+  web_files "$src/web-dist" "$1"
   tar -czf "$WORK/release-$1.tgz" -C "$src" .
   : > "$R/state/log"
   STATUS=0
@@ -169,6 +190,63 @@ rm "$R/state/restart-fails-quadrant-reign"
 
 deploy 0.7.0 57 g nightly
 check "an unknown target is refused" test "$STATUS" != 0
+check "  and moves nothing" runs prisma 0.5.0
+
+echo; echo "Phase 165: web interface per world"
+deploy_web 0.7.0 57
+check "before setup-server.sh: the overview is published" overview_is 0.7.0
+check "  with a warning" grep -q 'public is missing' "$WORK/out"
+# As setup-server.sh does it: every world starts on the interface published last
+mkdir -p "$W/public"
+for id in vega altair prisma; do mkdir -p "$W/worlds/$id"; ln -sfn "$W/current" "$W/worlds/$id/current"; done
+check "worlds start on the interface published last" web_is vega 0.7.0
+
+deploy_web 0.8.0 58
+check "web: overview gets 0.8.0" overview_is 0.8.0
+check "  /worlds.json lists every world and the single player" node -e 'const f=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.exit(f.formatVersion===1&&f.worlds.map(w=>w.webPath).join()==="/w/vega/,/w/altair/,/w/prisma/"&&f.solo.webPath==="/solo/"?0:1)' "$W/public/worlds.json"
+check "  and does not stay in the build" test ! -e "$W/current/worlds.json"
+
+deploy 0.8.0 58 h
+check "edge: Prisma's server gets 0.8.0" runs prisma 0.8.0
+check "  and its web interface with it" test "$(basename "$(readlink -f "$W/worlds/prisma/current")")" = "$(basename "$(readlink -f "$A/current")")-world"
+check "  worlds without their own web build are still named for stable-follow" grep -qx 'STABLE_BEHIND=vega altair' "$WORK/out"
+
+deploy 0.7.0 57 g vega
+check "one world: Vega gets 0.7.0" runs vega 0.7.0
+check "  with its web interface" web_is vega 0.7.0
+check "  Altair stays on 0.4.0" runs altair 0.4.0
+deploy 0.4.0 56 d altair
+check "every world on its own version and protocol: Altair 0.4.0" web_is altair 0.4.0
+check "  Vega 0.7.0" web_is vega 0.7.0
+check "  Prisma 0.8.0" web_is prisma 0.8.0
+check "  overview untouched" overview_is 0.8.0
+
+deploy_web 0.8.1 58
+check "patch tag: overview gets 0.8.1" overview_is 0.8.1
+check "  Prisma's interface too" web_is prisma 0.8.1
+check "  its server does not" runs prisma 0.8.0
+check "  the stable worlds keep theirs" web_is vega 0.7.0
+
+deploy 0.9.0 59 i
+check "protocol change: worlds with their own web build are not behind" grep -qx 'STABLE_BEHIND=' "$WORK/out"
+check "  and keep working on theirs" web_is altair 0.4.0
+
+deploy_web 0.8.2 58
+check "a patch for another protocol leaves Prisma alone" web_is prisma 0.9.0
+check "  with a warning" grep -q 'prisma keeps its web interface' "$WORK/out"
+deploy_web 0.10.0 59
+check "a minor tag leaves Prisma to the server deployment" web_is prisma 0.9.0
+check "  without a warning" bash -c '! grep -q "::warning::" "$0"' "$WORK/out"
+check "web builds a world still uses are never cleaned up" web_kept 0.4.0
+check "  others are" bash -c '! compgen -G "$0/releases/0.8.1-*" > /dev/null' "$W"
+
+touch "$R/state/broken-quadrant-reign@altair-0.10.0"
+deploy 0.10.0 59 j stable
+check "rollback: server and web interface go back together" runs altair 0.4.0
+check "  Altair's interface" web_is altair 0.4.0
+check "  Vega's server" runs vega 0.7.0
+check "  Vega's interface" web_is vega 0.7.0
+check "  the failed web build is removed" bash -c '! compgen -G "$0/releases/0.10.0-*-world" > /dev/null' "$W"
 
 echo
 if [ "$FAILURES" -gt 0 ]; then echo "$FAILURES check(s) failed"; exit 1; fi

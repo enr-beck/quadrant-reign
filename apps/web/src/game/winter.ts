@@ -2,7 +2,7 @@
  * Wintereffekte (Phase 162): welcher Schmuck an einem Tag zu sehen ist. Reine Darstellung nach dem Kalender des
  * Geräts, kein Einfluss auf das Spiel.
  */
-import type { StorageLike } from './persistence';
+import { trySetItem, type StorageLike } from './persistence';
 
 export type Greeting = 'christmas' | 'newYear';
 
@@ -40,7 +40,7 @@ export function isGreetingDismissed(storage: StorageLike | null, greeting: Greet
 }
 
 export function dismissGreeting(storage: StorageLike | null, greeting: Greeting, now: Date): void {
-  storage?.setItem(GREETING_KEY, greetingMark(greeting, now));
+  if (storage) trySetItem(storage, GREETING_KEY, greetingMark(greeting, now));
 }
 
 /** Ein Paket, das vom Schlitten fällt und unten liegen bleibt, bis es ausgepackt wird oder verschwindet (reine Darstellung) */
@@ -105,6 +105,6 @@ export function claimSleighFlight(storage: StorageLike | null, now: number): boo
   const last = Number(storage?.getItem(SLEIGH_KEY) ?? 0);
   // Ein Zeitpunkt in der Zukunft (Uhr verstellt) zählt nicht
   if (last <= now && now - last < SLEIGH_INTERVAL_MS) return false;
-  storage?.setItem(SLEIGH_KEY, String(now));
-  return true;
+  // Lässt sich der Flug nicht merken (Speicher voll), fliegt der Schlitten nicht, sonst käme er ständig
+  return storage === null || trySetItem(storage, SLEIGH_KEY, String(now));
 }

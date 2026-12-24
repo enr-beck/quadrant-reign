@@ -9,6 +9,7 @@ import type { Messages } from '../i18n/de';
 import { ensurePushSubscription, pushSupport, removePushSubscription } from '../push';
 import { notificationPermission } from '../systemNotify';
 import type { TabId } from '../tabs';
+import { useFailedRequest } from './failedRequest';
 import type { NotificationSettings } from './notifications';
 import type { OnlineInfo } from './useGame';
 
@@ -103,6 +104,9 @@ export function usePushSync(online: OnlineInfo | null, settings: NotificationSet
     };
   }, [key, connected, settings.push, textsKey]);
 
+  useFailedRequest((failed) => {
+    if (failed.requestId === requestRef.current) setStatus('error');
+  });
   const result = api?.lastResult ?? null;
   useEffect(() => {
     if (result && result.requestId === requestRef.current) setStatus(result.result.ok ? 'active' : 'error');

@@ -10,6 +10,14 @@ export function createRng(seed: number): RngState {
   return seed >>> 0;
 }
 
+/**
+ * Mischt frischen Zufall von außen (uint32) in den Zustand (Phase 167). Der Server macht das vor jedem Tick; der Kern
+ * bleibt deterministisch, weil derselbe Wert denselben Folgezustand ergibt.
+ */
+export function mixEntropy(rng: RngState, entropy: number): RngState {
+  return (rng ^ entropy) >>> 0;
+}
+
 /** Liefert eine Zahl in [0, 1) und den Folgezustand. */
 export function nextFloat(rng: RngState): [number, RngState] {
   const nextState = (rng + 0x6d2b79f5) >>> 0;

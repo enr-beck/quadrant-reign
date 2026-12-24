@@ -1,3 +1,4 @@
+import { WORLD_PATH } from './paths';
 import { expect, type Browser, type Page, type WebSocketRoute } from '@playwright/test';
 
 export const E2E_PASSWORD = 'e2e-passwort';
@@ -23,14 +24,15 @@ interface RegisterOptions {
   beforeFound?: (page: Page) => Promise<void>;
 }
 
-/** Startbildschirm → Online → Konto anlegen → Imperium gründen; wartet auf „● online“. Liefert den Benutzernamen. */
+/** Seite der Welt → Konto anlegen → Imperium gründen; wartet auf „● online“. Liefert den Benutzernamen. */
 export async function registerOnline(page: Page, options: RegisterOptions): Promise<string> {
   const username = options.username ?? uniqueUsername(options.empire);
   const press = (name: string, exact = true) => {
     const button = page.getByRole('button', { name, exact });
     return options.touch ? button.tap() : button.click();
   };
-  await press('Online');
+  // Konto und Imperium entstehen auf der Seite der Welt (Phase 165)
+  if (!new URL(page.url()).pathname.startsWith('/w/')) await page.goto(WORLD_PATH);
   await press('Registrieren');
   await page.getByLabel('Benutzername').fill(username);
   await page.getByLabel('Passwort').fill(E2E_PASSWORD);
@@ -86,8 +88,7 @@ export const tickOf = async (page: Page) => Number((await stat(page, 'Tick').tex
 export async function joinOnline(browser: Browser, name: string, race: string): Promise<Page> {
   const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Online' }).click();
+  await page.goto(WORLD_PATH);
   await expect(page.getByLabel('Server')).toHaveValue('ws://localhost:8788');
   await registerOnline(page, { empire: name, race });
   return page;
@@ -121,7 +122,7 @@ export async function routeSeason(page: Page, patch: Record<string, unknown>): P
 }
 
 /**
- * Spielwelten (Phase 153): Der Testserver hat keine Weltkonfiguration. Diese Route beantwortet SEASONS_INFO_QUERY mit
+ * Spielwelten (Phase 153): Der Testserver hat keine Weltkonfiguration. Diese Route ersetzt `/worlds.json` (Phase 165) und beantwortet SEASONS_INFO_QUERY mit
  * zwei Welten, Vega (`/w/vega`, 60 min je Tick) und Prisma (`/`, 2 s); beide Adressen führen zum selben Testserver,
  * der den Pfad nicht beachtet. `vegaOpensAt` zeigt Vega als noch nicht eröffnet (nur die Anzeige). Ein Imperium gibt es deshalb in beiden Welten. Alles andere geht unverändert durch.
  */
@@ -131,6 +132,9 @@ export async function routeWorlds(page: Page, options: { vegaOpensAt?: number } 
     { id: 'prisma', name: 'Prisma', path: '/' },
   ];
   const season = { startedAt: Date.UTC(2026, 11, 1), endedAt: null, plannedEndAt: Date.UTC(2030, 0, 1), tick: 10, tickChanged: false, humans: 2, empires: 12, standings: [] };
+  await page.route('**/worlds.json*', (route) =>
+    route.fulfill({ json: { formatVersion: 1, worlds: worlds.map((w) => ({ ...w, webPath: `/w/${w.id}/`, channel: 'edge', opensAt: null })), solo: { webPath: '/solo/' } } }),
+  );
   await page.routeWebSocket(/:8788/, (ws) => {
     const vega = ws.url().includes('/w/vega');
     const server = ws.connectToServer();

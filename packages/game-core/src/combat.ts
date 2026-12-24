@@ -6,6 +6,7 @@ import {
   BUILDING_IDS,
   COMBAT_FORCE_TIERS,
   COMBAT_RANDOM_VARIANCE,
+  REPORT_LUCK_DECIMALS,
   CONQUEST_MAX_SHARE_OF_OWN,
   CONQUEST_RATE,
   LOSER_BASE_LOSS_RATE,
@@ -471,6 +472,8 @@ export function resolveBattle(
 
   const [rollA, rng1] = nextFloat(state.rng);
   const [rollD, rng2] = nextFloat(rng1);
+  /** Im Bericht gerundet (Phase 167); so genau zeigt ihn die Oberfläche ohnehin an. */
+  const reportLuck = (luck: number) => Number(luck.toFixed(REPORT_LUCK_DECIMALS));
   const variance = (roll: number) => 1 + (2 * roll - 1) * COMBAT_RANDOM_VARIANCE;
   const attackPower = getFleetAttackPower(attacker, fleetShips) * variance(rollA);
   const defensePower = getDefensePower(defender) * variance(rollD);
@@ -568,7 +571,7 @@ export function resolveBattle(
         ships: getRawAttack(fleetShips),
         base: 0,
         bonus: multiplierOf(attackParts) - 1,
-        luck: variance(rollA),
+        luck: reportLuck(variance(rollA)),
         parts: attackParts,
         lossRate: attackerRate,
       },
@@ -576,7 +579,7 @@ export function resolveBattle(
         ships: getRawShipDefense(defender),
         base: defender.quadrants * getQuadrantBaseDefense(defender),
         bonus: multiplierOf(defenseParts) - 1,
-        luck: variance(rollD),
+        luck: reportLuck(variance(rollD)),
         parts: defenseParts,
         lossRate: defenderRate,
       },

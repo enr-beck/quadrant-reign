@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Confidentialité',
   imprintLink: 'Mentions légales',
   versionLabel: (version: string) => `Version ${version}`,
-  updated: 'Version du 21 décembre 2026',
+  updated: 'Version du 24 décembre 2026',
   backToStart: 'Retour à l’accueil',
   backToGame: 'Retour au jeu',
   loading: 'Chargement des informations …',
@@ -77,7 +77,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Supprimer votre compte et exporter vos données',
         paragraphs: [
-          'Dans l’onglet « Compte », vous pouvez à tout moment télécharger vos données et supprimer votre compte. Lors de la suppression, l’IA reprend votre empire sous un nouveau nom, vos messages de chat sont effacés, et les retours ainsi que les classements archivés perdent leur lien avec votre compte. Les noms d’empire figurant dans les classements finaux des saisons passées restent en tant que résultats de jeu.',
+          'Dans l’onglet « Compte », vous pouvez à tout moment télécharger vos données et supprimer votre compte. Lors de la suppression, l’IA reprend vos empires dans tous les mondes sous un nouveau nom, vos messages de chat sont effacés, y compris ceux des saisons passées, et les retours ainsi que les classements archivés perdent leur lien avec votre compte. Les noms d’empire figurant dans les classements finaux des saisons passées restent en tant que résultats de jeu. Dans les autres mondes, cela se fait quelques secondes plus tard ; un monde à l’arrêt le fait à son prochain démarrage. Pour cela, le serveur conserve le numéro interne du compte supprimé ainsi que les dates de création et de suppression, mais aucun nom.',
         ],
       },
       {

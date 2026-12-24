@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, nextFloat, nextInt, type RngState } from '../src/rng';
+import { createRng, mixEntropy, nextFloat, nextInt, type RngState } from '../src/rng';
 
 function sequence(seed: number, n: number): number[] {
   let rng: RngState = createRng(seed);
@@ -53,5 +53,13 @@ describe('rng', () => {
 
   it('nextInt wirft bei ungültigem Bereich', () => {
     expect(() => nextInt(createRng(1), 5, 1)).toThrow(RangeError);
+  });
+});
+
+describe('mixEntropy (Phase 167)', () => {
+  it('ist rein, liefert uint32 und mit anderem Zufall eine andere Folge', () => {
+    expect(mixEntropy(createRng(5), 0xffffffff)).toBe(mixEntropy(createRng(5), 0xffffffff));
+    expect(mixEntropy(createRng(5), 0xffffffff)).toBeGreaterThanOrEqual(0);
+    expect(nextFloat(mixEntropy(createRng(5), 1))[0]).not.toBe(nextFloat(mixEntropy(createRng(5), 2))[0]);
   });
 });

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Saver, SAVE_RETRY_MAX_MS, SAVE_RETRY_MS } from '../src/saver';
+import { Saver, SAVE_BUNDLE_MS, SAVE_RETRY_MAX_MS, SAVE_RETRY_MS } from '../src/saver';
 
 // Speichern mit Wiederholung (Phase 166)
 describe('Saver', () => {
@@ -65,6 +65,38 @@ describe('Saver', () => {
     expect(disk.writes).toBe(2);
     disk.error = null;
     expect(saver.close()).toBe(true);
+  });
+
+  it('bündelt Aktionen: höchstens alle SAVE_BUNDLE_MS eine Speicherung, beim Beenden geht nichts verloren (Phase 167)', () => {
+    const { saver, disk } = setup();
+    for (let i = 0; i < 10; i++) saver.saveSoon();
+    expect(disk.writes).toBe(0);
+    vi.advanceTimersByTime(SAVE_BUNDLE_MS);
+    expect(disk.writes).toBe(1);
+    vi.advanceTimersByTime(10 * SAVE_BUNDLE_MS);
+    expect(disk.writes).toBe(1);
+    // eine sofortige Speicherung (Tick) nimmt Ausstehendes mit
+    saver.saveSoon();
+    saver.save();
+    vi.advanceTimersByTime(10 * SAVE_BUNDLE_MS);
+    expect(disk.writes).toBe(2);
+    // Beenden vor Ablauf der Wartezeit
+    saver.saveSoon();
+    expect(saver.close()).toBe(true);
+    expect(disk.writes).toBe(3);
+    vi.advanceTimersByTime(10 * SAVE_BUNDLE_MS);
+    expect(disk.writes).toBe(3);
+  });
+
+  it('auch eine gebündelte Speicherung wird nach einem Fehler wiederholt (Phase 167)', () => {
+    const { saver, disk } = setup();
+    disk.error = full();
+    saver.saveSoon();
+    vi.advanceTimersByTime(SAVE_BUNDLE_MS);
+    expect(saver.status().saveFailure).toMatchObject({ attempts: 1, code: 'ENOSPC' });
+    disk.error = null;
+    vi.advanceTimersByTime(SAVE_RETRY_MS);
+    expect(saver.status()).toMatchObject({ lastSave: { bytes: 42 }, saveFailure: null });
   });
 
   it('saveOrThrow gibt den Fehler weiter (Start des Servers)', () => {

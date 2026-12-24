@@ -1,6 +1,9 @@
 # Builds the web interface and publishes it on the Hetzner server (phase 138) when a version tag (v0.100.0, …) is pushed.
 # Caddy serves it on its own subdomain next to the game server (deploy/setup-server.sh); the steps on the
-# server are in deploy/deploy-web.sh. GitHub Pages (pages.yml) only carries the page that moves players here.
+# server are in deploy/deploy-web.sh. Phase 165: this publishes the overview (/), the single player (/solo/) and
+# /worlds.json; every world under /w/<id>/ keeps the web build of its own server version (deploy-server.yml). Only patch
+# tags also move the edge world Prisma here, because they deploy no server.
+# GitHub Pages (pages.yml) only carries the page that moves players here.
 # Tags publish only after a full green E2E run for the tagged commit (e2e-gate.yml).
 # Manual run: gh workflow run deploy-web.yml (deploys the chosen branch).
 #
@@ -20,6 +23,8 @@ on:
 permissions:
   contents: read
 
+# Not one group with deploy-server.yml: GitHub keeps only one waiting run per group and would cancel another. Both scripts
+# take the same lock on the server instead (flock), so they never switch links at the same time.
 concurrency:
   group: deploy-web
   cancel-in-progress: false
@@ -60,6 +65,8 @@ jobs:
       - name: Package web interface
         run: |
           echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+          echo "PROTOCOL=$(sed -n 's/^export const PROTOCOL_VERSION = \([0-9]*\);.*/\1/p' packages/game-core/src/protocol.ts)" >> "$GITHUB_ENV"
+          node deploy/worlds-json.mjs > apps/web/dist/worlds.json
           tar -czf web.tgz -C apps/web/dist .
       - name: SSH key and host key
         env:
@@ -76,4 +83,4 @@ jobs:
         run: |
           archive="incoming/web-$VERSION-${GITHUB_SHA::8}.tgz"
           scp -q -o StrictHostKeyChecking=yes web.tgz "$HOST:$archive"
-          ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$VERSION" "$archive" < deploy/deploy-web.sh
+          ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$VERSION" "$archive" "$PROTOCOL" < deploy/deploy-web.sh

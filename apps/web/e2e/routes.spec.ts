@@ -1,3 +1,4 @@
+import { SOLO_PATH } from './paths';
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { attackedSession, loadSession } from './fixtures';
@@ -8,7 +9,7 @@ import { group, openMenu, openTab, resetStorage, startLocalGame, tab } from './n
 const startButton = (page: Page) => page.getByRole('button', { name: 'Spiel starten' });
 
 async function freshStart(page: Page, hash = '') {
-  await resetStorage(page, `/${hash}`);
+  await resetStorage(page, `${SOLO_PATH}${hash}`);
   await expect(startButton(page)).toBeVisible();
 }
 
@@ -63,7 +64,7 @@ test('unbekannter Hash und Chat im Einzelspiel zeigen die Kommandozentrale', asy
   await freshStart(page);
   await startGame(page);
   for (const hash of ['#gibtsnicht', '#chat']) {
-    await page.goto(`/${hash}`);
+    await page.goto(`${SOLO_PATH}${hash}`);
     await expect(tab(page, 'Kommandozentrale')).toHaveAttribute('aria-current', 'page');
   }
   await expect(tab(page, 'Chat')).toHaveCount(0);
@@ -72,7 +73,7 @@ test('unbekannter Hash und Chat im Einzelspiel zeigen die Kommandozentrale', asy
 test('Hilfe-Thema über die Adresse, auch über die alte Sprungmarke', async ({ page }) => {
   await freshStart(page);
   await startGame(page);
-  await page.goto('/#help/protection');
+  await page.goto(`${SOLO_PATH}#help/protection`);
   await expect(tab(page, 'Hilfe')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('#help-protection')).toBeInViewport();
 
@@ -83,13 +84,13 @@ test('Hilfe-Thema über die Adresse, auch über die alte Sprungmarke', async ({ 
   const topic = new URL(page.url()).hash.split('/')[1];
   await expect(page.locator(`#help-${topic}`)).toBeInViewport();
 
-  await page.goto('/#help-combat');
+  await page.goto(`${SOLO_PATH}#help-combat`);
   await expect(tab(page, 'Hilfe')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('#help-combat')).toBeInViewport();
 });
 
-test('Startbildschirm: Kurzerklärung mit Ziel und Link zu den Grundlagen', async ({ page }) => {
-  await freshStart(page);
+test('Übersicht: Kurzerklärung mit Ziel und Link zu den Grundlagen', async ({ page }) => {
+  await page.goto('/');
   const intro = page.getByRole('region', { name: 'So funktioniert’s' });
   await expect(intro.locator('li')).toHaveCount(4);
   await expect(intro).toContainText('Ziel: Wachse schneller als die Konkurrenz');
@@ -122,11 +123,11 @@ test('Ohne Spiel: Hilfe und Neuigkeiten als eigene Seiten vom Startbildschirm', 
   await page.screenshot({ path: 'e2e-screenshots/631-hilfe-ohne-spiel.png' });
 
   // Direkt aufgerufenes Thema, danach Spiel starten: Hilfe ist wieder ein Reiter mit eigenen Dauern
-  await page.goto('/#help/combat');
+  await page.goto(`${SOLO_PATH}#help/combat`);
   await expect(page.locator('#help-combat')).toBeInViewport();
   await page.getByRole('link', { name: 'Zurück zum Start' }).first().click();
   await startGame(page);
-  await page.goto('/#help/formulas');
+  await page.goto(`${SOLO_PATH}#help/formulas`);
   await expect(tab(page, 'Hilfe')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('#help-formulas')).toContainText('Deine Dauern jetzt');
 });
@@ -146,7 +147,7 @@ test('Desktop: Statuszeile und Menü bleiben beim Scrollen oben, Sprungziele lie
   expect((await head.boundingBox())!.y).toBeLessThanOrEqual(1);
 
   // Sprungziel nicht unter der fixierten Leiste
-  await page.goto('/#help/combat');
+  await page.goto(`${SOLO_PATH}#help/combat`);
   await expect(page.locator('#help-combat')).toBeInViewport();
   const headBottom = await head.evaluate((el) => el.getBoundingClientRect().bottom);
   const topicTop = await page.locator('#help-combat').evaluate((el) => el.getBoundingClientRect().top);
@@ -204,14 +205,14 @@ test('Bericht über die Adresse: aus der Kommandozentrale, Zurück-Taste, Filter
   await expect(page).toHaveURL(/#reports$/);
 
   // Nicht (mehr) vorhandener Bericht
-  await page.goto('/#reports/999999');
+  await page.goto(`${SOLO_PATH}#reports/999999`);
   await expect(page.getByRole('status').filter({ hasText: 'Dieser Bericht ist nicht mehr vorhanden.' })).toBeVisible();
 });
 
 test('Neuigkeiten: Sprung zu einer Version, Link je Version', async ({ page }) => {
   await freshStart(page);
   await startGame(page);
-  await page.goto('/#news/0.1.0');
+  await page.goto(`${SOLO_PATH}#news/0.1.0`);
   await expect(tab(page, 'Neuigkeiten')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[id="news-0.1.0"]')).toBeInViewport();
   await expect(page.getByRole('link', { name: 'Version 0.1.0', exact: true })).toHaveAttribute('href', '#news/0.1.0');

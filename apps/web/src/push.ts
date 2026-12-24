@@ -6,7 +6,7 @@
  * es Push nur in der installierten App (ab iOS 16.4).
  */
 import type { PushSubscriptionData } from '@quadrant-reign/game-core';
-import { isIosDevice, serviceWorkerRegistration } from './pwa';
+import { isIosDevice, ROOT_WORKER_URL, serviceWorkerRegistration, SW_INSTALL_TIMEOUT_MS } from './pwa';
 
 export type PushSupport = 'supported' | 'unsupported' | 'ios-install';
 
@@ -52,9 +52,36 @@ function toData(subscription: PushSubscription): PushSubscriptionData | null {
   return p256dh && auth ? { endpoint: subscription.endpoint, p256dh, auth } : null;
 }
 
+/**
+ * Alle Welten teilen sich die Abos eines Kontos (gemeinsame Datenbank und Schlüssel). Damit ein Gerät jede Meldung genau
+ * einmal bekommt, gibt es nur ein Abo je Gerät, am Worker der Wurzel (Phase 165); welche Welt sich öffnet, steht in der
+ * Meldung. Ein Abo am Worker des eigenen Bereichs wäre doppelt und wird gelöscht.
+ */
 async function pushManager(): Promise<PushManager | null> {
-  const reg = await serviceWorkerRegistration();
-  return reg?.pushManager ?? null;
+  const own = await serviceWorkerRegistration();
+  if (!own) return null;
+  if (new URL(own.scope).pathname === '/') return own.pushManager;
+  await own.pushManager
+    .getSubscription()
+    .then((s) => s?.unsubscribe())
+    .catch(() => false);
+  const root = await navigator.serviceWorker.register(ROOT_WORKER_URL, { scope: '/' });
+  await whenActive(root);
+  return root.pushManager;
+}
+
+/** Ein Abo braucht einen aktiven Worker; nach der ersten Registrierung dauert das einen Moment. */
+function whenActive(reg: ServiceWorkerRegistration): Promise<void> {
+  const worker = reg.active ? null : (reg.installing ?? reg.waiting);
+  if (!worker) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, SW_INSTALL_TIMEOUT_MS);
+    worker.addEventListener('statechange', () => {
+      if (worker.state !== 'activated' && worker.state !== 'redundant') return;
+      clearTimeout(timer);
+      resolve();
+    });
+  });
 }
 
 /**

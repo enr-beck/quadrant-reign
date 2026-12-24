@@ -11,6 +11,7 @@ import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 import { randomBytes } from 'node:crypto';
 import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage, type ValidationResult, type WorldInfo } from '@quadrant-reign/game-core';
 import type { AuthService } from './accounts';
+import { ACCOUNT_SYNC_MS, AccountSync } from './accountSync';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
 import { createContext } from './handlers/createContext';
@@ -113,8 +114,8 @@ export interface GameServerOptions {
   seasons?: SeasonAdminOptions;
   /** Konten (Benutzernamen) mit Admin-Rechten; ohne Angabe keine */
   adminAccounts?: Iterable<string>;
-  /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern) */
-  onChange?: (room: GameRoom) => void;
+  /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern); nicht eilig sind Spieleraktionen (Phase 167) */
+  onChange?: (room: GameRoom, urgent: boolean) => void;
   /** Version für /health */
   version?: string;
   /** Welt dieses Servers (Phase 153); ohne Angabe keine Weltkonfiguration */
@@ -134,6 +135,8 @@ export interface GameServerOptions {
   allAdmins?: boolean;
   /** Speicher- und Sicherungsstand für /health */
   healthDetails?: () => HealthDetails;
+  /** Abstand des Abgleichs mit der gemeinsamen Kontendatenbank (Tests; Standard ACCOUNT_SYNC_MS) */
+  accountSyncMs?: number;
   /** Mindestabstand bis zum nächsten Versuch nach einem Fehler in einem Zeitgeber (Tests) */
   timerRetryMs?: number;
   now?: () => number;
@@ -217,6 +220,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     requestLog,
     now,
     log,
+    security,
     msUntilNextTick: () => Math.max(0, nextTickAt - now()),
     seasonScheduleChanged: () => {
       schedule();
@@ -263,6 +267,9 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       return false;
     }
   }
+  const accountSync = new AccountSync(ctx);
+  const syncAccounts = () => void guarded('Abgleich der Konten', () => accountSync.run());
+  let accountTimer: ReturnType<typeof setInterval> | null = null;
   let heartbeat: ReturnType<typeof setInterval> | null = null;
 
   const httpServer: HttpServer = options.tls
@@ -453,15 +460,13 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     // Siegbedingung erfüllt (Phase 125): Season endet sofort mit Sieger
     if (winner !== null) {
       if (seasonOver(winner)) return;
-      const admins = ctx.adminEmpires();
-      ctx.broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: 0, adminEmpires: admins }));
+      ctx.state.tick(0);
       return schedule();
     }
     // Serie der Siegbedingung geändert: alle sehen den Stand in der Season-Anzeige
     if (room.victoryChanged()) broadcastSeason();
     nextTickAt = now() + tickIntervalMs;
-    const admins = ctx.adminEmpires();
-    ctx.broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: tickIntervalMs, adminEmpires: admins }));
+    ctx.state.tick(tickIntervalMs);
     ctx.broadcastAdmin();
     ctx.syncAdminFeedback();
   }
@@ -545,7 +550,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
         if (added.length > 0) {
           log(`KI-Imperien ergänzt (${value} je Rasse): ${added.map((a) => `${a.name} (${a.empireId}, ${a.race})`).join(', ')}`);
           ctx.changed();
-          ctx.broadcastState();
+          ctx.state.changed();
         }
       }
     } catch (error) {
@@ -634,6 +639,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       const port = typeof address === 'object' && address ? address.port : options.port;
       nextTickAt = now() + tickIntervalMs;
       schedule();
+      syncAccounts();
+      accountTimer = setInterval(syncAccounts, options.accountSyncMs ?? ACCOUNT_SYNC_MS);
       heartbeat = setInterval(() => void guarded('Heartbeat', checkHeartbeat), security.heartbeatMs);
       resolve({
         port,
@@ -646,8 +653,11 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
           new Promise<void>((done) => {
             if (timer) clearTimeout(timer);
             timer = null;
+            if (accountTimer) clearInterval(accountTimer);
+            accountTimer = null;
             if (heartbeat) clearInterval(heartbeat);
             heartbeat = null;
+            ctx.state.close();
             requestLog.flush(now(), true);
             for (const [socket, conn] of clients) {
               if (conn.joinTimer) clearTimeout(conn.joinTimer);

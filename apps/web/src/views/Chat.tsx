@@ -2,7 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent }
 import { CHAT_GENERAL, dmChannel, dmPartner, MAX_CHAT_MESSAGE_LENGTH, normalizeRoomName, type EmpireId } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import { CHAT_CLIENT_MAX, chatDayBreaks, chatTabs, messagesIn, type ChatTab } from '../game/chat';
+import { draftStorage, loadChatDraft, saveChatDraft } from '../game/chatDraft';
 import { parseChatInput, type ChatPlayer } from '../game/chatCommands';
+import { useFailedRequest } from '../game/failedRequest';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
@@ -39,8 +41,11 @@ export function Chat({ game, navigate, sub }: { game: GameApi; navigate: Navigat
     const empire = partner === null ? undefined : game.view.empires[partner];
     return empire !== undefined && !empire.isAI;
   };
-  const [selected, setSelected] = useState<string>(sub ?? CHAT_GENERAL);
-  const [openDms, setOpenDms] = useState<string[]>(() => (sub !== undefined && dmFromAddress(sub) ? [sub] : []));
+  // Phase 165: Entwurf aus diesem Fenster (nach einem Wechsel der Welt), samt seinem Kanal
+  const [savedDraft] = useState(() => (online ? loadChatDraft(draftStorage(), online.serverUrl, self) : null));
+  const firstChannel = sub ?? savedDraft?.channel;
+  const [selected, setSelected] = useState<string>(firstChannel ?? CHAT_GENERAL);
+  const [openDms, setOpenDms] = useState<string[]>(() => (firstChannel !== undefined && dmFromAddress(firstChannel) ? [firstChannel] : []));
 
   // Neues Ziel in der Adresse, während der Chat offen ist (z. B. Klick auf eine System-Benachrichtigung)
   const lastSub = useRef(sub);
@@ -53,7 +58,7 @@ export function Chat({ game, navigate, sub }: { game: GameApi; navigate: Navigat
     // nur auf ein neues Ziel in der Adresse reagieren
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sub]);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(savedDraft?.text ?? '');
   const [menu, setMenu] = useState<ChatMenu>(null);
   const [reportFor, setReportFor] = useState<Target | null>(null);
   const [reason, setReason] = useState('');
@@ -74,6 +79,10 @@ export function Chat({ game, navigate, sub }: { game: GameApi; navigate: Navigat
   const tabs = chatTabs(messages, chat?.rooms ?? [], self, names, openDms, ownAlliance);
   const tab: ChatTab = tabs.find((x) => x.channel === selected) ?? tabs[0]!;
   const channel = tab.channel;
+  const serverUrl = online?.serverUrl ?? null;
+  useEffect(() => {
+    if (serverUrl !== null) saveChatDraft(draftStorage(), serverUrl, self, { channel, text: draft });
+  }, [serverUrl, self, channel, draft]);
   const shown = messagesIn(messages, channel);
   /** Trennlinien mit Datum vor der ersten Nachricht und bei jedem Tageswechsel (Zeitzone des Spielers). */
   const dayBreaks = chatDayBreaks(shown, Date.now());
@@ -108,6 +117,11 @@ export function Chat({ game, navigate, sub }: { game: GameApi; navigate: Navigat
     // nur auf eine neue Antwort reagieren
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [olderLoaded]);
+
+  useFailedRequest(({ requestId, code }) => {
+    if (requestId === loadingOlder?.requestId) setLoadingOlder(null);
+    if (pending.current.delete(requestId)) setStatus({ ok: false, text: m.online[code] });
+  });
 
   // Antwort des Servers auf einen eigenen Befehl
   const lastResult = chat?.lastResult ?? null;

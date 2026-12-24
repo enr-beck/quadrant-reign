@@ -405,6 +405,14 @@ export class SeasonStore extends SqliteStore {
     });
   }
 
+  /** Imperien eines Kontos in allen archivierten Seasons (Phase 167: ihr Chat verschwindet mit dem Konto). */
+  accountEmpires(accountId: number): { matchId: string; empireId: string }[] {
+    return this.db.prepare('SELECT match_id AS matchId, empire_id AS empireId FROM standings WHERE account_id = ?').all(accountId) as {
+      matchId: string;
+      empireId: string;
+    }[];
+  }
+
   /** Phase 125: beendete Seasons, in denen das Konto ein Imperium hatte, neueste zuerst („meine Seasons“). */
   accountSeasons(accountId: number): AccountSeason[] {
     const rows = this.db

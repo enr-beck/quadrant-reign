@@ -18,9 +18,7 @@ export const newGame = {
   },
   incompatible: 'Der gespeicherte Spielstand stammt aus einer älteren Version und wurde verworfen.',
   corrupt: 'Der gespeicherte Spielstand war beschädigt und wurde verworfen.',
-  modeLabel: 'Spielmodus',
   local: 'Einzelspieler',
-  online: 'Online',
   /** Öffentliche Season-Übersicht im Online-Bereich der Startseite (Phase 88) */
   seasons: {
     title: 'Season-Übersicht',
@@ -62,6 +60,12 @@ export const newGame = {
     noEmpireIn: (world: string) => `In ${world} hast du noch kein Imperium.`,
     opensAt: (at: string) => `öffnet am ${at}`,
     notOpen: (world: string, at: string) => `${world} öffnet am ${at}. Bis dahin kannst du dort noch kein Imperium gründen.`,
+    /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
+    soloIntro: 'Allein gegen KI-Imperien, direkt im Browser und ohne Konto.',
+    soloOpen: 'Zum Einzelspieler',
+    /** Phase 165: Anmeldung auf der Seite der Welt, wenn die Übersicht sich nicht anmelden kann */
+    loginIn: (world: string) => `In ${world} anmelden`,
+    loginElsewhere: 'Hier kannst du dich gerade nicht anmelden. Melde dich direkt in der Welt an.',
   },
   savedEmpire: 'Gespeichertes Imperium',
   onServer: (url: string) => `auf ${url}`,

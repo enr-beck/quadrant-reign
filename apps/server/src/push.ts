@@ -54,7 +54,7 @@ export interface PushSubscriptionRecord extends PushSubscriptionData {
   updatedAt: number;
 }
 
-/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. */
+/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. Von allen Welten geteilt: nur ergänzen (`shared` in sqlite.ts). */
 const MIGRATIONS = [
   `
   CREATE TABLE IF NOT EXISTS vapid (
@@ -110,7 +110,7 @@ function fromRow(row: SubscriptionRow): PushSubscriptionRecord {
 /** Datenzugriff ohne Logik: VAPID-Schlüssel und Abos. */
 export class PushStore extends SqliteStore {
   private constructor(db: DatabaseSync) {
-    super(db, 'Push-Datenbank', MIGRATIONS);
+    super(db, 'Push-Datenbank', MIGRATIONS, { shared: true });
   }
 
   /** Öffnet (oder erzeugt) die Datenbank; `:memory:` für Tests. */
@@ -180,6 +180,8 @@ export interface PushServiceOptions {
   keys: VapidKeys;
   /** Name der Welt (Phase 153), wird an den Titel gehängt; null ohne Weltkonfiguration */
   worldName: string | null;
+  /** Adresse der Oberfläche dieser Welt (Phase 165, z. B. /w/vega/): Dorthin führt das Antippen; fehlt ohne Weltkonfiguration */
+  worldPath?: string | null;
   /** Sitzung (Hash des Tokens) noch gültig? */
   sessionValid: (sessionHash: string) => boolean;
   now?: () => number;
@@ -305,6 +307,7 @@ export class PushService {
         body: text.body.replaceAll('{name}', vars.name ?? ''),
         hash: text.hash,
         tag: world ? `${kind}-${world}` : kind,
+        ...(this.options.worldPath ? { path: this.options.worldPath } : {}),
       });
       const options: PushOptions = { ttlSeconds: PUSH_TTL_SECONDS, urgency: URGENT_KINDS.has(kind) ? 'high' : 'normal', topic: kind };
       const job = this.sender(sub, payload, options)

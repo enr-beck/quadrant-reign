@@ -6,7 +6,7 @@ import { useDecorations } from '../useSettings';
 import { WorldArt } from './WorldArt';
 
 /**
- * Weltauswahl im Online-Bereich der Startseite (Phase 153): je Welt Name, Tempo, Spielerzahl und Ende der laufenden
+ * Weltauswahl der Übersicht (Phase 153, seit Phase 165 samt Einzelspiel): je Welt Name, Tempo, Spielerzahl und Ende der laufenden
  * Season sowie die Version ihres Servers (Phase 157), in der Reihenfolge des Servers. Die gewählte Welt bestimmt, wohin Anmelden und Fortsetzen verbinden.
  */
 export function WorldPicker({
@@ -15,15 +15,18 @@ export function WorldPicker({
   selected,
   currentUrl,
   onSelect,
+  solo = null,
   disabled = false,
 }: {
   worlds: readonly WorldEntry[];
   /** Season-Übersicht je Adresse (`useWorldSeasons`); fehlt, solange die Welt nicht geantwortet hat */
   infos: Readonly<Record<string, SeasonsInfoOutcome>>;
-  selected: WorldEntry;
+  selected: WorldEntry | null;
   /** Welt der gespeicherten Anmeldung („deine Welt“), sonst null */
   currentUrl: string | null;
   onSelect: (world: WorldEntry) => void;
+  /** Einzelspiel als weitere Karte (Phase 165); null ohne */
+  solo?: { selected: boolean; onSelect: () => void } | null;
   disabled?: boolean;
 }) {
   const { m, fmt, fmtDateTime } = useI18n();
@@ -43,7 +46,7 @@ export function WorldPicker({
           t.playersCount(fmt(season.humans)),
           season.endedAt !== null ? t.ended : season.plannedEndAt !== null ? t.endsAt(date(season.plannedEndAt)) : null,
         ];
-  const selectedInfo = infos[selected.url];
+  const selectedInfo = selected ? infos[selected.url] : undefined;
   const selectedOpensAt = selectedInfo?.ok ? selectedInfo.current.opensAt : undefined;
 
   return (
@@ -56,7 +59,7 @@ export function WorldPicker({
           const lines = info === undefined ? [t.loading] : info.ok ? details(info.current).filter((l): l is string => l !== null) : [t.failed];
           // Phase 157: Welten können auf verschiedenen Versionen laufen
           if (info?.ok && info.serverVersion !== null) lines.push(t.version(info.serverVersion));
-          const checked = w.url === selected.url;
+          const checked = w.url === selected?.url;
           return (
             <label key={w.id} className={checked ? 'world-card selected' : 'world-card'} data-testid="world-card" data-world={w.id}>
               <input type="radio" name="world" value={w.id} checked={checked} onChange={() => onSelect(w)} />
@@ -74,8 +77,17 @@ export function WorldPicker({
             </label>
           );
         })}
+        {solo && (
+          <label className={solo.selected ? 'world-card selected' : 'world-card'} data-testid="solo-card">
+            <input type="radio" name="world" value="solo" checked={solo.selected} onChange={solo.onSelect} />
+            <span className="world-name">
+              <strong>{m.newGame.local}</strong>
+            </span>
+            <span className="dim small">{t.soloIntro}</span>
+          </label>
+        )}
       </div>
-      {selectedOpensAt !== undefined && (
+      {selected && selectedOpensAt !== undefined && (
         <p className="notice" role="status" data-testid="world-not-open">
           {t.notOpen(selected.name, date(selectedOpensAt))}
         </p>

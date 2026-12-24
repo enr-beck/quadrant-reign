@@ -371,7 +371,7 @@ An online game is a **season**. The game masters announce its end; then the rank
 
 ![World choice with three worlds and the season overview of the selected one](screenshots/en/19-online-worlds.webp)
 
-The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World* field next to the tick display switches straight to another world where you have an empire; *Choose another world …* takes you back to the choice. A new world can open at a set time; until then the start page shows *opens …*, and at the opening everyone starts at the same time.
+The server offers several **worlds** with their own pace, such as one hour or 30 minutes per tick. Each world has its own galaxy, seasons, chat and Hall of Fame. You choose the world on the start page; your account works in all worlds, and in each one you found a separate empire. In the game, the *World: …* field next to the tick display (in the menu on phones) switches straight to another world or to single player without a new login; *To the world selection* takes you back to the start page. When you open the game again later, you land in the world you played last. A new world can open at a set time; until then the start page shows *opens …*, and at the opening everyone starts at the same time.
 
 ## While you were away
 

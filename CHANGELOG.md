@@ -7,13 +7,24 @@ Larger changes and everything that affects the server (server code, protocol, sa
 ## [0.113.0] - 2026-12-23
 
 ### Added
+- World selection under `/`: all worlds and the single player game, login, account, settings, help, news. With a saved login it leads to the world played last, “To the world selection” goes back without redirecting (phase 165).
+- Every world has its own web interface under `/w/<id>/`, always the build of the version its server runs, so each world can run its own version and protocol. The single player game is at `/solo/` (existing saved games stay).
+- Direct switch between worlds and the single player game in the header (in the menu on phones), without a new login; a started chat message is kept.
+- `/worlds.json` lists the worlds for every build. Its format and the format of the saved session may only gain fields.
+- `SEASONS_INFO` carries the server's protocol version (optional field, the protocol version stays 57); push notifications open the world they come from.
+- `deploy-server.yml` accepts a single world as target (`-f target=vega`).
 - `/health` reports `save-failed` (HTTP 503) with `saveFailure` (first failure, attempts, error code) while the game state cannot be written (phase 166).
 - `npm run season -- discard` sets an unreadable `game.json` aside; the next start then creates a new game.
 - Error code `SERVER_ERROR` for unexpected errors while the server handles a message, with a text in all eight languages. The protocol version stays 57.
+- A notice in single player while the game cannot be saved because the browser storage is full or blocked, and an error page with a reload button when a view cannot be displayed (phase 167).
+- `apps/server/src/loadCli.ts` measures what one player action costs the server (bytes written and sent, CPU time).
 - Encrypted off-site copies of the backups on a PC (phase 168): `deploy/setup-offsite.sh`, `deploy/offsite-send.sh`, `deploy/offsite-pull.mjs` and the guide `docs/offsite-backup.md`. Not active until set up by hand. `deploy/test-offsite.sh` rehearses fetching and restoring in CI.
 - Accessibility checks with axe (`axe-core`, tests only) in `e2e/accessibility.spec.ts`, on desktop and phone widths.
 
 ### Changed
+- A server deployment carries the web build of the same commit; `deploy.sh` switches (and rolls back) server and web interface of a world together. `deploy-web.yml` publishes the overview, the single player game and `/worlds.json`, patch tags also Prisma's interface. Needs `setup-server.sh` once on the server (Caddy routes, web folders).
+- The accounts and push databases, which all worlds share, also open when a newer server has already extended them; before, an older world would have refused to start. Their migrations may only add.
+- One service worker per area of the site; the one of the overview no longer answers for worlds and single player.
 - The average market price stays between half and twice the starting price (titanium 2–8, nexium 50–200) and changes by at most 1 % per tick; the system trader buys at no more than its price at the starting price (titanium 2, nexium 50). Values in `constants/market.ts`, explained in the help and the guide.
 - Errors in message handlers, timers, broadcasts and saving are logged and no longer stop the server. A failed save is retried after 5 seconds, then at growing intervals up to a minute, and on every change.
 - The server refuses to start with a damaged or incompatible game state, names the reason and leaves the file unchanged. Before, it set the file aside and created a new game.
@@ -21,12 +32,18 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - An opening date can only be planned for a world without a running season; the admin area shows a note instead of the form.
 - `deploy.sh` checks after a rollback that the worlds answer again, and otherwise names the way back to the backup.
 - The guide mentions settings, push notifications and number keys.
+- Player actions are saved together, at most every 5 seconds; ticks, new empires, account deletions and season changes are still saved at once, and a normal shutdown writes everything (phase 167). With 40 empires and 20 connections an action now writes about 0.3 MB instead of 5.7 MB and sends 0.2 MB instead of 3.4 MB.
+- Other players get the effects of an action within a second and only when something changed for them; the acting player still gets them at once. A client that does not read gets no further views until it catches up and is disconnected above a limit.
+- The server mixes fresh randomness into the generator before every tick and stores the last 100 values in the save file, so a tick can be recomputed from a backup. Combat reports round the luck factor to two digits.
+- Empires store the creation time of their account next to its number, and restoring a backup never frees used account numbers. Empires without an account stay as they are and are named in the log at startup.
+- Deleting an account and changing a password take effect in all worlds within 10 seconds; a world that was not running catches up at startup. Deletion also removes chat messages from earlier seasons. The privacy policy describes this.
 - Alliances: only a player's own actions, including queueing, count as activity for the founder handover and “last active”. Orders that the queue starts later no longer count.
 - Every game view has a level-one heading for screen readers, and the buttons that explain a value include the visible value in their name.
 - `deploy.sh` also rolls back when the restart command itself fails, and says so.
 
 ### Fixed
 - When a new season starts, open connections are separated from their old empire right away.
+- Forms are usable again after an unexpected error on the server: `ERROR` names the request it answers (`requestId`, optional; phase 167).
 - Locked research rows reach a text contrast of at least 4.5 in every theme.
 
 ## [0.112.5] - 2026-12-23

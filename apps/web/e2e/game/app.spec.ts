@@ -1,3 +1,4 @@
+import { SOLO_PATH } from '../paths';
 import { expect, test } from '../test';
 import type { Page } from '@playwright/test';
 import { ALLIANCE_MAX_MEMBERS, NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
@@ -449,11 +450,11 @@ test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ 
   await expect(entries.last()).toContainText('Version 0.1.0');
   await expect(pager.locator('.pager-range')).toContainText(/^v0\.1\.0/);
   // Jeder Punkt mit Art; 0.8.0: erst „Neu“, dann „Geändert“ (per Adresse, die Seite hängt von der Zahl der Versionen ab)
-  await page.goto('/#news/0.8.0');
+  await page.goto(`${SOLO_PATH}#news/0.8.0`);
   const v08 = page.locator('[id="news-0.8.0"]').locator('xpath=ancestor::section[1]');
   await expect(v08.locator('.news-kind')).toHaveText(['Neu', 'Geändert', 'Geändert']);
   // Geänderte Spielwerte stehen als „vorher → jetzt“ unter dem Punkt (0.89.0: vier Spezialschiffe)
-  await page.goto('/#news/0.89.0');
+  await page.goto(`${SOLO_PATH}#news/0.89.0`);
   const values = page.locator('[id="news-0.89.0"]').locator('xpath=ancestor::section[1]').locator('.news-value');
   await expect(values).toHaveCount(4);
   await expect(values.first().locator('.news-value-label')).toHaveText('Bergungsträger: eigene Verluste zurückgeholt');
@@ -546,6 +547,7 @@ test('Darstellungsgröße: Stufen 80–150 %, wirkt auf die ganze Oberfläche un
 });
 
 test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neue übernimmt es', async ({ page }) => {
+  test.slow(); // neun Seitenaufrufe über den Dev-Server (seit Phase 165 mit Weiterleitungen): unter Last über 30 s
   await startGame(page);
   await nextTick(page);
   // Umzugsseite (im Dev-Server per ?movedTo=, im Build für GitHub Pages per VITE_MOVED_TO); Ziel hier dieselbe Adresse
@@ -557,9 +559,11 @@ test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neu
   // Echte Umzüge wechseln die Adresse: Die neue hat noch nichts gespeichert
   await page.evaluate(() => localStorage.clear());
   await move.getByRole('button', { name: 'Mit meinen Daten umziehen' }).click();
+  // `/` leitet mit Spielstand gleich ins Einzelspiel weiter (Phase 165): zwei Seitenaufrufe nacheinander
+  const inSolo = () => expect(page).toHaveURL(`${origin}/solo/`, { timeout: 20_000 });
   // Übernahme ohne Konflikt: lädt ohne Fragment neu, das Spiel läuft mit dem mitgebrachten Stand weiter
+  await inSolo();
   await expect(page.locator('.statusbar')).toBeVisible();
-  await expect(page).toHaveURL(`${origin}/`);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('quadrant-reign.save') ?? '{}').session?.state?.tick)).toBe(1);
 
   // Zweiter Umzug, hier liegt schon ein Spiel: Der Spieler wählt
@@ -568,6 +572,7 @@ test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neu
   const importPage = page.getByTestId('move-import');
   await expect(importPage).toContainText('Auf dieser Adresse gibt es schon ein Einzelspiel');
   await importPage.getByRole('button', { name: 'Das mitgebrachte übernehmen' }).click();
+  await inSolo();
   await expect(page.locator('.statusbar')).toBeVisible();
 
   // Kaputter Link: Hinweis statt Absturz
@@ -575,12 +580,13 @@ test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neu
   await page.goto('/#import=kaputt');
   await expect(page.getByTestId('move-import').getByRole('alert')).toContainText('unvollständig oder beschädigt');
   await page.getByRole('button', { name: 'Weiter zum Spiel' }).click();
+  await inSolo();
   await expect(page.locator('.statusbar')).toBeVisible();
 });
 
 test('Datenschutz und Impressum (Phase 138): vom Start und aus dem Spiel, Angaben aus imprint.json', async ({ page }) => {
   // Ohne imprint.json (Dev-Server): Hinweis statt leerer Angaben
-  await page.goto('/');
+  await page.goto(SOLO_PATH);
   // Version des Builds neben den Links (0.104.0)
   await expect(page.locator('.legal-links .legal-version')).toHaveText(/^Version \d+\.\d+\.\d+/);
   await page.getByRole('link', { name: 'Datenschutz' }).click();
@@ -652,7 +658,7 @@ test('Weitere Sprachen (Phase 141): Wechsel im Menü, Texte, Zahlenformat und An
   }
   await page.screenshot({ path: 'e2e-screenshots/141-russisch.png' });
   // Die Spielanleitung gibt es nur auf Deutsch und Englisch: hier die englische
-  await page.goto('/#gameplay');
+  await page.goto(`${SOLO_PATH}#gameplay`);
   await expect(page.locator('article.gameplay-doc')).toHaveAttribute('lang', 'en');
 });
 

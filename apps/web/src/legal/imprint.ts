@@ -24,12 +24,12 @@ export function parseImprint(value: unknown): Imprint | null {
   return { name: v.name.trim(), address: v.address.map((line: string) => line.trim()), email: v.email.trim() };
 }
 
-/** Lädt `imprint.json` neben der Seite (relativ, wie alle Dateien des Builds). */
+/** Lädt `/imprint.json`; die Datei liegt einmal auf dem Server, für alle Bereiche der Seite (Phase 165). */
 export function useImprint(): ImprintState {
   const [state, setState] = useState<ImprintState>({ status: 'loading' });
   useEffect(() => {
     let cancelled = false;
-    fetch('./imprint.json', { cache: 'no-cache' })
+    fetch('/imprint.json', { cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : null))
       .catch(() => null)
       .then((json: unknown) => {

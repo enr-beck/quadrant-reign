@@ -70,7 +70,7 @@ describe('Konten', () => {
     expect(w).not.toHaveProperty('token');
     expect(saves).toBe(savesBefore + 1);
     expect(logs).toContain(`Verknüpft: ${legacy.empireId} mit Konto Alt`);
-    expect(room.snapshot().players.find((p) => p.empireId === legacy.empireId)).toEqual({ tokenHash: null, empireId: legacy.empireId, accountId: 1 });
+    expect(room.snapshot().players.find((p) => p.empireId === legacy.empireId)).toEqual({ tokenHash: null, empireId: legacy.empireId, accountId: 1, accountCreatedAt: expect.any(Number) });
 
     // Altes Token gilt nicht mehr
     const b = await connect();

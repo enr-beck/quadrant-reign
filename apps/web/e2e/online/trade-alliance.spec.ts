@@ -1,3 +1,4 @@
+import { WORLD_PATH } from '../paths';
 import { expect, test } from '../test';
 import type { Browser, Page } from '@playwright/test';
 import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
@@ -60,7 +61,7 @@ test('Online: Beitritt mit eigenem Wappen, sichtbar für andere und im Chat (Pha
   const strip = (html: string) => html.replace(/id="[^"]*"|url\(#[^)]*\)/g, '');
   const context = await browser.newContext();
   const alpha = await context.newPage();
-  await alpha.goto('/');
+  await alpha.goto(WORLD_PATH);
   let chosen = '';
   await registerOnline(alpha, {
     empire: 'Wappenträger',
@@ -255,7 +256,7 @@ async function tickNow(page: Page) {
 /** Eigener Browser-Kontext auf dem Admin-Testserver (jedes Imperium ist dort Admin). */
 async function joinAdminServer(browser: Browser, name: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
-  await page.goto('/');
+  await page.goto(WORLD_PATH);
   await registerOnline(page, { empire: name, server: ADMIN_SERVER });
   return page;
 }

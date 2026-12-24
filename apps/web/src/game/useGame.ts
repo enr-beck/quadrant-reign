@@ -43,6 +43,8 @@ export interface LocalControls {
   nextTurn: () => void;
   autoTickSeconds: AutoTickSeconds;
   setAutoTick: (seconds: AutoTickSeconds) => void;
+  /** Der letzte Stand ließ sich nicht im Browser speichern (Speicher voll oder gesperrt, Phase 167) */
+  saveFailed: boolean;
 }
 
 /** Verbindungsdaten, die es nur im Online-Modus gibt. */
@@ -258,10 +260,13 @@ export function browserStorage(): Storage | null {
   }
 }
 
-/** Einzelspielermodus: voller Spielstand im Browser, Ansichten bekommen die Spielersicht daraus. */
-export function useLocalGame(): LocalGameController {
+/**
+ * Einzelspielermodus: voller Spielstand im Browser, Ansichten bekommen die Spielersicht daraus. Nur mit `enabled` (unter
+ * /solo/, Phase 165): Die Oberfläche einer Welt kann älter sein und darf den Spielstand weder laden noch zurückschreiben.
+ */
+export function useLocalGame(enabled = true): LocalGameController {
   const [initialLoad] = useState<LoadResult>(() => {
-    const s = browserStorage();
+    const s = enabled ? browserStorage() : null;
     return s ? loadSession(s) : { status: 'none' };
   });
   const [session, setSession] = useState<Session | null>(() => (initialLoad.status === 'ok' ? initialLoad.session : null));
@@ -270,10 +275,11 @@ export function useLocalGame(): LocalGameController {
   const sessionRef = useRef(session);
   sessionRef.current = session;
 
-  // Speichern nach jeder Änderung
+  // Speichern nach jeder Änderung; geht das nicht, läuft das Spiel weiter und zeigt einen Hinweis
+  const [saveFailed, setSaveFailed] = useState(false);
   useEffect(() => {
     const s = browserStorage();
-    if (s && session) saveSession(s, session, Date.now());
+    setSaveFailed(session !== null && !(s !== null && saveSession(s, session, Date.now())));
   }, [session]);
 
   const nextTurn = useCallback(() => {
@@ -329,11 +335,11 @@ export function useLocalGame(): LocalGameController {
             view,
             check,
             dispatch,
-            local: { nextTurn, autoTickSeconds: session.autoTickSeconds, setAutoTick },
+            local: { nextTurn, autoTickSeconds: session.autoTickSeconds, setAutoTick, saveFailed },
             online: null,
           }
         : null,
-    [session, view, check, dispatch, nextTurn, setAutoTick],
+    [session, view, check, dispatch, nextTurn, setAutoTick, saveFailed],
   );
 
   return { game, initialLoad, startNewGame, abandonGame };

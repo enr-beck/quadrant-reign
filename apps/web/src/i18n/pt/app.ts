@@ -142,13 +142,13 @@ export const app: Messages['app'] = {
     info: 'Info',
   },
   menu: 'Menu',
-  leave: 'Sair do jogo',
+  /** Phase 165: führt aus einer Welt bzw. dem Einzelspiel auf die Übersicht */
+  toWorlds: 'Para a seleção de mundo',
   logout: 'Sair',
   logoutTitle: (name: string) => `Sair como ${name}`,
-  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  /** Phase 153: Auswahl der Welt im Spiel */
   world: 'Mundo',
   worldOption: (world: string) => `Mundo: ${world}`,
-  otherWorld: 'Escolher outro mundo …',
   newGame: 'Novo jogo',
   confirmNewGame: 'Descartar o jogo atual e começar um novo?',
 };
@@ -182,9 +182,9 @@ export const account: Messages['account'] = {
   exported: 'Download iniciado.',
   deleteTitle: 'Excluir conta',
   deleteText:
-    'Exclui sua conta e todos os logins. Seu império continua na galáxia, mas passa a ser jogado pela IA com um nome de IA; suas mensagens de chat são removidas. Isto não pode ser desfeito.',
+    'Exclui sua conta e todos os logins, em todos os mundos. Seus impérios continuam na galáxia, mas passam a ser jogados pela IA com um nome de IA; suas mensagens de chat são removidas. Isto não pode ser desfeito.',
   deleteButton: 'Excluir conta …',
-  confirmDelete: 'Excluir mesmo? O império vai para a IA e a conta some para sempre.',
+  confirmDelete: 'Excluir mesmo? Seus impérios em todos os mundos vão para a IA e a conta some para sempre.',
   deleteTextNoEmpire: 'Exclui sua conta e todos os logins. Isto não pode ser desfeito.',
   confirmDeleteNoEmpire: 'Excluir mesmo? A conta então some para sempre.',
   deleteFinal: 'Excluir para sempre',
@@ -427,6 +427,14 @@ export const update: Messages['update'] = {
   body: 'Recarregue a página para usá-la. Seu jogo é mantido.',
   reload: 'Recarregar agora',
   later: 'Depois',
+};
+
+export const failure: Messages['failure'] = {
+  saveTitle: 'Não foi possível salvar o jogo.',
+  saveBody: 'O armazenamento do navegador está cheio ou bloqueado. Você pode continuar jogando, mas sem espaço livre tudo depois do último salvamento vai faltar na próxima vez que abrir o jogo.',
+  errorTitle: 'Algo deu errado',
+  errorBody: 'Não foi possível exibir esta página. Recarregue-a; seu último jogo salvo é mantido.',
+  reload: 'Recarregar',
 };
 
 export const install: Messages['install'] = {

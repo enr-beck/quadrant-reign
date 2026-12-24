@@ -15,7 +15,7 @@ import {
   removeQuadrants,
   resolveBattle,
 } from '../src/combat';
-import { CONQUEST_MAX_SHARE_OF_OWN, CONQUEST_RATE, MARKET_BASE_PRICE, MIN_EMPIRE_QUADRANTS, QUADRANT_BASE_DEFENSE } from '../src/constants';
+import { CONQUEST_MAX_SHARE_OF_OWN, CONQUEST_RATE, MARKET_BASE_PRICE, MIN_EMPIRE_QUADRANTS, QUADRANT_BASE_DEFENSE, REPORT_LUCK_DECIMALS } from '../src/constants';
 import { updateEmpire } from '../src/state';
 import type { BuildingId, GameState, RaceId, ShipCounts } from '../src/types';
 import { createRng } from '../src/rng';
@@ -218,8 +218,12 @@ describe('resolveBattle', () => {
     expect(defense.ships).toBe(40 * 35);
     expect(defense.base).toBe(50 * QUADRANT_BASE_DEFENSE);
     const power = (p: typeof attack) => (p.ships + p.base) * (1 + p.bonus) * p.luck;
-    expect(Math.round(power(attack))).toBe(out.report.attackPower);
-    expect(Math.round(power(defense))).toBe(out.report.defensePower);
+    // Phase 167: Der Bericht nennt den Glücksfaktor gerundet
+    const tolerance = 0.5 / 10 ** REPORT_LUCK_DECIMALS;
+    for (const [side, total] of [[attack, out.report.attackPower!], [defense, out.report.defensePower!]] as const) {
+      expect(side.luck).toBe(Number(side.luck.toFixed(REPORT_LUCK_DECIMALS)));
+      expect(Math.abs(power(side) - total)).toBeLessThanOrEqual((power(side) / side.luck) * tolerance + 0.5);
+    }
     // Boni einzeln: Forschung, Späher-Stationen (kein Rassenanteil mehr, Phase 75)
     expect(attack.parts).toMatchObject({ scouts: 0 });
     expect(attack.parts).not.toHaveProperty('race');

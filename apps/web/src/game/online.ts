@@ -31,7 +31,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { applyReactions, keepJoinedRooms, mergeChat } from './chat';
 import { sameServer } from './worlds';
-import type { StorageLike } from './persistence';
+import { trySetItem, type StorageLike } from './persistence';
 
 // ---------------------------------------------------------------------------
 // Gespeicherte Zugangsdaten
@@ -45,7 +45,7 @@ export const ONLINE_KEY = 'quadrant-reign.online';
  */
 export interface OnlineRecord {
   url: string;
-  /** true = beim nächsten Seitenaufruf automatisch wieder verbinden */
+  /** true = laufende Partie; seit Phase 165 verbindet die Seite einer Welt immer, der Wert zählt nur noch für ältere Fassungen und die erste Weiterleitung */
   active: boolean;
   session: string | null;
   username: string | null;
@@ -57,8 +57,21 @@ export interface OnlineRecord {
   name: string | null;
 }
 
+/**
+ * DAUERHAFTER VERTRAG (Phase 165): Alle Welten teilen sich diesen Eintrag, ihre Oberflächen laufen aber auf verschiedenen
+ * Versionen. Felder dürfen nur dazukommen, nie umbenannt, entfernt oder umgedeutet werden (`online.test.ts`). Felder
+ * einer neueren Version zur selben Sitzung bleiben beim Speichern stehen.
+ */
 export function saveOnlineRecord(storage: StorageLike, record: OnlineRecord): void {
-  storage.setItem(ONLINE_KEY, JSON.stringify(record));
+  let unknown: Record<string, unknown> = {};
+  try {
+    const stored: unknown = JSON.parse(storage.getItem(ONLINE_KEY) ?? 'null');
+    if (typeof stored === 'object' && stored !== null && (stored as OnlineRecord).session === record.session) unknown = { ...stored };
+  } catch {
+    // defekt → überschreiben
+  }
+  // Speicher voll oder gesperrt: nach dem Neuladen muss man sich dann neu anmelden
+  trySetItem(storage, ONLINE_KEY, JSON.stringify({ ...unknown, ...record }));
 }
 
 /** Darf der Spieler die Serveradresse selbst wählen? Nur mit VITE_SERVER_SELECTION=true (Browser-Tests mit eigenen Servern). */
@@ -457,6 +470,10 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         case 'ACTION_RESULT':
           return msg.result.ok ? state : withNotice(state, msg.result.reason);
         case 'ERROR':
+          if (msg.requestId !== undefined) {
+            // Kein Grund, die Verbindung aufzugeben: nur diese eine Anfrage ist gescheitert
+            return state.phase === 'authenticated' ? { ...state, error: msg.code } : withNotice(state, msg.code);
+          }
           // Im laufenden Spiel nur ein Hinweis; angemeldet ohne Imperium bleibt die Verbindung (z. B. ungültiger Name)
           if (state.phase === 'joined') {
             if (CHAT_SEND_ERRORS.has(msg.code)) return { ...state, chatSendError: { code: msg.code, seq: (state.chatSendError?.seq ?? 0) + 1 } };

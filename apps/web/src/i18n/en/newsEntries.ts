@@ -4,13 +4,20 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.113.0': {
-    title: 'Steady market, steady server',
+    title: 'All worlds at a glance, steady market',
     items: [
+      added('A new start page shows all worlds and the single player game. On your next visit you land right where you played last; “To the world selection” takes you back.'),
+      added('The “World: …” field switches straight to another world or to single player without a new login. A chat message you started stays there.'),
+      added('If your browser storage is full, single player keeps running and shows you a notice. If a view cannot be displayed, you can reload it with a button.'),
+      changed('Every world now runs its own version of the game: new features reach Vega and Altair only after they have proven themselves on Prisma.'),
       changed('The average price on the market no longer swings as much: it stays between half and twice the starting price and changes by at most 1 % per tick. The system buys titanium for at most 2 and nexium for at most 50 credits.'),
       changed('The server keeps running when errors occur and protects the game and the season archive better. If something goes wrong with a command, you get a notice.'),
       changed('The guide now also covers settings, push notifications and number keys.'),
+      changed('When you delete your account, the AI takes over your empires in all worlds, and your chat messages from earlier seasons disappear too. After a password change, sign-ins on other devices end in all worlds. The privacy policy describes this.'),
+      changed('Actions in online games are faster. You see what other players do at most one second later.'),
       changed('Alliances: only your own orders, including queueing, now count when an inactive founder is replaced. What the queue starts by itself later no longer counts.'),
       changed('Locked research is easier to read in every theme. Screen readers find a heading in every view and read out the value of key figures.'),
+      fixed('Forms no longer stay locked after an error on the server.'),
     ],
   },
   '0.112.5': {
