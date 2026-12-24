@@ -32,4 +32,4 @@
 - 2026-12-24: Umsetzung; Typecheck, Unit-Tests und Build grün. Browser-Tests lokal grün (easter-eggs, settings, emblem, accessibility in Chromium; mobile/start-nav gezielt mit 412 und 360 px). WebKit läuft auf GitHub.
 
 ## Offene Punkte
-- PR #53 trägt ebenfalls 0.113.1; wer später gemergt wird, führt CHANGELOG und Neuigkeiten zusammen (#54 ist eingearbeitet).
+- Keine (PRs #53 und #54, ebenfalls 0.113.1, sind eingearbeitet).

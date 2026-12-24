@@ -11,6 +11,7 @@ export const newsEntries = {
       added('Im Spiel ist jetzt einiges versteckt. Klick doch einmal auf dein Wappen in der Kommandozentrale, auf die Weihnachtsmütze oder auf die Bilder zu Weihnachten und Neujahr. Alles ist nur Spaß und ändert nichts an deinem Imperium.'),
       added('Was du findest, landet im Sammelalbum „Fundstücke“ unter Einstellungen → Spiel. Wo der Rest steckt, verrät es nicht.'),
       changed('In den Warteschlangen steht online jetzt auch der Tag, wenn ein Eintrag nicht mehr heute fertig wird, zum Beispiel „Fr., 25. Dez., gegen 20:57“. „Frühestens“ steht nur noch einmal in der Zeile.'),
+      changed('Der Datenschutztext nennt jetzt auch die verschlüsselten Kopien der Sicherungen, die der Betreiber 14 Tage lang auf einem eigenen Rechner aufbewahrt.'),
     ],
   },
   '0.113.0': {

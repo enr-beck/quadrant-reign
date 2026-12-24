@@ -9,6 +9,7 @@ export const newsEntries: NewsEntries = {
       added('A few things are now hidden in the game. Try clicking your emblem in the command center, the Santa hat, or the pictures for Christmas and New Year. It is all just for fun and does not change your empire.'),
       added('Whatever you find goes into the album “Discoveries” under Settings → Game. It does not tell you where the rest is hidden.'),
       changed('Online, the queues now also show the day when an entry will not be done today, for example “Fri, Dec 25, around 8:57 PM”. “At the earliest” appears only once per line.'),
+      changed('The privacy policy now also covers the encrypted copies of the backups that the operator keeps on a computer of their own for 14 days.'),
     ],
   },
   '0.113.0': {

@@ -38,6 +38,6 @@
 
 ## Offene Punkte
 - `fsync` vor dem Umbenennen des Spielstands (Rest von Nr. 16).
-- Nr. 17 einrichten (User): Schlüssel anlegen, `setup-offsite.sh` als root, tägliche Aufgabe auf dem PC. **Vorher** die Datenschutzerklärung anpassen (Kopien auf dem PC, 14 Tage); Wortlaut gibt der User frei.
+- Nr. 17 einrichten (User): Schlüssel anlegen, `setup-offsite.sh` als root, tägliche Aufgabe auf dem PC. Erst einschalten, wenn 0.113.1 veröffentlicht ist: Dort nennt die Datenschutzerklärung die Kopien (Wortlaut vom User am 2026-12-24 freigegeben).
 - Weitere Knöpfe mit abweichendem Label (axe, außerhalb des Auftrags): „Max“-Knöpfe und Kacheln der Rangliste.
 - `ALLIANCE_FOUNDER_INACTIVE_TICKS` = 432 Ticks sind auf Vega 18 Tage, auf Altair 9; unverändert.
