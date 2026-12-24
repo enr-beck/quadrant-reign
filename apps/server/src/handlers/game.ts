@@ -53,6 +53,7 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
         ...(ctx.push && account ? { pushKey: ctx.push.publicKey } : {}),
       });
       ctx.sendChatState(socket, result.empireId, true);
+      if (account) ctx.announceAchievements(account.id);
       if (admin) {
         ctx.state.sendAdminTo(socket);
         ctx.send(socket, ctx.adminChatReportsMessage());

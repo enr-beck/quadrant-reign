@@ -16,7 +16,7 @@ const DAY_MS = 86_400_000;
 export const SEASON_END_MAX_DAYS = 366;
 
 export const seasonHandlers: HandlerTable<
-  'SEASONS_INFO_QUERY' | 'ADMIN_WORLD_OPENING' | 'ADMIN_SEASONS_QUERY' | 'ADMIN_SEASON_QUERY' | 'ADMIN_SEASON_ARCHIVE' | 'ADMIN_SEASON_SCHEDULE' | 'ADMIN_SEASON_NEW' | 'ACCOUNT_SEASONS_QUERY'
+  'SEASONS_INFO_QUERY' | 'ADMIN_WORLD_OPENING' | 'ADMIN_SEASONS_QUERY' | 'ADMIN_SEASON_QUERY' | 'ADMIN_SEASON_ARCHIVE' | 'ADMIN_SEASON_SCHEDULE' | 'ADMIN_SEASON_NEW' | 'ACCOUNT_SEASONS_QUERY' | 'ACHIEVEMENTS_QUERY'
 > = {
   /**
    * Neue Season starten (Phase 125): beendet eine laufende Season, archiviert sie und legt eine neue Partie an. Die
@@ -43,6 +43,20 @@ export const seasonHandlers: HandlerTable<
         ctx.log(`Fehler beim Lesen des Season-Archivs: ${String(error)}`);
       }
       ctx.send(socket, { type: 'ACCOUNT_SEASONS', requestId: msg.requestId, available: seasons !== null, seasons: seasons ?? [] });
+    },
+  },
+
+  /** Ansicht „Erfolge“ (Phase 170): nur mit Konto; ohne Datenbank oder bei einem Lesefehler `available: false`. */
+  ACHIEVEMENTS_QUERY: {
+    handle(ctx, socket, conn, msg) {
+      if (!conn.account) return ctx.sendError(socket, 'NOT_AUTHENTICATED');
+      let data = null;
+      try {
+        data = ctx.achievements?.overview(conn.account.id) ?? null;
+      } catch (error) {
+        ctx.log(`Fehler beim Lesen der Achievements: ${String(error)}`);
+      }
+      ctx.send(socket, { type: 'ACHIEVEMENTS', requestId: msg.requestId, available: data !== null, ...(data ?? { earned: [], best: {} }) });
     },
   },
 

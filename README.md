@@ -125,6 +125,7 @@ The server is configured through environment variables. The full list is in [`ap
 | `WORLDS_FILE` / `WORLD_ID` | none | game worlds (phase 153): JSON list of all worlds (`deploy/worlds.json`) and the id of this server's world; each world is its own server process with its own port, data files and tick duration, all worlds share one `ACCOUNTS_FILE` |
 | `BACKUP_ACCOUNTS` | `true` | include `accounts.db` in this world's backups; `false` for every world but one when the accounts are shared, so restoring one world never resets the accounts of all |
 | `PUSH_ENABLED` | `true` | web push notifications (phase 158); `false` = no subscriptions and no notifications |
+| `ACHIEVEMENTS_FILE` | `achievements.db` next to `ACCOUNTS_FILE` | SQLite database with the achievements of all accounts (created on first start, shared by all worlds, backed up with the accounts) |
 | `PUSH_FILE` | `push.db` next to `ACCOUNTS_FILE` | SQLite database with push subscriptions and the VAPID keys (created on first start, shared by all worlds, backed up with the accounts) |
 | `PUSH_SUBJECT` | first https entry of `ALLOWED_ORIGINS` | contact sent to the push services in the VAPID token (`mailto:…` or `https://…`) |
 | `ADMIN_ACCOUNTS` | none | comma-separated usernames (case-insensitive) whose empires see the “Admin” tab and may change any empire; the only way to grant admin rights |
@@ -209,7 +210,7 @@ Admins see the same data in the web client under **Admin → Seasons**: the curr
 
 The server backs up on start and then every `BACKUP_INTERVAL_MINUTES`. Each backup is a folder in `BACKUP_DIR` named after the time (UTC) and tick, e.g. `2026-12-06T04-30-00Z-tick1234`. It contains:
 - `game.json.gz`: the game from memory
-- `accounts.db.gz`, `feedback.db.gz`, `hostility.db.gz`, `chat.db.gz`, `seasons.db.gz`: consistent copies of the databases
+- `accounts.db.gz`, `push.db.gz`, `achievements.db.gz`, `feedback.db.gz`, `hostility.db.gz`, `chat.db.gz`, `seasons.db.gz`: consistent copies of the databases
 
 Every file is gzip-compressed (about a seventh of the size); `gunzip -k` or `zcat` unpacks one by hand. Sets from before 0.88.0 hold the same files uncompressed; `list` marks them `[ungepackt]`, and `restore` reads both kinds.
 

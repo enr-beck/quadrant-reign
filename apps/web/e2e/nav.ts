@@ -55,6 +55,7 @@ const GROUP_OF: Record<string, string> = {
   Berichte: 'Militär',
   Markt: 'Handel',
   Rangliste: 'Gemeinschaft',
+  Erfolge: 'Gemeinschaft',
   Allianz: 'Gemeinschaft',
   Chat: 'Gemeinschaft',
   Hilfe: 'Info',

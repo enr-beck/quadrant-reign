@@ -237,7 +237,7 @@ describe('npm run backup', () => {
     expect(listed).toHaveLength(2);
     expect(listed[0]).toMatch(/^2026-12-06T06-30-00Z-tick1 {2}2026-12-06T06:30:00\.000Z {2}Tick 1 {2}\d+ KB {2}\(accounts\.db, game\.json\)$/);
     expect(readdirSync(join(dir, 'backups'))).toHaveLength(2);
-    expect(fileSources(config).map((s) => s.name)).toEqual(['game.json', 'accounts.db', 'push.db', 'feedback.db', 'hostility.db', 'chat.db', 'seasons.db', 'settings.json']);
+    expect(fileSources(config).map((s) => s.name)).toEqual(['game.json', 'accounts.db', 'push.db', 'achievements.db', 'feedback.db', 'hostility.db', 'chat.db', 'seasons.db', 'settings.json']);
   });
 
   it('Welt mit gemeinsamer Kontendatenbank (BACKUP_ACCOUNTS=false) sichert und ersetzt keine Konten (Phase 153)', () => {
@@ -322,6 +322,7 @@ describe('Wiederherstellen', () => {
     saveSnapshot(config.dataFile, r.snapshot());
     sampleDb(config.accountsFile, 1).close();
     sampleDb(config.pushFile, 1).close();
+    sampleDb(config.achievementsFile, 1).close();
     if (options.withFeedback !== false) sampleDb(config.feedbackFile, 1).close();
     sampleDb(config.hostilityFile, 1).close();
     sampleDb(config.chatFile, 1).close();
@@ -370,7 +371,7 @@ describe('Wiederherstellen', () => {
     expect(before.files).toEqual(expect.arrayContaining(['accounts.db', 'chat.db', 'feedback.db', 'game.json', 'hostility.db', 'seasons.db']));
     expect(out).toEqual([
       `Wiederhergestellt: ${set.name} (Tick 1, 2026-12-06T04:30:00.000Z)`,
-      'Ersetzt: game.json, accounts.db, push.db, feedback.db, hostility.db, chat.db, seasons.db',
+      'Ersetzt: game.json, accounts.db, push.db, achievements.db, feedback.db, hostility.db, chat.db, seasons.db',
       'Server-Einstellungen bleiben auf dem aktuellen Stand (zurückspielen mit --with-settings).',
       `Vorheriger Stand gesichert: ${before.name} (die neuesten 5 dieser Art bleiben)`,
       `Rückgängig machen: npm run backup -- restore ${before.name}`,
@@ -490,7 +491,7 @@ describe('Wiederherstellen', () => {
     const { config } = played({ withFeedback: false });
     const { code, out } = run(['restore', 'latest'], config);
     expect(code).toBe(0);
-    expect(out[1]).toBe('Ersetzt: game.json, accounts.db, push.db, hostility.db, chat.db, seasons.db');
+    expect(out[1]).toBe('Ersetzt: game.json, accounts.db, push.db, achievements.db, hostility.db, chat.db, seasons.db');
     expect(out[2]).toBe('Nicht im Set, unverändert: feedback.db');
     expect(rows(config.feedbackFile)).toBe(5);
   });
@@ -549,7 +550,7 @@ describe('Wiederherstellen', () => {
     const old = createBackup(backups, fileSources(config), { now: T0 + HOUR, tick: 3, keep: 10, compress: false });
     expect(readdirSync(join(backups, old.name)).some((f) => f.endsWith('.gz'))).toBe(false);
     const listed = run(['list'], config).out;
-    expect(listed.find((l) => l.startsWith(old.name))).toMatch(/\(accounts\.db, chat\.db, feedback\.db, game\.json, hostility\.db, push\.db, seasons\.db\) {2}\[ungepackt\]$/);
+    expect(listed.find((l) => l.startsWith(old.name))).toMatch(/\(accounts\.db, achievements\.db, chat\.db, feedback\.db, game\.json, hostility\.db, push\.db, seasons\.db\) {2}\[ungepackt\]$/);
     expect(listed.filter((l) => l.includes('[ungepackt]'))).toHaveLength(1);
 
     // erst das gepackte Set (Tick 1), dann das ungepackte (Tick 3)

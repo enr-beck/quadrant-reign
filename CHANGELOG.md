@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.114.0] - 2026-12-24
+
+### Added
+- Achievements (phase 170): 15 achievements with 53 badges in the new “Achievements” tab. They cover score, quadrants, research and facility levels, attack and defense power, conquests, thefts, sabotage, attacks won and repelled, alliances and the top three of a season. Most have the tiers bronze, silver, gold and platinum. They give no advantage in the game.
+- Online they belong to the account across all worlds, in a new shared database `achievements.db` (`ACHIEVEMENTS_FILE`, next to `ACCOUNTS_FILE`), backed up with the accounts, part of the data export (format 7) and deleted with the account. Finished seasons in the archive are taken over once at the first start: final rank, score, quadrants, research, attacks won and repelled.
+- A notice for new badges, right away or at the next join. Single player collects the same achievements, without season and alliances, in the browser.
+- Empires whose values an admin has changed collect nothing for the rest of the season (`Empire.adminAdjusted`).
+
+### Changed
+- Protocol version 58: `ACHIEVEMENTS_QUERY`, `ACHIEVEMENTS` and `ACHIEVEMENTS_EARNED`.
+- Privacy policy (all languages): mentions the achievements stored with the account.
+
 ## [0.113.1] - 2026-12-24
 
 ### Added

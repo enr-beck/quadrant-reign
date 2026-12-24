@@ -108,6 +108,6 @@ describe('Web-Push', () => {
     const err = a.next('ERROR');
     a.send({ type: 'PUSH_SUBSCRIBE', requestId: 1, subscription: SUB, kinds: { messages: { title: 'x', body: 'y', hash: 'javascript:alert(1)' } } });
     expect((await err).code).toBe('INVALID_MESSAGE');
-    expect(PROTOCOL_VERSION).toBe(57);
+    expect(PROTOCOL_VERSION).toBe(58);
   });
 });

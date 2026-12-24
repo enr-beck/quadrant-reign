@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import type { PlayerView } from '@quadrant-reign/game-core';
+import type { EarnedTier } from '../game/achievements';
 import { notificationText } from '../game/notificationText';
 import { codeText } from '../game/text';
 import type { Toast } from '../game/useNotifications';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
+import { AchievementToast } from './AchievementToast';
 
 /** So lange bleibt ein Hinweis auf eine abgelehnte Aktion stehen. */
 const NOTICE_TOAST_MS = 8_000;
@@ -22,18 +24,22 @@ export function Toasts({
   navigate,
   onDismiss,
   notice,
+  achievements = null,
 }: {
   toasts: readonly Toast[];
   view: PlayerView;
   navigate: Navigate;
   onDismiss: (id: number) => void;
   notice?: NoticeToast | null;
+  /** neu erreichte Achievements (Phase 170) */
+  achievements?: readonly EarnedTier[] | null;
 }) {
   const i18n = useI18n();
   const t = i18n.m.notify;
   return (
     <div className="toasts" role="status" aria-live="polite" aria-label={t.regionLabel}>
       {notice && <RejectedToast key={notice.seq} notice={notice} />}
+      <AchievementToast fresh={achievements} navigate={navigate} />
       {toasts.map((toast) => {
         const { title, body, target } = notificationText(i18n, view, toast);
         return (

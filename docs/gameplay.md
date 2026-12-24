@@ -353,6 +353,8 @@ Before an attack, the **combat calculator** helps: take the opponent from a reco
 
 The ranking orders all empires by score: quadrants, facilities, ships and research. The treemap above the table shows each empire as a tile; its area is the score and its colour the race. Your own empire is outlined; members of your alliance have a tinted row in the table and the tag *Ally*. The same tab has the **alliance ranking** and, online, the **Hall of Fame** with the winner and final standings of every finished season.
 
+The *Achievements* tab next to it collects badges for special feats: score, quadrants, research and facility levels, strong fleets, big conquests, thefts and sabotage, won and repelled attacks, alliances and a place among the top three of a season. Most come in bronze, silver, gold and platinum. Online they stay with your account forever, across all worlds and seasons; in single player they are kept in your browser. They give no advantage in the game.
+
 ## Reports
 
 ![Reports filtered to combat, with an opened combat report](screenshots/en/10-reports.webp)

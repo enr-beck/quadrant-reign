@@ -44,6 +44,7 @@ export const legal: Messages['legal'] = {
           'For online play you create an account. The server stores your username, your password only as an irreversible hash, and the sign-ins of your devices, also only as hashes; a sign-in expires after 30 days. No email address is collected. Preferably do not use your real name as username.',
           'The game includes your empire with its name, emblem, race and all game actions. Other players see your empire name, your emblem and your results, for example in the ranking. The legal basis is Art. 6(1)(b) GDPR (providing the game you want to use).',
           'The game state of a season is kept until the season ends. After that, the final ranking (empire name, race, emblem, points) and an archive of the game state are kept permanently as the public result of the season (Art. 6(1)(f) GDPR).',
+          'The server also stores your achievements with your account: which tiers you reached when and in which world, your best values and your ranks at the end of seasons. They are kept until you delete your account (Art. 6(1)(b) GDPR).',
         ],
       },
       {

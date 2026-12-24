@@ -44,6 +44,7 @@ export const legal: Messages['legal'] = {
           'Pour jouer en ligne, vous créez un compte. Le serveur stocke votre nom d’utilisateur, votre mot de passe uniquement sous forme de hachage irréversible, et les connexions de vos appareils, également sous forme de hachage uniquement ; une connexion expire après 30 jours. Aucune adresse e-mail n’est collectée. N’utilisez de préférence pas votre vrai nom comme nom d’utilisateur.',
           'Le jeu comprend votre empire avec son nom, son blason, sa race et toutes les actions de jeu. Les autres joueurs voient le nom de votre empire, votre blason et vos résultats, par exemple dans le classement. La base juridique est l’art. 6, par. 1, point b, RGPD (fourniture du jeu que vous souhaitez utiliser).',
           'L’état de jeu d’une saison est conservé jusqu’à la fin de la saison. Ensuite, le classement final (nom de l’empire, race, blason, points) et une archive de l’état de jeu sont conservés durablement comme résultat public de la saison (art. 6, par. 1, point f, RGPD).',
+          'Le serveur stocke également vos succès avec votre compte : quels paliers vous avez atteints, quand et dans quel monde, vos meilleures valeurs et vos rangs en fin de saison. Ils sont conservés jusqu’à la suppression de votre compte (art. 6, par. 1, point b, RGPD).',
         ],
       },
       {

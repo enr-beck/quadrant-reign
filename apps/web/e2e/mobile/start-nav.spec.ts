@@ -638,7 +638,7 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
 
 // Phase 141: die neuen Sprachen sind oft länger als Deutsch und Englisch; alle Einzelspiel-Reiter müssen trotzdem passen
 const NEW_LANGUAGES = ['fr', 'es', 'pl', 'pt', 'tr', 'ru'] as const;
-const LOCAL_TABS = ['overview', 'quadrants', 'shipyard', 'research', 'queue', 'market', 'galaxy', 'calculator', 'ranking', 'reports', 'help', 'news', 'settings', 'settings/notifications', 'settings/game', 'settings/app'] as const;
+const LOCAL_TABS = ['overview', 'quadrants', 'shipyard', 'research', 'queue', 'market', 'galaxy', 'calculator', 'ranking', 'achievements', 'reports', 'help', 'news', 'settings', 'settings/notifications', 'settings/game', 'settings/app'] as const;
 
 forEachWidth((width) => {
   for (const lang of NEW_LANGUAGES) {

@@ -1,7 +1,7 @@
 import { expect, test } from '../test';
 import { E2E_PASSWORD, registerOnline, rememberOlderSeason, routeWorlds } from '../online-helpers';
 import { openMenu, openTab, resetStorage } from '../nav';
-import { OVERVIEW_PATH } from '../paths';
+import { OVERVIEW_PATH, WORLD_PATH } from '../paths';
 import { expectMobileLayout, forEachWidth } from './helpers';
 
 // Smartphone: Chat, Allianz und Konto (Online-Server)
@@ -28,6 +28,16 @@ forEachWidth((width) => {
     await page.getByTestId('solo-card').tap();
     await expect(page.getByRole('link', { name: 'Zum Einzelspieler' })).toBeVisible();
     await expectMobileLayout(page, width, 'Weltauswahl mit Einzelspiel');
+  });
+
+  test('Erfolge passen auf den Bildschirm (Phase 170)', async ({ page }) => {
+    await page.goto(WORLD_PATH);
+    await registerOnline(page, { empire: `Erfolg ${width}`, touch: true });
+    await openTab(page, 'Erfolge', 'tap');
+    await expect(page.getByTestId('achievements-count')).toContainText('von 53');
+    await expect(page.getByTestId('achievement-attackPower')).toContainText('10 M');
+    await expectMobileLayout(page, width, 'Erfolge');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-170-erfolge.png`, fullPage: true });
   });
 
   test('Weltauswahl im Menü passt auf den Bildschirm (Phase 153, 165)', async ({ page }) => {

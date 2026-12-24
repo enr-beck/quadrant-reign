@@ -4,7 +4,7 @@
  */
 import type { Messages } from './de.ts';
 import { common, races, buildings, ships, research, raceGuide, modifiers, reasons, missions, events, hostileNotice, revengeNotice, threatNotice } from './fr/game.ts';
-import { online, away, feedback, app, account, settings, notify, status, seasonEnd, newSeason, emblem, update, failure, install, move, moveImport, winter, eggs } from './fr/app.ts';
+import { online, away, feedback, app, account, settings, notify, status, seasonEnd, newSeason, emblem, update, failure, install, move, moveImport, winter, eggs, achievements } from './fr/app.ts';
 import { newGame, quests } from './fr/start.ts';
 import { help, gameplay } from './fr/help.ts';
 import { chart, overview, queue, inProgress, quadrants, shipyard, market, researchView, ranking, quadrantIntel, galaxy, alliance } from './fr/views.ts';
@@ -70,6 +70,7 @@ export const fr: Messages = {
   moveImport,
   winter,
   eggs,
+  achievements,
   legal,
   news,
   reports,

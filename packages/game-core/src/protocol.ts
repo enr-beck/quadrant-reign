@@ -9,10 +9,11 @@ import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './
 import { PUSH_BODY_MAX_LENGTH, PUSH_ENDPOINT_MAX_LENGTH, PUSH_HASH_MAX_LENGTH, PUSH_KEY_MAX_LENGTH, PUSH_TITLE_MAX_LENGTH } from './constants';
 import { isPushKind, type PushKind } from './notify';
 import type { VictoryStreak } from './victory';
-import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, BuildingId, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
+import type { AchievementValues } from './achievements';
+import type { AchievementId, AchievementTier, AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, BuildingId, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 57;
+export const PROTOCOL_VERSION = 58;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -450,7 +451,7 @@ export interface AccountExport {
    * 2: mit Feedback (Phase 28); 3: Chat mit Kanälen, Räume, Blockierliste und Meldungen (Phase 36); 4: mit Berichtsarchiv (Phase 66);
    * 5: mit eigenen Chat-Reaktionen (Phase 118); 6: mit Push-Abos (Phase 158)
    */
-  format: 6;
+  format: 7;
   /** Serverzeit in ms seit Epoche */
   exportedAt: number;
   account: { username: string; createdAt: number };
@@ -476,6 +477,24 @@ export interface AccountExport {
   feedback: { at: number; kind: FeedbackKind; text: string; context: FeedbackContext }[];
   /** Push-Abos des Kontos (Phase 158): Anlage, Push-Dienst (nur der Rechnername, die Adresse ist geheim) und gewählte Arten */
   pushSubscriptions: { createdAt: number; service: string; kinds: PushKind[] }[];
+  /** Achievements des Kontos aus allen Welten (Phase 170): erreichte Stufen, beste Werte und Plätze in beendeten Seasons */
+  achievements: { earned: EarnedAchievement[]; best: AchievementValues; seasons: { rank: number; endedAt: number; world: string | null }[] };
+}
+
+// ---------------------------------------------------------------------------
+// Achievements (Phase 170)
+// ---------------------------------------------------------------------------
+
+/** Erreichte Stufe eines Achievements am Konto. */
+export interface EarnedAchievement {
+  id: AchievementId;
+  tier: AchievementTier;
+  /** Zeitpunkt (ms seit 1970); bei Medaillen das Ende der letzten Season mit diesem Platz */
+  at: number;
+  /** Name der Welt; null, wenn der Server keine Welten kennt */
+  world: string | null;
+  /** nur Medaillen: wie oft dieser Platz schon erreicht wurde */
+  count?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -617,6 +636,8 @@ export type ClientMessage =
   | { type: 'ADMIN_SEASON_NEW'; requestId: number }
   /** Angemeldet: beendete Seasons des eigenen Kontos (Phase 125). Antwort ACCOUNT_SEASONS. */
   | { type: 'ACCOUNT_SEASONS_QUERY'; requestId: number }
+  /** Angemeldet: Achievements des eigenen Kontos (Phase 170). Antwort ACHIEVEMENTS. */
+  | { type: 'ACHIEVEMENTS_QUERY'; requestId: number }
   /** Admin: Server-Einstellungen abfragen (Phase 100). Antwort ADMIN_SETTINGS. */
   | { type: 'ADMIN_SETTINGS_QUERY' }
   /**
@@ -818,6 +839,10 @@ export type ServerMessage =
     }
   /** Antwort auf ACCOUNT_SEASONS_QUERY (Phase 125): beendete Seasons des Kontos, neueste zuerst; `available` false ohne Archiv */
   | { type: 'ACCOUNT_SEASONS'; requestId: number; available: boolean; seasons: AccountSeason[] }
+  /** Antwort auf ACHIEVEMENTS_QUERY (Phase 170): erreichte Stufen und bester Wert je Achievement; `available` false ohne Datenbank */
+  | { type: 'ACHIEVEMENTS'; requestId: number; available: boolean; earned: EarnedAchievement[]; best: AchievementValues }
+  /** Neu erreichte Stufen des Kontos (Phase 170): sofort oder, wenn das Konto nicht verbunden war, nach dem nächsten Beitritt */
+  | { type: 'ACHIEVEMENTS_EARNED'; earned: { id: AchievementId; tier: AchievementTier }[] }
   /** nur an Admins: das neueste Feedback (neueste zuerst) und die Zahl ungelesener Einträge (nach dem Beitritt und jeder Änderung) */
   | { type: 'ADMIN_FEEDBACK'; entries: FeedbackEntry[]; unread: number }
   /** nur an Admins: Antwort auf ADMIN_HOSTILE_QUERY, neueste zuerst; `hasMore`: es gibt ältere passende Einträge */
@@ -1227,6 +1252,8 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       return isFiniteNumber(value.requestId) ? { type: 'ADMIN_SEASON_ARCHIVE', requestId: value.requestId } : null;
     case 'ADMIN_SEASON_NEW':
       return isFiniteNumber(value.requestId) ? { type: 'ADMIN_SEASON_NEW', requestId: value.requestId } : null;
+    case 'ACHIEVEMENTS_QUERY':
+      return isFiniteNumber(value.requestId) ? { type: 'ACHIEVEMENTS_QUERY', requestId: value.requestId } : null;
     case 'ACCOUNT_SEASONS_QUERY':
       return isFiniteNumber(value.requestId) ? { type: 'ACCOUNT_SEASONS_QUERY', requestId: value.requestId } : null;
     case 'ADMIN_SEASON_SCHEDULE':
@@ -1294,6 +1321,8 @@ const SERVER_MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   WELCOME: true,
   TICK_UPDATE: true,
   ACCOUNT_SEASONS: true,
+  ACHIEVEMENTS: true,
+  ACHIEVEMENTS_EARNED: true,
   SEASON_UPDATE: true,
   TICK_TIMING: true,
   STATE_UPDATE: true,

@@ -44,6 +44,7 @@ export const legal: Messages['legal'] = {
           'Çevrim içi oyun için bir hesap oluşturursun. Sunucu kullanıcı adını, şifreni yalnızca geri döndürülemez bir özet (hash) olarak ve cihazlarının girişlerini de yalnızca özet olarak saklar; bir giriş 30 gün sonra sona erer. E-posta adresi toplanmaz. Kullanıcı adı olarak tercihen gerçek adını kullanma.',
           'Oyun; imparatorluğunu adı, arması, ırkı ve tüm oyun eylemleriyle birlikte içerir. Diğer oyuncular imparatorluk adını, armanı ve sonuçlarını görür, örneğin sıralamada. Hukuki dayanak GDPR m. 6(1)(b)’dir (kullanmak istediğin oyunun sağlanması).',
           'Bir sezonun oyun durumu sezon bitene kadar saklanır. Sonrasında son sıralama (imparatorluk adı, ırk, arma, puanlar) ve oyun durumunun bir arşivi, sezonun kamuya açık sonucu olarak kalıcı biçimde saklanır (GDPR m. 6(1)(f)).',
+          'Sunucu, hesabınla birlikte başarımlarını da saklar: hangi kademelere ne zaman ve hangi dünyada ulaştığını, en iyi değerlerini ve sezon sonlarındaki sıralarını. Bunlar hesabını silene kadar saklanır (GDPR m. 6(1)(b)).',
         ],
       },
       {
