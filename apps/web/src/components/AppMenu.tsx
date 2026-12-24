@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { IconText } from './Icon';
 
 /**
- * Menü rechts in der Navigation: Sprache, Theme, Konto/Admin und Partie verlassen bzw. neues Spiel.
+ * Menü rechts in der Navigation: Sprache, Theme, Konto/Admin und Zur Weltauswahl bzw. neues Spiel.
  * Klappt beim Klick auf; schließt bei Klick außerhalb, mit Escape und über `close` (an den Inhalt übergeben).
  */
 export function AppMenu({ badge, children }: { badge?: ReactNode; children: (close: () => void) => ReactNode }) {

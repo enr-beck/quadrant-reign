@@ -83,6 +83,9 @@ async function routeServer(page: Page) {
     altair: { tickSeconds: 1800, tick: 431, humans: 24, empires: 36 },
     prisma: { tickSeconds: 300, tick: 1890, humans: 9, empires: 21 },
   };
+  await page.route('**/worlds.json*', (route) =>
+    route.fulfill({ json: { formatVersion: 1, worlds: worlds.map((w) => ({ ...w, webPath: `/w/${w.id}/`, channel: 'edge', opensAt: null })), solo: { webPath: '/solo/' } } }),
+  );
   await page.routeWebSocket(SERVER, (ws) => {
     const world = worlds.find((w) => w.path !== '/' && ws.url().includes(w.path)) ?? worlds[2]!;
     const server = ws.connectToServer();
@@ -104,9 +107,9 @@ async function routeServer(page: Page) {
   });
 }
 
-/** Startseite in der Sprache, Standard-Theme, Neuigkeiten gelesen */
-async function openStart(page: Page, lang: Language) {
-  await page.goto('/');
+/** Übersicht bzw. Seite einer Welt (Phase 165) in der Sprache, Standard-Theme, Neuigkeiten gelesen */
+async function openStart(page: Page, lang: Language, path: string) {
+  await page.goto(path);
   await page.evaluate(
     ([settingsKey, newsKey, version, language]) => {
       localStorage.clear();
@@ -145,8 +148,7 @@ async function newPage(browser: Browser, routed: boolean, seed: number) {
 
 async function join(browser: Browser, lang: Language, player: (typeof CAST)['en']['players'][number], seed: number) {
   const page = await newPage(browser, false, seed);
-  await openStart(page, lang);
-  await page.getByRole('button', { name: MESSAGES[lang].newGame.online, exact: true }).click();
+  await openStart(page, lang, '/w/test/');
   await register(page, lang, player);
   return page;
 }
@@ -177,14 +179,13 @@ for (const lang of LANGS) {
 
     // Weltenauswahl mit Season-Übersicht, ohne die Einführung darüber
     const page = await newPage(browser, true, PLAYER_SEEDS[0]!);
-    await openStart(page, lang);
-    await page.getByRole('button', { name: m.newGame.online, exact: true }).click();
+    await openStart(page, lang, '/');
     await expect(page.getByTestId('world-card')).toHaveCount(3);
     await expect(page.getByRole('heading', { name: m.newGame.worlds.seasonsOf('Vega') })).toBeVisible();
     // erst fotografieren, wenn alle Welten und die Season-Übersicht geantwortet haben (sonst „lädt …“ im Bild)
     await expect(page.getByTestId('world-card').filter({ hasText: m.newGame.worlds.loading })).toHaveCount(0);
     await expect(page.getByText(m.newGame.seasons.loading)).toHaveCount(0);
-    await shootFrom(page, `${SHOTS}/19-online-worlds.webp`, page.locator('nav.mode-tabs'));
+    await shootFrom(page, `${SHOTS}/19-online-worlds.webp`, page.locator('.world-picker'));
 
     // Gründer und zwei Mitspieler
     await register(page, lang, founder!);

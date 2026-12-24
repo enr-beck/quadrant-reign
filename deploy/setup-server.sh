@@ -13,6 +13,8 @@
 # Releases per world (phase 157): $APP.service runs from $APP_DIR/current, $APP@<id> from $APP_DIR/worlds/<id>/current,
 # so a world with "channel": "stable" can stay on an older release (deploy/deploy.sh). A world without its own link
 # starts on the release that $APP_DIR/current points to.
+# Web interface per world (phase 165): /w/<id>/ shows $WEB_DIR/worlds/<id>/current, the web build of the version the world
+# runs; / (overview) and /solo/ (single player) show $WEB_DIR/current. PRINT_CADDYFILE=1 only prints the Caddyfile.
 #
 # <site> carries the game server (WebSocket, /health) and sends browsers on to <game-site>, which serves the
 # web interface (default quadrant-reign.<site>). Other projects get their own subdomain, never a path below the game:
@@ -40,11 +42,135 @@ APP=quadrant-reign
 APP_DIR=/opt/$APP
 DATA_DIR=/var/lib/$APP
 CONF_DIR=/etc/$APP
-PUBLIC_CONF_DIR=$CONF_DIR/public
-WEB_DIR=/var/www/$APP
+PUBLIC_CONF_DIR=${CADDY_TEST_CONF_DIR:-$CONF_DIR/public}
+WEB_DIR=${CADDY_TEST_WEB_DIR:-/var/www/$APP}
 SERVICE_USER=quadrant
 DEPLOY_USER=deploy
 PORT=8787
+
+# "<id> <port> <path> <tickSeconds or ->" per world, checked like the game server does (apps/server/src/worlds.ts)
+world_lines() { # world_lines <worlds file>
+  node -e '
+  const list = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).worlds;
+  if (!Array.isArray(list) || list.length === 0) throw new Error("no worlds");
+  for (const w of list) {
+    if (!/^[a-z][a-z0-9-]{0,31}$/.test(w.id) || !Number.isInteger(w.port) || typeof w.path !== "string") throw new Error("invalid world " + JSON.stringify(w));
+    console.log([w.id, w.port, w.path, w.tickSeconds ?? "-"].join(" "));
+  }' "$1"
+}
+
+# The Caddyfile for $WORLD_LINES and $MAIN_WORLD (checked with a real Caddy by deploy/test-caddy.mjs).
+# Two addresses (phase 138). $GAME_SITE: the web interface, WebSocket upgrades and /health to the game servers,
+# /imprint.json from $PUBLIC_CONF_DIR (kept out of the repository). $SITE: the game servers for clients that still use
+# the old address; browsers are sent on to $GAME_SITE.
+# Security headers (phase 107) apply to both. The web interface keeps its Content-Security-Policy as a <meta> tag
+# (apps/web/build/, also used by the E2E preview); the header only adds what a <meta> tag cannot do (frame-ancestors)
+# and must not loosen anything, since browsers enforce both policies. Hashed files in /assets/ never change;
+# everything else (index.html, sw.js, version.json, manifest) is revalidated so a new version shows up at once.
+# Removing a header (-Server) defers the block.
+# Phase 153: every world except $MAIN_WORLD has its server under its path (WebSocket and /health), prefix removed.
+# Phase 165: the same path /w/<id>/ carries the web interface of the world (every world, $MAIN_WORLD too) from its own link,
+# /solo/ the single player and / the overview, both from $WEB_DIR/current; /worlds.json from $WEB_DIR/public.
+# "route" keeps the order written here: Caddy would otherwise sort by path length and send upgrades to the web interface.
+caddyfile() {
+  local server_routes web_routes
+  server_routes=$(echo "$WORLD_LINES" | awk -v m="$MAIN_WORLD" '$1 != m {
+    printf "\t@upgrade_%s {\n\t\tpath %s %s/*\n\t\theader Connection *Upgrade*\n\t\theader Upgrade websocket\n\t}\n", $1, $3, $3
+    printf "\thandle @upgrade_%s {\n\t\turi strip_prefix %s\n\t\treverse_proxy 127.0.0.1:%s\n\t}\n", $1, $3, $2
+    printf "\thandle %s/health {\n\t\turi strip_prefix %s\n\t\treverse_proxy 127.0.0.1:%s\n\t}\n", $3, $3, $2
+  }')
+  web_routes=$(echo "$WORLD_LINES" | awk -v dir="$WEB_DIR" '{
+    printf "\t\thandle /w/%s {\n\t\t\tredir * /w/%s/ 302\n\t\t}\n", $1, $1
+    printf "\t\thandle_path /w/%s/* {\n\t\t\troot * %s/worlds/%s/current\n\t\t\timport web_files\n\t\t}\n", $1, dir, $1
+  }')
+  cat <<EOF
+(security) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Content-Security-Policy "frame-ancestors 'none'; object-src 'none'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Cross-Origin-Resource-Policy "same-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		-Server
+	}
+}
+
+(game_server) {
+$server_routes
+	@gameServer {
+		header Connection *Upgrade*
+		header Upgrade websocket
+	}
+	handle @gameServer {
+		reverse_proxy 127.0.0.1:$PORT
+	}
+	handle /health {
+		reverse_proxy 127.0.0.1:$PORT
+	}
+}
+
+(web_files) {
+	encode zstd gzip
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@other not path /assets/*
+	header @other Cache-Control "no-cache"
+	file_server
+}
+
+$GAME_SITE {
+	import security
+	route {
+		import game_server
+$web_routes
+		handle /w/* {
+			redir * /#worlds 302
+		}
+		handle /solo {
+			redir * /solo/ 302
+		}
+		handle_path /solo/* {
+			root * $WEB_DIR/current
+			import web_files
+		}
+		handle /worlds.json {
+			root * $WEB_DIR/public
+			header Cache-Control "no-cache"
+			file_server
+		}
+		handle /imprint.json {
+			root * $PUBLIC_CONF_DIR
+			header Cache-Control "no-cache"
+			file_server
+		}
+		handle {
+			root * $WEB_DIR/current
+			import web_files
+		}
+	}
+}
+
+$SITE {
+	import security
+	route {
+		import game_server
+		handle {
+			redir https://$GAME_SITE{uri} 302
+		}
+	}
+}
+EOF
+}
+
+# Only prints the Caddyfile, needs no root and changes nothing (deploy/test-caddy.mjs, or to compare before a change)
+if [ -n "${PRINT_CADDYFILE:-}" ]; then
+  WORLD_LINES=$(world_lines "$WORLDS_SOURCE")
+  MAIN_WORLD=$(echo "$WORLD_LINES" | awk -v p="$PORT" '$2 == p && $3 == "/" {print $1}')
+  caddyfile
+  exit 0
+fi
 
 [ "$(id -u)" -eq 0 ] || { echo "run as root" >&2; exit 1; }
 [ -s "$DEPLOY_KEY_FILE" ] || { echo "deploy key file $DEPLOY_KEY_FILE is empty or missing" >&2; exit 1; }
@@ -101,7 +227,7 @@ install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 750 "$DATA_DIR"
 install -d -o root -g root -m 755 "$CONF_DIR" "$PUBLIC_CONF_DIR"
 # Web interface (phase 138): deploy-web.sh unpacks each version into releases/ and points current at it
 install -d -o root -g root -m 755 /var/www
-install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 755 "$WEB_DIR" "$WEB_DIR/releases"
+install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 755 "$WEB_DIR" "$WEB_DIR/releases" "$WEB_DIR/worlds" "$WEB_DIR/public"
 DEPLOY_HOME=$(getent passwd "$DEPLOY_USER" | cut -d: -f6)
 install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 700 "$DEPLOY_HOME/.ssh" "$DEPLOY_HOME/incoming"
 # restrict: no port forwarding, agent or X11 forwarding, no terminal – commands and scp only
@@ -134,14 +260,7 @@ chmod 640 "$CONF_DIR/env"
 step "Worlds (phase 153) from $WORLDS_SOURCE"
 # The servers read the list of the active release (names, paths); this copy only decides which services exist.
 install -o root -g root -m 644 "$WORLDS_SOURCE" "$CONF_DIR/worlds.json"
-# "<id> <port> <path> <tickSeconds or ->" per world, checked like the game server does (apps/server/src/worlds.ts)
-WORLD_LINES=$(node -e '
-  const list = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).worlds;
-  if (!Array.isArray(list) || list.length === 0) throw new Error("no worlds");
-  for (const w of list) {
-    if (!/^[a-z][a-z0-9-]{0,31}$/.test(w.id) || !Number.isInteger(w.port) || typeof w.path !== "string") throw new Error("invalid world " + JSON.stringify(w));
-    console.log([w.id, w.port, w.path, w.tickSeconds ?? "-"].join(" "));
-  }' "$CONF_DIR/worlds.json")
+WORLD_LINES=$(world_lines "$CONF_DIR/worlds.json")
 MAIN_WORLD=$(echo "$WORLD_LINES" | awk -v p="$PORT" '$2 == p && $3 == "/" {print $1}')
 [ -n "$MAIN_WORLD" ] || { echo "the worlds file needs a world on port $PORT with path / (the original service)" >&2; exit 1; }
 # The original service learns its world; WORLDS_FILE points into the active release so names follow deployments.
@@ -150,6 +269,13 @@ grep -q '^WORLD_ID=' "$CONF_DIR/env" || echo "WORLD_ID=$MAIN_WORLD" >> "$CONF_DI
 install -d -o root -g root -m 755 "$CONF_DIR/worlds"
 install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 750 "$DATA_DIR/worlds"
 while read -r id port path tick; do
+  # Own web interface per world (phase 165), also for $MAIN_WORLD; follows the version published last until deploy.sh
+  # brings the build that belongs to the world's server
+  install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 755 "$WEB_DIR/worlds/$id"
+  if [ ! -L "$WEB_DIR/worlds/$id/current" ]; then
+    ln -s "$WEB_DIR/current" "$WEB_DIR/worlds/$id/current"
+    chown -h "$DEPLOY_USER:$DEPLOY_USER" "$WEB_DIR/worlds/$id/current"
+  fi
   [ "$id" = "$MAIN_WORLD" ] && continue
   dir=$DATA_DIR/worlds/$id
   install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 750 "$dir"
@@ -309,74 +435,7 @@ if ! apt-get install -y -q caddy; then
   apt-get update -q
   apt-get install -y -q caddy
 fi
-# Two addresses (phase 138). $GAME_SITE: the web interface from $WEB_DIR/current, WebSocket upgrades and /health to the
-# game server, /imprint.json from $PUBLIC_CONF_DIR (kept out of the repository). $SITE: the game server for clients that
-# still use the old address; browsers are sent on to $GAME_SITE.
-# Security headers (phase 107) apply to both. The web interface keeps its Content-Security-Policy as a <meta> tag
-# (apps/web/build/, also used by the E2E preview); the header only adds what a <meta> tag cannot do (frame-ancestors)
-# and must not loosen anything, since browsers enforce both policies. Hashed files in /assets/ never change;
-# everything else (index.html, sw.js, version.json, manifest) is revalidated so a new version shows up at once.
-# Removing a header (-Server) defers the block.
-# Phase 153: every world except $MAIN_WORLD under its path (WebSocket and /health), prefix removed for the server.
-# Listed before the generic routes: Caddy keeps named matchers in the order written.
-WORLD_ROUTES=$(echo "$WORLD_LINES" | awk -v m="$MAIN_WORLD" '$1 != m {
-  printf "\t@world_%s path %s %s/*\n\thandle @world_%s {\n\t\turi strip_prefix %s\n\t\treverse_proxy 127.0.0.1:%s\n\t}\n", $1, $3, $3, $1, $3, $2
-}')
-cat > /etc/caddy/Caddyfile <<EOF
-(security) {
-	header {
-		Strict-Transport-Security "max-age=31536000"
-		Content-Security-Policy "frame-ancestors 'none'; object-src 'none'"
-		X-Content-Type-Options "nosniff"
-		X-Frame-Options "DENY"
-		Referrer-Policy "no-referrer"
-		Cross-Origin-Resource-Policy "same-origin"
-		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-		-Server
-	}
-}
-
-(game_server) {
-$WORLD_ROUTES
-	@gameServer {
-		header Connection *Upgrade*
-		header Upgrade websocket
-	}
-	handle @gameServer {
-		reverse_proxy 127.0.0.1:$PORT
-	}
-	handle /health {
-		reverse_proxy 127.0.0.1:$PORT
-	}
-}
-
-$GAME_SITE {
-	import security
-	import game_server
-	handle /imprint.json {
-		root * $PUBLIC_CONF_DIR
-		header Cache-Control "no-cache"
-		file_server
-	}
-	handle {
-		root * $WEB_DIR/current
-		encode zstd gzip
-		@hashed path /assets/*
-		header @hashed Cache-Control "public, max-age=31536000, immutable"
-		@other not path /assets/*
-		header @other Cache-Control "no-cache"
-		file_server
-	}
-}
-
-$SITE {
-	import security
-	import game_server
-	handle {
-		redir https://$GAME_SITE{uri} 302
-	}
-}
-EOF
+caddyfile > /etc/caddy/Caddyfile
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 systemctl enable --now caddy
 systemctl reload caddy
@@ -395,4 +454,4 @@ echo "Done. The service starts with the first deployment ($APP_DIR/current)."
 echo "If $APP was already running: systemctl restart $APP, it reads a changed configuration (worlds) only at the start."
 echo "Configuration: $CONF_DIR/env  ·  Log: journalctl -u $APP  ·  Backups: sudo -u $SERVICE_USER $APP-backup list"
 echo "Worlds: $(echo "$WORLD_LINES" | awk '{print $1}' | tr '\n' ' ')·  other worlds: $APP@<id>, $CONF_DIR/worlds/<id>.env, $APP-backup --world <id> list"
-echo "Web interface: https://$GAME_SITE from $WEB_DIR/current (deploy-web.yml)  ·  Imprint data: $PUBLIC_CONF_DIR/imprint.json (by hand)"
+echo "Web interface: https://$GAME_SITE from $WEB_DIR/current (deploy-web.yml), worlds from $WEB_DIR/worlds/<id>/current (deploy-server.yml)  ·  Imprint data: $PUBLIC_CONF_DIR/imprint.json (by hand)"

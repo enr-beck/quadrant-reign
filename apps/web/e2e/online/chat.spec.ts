@@ -1,3 +1,4 @@
+import { WORLD_PATH } from '../paths';
 import { expect, test } from '../test';
 import type { Page } from '@playwright/test';
 import { joinOnline, registerOnline } from '../online-helpers';
@@ -91,7 +92,7 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', as
   await alpha.getByRole('tab', { name: /^@Nachtwache/ }).click();
   await expect(alpha.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Waehrend du weg warst');
   historyDelivered = false;
-  await beta.goto('/');
+  await beta.goto(WORLD_PATH);
   await expect(beta.getByText('● online')).toBeVisible();
   await expect.poll(() => historyDelivered).toBe(true);
   await expect(chatToast).toContainText('Funkturm: Waehrend du weg warst');
@@ -105,7 +106,7 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', as
   const ids = decodeURIComponent(new URL(beta.url()).hash).replace('#chat/dm:', '').split(':');
   for (const hash of ['room:geheim', 'dm:empire-98:empire-99', ...ids.map((id) => ['Spielleitung', id].sort().join(':')).map((c) => `dm:${c}`)]) {
     await beta.goto('about:blank');
-    await beta.goto(`/#chat/${encodeURIComponent(hash)}`);
+    await beta.goto(`${WORLD_PATH}#chat/${encodeURIComponent(hash)}`);
     await expect(beta.getByText('● online')).toBeVisible();
     await expect(beta.getByRole('tab', { name: 'Allgemein' })).toHaveAttribute('aria-selected', 'true');
     await expect(beta.getByRole('tab', { name: /geheim|empire-9|Spielleitung/ })).toHaveCount(0);
@@ -247,8 +248,7 @@ test('Online: ältere Chatnachrichten nachladen (Phase 108)', async ({ browser }
       } else ws.send(data);
     });
   });
-  await beta.goto('/');
-  await beta.getByRole('button', { name: 'Online' }).click();
+  await beta.goto(WORLD_PATH);
   await registerOnline(beta, { empire: 'Spaetleser', race: 'Nyxari' });
   await openTab(beta, 'Chat');
   await input(beta).fill(`/join #${room}`);

@@ -1,3 +1,4 @@
+import { SOLO_PATH } from './paths';
 import type { Page } from '@playwright/test';
 import {
   addEmpire,
@@ -395,7 +396,7 @@ export function unprotectedSession() {
  * vor dem Start der App ab (z. B. eine Lesemarke), damit die App sie nicht vorher überschreibt.
  */
 export async function loadSession(page: Page, session: unknown, extra: Record<string, string> = {}) {
-  await page.goto('/');
+  await page.goto(SOLO_PATH);
   // Erst schreiben, wenn die Seite fertig geladen hat (Startbildschirm oder Spiel): sonst liest ihr noch laufender Ladevorgang den
   // neuen Spielstand, startet ihn und überschreibt dabei die Einträge aus `extra` (z. B. die Lesemarke)
   await page.getByRole('button', { name: 'Spiel starten' }).or(page.getByRole('navigation', { name: 'Ansichten' })).waitFor();

@@ -147,13 +147,13 @@ export const app = {
     info: 'Info',
   },
   menu: 'Menü',
-  leave: 'Partie verlassen',
+  /** Phase 165: führt aus einer Welt bzw. dem Einzelspiel auf die Übersicht */
+  toWorlds: 'Zur Weltauswahl',
   logout: 'Abmelden',
   logoutTitle: (name: string) => `Als ${name} abmelden`,
-  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  /** Phase 153: Auswahl der Welt im Spiel */
   world: 'Welt',
   worldOption: (world: string) => `Welt: ${world}`,
-  otherWorld: 'Andere Welt wählen …',
   newGame: 'Neues Spiel',
   confirmNewGame: 'Aktuelles Spiel verwerfen und ein neues beginnen?',
 };

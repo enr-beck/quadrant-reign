@@ -94,7 +94,8 @@ forEachWidth((width) => {
     await join(`Ziel ${suffix}`);
     await endProtection();
     await openMenu(page, 'tap');
-    await page.getByRole('button', { name: 'Partie verlassen' }).tap();
+    await page.getByRole('button', { name: 'Zur Weltauswahl' }).tap();
+    await expect(page.getByTestId('solo-card')).toBeVisible();
     await join(`Spion ${suffix}`);
     await endProtection();
     await openTab(page, 'Admin', 'tap');

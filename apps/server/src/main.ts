@@ -28,6 +28,7 @@
  *               JOIN_TIMEOUT_SECONDS, HEARTBEAT_SECONDS,
  *               TLS_CERT_FILE, TLS_KEY_FILE
  */
+import { worldWebPath } from '@quadrant-reign/game-core';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -159,6 +160,7 @@ async function main(): Promise<void> {
       sender: createPushSender({ keys, subject: pushSubject }),
       keys,
       worldName: worlds.world?.name ?? null,
+      worldPath: worlds.world ? worldWebPath(worlds.world.id) : null,
       sessionValid: (hash) => auth.sessionValid(hash, Date.now()),
       log,
     });

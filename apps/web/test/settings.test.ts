@@ -26,6 +26,24 @@ describe('Einstellungen', () => {
     expect(settingsSection('unbekannt')).toBe('display');
   });
 
+  it('eine ältere Oberfläche löscht nichts, was sie nicht kennt (Phase 165)', () => {
+    const storage = memoryStorage();
+    const newer = { language: 'de', theme: 'zukunft', later: true, notifications: { ...notifications, laterKind: 1 }, uiScale: 1.1 };
+    storage.setItem(SETTINGS_KEY, JSON.stringify(newer));
+    const loaded = loadSettings(storage, ['de']);
+    expect(loaded.theme).toBe('blue');
+    const stored = () => JSON.parse(storage.getItem(SETTINGS_KEY)!) as Record<string, unknown>;
+    // Speichern beim Start: unbekannte Werte und Schlüssel bleiben
+    saveSettings(storage, loaded, loaded);
+    expect(stored()).toMatchObject({ theme: 'zukunft', later: true, uiScale: 1.1, notifications: { laterKind: 1 } });
+    // nur die geänderte Einstellung wird geschrieben, auch wenn ein anderes Fenster inzwischen etwas geändert hat
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ ...stored(), uiScale: 1.25 }));
+    saveSettings(storage, { ...loaded, tabKeys: false }, loaded);
+    expect(stored()).toMatchObject({ theme: 'zukunft', uiScale: 1.25, tabKeys: false });
+    saveSettings(storage, { ...loaded, theme: 'terminal' }, loaded);
+    expect(stored().theme).toBe('terminal');
+  });
+
   it('ohne gespeicherte Werte: Browsersprache und Standard-Theme', () => {
     expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });
     expect(loadSettings(null, ['it'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, raceStyle: 'soft', seasonalEffects: true, shareSpyReports: true, uiScale: 1, ...defaults164 });

@@ -3,12 +3,13 @@
  * (`/` = die Adresse des Spielservers selbst, sonst z. B. `/w/vega`). Alle Welten eines Servers teilen sich die Konten,
  * eine Sitzung gilt deshalb in jeder Welt desselben Servers.
  */
-import type { WorldInfo } from '@quadrant-reign/game-core';
+import { worldWebPath, type WorldInfo } from '@quadrant-reign/game-core';
 import type { SeasonsInfoOutcome } from './seasonsInfo';
 
-/** Welt samt Adresse ihres Servers */
+/** Welt samt Adresse ihres Servers und ihrer Oberfläche (`/w/<id>/`, Phase 165) */
 export interface WorldEntry extends WorldInfo {
   url: string;
+  webPath: string;
 }
 
 /** Adresse einer Welt: Pfad relativ zur Adresse des Spielservers; `/` lässt die Adresse unverändert. */
@@ -35,8 +36,8 @@ export function sameServer(a: string, b: string): boolean {
 }
 
 /** Welten mit ihren Adressen, in Anzeigereihenfolge. */
-export function worldEntries(serverUrl: string, worlds: readonly WorldInfo[]): WorldEntry[] {
-  return worlds.map((w) => ({ id: w.id, name: w.name, path: w.path, url: worldUrl(serverUrl, w.path) }));
+export function worldEntries(serverUrl: string, worlds: readonly (WorldInfo & { webPath?: string })[]): WorldEntry[] {
+  return worlds.map((w) => ({ id: w.id, name: w.name, path: w.path, url: worldUrl(serverUrl, w.path), webPath: w.webPath ?? worldWebPath(w.id) }));
 }
 
 /**

@@ -1,3 +1,4 @@
+import { SOLO_PATH, WORLD_PATH } from '../paths';
 import { expect, test } from '../test';
 import { attackedSession, fleetArrivingSession, loadSession, UNSEEN_HOSTILE_MARKER, REWOUND_SEEN_MARKER, unprotectedSession } from '../fixtures';
 import { group, nextTick, openMenu, openTab, settingsTab, resetStorage, tab } from '../nav';
@@ -22,7 +23,7 @@ forEachWidth((width) => {
     await expect(page.getByTestId('legal-operator')).toContainText('Erika Muster');
     await expectMobileLayout(page, width, 'Datenschutzerklärung');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-42-privacy.png`, fullPage: true });
-    await page.goto('/#imprint');
+    await page.goto(`${SOLO_PATH}#imprint`);
     await expect(page.getByTestId('legal-imprint').getByTestId('legal-operator')).toContainText('kontakt@example.org');
     await expectMobileLayout(page, width, 'Impressum');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-imprint.png` });
@@ -169,6 +170,18 @@ forEachWidth((width) => {
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-start-kopf.png` });
   });
 
+  test('Übersicht passt auf den Bildschirm (Phase 165)', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'So funktioniert’s' }).locator('li')).toHaveCount(4);
+    await expect(page.getByTestId('start-hero')).toBeVisible();
+    await expect(page.getByTestId('world-card')).toHaveCount(1);
+    await expectMobileLayout(page, width, 'Übersicht');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-165-uebersicht.png`, fullPage: true });
+    await page.getByTestId('solo-card').tap();
+    await page.getByRole('link', { name: 'Zum Einzelspieler' }).tap();
+    await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+  });
+
   test('Startbildschirm passt auf den Bildschirm', async ({ page }) => {
     await resetStorage(page);
     await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
@@ -176,7 +189,6 @@ forEachWidth((width) => {
     await expect(page.locator('li.drawback')).toHaveCount(2);
     await expect(page.locator('li.planned')).toHaveCount(0);
     await expect(page.locator('li.special-ship')).toHaveCount(10);
-    await expect(page.getByRole('region', { name: 'So funktioniert’s' }).locator('li')).toHaveCount(4);
     await expect(page.getByTestId('start-hero')).toBeVisible();
     await expectMobileLayout(page, width, 'Startbildschirm');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });
@@ -186,10 +198,11 @@ forEachWidth((width) => {
     await expect(page.getByRole('group', { name: 'Rasse je Gegner' }).getByRole('combobox')).toHaveCount(15);
     await expectMobileLayout(page, width, 'Startbildschirm Gegnerrassen');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-gegnerrassen.png`, fullPage: true });
-    await page.getByRole('button', { name: 'Online', exact: true }).tap();
+    // Seite einer Welt mit Anmeldung (Phase 165)
+    await page.goto(WORLD_PATH);
     // Season-Übersicht (Phase 88) als Kartenansicht
     await expect(page.locator('table.seasons-current td[data-label="Tickdauer"]')).toBeVisible();
-    await expectMobileLayout(page, width, 'Startbildschirm Online');
+    await expectMobileLayout(page, width, 'Seite einer Welt');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-01-anmelden.png`, fullPage: true });
     await page.getByRole('button', { name: 'Registrieren', exact: true }).tap();
     await expectMobileLayout(page, width, 'Registrieren');
@@ -197,8 +210,7 @@ forEachWidth((width) => {
 
   test('Hall of Fame auf der Startseite passt auf den Bildschirm (Phase 104)', async ({ page }) => {
     await routeHallOfFame(page);
-    await resetStorage(page);
-    await page.getByRole('button', { name: 'Online', exact: true }).tap();
+    await resetStorage(page, WORLD_PATH);
     const hof = page.getByRole('region', { name: 'Hall of Fame' });
     await hof.getByText('Endrangliste (12 Imperien)').tap();
     await expect(hof.locator('table.hof-standings td[data-label="Punkte"]').first()).toBeVisible();
@@ -287,7 +299,7 @@ forEachWidth((width) => {
   test('Direktaufruf und Zurück-Taste halten den offenen Reiter sichtbar', async ({ page }) => {
     await startGame(page);
     // Reiter einer anderen Gruppe direkt aufrufen: Gruppe und Reiter sind offen und sichtbar
-    await page.goto('/#news');
+    await page.goto(`${SOLO_PATH}#news`);
     // Nach dem Start steht die Seite noch beim Startknopf: nach oben, geprüft wird die Tab-Leiste
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(tab(page, 'Neuigkeiten')).toHaveAttribute('aria-current', 'page');
@@ -306,7 +318,7 @@ forEachWidth((width) => {
 
   test('Neuigkeiten: geänderte Werte passen auf den Bildschirm', async ({ page }) => {
     await startGame(page);
-    await page.goto('/#news/0.89.0');
+    await page.goto(`${SOLO_PATH}#news/0.89.0`);
     const values = page.locator('[id="news-0.89.0"]').locator('xpath=ancestor::section[1]').locator('.news-values');
     await values.scrollIntoViewIfNeeded();
     await expect(values.locator('.news-value')).toHaveCount(4);
@@ -343,7 +355,7 @@ forEachWidth((width) => {
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-109-kopf-fixiert.png` });
 
     // Sprungziele landen unter der fixierten Zeile
-    await page.goto('/#help/combat');
+    await page.goto(`${SOLO_PATH}#help/combat`);
     await expect(page.locator('#help-combat')).toBeInViewport();
     const below = await resources.evaluate((el) => el.getBoundingClientRect().bottom);
     expect(await page.locator('#help-combat').evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(below - 1);
@@ -606,11 +618,11 @@ forEachWidth((width) => {
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       for (const id of LOCAL_TABS) {
-        await page.goto(`/#${id}`);
+        await page.goto(`${SOLO_PATH}#${id}`);
         await expect(page.locator('main')).toBeVisible();
         await expectMobileLayout(page, width, `${lang} #${id}`);
       }
-      await page.goto('/#overview');
+      await page.goto(`${SOLO_PATH}#overview`);
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-141-${lang}.png`);
     });
   }

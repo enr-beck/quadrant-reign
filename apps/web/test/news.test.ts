@@ -114,6 +114,11 @@ describe('Neuigkeiten', () => {
     expect(hasUnseenNews(loadSeenVersion(storage))).toBe(false);
     storage.setItem(NEWS_SEEN_KEY, '0.1.0');
     expect(hasUnseenNews(loadSeenVersion(storage))).toBe(true);
+    // Phase 165: Eine neuere Welt hat ihre Neuigkeiten schon gezeigt; diese Fassung setzt den Merker nicht zurück
+    storage.setItem(NEWS_SEEN_KEY, '99.0.0');
+    expect(hasUnseenNews(loadSeenVersion(storage))).toBe(false);
+    markNewsSeen(storage);
+    expect(storage.data.get(NEWS_SEEN_KEY)).toBe('99.0.0');
   });
 
   it('ohne Speicher kein Fehler', () => {

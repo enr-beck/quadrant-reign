@@ -3,19 +3,20 @@
 # (v0.39.0, …) automatically; stable (the live worlds Vega and Altair) only when released by hand:
 #   gh workflow run deploy-server.yml -f target=stable                 # newest version tag to the stable worlds
 #   gh workflow run deploy-server.yml -f target=stable -f ref=v0.39.0  # a chosen tag (also older, e.g. to go back)
+#   gh workflow run deploy-server.yml -f target=vega -f ref=v0.39.0    # a chosen tag to a single world
 #   gh workflow run deploy-server.yml -f target=all                    # newest tag to every world
 #   gh workflow run deploy-server.yml -f target=edge -f ref=master     # untagged state (branch or commit) to Prisma only
-# Patch tags (v0.39.1, …) only change the web interface and deploy no world on their own; a manual run can deploy them.
+# Every world gets its server together with the web interface of the same version under /w/<id>/ (phase 165), so each world
+# may run its own version and protocol. Patch tags (v0.39.1, …) deploy no server on their own; deploy-web.yml only
+# publishes their web interface (overview, single player, Prisma). A manual run can deploy them.
 # Environments: game-server (edge, no approval) and game-server-stable (stable, all): it requires an approval
 # (required reviewers, since 2026-12-21), so a stable run waits under "Review deployments" until it is approved.
-# Protocol change: if an edge deployment of a tag changes PROTOCOL_VERSION, the stable worlds lock their players out
-# (one web interface, newest tag) until they get the version too. deploy.sh does not switch them; the job stable-follow
-# deploys the same tag to them and waits for the approval like a manual stable run. Rejecting it keeps them on the old
-# version (their players then need a web interface of that version). A waiting run blocks later deployments
-# (concurrency): approve or reject it.
+# Protocol change: only matters for a stable world without its own web build yet (before its first deployment with phase
+# 165): it uses the newest web interface and would lock its players out. The job stable-follow then deploys the same tag
+# to the stable worlds and waits for the approval like a manual stable run. Once every world has its own build it is skipped.
 # Tags need a full green E2E run for their commit (e2e-gate.yml). Branches and commits skip the gate and go to edge
-# only; if their protocol differs from the newest tag (the web interface), the run warns that Prisma's players are
-# locked out until a matching web interface is published.
+# only; if their protocol differs from the newest tag (the overview), the run warns that players log in on Prisma's own
+# page instead of the overview.
 #
 # Repository settings (Settings → Secrets and variables → Actions):
 #   variable DEPLOY_HOST          server address, e.g. 5.222.85.223
@@ -30,9 +31,9 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 'Worlds: stable (Vega, Altair), edge (Prisma) or all'
+        description: 'Worlds: stable (Vega, Altair), edge (Prisma), all or a single world'
         type: choice
-        options: [stable, edge, all]
+        options: [stable, edge, all, vega, altair, prisma]
         default: stable
       ref:
         description: 'Version tag, e.g. v0.112.0 (empty: newest version tag); with target edge also a branch or commit'
@@ -43,10 +44,7 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: deploy-server
-  cancel-in-progress: false
-
+# Concurrency: per target in deploy-server-run.yml
 jobs:
   resolve:
     name: Commit and worlds
@@ -72,19 +70,22 @@ jobs:
           else
             ref=${INPUT_REF:-$newest}; target=${INPUT_TARGET:-stable}
           fi
+          # A single world follows the rules of its channel
+          channel=$(node -e 'const w = JSON.parse(require("fs").readFileSync("deploy/worlds.json", "utf8")).worlds.find((x) => x.id === process.argv[1]); console.log(w ? w.channel ?? "edge" : process.argv[1])' "$target")
+          case "$channel" in edge|stable|all) ;; *) echo "::error::'$target' is neither a channel nor a world in deploy/worlds.json"; exit 1 ;; esac
           if [[ "$ref" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             sha=$(git rev-parse --verify --quiet "refs/tags/$ref^{commit}") || { echo "::error::tag $ref does not exist"; exit 1; }
             tag=$ref
           else
             # Branch or commit: only to the dev world, never to the live worlds
-            [ "$target" = edge ] || { echo "::error::'$ref' is not a version tag (v0.<n>.<m>) – only tags go to the $target worlds; use target edge for a branch or commit"; exit 1; }
+            [ "$channel" = edge ] || { echo "::error::'$ref' is not a version tag (v0.<n>.<m>) – only tags go to the $target worlds; use target edge for a branch or commit"; exit 1; }
             sha=$(git rev-parse --verify --quiet "origin/$ref^{commit}" || git rev-parse --verify --quiet "$ref^{commit}") || { echo "::error::no branch or commit $ref"; exit 1; }
             tag=
             if [ "$(protocol "$sha")" != "$(protocol "$newest")" ]; then
-              echo "::warning::$ref has protocol $(protocol "$sha"), the web interface ($newest) $(protocol "$newest") – Prisma's players are locked out until a matching web interface is published"
+              echo "::warning::$ref has protocol $(protocol "$sha"), the overview ($newest) $(protocol "$newest") – until they match, players log in on Prisma's own page"
             fi
           fi
-          if [ "$target" = edge ]; then environment=game-server; else environment=game-server-stable; fi
+          if [ "$channel" = edge ]; then environment=game-server; else environment=game-server-stable; fi
           echo "Deploy $ref ($sha) to the $target worlds (environment $environment)" | tee -a "$GITHUB_STEP_SUMMARY"
           { echo "tag=$tag"; echo "sha=$sha"; echo "target=$target"; echo "environment=$environment"; } >> "$GITHUB_OUTPUT"
 

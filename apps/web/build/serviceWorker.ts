@@ -11,10 +11,14 @@
  * - Update-Ablauf (0.60.1): Nur die erste Installation übernimmt sofort. Ein neuer Build wartet, bis der Client ihn
  *   per Nachricht `SKIP_WAITING` aktiviert („Jetzt neu laden“ im Hinweis) oder alle Fenster geschlossen sind. Sonst
  *   würde er den Cache unter noch laufenden Seiten löschen, und nachgeladene Teile der alten Fassung fehlten.
- * - Klick auf eine System-Benachrichtigung (0.60.3): offenes Fenster nach vorn holen und per Nachricht `NAVIGATE` den
- *   Reiter öffnen; ist keins offen, ein neues mit der Adresse öffnen.
+ * - Bereiche (Phase 165): `/`, `/solo/` und `/w/<id>/` haben je einen eigenen Worker aus ihrem Build, der nur seinen Bereich
+ *   bedient und nur seine Caches löscht (`quadrant-reign@<bereich>@<build>`). Der Worker der Wurzel lässt die anderen
+ *   Bereiche und `/worlds.json` durch und räumt die Caches von vor Phase 165 (`quadrant-reign-<build>`) weg.
+ * - Klick auf eine System-Benachrichtigung (0.60.3): offenes Fenster des Bereichs nach vorn holen und per Nachricht
+ *   `NAVIGATE` den Reiter öffnen; ist keins offen, ein neues mit der Adresse öffnen.
  * - Web-Push (Phase 158): Meldung des Servers (JSON mit Titel, Text, Sprungziel, Tag; Texte kommen vom Client in seiner
- *   Sprache) als Benachrichtigung zeigen; Antippen wie oben.
+ *   Sprache) als Benachrichtigung zeigen; Antippen wie oben. Das Abo gehört dem Worker der Wurzel (src/push.ts), der
+ *   Server nennt den Bereich seiner Welt (`path`); ohne Angabe öffnet sich die Übersicht und leitet weiter.
  */
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -33,7 +37,13 @@ export function isPrecached(file: string): boolean {
 export function serviceWorkerSource(build: string, files: readonly string[]): string {
   const precache = ['./', ...files.filter(isPrecached).map((f) => `./${f}`)];
   return `// Erzeugt beim Build (apps/web/build/serviceWorker.ts) – nicht von Hand ändern.
-const CACHE = ${JSON.stringify(`quadrant-reign-${build}`)};
+const SCOPE = new URL(self.registration.scope).pathname;
+const ROOT = !/^\\/(solo|w\\/[^/]+)\\/$/.test(SCOPE);
+const OWN_CACHES = 'quadrant-reign@' + SCOPE + '@';
+const CACHE = OWN_CACHES + ${JSON.stringify(build)};
+/** Bereiche mit eigenem Worker; nur die Wurzel sieht ihre Adressen überhaupt */
+const isOtherArea = (pathname) => ROOT && /^\\/(solo|w)\\//.test(pathname);
+const cached = (request, options) => caches.open(CACHE).then((cache) => cache.match(request, options));
 const PRECACHE = ${JSON.stringify(precache)};
 
 self.addEventListener('install', (event) => {
@@ -66,7 +76,7 @@ self.addEventListener('push', (event) => {
       tag,
       renotify: tag !== undefined,
       icon: ${JSON.stringify(PUSH_ICON)},
-      data: { hash: typeof data.hash === 'string' ? data.hash : '' },
+      data: { hash: typeof data.hash === 'string' ? data.hash : '', path: typeof data.path === 'string' ? data.path : null },
     }),
   );
 });
@@ -75,10 +85,13 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = event.notification.data;
   const hash = data && typeof data.hash === 'string' ? data.hash : '';
+  // Bereich der Meldung: vom Server genannt, sonst der eigene; die Wurzel ohne Angabe öffnet die Übersicht (leitet weiter)
+  const named = data && typeof data.path === 'string' && /^\\/(solo|w\\/[a-z0-9-]+)\\/$/.test(data.path) ? data.path : null;
+  const area = named || (ROOT ? null : SCOPE);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
-      const win = windows[0];
-      if (!win) return self.clients.openWindow('./' + hash);
+      const win = area === null ? undefined : windows.find((w) => new URL(w.url).pathname.startsWith(area));
+      if (!win) return self.clients.openWindow((area || './') + hash);
       win.postMessage({ type: ${JSON.stringify(NAVIGATE_MESSAGE)}, hash });
       return win.focus();
     }),
@@ -89,7 +102,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('quadrant-reign-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith(OWN_CACHES) || (ROOT && k.startsWith('quadrant-reign-'))) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -98,18 +111,18 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  // version.json und imprint.json (Phase 138, liegt nur auf dem Server) immer frisch aus dem Netz
-  if (url.origin !== self.location.origin || url.pathname.endsWith('/version.json') || url.pathname.endsWith('/imprint.json')) return;
+  // Dateien, die nur auf dem Server liegen bzw. dort den Stand nennen, immer frisch aus dem Netz
+  if (url.origin !== self.location.origin || /\\/(version|imprint|worlds)\\.json$/.test(url.pathname) || isOtherArea(url.pathname)) return;
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => caches.match('./', { ignoreSearch: true, ignoreVary: true }).then((cached) => cached || Response.error())),
+      fetch(request).catch(() => cached('./', { ignoreSearch: true, ignoreVary: true }).then((page) => page || Response.error())),
     );
     return;
   }
   event.respondWith(
-    caches.match(request, { ignoreVary: true }).then(
-      (cached) =>
-        cached ||
+    cached(request, { ignoreVary: true }).then(
+      (hit) =>
+        hit ||
         fetch(request).then((response) => {
           if (response.ok) {
             const copy = response.clone();

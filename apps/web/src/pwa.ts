@@ -39,32 +39,59 @@ function serviceWorkerAvailable(): boolean {
   return import.meta.env.PROD && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
 }
 
+/** Hat dieser Worker die Seite aus dem eigenen Bereich (Phase 165) oder der der Wurzel, der andere Bereiche nur durchlässt? */
+export function isOwnWorker(scriptUrl: string | undefined, pageUrl: string): boolean {
+  return scriptUrl !== undefined && scriptUrl === new URL('./sw.js', pageUrl).href;
+}
+
 export function registerServiceWorker(): void {
   if (!serviceWorkerAvailable()) return;
   const container = navigator.serviceWorker;
   registration = new Promise((resolve) => {
-    window.addEventListener('load', () => {
+    const register = () => {
       container.register('./sw.js').then(resolve, () => {
         // z. B. in privaten Fenstern gesperrt – ohne Offline-Betrieb weiterspielen
         resolve(null);
       });
-    });
+      void refreshRootWorker();
+    };
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register, { once: true });
   });
   // Erste Installation übernimmt eine Seite ohne Worker: kein Grund zum Neuladen. Danach heißt ein Wechsel, dass
   // ein anderes Fenster das Update aktiviert hat und die alten Dateien dieses Fensters nicht mehr im Cache liegen.
-  let controlled = !!container.controller;
+  // Dasselbe gilt, wenn der Worker des eigenen Bereichs den der Wurzel ablöst (Phase 165).
+  const ownControls = () => isOwnWorker(container.controller?.scriptURL, window.location.href);
+  let controlled = ownControls();
   container.addEventListener('controllerchange', () => {
-    if (!controlled) {
-      controlled = true;
-      return;
-    }
-    if (!updatingHere) window.location.reload();
+    const before = controlled;
+    controlled = ownControls();
+    if (before && !updatingHere) window.location.reload();
   });
   // Klick auf eine System-Benachrichtigung (systemNotify.ts): der Worker hat das Fenster geholt, hier den Reiter öffnen
   container.addEventListener('message', (event: MessageEvent) => {
     const data = event.data as { type?: unknown; hash?: unknown } | null;
     if (data?.type === NAVIGATE_MESSAGE && typeof data.hash === 'string') window.location.hash = data.hash;
   });
+}
+
+/** Worker der Wurzel (`/`): Übersicht und Web-Push (src/push.ts) */
+export const ROOT_WORKER_URL = '/sw.js';
+
+/**
+ * Hält den Worker der Wurzel aktuell (Phase 165): Die Übersicht leitet meist sofort weiter und käme nie dazu, ihn zu
+ * erneuern. Dort läuft kein Spiel, deshalb übernimmt ein wartender Worker ohne Nachfrage.
+ */
+async function refreshRootWorker(): Promise<void> {
+  try {
+    const root = (await navigator.serviceWorker.getRegistrations()).find((r) => new URL(r.scope).pathname === '/');
+    if (!root) return;
+    await root.update();
+    if (!root.waiting && root.installing) await whenInstalled(root.installing, SW_INSTALL_TIMEOUT_MS);
+    root.waiting?.postMessage({ type: SKIP_WAITING_MESSAGE });
+  } catch {
+    // offline – beim nächsten Start erneut
+  }
 }
 
 /** Registrierung des Service Workers; null im Dev-Server, ohne Unterstützung oder wenn sie scheiterte. */

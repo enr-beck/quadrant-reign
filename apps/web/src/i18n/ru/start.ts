@@ -18,9 +18,7 @@ export const newGame: Messages['newGame'] = {
   },
   incompatible: 'Сохранённая игра из старой версии и была удалена.',
   corrupt: 'Сохранённая игра была повреждена и удалена.',
-  modeLabel: 'Режим игры',
   local: 'Одиночная игра',
-  online: 'Онлайн',
   seasons: {
     title: 'Обзор сезона',
     loading: 'Загрузка обзора сезона …',
@@ -60,6 +58,12 @@ export const newGame: Messages['newGame'] = {
     noEmpireIn: (world: string) => `В ${world} у тебя пока нет империи.`,
     opensAt: (at: string) => `открытие ${at}`,
     notOpen: (world: string, at: string) => `${world} откроется ${at}. До тех пор ты не можешь основать там империю.`,
+    /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
+    soloIntro: 'В одиночку против империй ИИ, прямо в браузере и без аккаунта.',
+    soloOpen: 'К одиночной игре',
+    /** Phase 165: Anmeldung auf der Seite der Welt, wenn die Übersicht sich nicht anmelden kann */
+    loginIn: (world: string) => `Войти: ${world}`,
+    loginElsewhere: 'Сейчас войти здесь нельзя. Войдите прямо в самом мире.',
   },
   savedEmpire: 'Сохранённая империя',
   onServer: (url: string) => `на ${url}`,

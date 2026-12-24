@@ -5,16 +5,18 @@ import { contentSecurityPolicyPlugin } from './build/contentSecurityPolicy.ts';
 import { gameplayDocsPlugin } from './build/gameplayDocs.ts';
 import { manifestPlugin } from './build/manifest.ts';
 import { serviceWorkerPlugin } from './build/serviceWorker.ts';
+import { siteLayoutPlugin } from './build/siteLayout.ts';
 
 /**
  * Kennung dieses Builds. Der Client kennt sie eingebaut (__APP_VERSION__, __APP_BUILD__) und vergleicht sie
- * mit `version.json` auf dem Server, um neue Versionen zu bemerken. Im CI ist `build` der Commit, lokal ein
+ * mit `version.json` auf dem Server, um neue Versionen zu bemerken. Im CI ist `build` der Commit
+ * (BUILD_SHA, wenn der Workflow einen anderen Stand baut als den, auf dem er läuft), lokal ein
  * Zeitstempel beim Start von Vite.
  */
 const rootPackage = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
 const BUILD_INFO = {
   version: rootPackage.version,
-  build: process.env.GITHUB_SHA?.slice(0, 12) ?? `local-${Date.now().toString(36)}`,
+  build: (process.env.BUILD_SHA ?? process.env.GITHUB_SHA)?.slice(0, 12) ?? `local-${Date.now().toString(36)}`,
 };
 
 /** Legt `version.json` in den Build und liefert sie auch im Dev-Server aus. */
@@ -36,13 +38,16 @@ function versionFile(): Plugin {
 }
 
 export default defineConfig({
-  // Relative Pfade: Der Build läuft unter jedem Unterpfad, z. B. GitHub Pages (https://<name>.github.io/<repo>/)
+  // Relative Pfade: Derselbe Build läuft unter /, /solo/ und /w/<id>/ (Phase 165) und auf GitHub Pages unter /<repo>/
   base: './',
   plugins: [
+    // zuerst: Die übrigen Plugins sehen nur noch Adressen ohne /solo/ bzw. /w/<id>/
+    siteLayoutPlugin(),
     react(),
     versionFile(),
     gameplayDocsPlugin(),
-    manifestPlugin(),
+    // Installiert wird immer die ganze Seite mit der Übersicht als Start; nur die Umzugsseite liegt in einem Unterpfad
+    manifestPlugin(process.env.VITE_MOVED_TO?.trim() ? './' : '/'),
     serviceWorkerPlugin(`${BUILD_INFO.version}-${BUILD_INFO.build}`),
     // Content-Security-Policy als Meta-Tag (Phase 107). Die Serveradresse kommt wie im CI (pages.yml) und in
     // playwright.config.ts aus der Umgebung, nicht aus .env-Dateien.

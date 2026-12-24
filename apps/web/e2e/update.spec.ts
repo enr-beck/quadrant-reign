@@ -1,3 +1,4 @@
+import { SOLO_PATH } from './paths';
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { resetStorage } from './nav';
@@ -16,14 +17,14 @@ const banner = (page: Page) => page.getByRole('status', { name: 'Neue Version' }
 
 test('ohne neue Version kein Hinweis', async ({ page }) => {
   const checked = page.waitForResponse((r) => r.url().includes('version.json'));
-  await page.goto('/');
+  await page.goto(SOLO_PATH);
   expect((await checked).ok()).toBe(true);
   await expect(banner(page)).toHaveCount(0);
 });
 
 test('neue Version: Hinweis mit Link, „Später“ blendet aus, Neuladen holt die neue Fassung', async ({ page }) => {
   await publishNewVersion(page);
-  await page.goto('/');
+  await page.goto(SOLO_PATH);
   await expect(banner(page)).toContainText('Version 9.9.9 ist verfügbar.');
   await expect(banner(page)).toContainText('Dein Spielstand bleibt erhalten.');
   const reload = banner(page).getByRole('link', { name: 'Jetzt neu laden' });
@@ -35,7 +36,7 @@ test('neue Version: Hinweis mit Link, „Später“ blendet aus, Neuladen holt d
 
   // Neu laden: danach liefert der Server wieder denselben Build wie der Client → kein Hinweis
   await page.unroute('**/version.json*');
-  await page.goto('/?v=e2e-new-build');
+  await page.goto(`${SOLO_PATH}?v=e2e-new-build`);
   await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
   await expect(banner(page)).toHaveCount(0);
 });
@@ -57,7 +58,7 @@ test('Prüfung beim Zurückkehren in den Tab, Hinweis auch im laufenden Spiel', 
 
 test('„Jetzt neu laden“ lädt auch ohne Service Worker die neue Fassung', async ({ page }) => {
   await publishNewVersion(page);
-  await page.goto('/');
+  await page.goto(SOLO_PATH);
   const reload = banner(page).getByRole('link', { name: 'Jetzt neu laden' });
   await expect(reload).toBeVisible();
   await page.unroute('**/version.json*');
