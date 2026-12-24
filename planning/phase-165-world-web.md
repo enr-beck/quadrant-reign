@@ -80,7 +80,9 @@ Vega/Altair müssen vor der Eröffnung am 2027-01-01 18:00 auf 0.113.0 sein. Rei
 - 2026-12-24: Client (Modi, `/worlds.json`, Weltwechsel, Sitzung, Service Worker, Push) umgesetzt. Typecheck und Build grün; Unit-Tests grün bis auf `apps/server/test/main.test.ts` (Beenden per SIGTERM, geht unter Windows nicht; in CI grün). Playwright lokal: `mobile`/`iphone` 348 bestanden, `chromium` nach Korrektur der angepassten Tests grün.
 - 2026-12-24: Deploy-Skripte, Caddy-Routen und Workflows umgesetzt; `test-deploy.sh` (auch drei Welten mit drei Protokollen) und `test-caddy.mjs` in CI grün.
 - 2026-12-24: Einzelne Welt als Deploy-Ziel und tolerante gemeinsame Datenbanken (User: jede Welt eigene Version und eigenes Protokoll). Hilfe (8 Sprachen), Anleitung, README, CLAUDE.md, Skills, CHANGELOG, Neuigkeiten und Screenshots aktualisiert.
+- 2026-12-24: Gepusht (`358b053`, `2306bac`, `414128d`). PRs #50 und #52 (Phase 167) wurden parallel gemerged; auf dem gemeinsamen Stand `33fd71d` sind CI und der volle E2E-Lauf (alle drei Projekte) grün, Protokoll weiter 57.
 
 ## Offene Punkte
 - Veröffentlichung und erster Live-Einsatz (Ablauf oben) nach Freigabe.
-- PRs #50–#52 zielen ebenfalls auf die offene Version bzw. ändern `deploy.sh`, `setup-server.sh` oder gemeinsame Datenbanken: beim Mergen zusammenführen.
+- PR #51 (Phase 168, ebenfalls 0.113.0) ändert `deploy.sh` und `test-deploy.sh` und hat Konflikte mit dieser Phase: beim Mergen zusammenführen, am besten vor Schritt 2 des Live-Einsatzes.
+- E2E-Job `chromium online` braucht durch die neuen Tests rund 4:20 min (vorher 3:30): Gruppe teilen.
