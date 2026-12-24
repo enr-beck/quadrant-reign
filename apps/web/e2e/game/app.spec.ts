@@ -547,6 +547,7 @@ test('Darstellungsgröße: Stufen 80–150 %, wirkt auf die ganze Oberfläche un
 });
 
 test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neue übernimmt es', async ({ page }) => {
+  test.slow(); // neun Seitenaufrufe über den Dev-Server (seit Phase 165 mit Weiterleitungen): unter Last über 30 s
   await startGame(page);
   await nextTick(page);
   // Umzugsseite (im Dev-Server per ?movedTo=, im Build für GitHub Pages per VITE_MOVED_TO); Ziel hier dieselbe Adresse
@@ -558,10 +559,11 @@ test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neu
   // Echte Umzüge wechseln die Adresse: Die neue hat noch nichts gespeichert
   await page.evaluate(() => localStorage.clear());
   await move.getByRole('button', { name: 'Mit meinen Daten umziehen' }).click();
+  // `/` leitet mit Spielstand gleich ins Einzelspiel weiter (Phase 165): zwei Seitenaufrufe nacheinander
+  const inSolo = () => expect(page).toHaveURL(`${origin}/solo/`, { timeout: 20_000 });
   // Übernahme ohne Konflikt: lädt ohne Fragment neu, das Spiel läuft mit dem mitgebrachten Stand weiter
+  await inSolo();
   await expect(page.locator('.statusbar')).toBeVisible();
-  // `/` leitet mit dem übernommenen Spielstand gleich ins Einzelspiel weiter (Phase 165)
-  await expect(page).toHaveURL(`${origin}/solo/`);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('quadrant-reign.save') ?? '{}').session?.state?.tick)).toBe(1);
 
   // Zweiter Umzug, hier liegt schon ein Spiel: Der Spieler wählt
@@ -570,6 +572,7 @@ test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neu
   const importPage = page.getByTestId('move-import');
   await expect(importPage).toContainText('Auf dieser Adresse gibt es schon ein Einzelspiel');
   await importPage.getByRole('button', { name: 'Das mitgebrachte übernehmen' }).click();
+  await inSolo();
   await expect(page.locator('.statusbar')).toBeVisible();
 
   // Kaputter Link: Hinweis statt Absturz
@@ -577,6 +580,7 @@ test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neu
   await page.goto('/#import=kaputt');
   await expect(page.getByTestId('move-import').getByRole('alert')).toContainText('unvollständig oder beschädigt');
   await page.getByRole('button', { name: 'Weiter zum Spiel' }).click();
+  await inSolo();
   await expect(page.locator('.statusbar')).toBeVisible();
 });
 

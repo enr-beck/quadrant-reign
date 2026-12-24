@@ -54,7 +54,7 @@ export interface PushSubscriptionRecord extends PushSubscriptionData {
   updatedAt: number;
 }
 
-/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. */
+/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. Von allen Welten geteilt: nur ergänzen (`shared` in sqlite.ts). */
 const MIGRATIONS = [
   `
   CREATE TABLE IF NOT EXISTS vapid (
@@ -110,7 +110,7 @@ function fromRow(row: SubscriptionRow): PushSubscriptionRecord {
 /** Datenzugriff ohne Logik: VAPID-Schlüssel und Abos. */
 export class PushStore extends SqliteStore {
   private constructor(db: DatabaseSync) {
-    super(db, 'Push-Datenbank', MIGRATIONS);
+    super(db, 'Push-Datenbank', MIGRATIONS, { shared: true });
   }
 
   /** Öffnet (oder erzeugt) die Datenbank; `:memory:` für Tests. */

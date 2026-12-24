@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
+import { AccountStore } from '../src/accounts';
+import { PushStore } from '../src/push';
 import { openDatabase, SQLITE_BUSY_TIMEOUT_MS, SqliteStore } from '../src/sqlite';
 
 const MIGRATIONS = ['CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL);', 'ALTER TABLE items ADD COLUMN size INTEGER NOT NULL DEFAULT 0;'];
@@ -65,6 +67,33 @@ describe('SqliteStore', () => {
     } finally {
       db.close();
     }
+  });
+
+  it('gemeinsame Datenbanken: eine Welt mit älterer Version startet auch nach neueren Migrationen (Phase 165)', () => {
+    dir = mkdtempSync(join(tmpdir(), 'qr-sqlite-'));
+    const accountsFile = join(dir, 'accounts.db');
+    const pushFile = join(dir, 'push.db');
+    AccountStore.open(accountsFile).close();
+    PushStore.open(pushFile).close();
+    // So hinterlässt sie ein neuerer Server: höhere Version, zusätzliche Tabelle und Spalte
+    for (const [file, table] of [[accountsFile, 'accounts'], [pushFile, 'subscriptions']] as const) {
+      const db = openDatabase(file);
+      db.exec(`ALTER TABLE ${table} ADD COLUMN later TEXT NOT NULL DEFAULT ''; CREATE TABLE later (id INTEGER); PRAGMA user_version = 99;`);
+      db.close();
+    }
+
+    const accounts = AccountStore.open(accountsFile);
+    expect(accounts.create('Spieler', 'hash', 1)).toMatchObject({ username: 'Spieler' });
+    expect(accounts.findByUsername('spieler')).toMatchObject({ passwordHash: 'hash' });
+    accounts.close();
+    const push = PushStore.open(pushFile);
+    push.save({ endpoint: 'https://push.example/1', accountId: 1, sessionHash: 's', p256dh: 'p', auth: 'a', kinds: {}, createdAt: 1, updatedAt: 1 });
+    expect(push.forAccount(1)).toHaveLength(1);
+    push.close();
+    // Die höhere Version bleibt stehen, sonst liefen die Migrationen des neueren Servers noch einmal
+    const db = openDatabase(accountsFile);
+    expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 99 });
+    db.close();
   });
 
   it('zwei Prozesse (Verbindungen) teilen sich eine Datei: warten statt SQLITE_BUSY (Phase 153)', () => {
