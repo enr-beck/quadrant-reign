@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.113.1] - 2026-12-24
+
+### Changed
+- Queue panels online: the estimated finish of an entry names the day when it is not today (“Fri, Dec 25, around 8:57 PM”, new `fmtDay` in `i18n.ts`), and “at the earliest” appears only once per entry, after the number of ticks. In all eight languages, for every queue (research, quadrants, buildings, ships).
+
 ## [0.113.0] - 2026-12-24
 
 ### Added

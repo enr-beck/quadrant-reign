@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.113.1': {
+    title: 'Queues show the day',
+    items: [
+      changed('Online, the queues now also show the day when an entry will not be done today, for example “Fri, Dec 25, around 8:57 PM”. “At the earliest” appears only once per line.'),
+    ],
+  },
   '0.113.0': {
     title: 'All worlds at a glance, steady market',
     items: [

@@ -258,7 +258,8 @@ export const queue = {
   /** Forschungs-Warteschlange (0.90.3): Dauer der Stufe und frühestes Ende */
   duration: (n: N) => `Dauer ${n} Tick(s)`,
   finishIn: (n: N) => `fertig frühestens in ${n} Tick(s)`,
-  finishAt: (time: string) => `frühestens gegen ${time}`,
+  /** Uhrzeit des frühesten Endes; `day` nur, wenn es nicht heute ist */
+  finishAt: (time: string, day: string | null) => (day ? `${day}, gegen ${time}` : `gegen ${time}`),
   up: (what: string) => `${what} nach oben`,
   /** Griff zum Ziehen (Drag & Drop): auch per Pfeiltasten bedienbar */
   drag: (what: string) => `${what} verschieben: ziehen oder Pfeiltasten`,

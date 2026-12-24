@@ -245,7 +245,7 @@ export const queue: Messages['queue'] = {
     `Usunąć ${single ? 'wpis' : `wszystkie wpisy (${n})`} ze wspólnej kolejki? Nic jeszcze nie zapłacono, więc nic nie przepada.`,
   duration: (n: N) => `trwa ${n} t`,
   finishIn: (n: N) => `gotowe najwcześniej za ${n} t`,
-  finishAt: (time: string) => `najwcześniej ok. ${time}`,
+  finishAt: (time: string, day: string | null) => (day ? `${day}, ok. ${time}` : `ok. ${time}`),
   up: (what: string) => `Przesuń w górę: ${what}`,
   drag: (what: string) => `Przesuń ${what}: przeciągnij lub użyj strzałek`,
   down: (what: string) => `Przesuń w dół: ${what}`,

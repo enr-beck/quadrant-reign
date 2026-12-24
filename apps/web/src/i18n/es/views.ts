@@ -242,7 +242,7 @@ export const queue: Messages['queue'] = {
     `¿Quitar ${single ? 'la entrada' : `las ${n} entradas`} de la cola común? Aún no se ha pagado nada, así que no se pierde nada.`,
   duration: (n: N) => `tarda ${n} tick(s)`,
   finishIn: (n: N) => `lista en ${n} tick(s) como pronto`,
-  finishAt: (time: string) => `hacia las ${time} como pronto`,
+  finishAt: (time: string, day: string | null) => (day ? `${day}, hacia las ${time}` : `hacia las ${time}`),
   up: (what: string) => `Subir ${what}`,
   drag: (what: string) => `Mover ${what}: arrastra o usa las flechas`,
   down: (what: string) => `Bajar ${what}`,

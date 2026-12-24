@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.113.1': {
+    title: 'Warteschlangen mit Tag',
+    items: [
+      changed('In den Warteschlangen steht online jetzt auch der Tag, wenn ein Eintrag nicht mehr heute fertig wird, zum Beispiel „Fr., 25. Dez., gegen 20:57“. „Frühestens“ steht nur noch einmal in der Zeile.'),
+    ],
+  },
   '0.113.0': {
     title: 'Welten auf einen Blick, stabiler Markt',
     items: [
