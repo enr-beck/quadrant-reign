@@ -566,6 +566,7 @@ function Game({ site, settingsMenu }: { site: Site; settingsMenu: React.ReactNod
         <WinterLights />
       </div>
       <main className="content">
+        <h1 className="sr-only">{m.app.tabs[current]}</h1>
         {game.local?.saveFailed && (
           <div className="save-failed" role="status" data-testid="save-failed">
             <strong>{m.failure.saveTitle}</strong> {m.failure.saveBody}

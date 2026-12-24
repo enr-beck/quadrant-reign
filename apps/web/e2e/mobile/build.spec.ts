@@ -140,16 +140,16 @@ forEachWidth((width) => {
     await expectMobileLayout(page, width, 'Quadranten mit neuen Einrichtungen');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-40-neue-einrichtungen.png`);
     // Anteil per Antippen: genauer Wert und Gebäude bis zur vollen Wirkung (0.72.0)
-    await page.getByRole('button', { name: /^Anteil Konstruktionshalle an deinen Quadranten: / }).tap();
+    await page.getByRole('button', { name: /Anteil Konstruktionshalle an deinen Quadranten: / }).tap();
     await expect(page.getByRole('tooltip')).toContainText('Volle Wirkung ab');
     await expectMobileLayout(page, width, 'Quadranten mit Anteil-Tooltip');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-40b-anteil-tooltip.png`);
     // Preis der Annexion und Forschungskosten erklären sich per Antippen (0.90.0)
-    await page.getByRole('button', { name: /^Preis [\d.]+ – Zusammensetzung anzeigen$/ }).tap();
+    await page.getByRole('button', { name: /Preis [\d.]+ – Zusammensetzung anzeigen$/ }).tap();
     await expect(page.getByRole('tooltip')).toContainText('Nächster Quadrant:');
     await expectMobileLayout(page, width, 'Quadranten mit Preis-Tooltip');
     await openTab(page, 'Forschung', 'tap');
-    await page.getByRole('button', { name: /^Kosten .+ – Zusammensetzung anzeigen$/ }).first().tap();
+    await page.getByRole('button', { name: /Kosten .+ – Zusammensetzung anzeigen$/ }).first().tap();
     await expect(page.getByRole('tooltip')).toContainText('Grundkosten Ebene');
     await expectMobileLayout(page, width, 'Forschung mit Kosten-Tooltip');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-40c-forschung-tooltip.png`);
@@ -218,7 +218,7 @@ forEachWidth((width) => {
   test('Effektive Schiffswerte und Formeln passen auf den Bildschirm', async ({ page }) => {
     await loadSession(page, siegeSession().session);
     await openTab(page, 'Werft & Flotte', 'tap');
-    await page.getByRole('button', { name: /^Bauzeit .+ – Herkunft anzeigen$/ }).first().tap();
+    await page.getByRole('button', { name: /Bauzeit .+ – Herkunft anzeigen$/ }).first().tap();
     await expect(page.getByRole('tooltip')).toContainText('Bauzeit:');
     await expectMobileLayout(page, width, 'Werft mit effektiven Werten');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-65-schiffswerte.png`);

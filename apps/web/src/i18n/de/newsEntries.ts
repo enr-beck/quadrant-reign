@@ -17,6 +17,8 @@ export const newsEntries = {
       changed('Die Spielanleitung beschreibt jetzt auch Einstellungen, Push-Meldungen und Zifferntasten.'),
       changed('Löschst du dein Konto, übernimmt die KI deine Imperien in allen Welten, und auch deine Chatnachrichten aus früheren Seasons verschwinden. Nach einer Passwortänderung enden Anmeldungen auf anderen Geräten in allen Welten. Der Datenschutztext beschreibt das.'),
       changed('Aktionen im Online-Spiel gehen schneller. Was andere Spieler tun, siehst du höchstens eine Sekunde später.'),
+      changed('Allianzen: Für die Übergabe eines inaktiven Gründers zählen jetzt nur noch eigene Befehle, auch das Einreihen. Was die Warteschlange später von selbst startet, zählt nicht mehr.'),
+      changed('Gesperrte Forschungen sind in allen Farbschemas besser lesbar. Screenreader finden in jeder Ansicht eine Überschrift und lesen bei Kennzahlen den Wert mit vor.'),
       fixed('Formulare bleiben nach einem Fehler im Server nicht mehr gesperrt.'),
     ],
   },

@@ -766,5 +766,5 @@ export const alliance: Messages['alliance'] = {
   protection: 'Protection',
   protectionLeft: (n: N) => `${n} ticks left`,
   inactiveHint: (n: N) =>
-    `“Last active” counts the ticks since the last action. If the founder is inactive for ${n} ticks, the longest-standing active member takes over.`,
+    `“Last active” counts the ticks since the last action of their own; orders started from the queue do not count. If the founder is inactive for ${n} ticks, the longest-standing active member takes over.`,
 };

@@ -293,7 +293,7 @@ test('Galaxie: Eroberung bei einem Sieg je Ziel, mit Angriffs-Status im Tooltip 
   await openTab(page, 'Galaxie');
   const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
   await expect(targetsPanel.getByRole('columnheader', { name: 'Bei Sieg' })).toBeVisible();
-  const conquest = (name: string) => targetsPanel.getByRole('button', { name: new RegExp(`^Eroberung bei einem Sieg über ${name}: etwa \\d+ Quadrant(en)?`) });
+  const conquest = (name: string) => targetsPanel.getByRole('button', { name: new RegExp(`Eroberung bei einem Sieg über ${name}: etwa \\d+ Quadrant(en)?`) });
   // Rotes Ziel: nur noch 25 % – im Tooltip aufgeschlüsselt
   await expect(conquest(names.red)).toHaveText(/^≈ \d+$/);
   await conquest(names.red).click();
@@ -313,7 +313,7 @@ test('Galaxie: Eroberung bei einem Sieg je Ziel, mit Angriffs-Status im Tooltip 
   await targetsPanel.getByRole('row').filter({ hasText: names.yellow }).getByRole('button', { name: 'Angriff' }).click();
   const form = page.locator('.panel', { hasText: `Angriff: ${names.yellow}` });
   await expect(form.getByText('Eroberung bei einem Sieg:')).toBeVisible();
-  await expect(form.getByRole('button', { name: /^Eroberung bei einem Sieg über/ })).toHaveText(count);
+  await expect(form.getByRole('button', { name: /Eroberung bei einem Sieg über/ })).toHaveText(count);
 });
 
 test('Anfängerschutz vorzeitig beenden: Rückfrage, dann sofort Ziele', async ({ page }) => {

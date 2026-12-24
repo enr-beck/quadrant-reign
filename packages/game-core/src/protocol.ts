@@ -2,8 +2,8 @@
  * Nachrichtenprotokoll zwischen Client und Server (JSON über WebSocket).
  * Reine Typen und Strukturprüfung – keine Netzwerkbibliothek.
  */
-import { isChatReaction, MAX_REPORT_REASON_LENGTH, parseChannel, type ChatReactionId } from './chat';
-import { MAX_EMPIRE_NAME_LENGTH } from './constants';
+import { isChatReaction, parseChannel, type ChatReactionId } from './chat';
+import { MAX_EMPIRE_NAME_LENGTH, MAX_REPORT_REASON_LENGTH } from './constants';
 import { parseEmblem } from './emblem';
 import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './hostility';
 import { PUSH_BODY_MAX_LENGTH, PUSH_ENDPOINT_MAX_LENGTH, PUSH_HASH_MAX_LENGTH, PUSH_KEY_MAX_LENGTH, PUSH_TITLE_MAX_LENGTH } from './constants';

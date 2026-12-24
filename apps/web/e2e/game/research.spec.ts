@@ -152,7 +152,7 @@ test('Forschung: Tooltip an den Kosten nennt Grundkosten, Stufe, Nexium und Daue
   await startGame(page);
   await openTab(page, 'Forschung');
   const tip = page.getByRole('tooltip');
-  await researchRow(page, 'Tiefenbohrer').getByRole('button', { name: /^Kosten Tiefenbohrer: [\d.]+ – Zusammensetzung anzeigen$/ }).hover();
+  await researchRow(page, 'Tiefenbohrer').getByRole('button', { name: /Kosten Tiefenbohrer: [\d.]+ Cr – Zusammensetzung anzeigen$/ }).hover();
   await expect(tip).toContainText(/Grundkosten Ebene 1: [\d.]+ Credits/);
   await expect(tip).toContainText(/Stufe 1: [\d.]+ Credits/);
   await expect(tip).toContainText(/Dauer: \d+ T/);

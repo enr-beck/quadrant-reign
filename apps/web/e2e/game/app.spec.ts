@@ -32,7 +32,7 @@ test('Große Zahlen: abgekürzt, die genaue Zahl steht im Tooltip der Statusleis
 
 test('Statusleiste: Antippen zeigt, woher die Änderung je Tick kommt (0.90.0)', async ({ page }) => {
   await startGame(page);
-  const credits = page.getByRole('button', { name: /^Credits: \+[\d.]+ je Tick – Herkunft anzeigen$/ });
+  const credits = page.getByRole('button', { name: /Credits: \+[\d.]+ je Tick – Herkunft anzeigen$/ });
   const delta = (await page.locator('.statusbar .stat').filter({ hasText: 'Credits' }).locator('.delta').textContent())!;
   await credits.click();
   const tip = page.getByRole('tooltip');
@@ -41,7 +41,7 @@ test('Statusleiste: Antippen zeigt, woher die Änderung je Tick kommt (0.90.0)',
   await page.screenshot({ path: 'e2e-screenshots/statusleiste-produktion.png' });
   await page.keyboard.press('Escape');
   await expect(tip).toHaveCount(0);
-  await page.getByRole('button', { name: /^Titanium: / }).hover();
+  await page.getByRole('button', { name: /Titanium: / }).hover();
   await expect(page.getByRole('tooltip')).toContainText('Titanium-Mine');
 });
 

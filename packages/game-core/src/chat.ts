@@ -7,7 +7,7 @@
  *   alliance:<id>                Allianz-Kanal (Phase 91), sichtbar für die Mitglieder laut Spielstand
  *   alliance-reports:<id>        Berichte-Kanal der Allianz (Phase 148): nur Systemnachrichten, sichtbar wie der Allianz-Kanal
  */
-import { CHAT_REACTIONS } from './constants/limits';
+import { CHAT_REACTIONS, ROOM_NAME_MAX_LENGTH, ROOM_NAME_MIN_LENGTH } from './constants/limits';
 import type { AllianceId, EmpireId, SpyMission } from './types';
 
 /** Kennung einer Reaktion aus dem festen Satz (Phase 118). */
@@ -19,13 +19,8 @@ export function isChatReaction(value: unknown): value is ChatReactionId {
 
 export const CHAT_GENERAL = 'general';
 
-/** Raumnamen: Buchstaben, Ziffern, `-` und `_`, so viele Zeichen. */
-export const ROOM_NAME_MIN_LENGTH = 2;
-export const ROOM_NAME_MAX_LENGTH = 20;
+/** Raumnamen: Buchstaben, Ziffern, `-` und `_` (Länge: ROOM_NAME_MIN_LENGTH bis ROOM_NAME_MAX_LENGTH). */
 const ROOM_NAME = /^[\p{L}\p{N}_-]+$/u;
-
-/** Längster Grund einer Meldung in Zeichen (nach dem Bereinigen). */
-export const MAX_REPORT_REASON_LENGTH = 300;
 
 export type ParsedChannel =
   | { kind: 'general' }

@@ -28,6 +28,7 @@ async function joinAdminServer(page: Page, name: string): Promise<string> {
 test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperium', async ({ page }) => {
   const username = await joinAdminServer(page, 'Spielleitung');
   await openTab(page, 'Admin');
+  await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toHaveCount(1);
   await expect(page).toHaveURL(/#admin$/);
   const table = page.locator('table.admin-table');
   await expect(table.getByRole('row')).toHaveCount(await table.locator('tbody tr').count() + 1);

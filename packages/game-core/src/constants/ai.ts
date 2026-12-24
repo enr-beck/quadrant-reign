@@ -57,8 +57,10 @@ export const AI_DOCK_FREE_CAPACITY_SHARE = 0.2;
  * weiteren. Gespart werden Schiffskosten: shipBudgetShare × (Credits + Titanium × Kurs) je Tick.
  */
 export const AI_HALL_WORTH_FACTOR = 1;
-/** KI-Handel: angestrebter Titanium-Vorrat je Quadrant. Unter der Hälfte davon kauft sie Titanium. */
+/** KI-Handel: angestrebter Titanium-Vorrat je Quadrant. */
 export const AI_TITANIUM_TARGET_PER_QUADRANT = 100;
+/** Unter diesem Anteil des Ziels kauft die KI Titanium. */
+export const AI_TITANIUM_BUY_BELOW = 0.5;
 /**
  * Über diesem Vielfachen des Ziels bietet die KI Titanium an, bis zum zweiten Vielfachen hinunter.
  * Seit Phase 37 kaufen andere Imperien dieses Titanium (vorher das System); niedrigere Schwellen geben dem Markt Angebote.

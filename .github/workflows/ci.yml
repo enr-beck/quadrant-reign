@@ -74,8 +74,8 @@ jobs:
         run: bash deploy/test-deploy.sh
       - name: Caddy routes worlds, overview and single player (deploy/setup-server.sh)
         env:
-          CADDY_VERSION: 2.11.9
-          CADDY_SHA512: 0e85544340290a16ce4bfb76fe7d65e9de1bf3a6e67f5ccfff30b30d27ea4c73e078077b7bf3e58ae60b6b12e44327705287059c775bca5782e8ee85ea7edd75
+          CADDY_VERSION: 2.6.2 # the version on the server (Ubuntu package)
+          CADDY_SHA512: ae18c0facae7c8ee872492a1ba63a4c7608915d6d9fe267aef4f869cf65ebd4b7f9ff57f609aff2bd52db98c761d877b574aea2c0c9ddc2ec53d0d5e174cb542
         run: |
           archive="$RUNNER_TEMP/caddy.tar.gz"
           curl -fsSL -o "$archive" "https://github.com/caddyserver/caddy/releases/download/v$CADDY_VERSION/caddy_${CADDY_VERSION}_linux_amd64.tar.gz"
@@ -95,4 +95,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Off-site backup copies (rehearsal)
+        # Phase 168: fetch, decrypt and restore a backup of a real test server; only SSH and sudo are stubbed
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q age
+          bash deploy/test-offsite.sh
       - run: npm run build -w apps/web

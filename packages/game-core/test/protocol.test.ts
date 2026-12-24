@@ -24,7 +24,7 @@ import {
   parsePushSubscription,
   parsePushTexts,
 } from '../src/protocol';
-import { MAX_REPORT_REASON_LENGTH } from '../src/chat';
+import { MAX_REPORT_REASON_LENGTH } from '../src/constants';
 import type { PlayerAction } from '../src/types';
 import { testGame } from './helpers';
 

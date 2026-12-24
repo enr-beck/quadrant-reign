@@ -766,5 +766,5 @@ export const alliance: Messages['alliance'] = {
   protection: 'Koruma',
   protectionLeft: (n: N) => `${n} tur kaldı`,
   inactiveHint: (n: N) =>
-    `“Son etkinlik” son eylemden beri geçen turları sayar. Kurucu ${n} tur boyunca etkin değilse en eski etkin üye liderliği devralır.`,
+    `“Son etkinlik” oyuncunun kendi yaptığı son eylemden beri geçen turları sayar; kuyruktan başlayan emirler sayılmaz. Kurucu ${n} tur boyunca etkin değilse en eski etkin üye liderliği devralır.`,
 };

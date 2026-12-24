@@ -15,6 +15,8 @@ export const newsEntries: NewsEntries = {
       changed('The guide now also covers settings, push notifications and number keys.'),
       changed('When you delete your account, the AI takes over your empires in all worlds, and your chat messages from earlier seasons disappear too. After a password change, sign-ins on other devices end in all worlds. The privacy policy describes this.'),
       changed('Actions in online games are faster. You see what other players do at most one second later.'),
+      changed('Alliances: only your own orders, including queueing, now count when an inactive founder is replaced. What the queue starts by itself later no longer counts.'),
+      changed('Locked research is easier to read in every theme. Screen readers find a heading in every view and read out the value of key figures.'),
       fixed('Forms no longer stay locked after an error on the server.'),
     ],
   },

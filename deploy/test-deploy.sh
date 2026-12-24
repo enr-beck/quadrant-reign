@@ -40,6 +40,11 @@ cat > "$BIN/systemctl" <<'EOF'
 R=$DEPLOY_TEST_ROOT; A=$R/opt/quadrant-reign
 if [ "$1" = is-active ]; then [ -f "$R/state/active-$3" ]; exit; fi
 unit=$2; id=${unit#quadrant-reign@}
+# state/restart-fails-<unit>: number of restart commands that fail from now on
+if [ -f "$R/state/restart-fails-$unit" ]; then
+  n=$(cat "$R/state/restart-fails-$unit")
+  if [ "$n" -gt 0 ]; then echo $((n - 1)) > "$R/state/restart-fails-$unit"; echo "Failed to restart $unit" >&2; exit 1; fi
+fi
 if [ "$unit" = quadrant-reign ]; then link=$A/current; port=8787
 else
   port=$(sed -n 's/^PORT=//p' "$R/etc/quadrant-reign/worlds/$id.env")
@@ -165,6 +170,23 @@ check "a world that does not come back after the rollback is reported" grep -q '
 check "  with the way to the backup" grep -q 'quadrant-reign-backup list' "$WORK/out"
 check "  and stays on its previous release" runs prisma 0.5.0
 rm "$R/state/broken-quadrant-reign-0.5.0"
+
+echo 1 > "$R/state/restart-fails-quadrant-reign@vega"
+deploy 0.6.2 57 f all
+check "a failing restart command fails the deployment" test "$STATUS" != 0
+check "  and is named" grep -q 'the restart command for quadrant-reign@vega failed' "$WORK/out"
+check "  Vega goes back" runs vega 0.4.0
+check "  every other chosen world too" bash -c '[ "$(basename "$(readlink -f "$0/worlds/altair/current")" | cut -d- -f1)" = 0.4.0 ] && [ "$(basename "$(readlink -f "$0/current")" | cut -d- -f1)" = 0.5.0 ]' "$A"
+check "  they are restarted on their previous release" logged "restart quadrant-reign@vega 0.4.0"
+check "  and answer again" grep -q 'quadrant-reign@vega is back on 0.4.0' "$WORK/out"
+check "  the failed release is removed" bash -c '! compgen -G "$0/releases/0.6.2-*" > /dev/null' "$A"
+
+echo 99 > "$R/state/restart-fails-quadrant-reign"
+deploy 0.6.3 57 f
+check "a restart that also fails in the rollback is reported" grep -q 'quadrant-reign failed again during the rollback' "$WORK/out"
+check "  the script still finishes the rollback" grep -q 'deployment of 0.6.3 failed: quadrant-reign' "$WORK/out"
+check "  and the link points to the previous release" runs prisma 0.5.0
+rm "$R/state/restart-fails-quadrant-reign"
 
 deploy 0.7.0 57 g nightly
 check "an unknown target is refused" test "$STATUS" != 0

@@ -439,7 +439,7 @@ test('Ausbaustufen: gesperrt ohne Nexium-Synthese, Ausbau mit Kosten, Laufzeit, 
   await expect(buildRow.getByRole('cell').first()).toContainText('Stufe 2');
   await expect(buildRow.getByRole('cell').nth(5)).toContainText('100');
   // 0.110.2: der Anteil bleibt der wirklich bebaute, die Grenze für die volle Wirkung sinkt mit der Stufe
-  await buildRow.getByRole('button', { name: /^Anteil Späher-Station an deinen Quadranten: / }).hover();
+  await buildRow.getByRole('button', { name: /Anteil Späher-Station an deinen Quadranten: / }).hover();
   await expect(page.getByRole('tooltip')).toHaveText(/^20\s% = 60 von 300 QuadrantenVolle Wirkung ab 26,7\s% = 80 GebäudeEs fehlen noch 20$/);
   await openTab(page, 'Kommandozentrale');
   await expect(page.getByText('Späher-Station auf Stufe 2 ausgebaut')).toBeVisible();
@@ -1031,10 +1031,10 @@ test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page
   }
   // 0.71.1: Anteil an den Quadranten hinter jedem Gebäude
   await expect(empire.getByRole('row', { name: /^Weltraumhafen/ }).locator('td').last()).toHaveText(/^\d+(,\d+)?\s%$/);
-  await expect(empire.getByRole('button', { name: /^Anteil .+ an deinen Quadranten: / })).toHaveCount(10);
+  await expect(empire.getByRole('button', { name: /Anteil .+ an deinen Quadranten: / })).toHaveCount(10);
   // Tooltip: genauer Anteil, bei Prozent-Einrichtungen die Gebäude bis zur vollen Wirkung
   const tip = page.getByRole('tooltip');
-  await empire.getByRole('button', { name: /^Anteil Weltraumhafen an deinen Quadranten: / }).hover();
+  await empire.getByRole('button', { name: /Anteil Weltraumhafen an deinen Quadranten: / }).hover();
   await expect(tip).toHaveText(/^[\d,]+\s% = \d+ von 50 Quadranten$/);
   await openTab(page, 'Quadranten');
   const rows = page.locator('table.data tbody tr');
@@ -1042,7 +1042,7 @@ test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page
   await expect(rows.locator('td:first-child svg.qr-icon')).toHaveCount(10);
   await page.screenshot({ path: 'e2e-screenshots/63-icons-gebaeude.png' });
   // Konstruktionshalle: volle Wirkung ab 15 % = 8 von 50 Quadranten
-  await page.getByRole('row', { name: /^Konstruktionshalle/ }).getByRole('button', { name: /^Anteil Konstruktionshalle an deinen Quadranten: / }).hover();
+  await page.getByRole('row', { name: /^Konstruktionshalle/ }).getByRole('button', { name: /Anteil Konstruktionshalle an deinen Quadranten: / }).hover();
   await expect(tip).toContainText(/von 50 Quadranten/);
   await expect(tip).toContainText(/Volle Wirkung ab 15\s% = 8 Gebäude(Es fehlen noch \d+|Volle Wirkung erreicht)$/);
   await tip.screenshot({ path: 'e2e-screenshots/77-gebaeudeanteil.png' });
@@ -1104,7 +1104,7 @@ test('Annektieren: Tooltip am Preis schlüsselt den nächsten Quadranten und die
   await openTab(page, 'Quadranten');
   const annexPanel = page.locator('.panel', { hasText: 'Quadranten annektieren' });
   const tip = page.getByRole('tooltip');
-  const price = annexPanel.getByRole('button', { name: /^Preis [\d.]+ – Zusammensetzung anzeigen$/ });
+  const price = annexPanel.getByRole('button', { name: /Preis [\d.]+ – Zusammensetzung anzeigen$/ });
   await price.hover();
   await expect(tip).toContainText(/Quadrant Nr\. [\d.]+: 1\.000 \+ 20 × [\d.]+ = [\d.]+ Credits/);
   await expect(tip).toContainText(/Nächster Quadrant: [\d.]+ Credits/);

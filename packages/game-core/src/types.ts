@@ -440,7 +440,7 @@ export interface Empire {
   isAI: boolean;
   /** KI-Strategie (Phase 133): Abweichung vom Rassenprofil; fehlt = Rassenprofil. Nur im eigenen State, nicht öffentlich */
   aiStrategy?: AiStrategyId;
-  /** Phase 134: Tick der letzten eigenen Aktion (nur Menschen); fehlt = unbekannt. Sehen nur Allianzmitglieder */
+  /** Phase 134: Tick der letzten selbst ausgelösten Aktion (nur Menschen; Aufträge aus der Warteschlange zählen seit Phase 168 nicht); fehlt = unbekannt. Sehen nur Allianzmitglieder */
   lastActionTick?: number;
   /** Wappen, festgelegt beim Erstellen; im laufenden Match nicht änderbar (Phase 67) */
   emblem: Emblem;

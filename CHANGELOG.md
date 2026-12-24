@@ -4,7 +4,7 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.113.0] - 2026-12-23
+## [0.113.0] - 2026-12-24
 
 ### Added
 - World selection under `/`: all worlds and the single player game, login, account, settings, help, news. With a saved login it leads to the world played last, “To the world selection” goes back without redirecting (phase 165).
@@ -18,6 +18,8 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - Error code `SERVER_ERROR` for unexpected errors while the server handles a message, with a text in all eight languages. The protocol version stays 57.
 - A notice in single player while the game cannot be saved because the browser storage is full or blocked, and an error page with a reload button when a view cannot be displayed (phase 167).
 - `apps/server/src/loadCli.ts` measures what one player action costs the server (bytes written and sent, CPU time).
+- Encrypted off-site copies of the backups on a PC (phase 168): `deploy/setup-offsite.sh`, `deploy/offsite-send.sh`, `deploy/offsite-pull.mjs` and the guide `docs/offsite-backup.md`. Not active until set up by hand. `deploy/test-offsite.sh` rehearses fetching and restoring in CI.
+- Accessibility checks with axe (`axe-core`, tests only) in `e2e/accessibility.spec.ts`, on desktop and phone widths.
 
 ### Changed
 - A server deployment carries the web build of the same commit; `deploy.sh` switches (and rolls back) server and web interface of a world together. `deploy-web.yml` publishes the overview, the single player game and `/worlds.json`, patch tags also Prisma's interface. Needs `setup-server.sh` once on the server (Caddy routes, web folders).
@@ -36,10 +38,14 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - The server mixes fresh randomness into the generator before every tick and stores the last 100 values in the save file, so a tick can be recomputed from a backup. Combat reports round the luck factor to two digits.
 - Empires store the creation time of their account next to its number, and restoring a backup never frees used account numbers. Empires without an account stay as they are and are named in the log at startup.
 - Deleting an account and changing a password take effect in all worlds within 10 seconds; a world that was not running catches up at startup. Deletion also removes chat messages from earlier seasons. The privacy policy describes this.
+- Alliances: only a player's own actions, including queueing, count as activity for the founder handover and “last active”. Orders that the queue starts later no longer count.
+- Every game view has a level-one heading for screen readers, and the buttons that explain a value include the visible value in their name.
+- `deploy.sh` also rolls back when the restart command itself fails, and says so.
 
 ### Fixed
 - When a new season starts, open connections are separated from their old empire right away.
 - Forms are usable again after an unexpected error on the server: `ERROR` names the request it answers (`requestId`, optional; phase 167).
+- Locked research rows reach a text contrast of at least 4.5 in every theme.
 
 ## [0.112.5] - 2026-12-23
 

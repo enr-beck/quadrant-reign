@@ -766,5 +766,5 @@ export const alliance: Messages['alliance'] = {
   protection: 'Protection',
   protectionLeft: (n: N) => `encore ${n} ticks`,
   inactiveHint: (n: N) =>
-    `« Dernière activité » compte les ticks depuis la dernière action. Si le fondateur est inactif pendant ${n} ticks, le membre actif le plus ancien prend le relais.`,
+    `« Dernière activité » compte les ticks depuis la dernière action effectuée soi-même ; les ordres lancés par la file d’attente ne comptent pas. Si le fondateur est inactif pendant ${n} ticks, le membre actif le plus ancien prend le relais.`,
 };
