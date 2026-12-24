@@ -355,3 +355,26 @@ test('Online: Reaktionen auf Chatnachrichten (Phase 118)', async ({ browser }) =
   await expect(alpha.getByRole('tab', { name: `#${room}` })).toHaveAttribute('aria-selected', 'true');
   await expect(log(alpha).getByRole('listitem').filter({ hasText: 'Wer greift mit an?' }).locator('.chat-reaction')).toHaveText(['👍 1', '❤️ 1', '😂 1']);
 });
+
+test('Online: /dance und /snowball erscheinen beim anderen als Szene in dessen Sprache (Phase 169)', async ({ browser }) => {
+  test.slow();
+  const alpha = await joinOnline(browser, 'Eiszapfen', 'Terraner');
+  const beta = await joinOnline(browser, 'Schneemond', 'Drakoniden');
+  await openTab(alpha, 'Chat');
+  await openTab(beta, 'Chat');
+  const input = alpha.getByLabel('Nachricht', { exact: true });
+  const betaLog = beta.getByRole('log', { name: 'Chatnachrichten' });
+  await input.fill('/dance');
+  await input.press('Enter');
+  await expect(betaLog.getByRole('listitem').filter({ hasText: 'Eiszapfen' }).last()).toContainText('tanzt quer durch den Hangar.');
+  await expect(alpha.getByTestId('egg-find')).toContainText('Tanz im Chat');
+  await input.fill('/snowball schneemond');
+  await input.press('Enter');
+  await expect(betaLog.getByRole('listitem').filter({ hasText: 'Eiszapfen' }).last()).toContainText('wirft einen Schneeball auf Schneemond.');
+  await beta.screenshot({ path: 'e2e-screenshots/169-chat.png' });
+  await input.fill('/snowball');
+  await input.press('Enter');
+  await expect(alpha.getByText('So geht es: /snowball <spieler>')).toBeVisible();
+  await alpha.context().close();
+  await beta.context().close();
+});

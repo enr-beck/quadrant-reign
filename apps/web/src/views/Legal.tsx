@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { useImprint, type ImprintState } from '../legal/imprint';
 import type { LegalPageId } from '../route';
-import { CURRENT_BUILD } from '../update';
+import { VersionCredits } from '../components/VersionCredits';
 
 /** Name, Anschrift und E-Mail des Betreibers aus `imprint.json`; fehlt die Datei, ein Hinweis statt leerer Zeilen. */
 function Operator({ state }: { state: ImprintState }) {
@@ -101,7 +101,7 @@ export function LegalLinks({ base = '' }: { base?: string }) {
       <span aria-hidden="true"> · </span>
       <a href={`${base}#imprint`}>{m.legal.imprintLink}</a>
       <span aria-hidden="true"> · </span>
-      <span className="legal-version">{m.legal.versionLabel(CURRENT_BUILD.version)}</span>
+      <VersionCredits />
     </nav>
   );
 }

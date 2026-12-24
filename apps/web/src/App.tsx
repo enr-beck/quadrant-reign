@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppMenu } from './components/AppMenu';
 import { WorldSwitch } from './components/WorldSwitch';
+import { EggStage } from './components/EggStage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { IconText, type IconName } from './components/Icon';
 import { AwayPanel } from './components/AwayPanel';
@@ -15,7 +16,8 @@ import { SettingsMenu } from './components/SettingsMenu';
 import { HeaderMenu } from './components/HeaderMenu';
 import { StatusBar } from './components/StatusBar';
 import { HolidayGreeting } from './components/HolidayGreeting';
-import { SantaHat, WinterEffects, WinterLights } from './components/WinterEffects';
+import { SantaHat } from './components/SantaHat';
+import { WinterEffects, WinterLights } from './components/WinterEffects';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useHeightVar } from './components/useHeightVar';
 import { feedbackContext, sendFeedbackOnce, type FeedbackDraft } from './game/feedback';
@@ -138,6 +140,7 @@ export function App({ site }: { site: Site }) {
           <ErrorBoundary>
             <Game site={site} settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
             <WinterEffects />
+            <EggStage />
           </ErrorBoundary>
         </WinterContext.Provider>
       </SettingsContext.Provider>

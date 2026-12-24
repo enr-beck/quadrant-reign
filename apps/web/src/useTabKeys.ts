@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { tabForKey, type Navigate } from './tabs';
 
 /** Hier gehören Ziffern dem Feld, nicht der Navigation */
-const TYPING = 'input, textarea, select, [contenteditable]';
+export const TYPING = 'input, textarea, select, [contenteditable]';
 
 /** Zifferntasten öffnen die Reiter (Phase 164); nicht beim Tippen in Felder und nicht, solange ein Dialog offen ist. */
 export function useTabKeys(enabled: boolean, navigate: Navigate): void {

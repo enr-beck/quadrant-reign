@@ -5,6 +5,7 @@
 import type { PlayerView } from '@quadrant-reign/game-core';
 import type { I18n } from '../i18n/i18n';
 import type { TabId } from '../tabs';
+import { chatFunText } from './chatFun';
 import { REACTION_EMOJI } from './emoticons';
 import type { NotificationGroup } from './notifications';
 import { describeEvent, hasReportDetails } from './text';
@@ -29,7 +30,10 @@ export function notificationText(i18n: I18n, view: PlayerView, group: Notificati
   const { m, fmt } = i18n;
   const t = m.notify;
   const { event, message, reaction } = group;
-  const previewOf = (text: string) => (text.length > MESSAGE_PREVIEW ? `${text.slice(0, MESSAGE_PREVIEW)}…` : text);
+  const previewOf = (sent: string) => {
+    const text = chatFunText(m.eggs.chat, sent, view.empires);
+    return text.length > MESSAGE_PREVIEW ? `${text.slice(0, MESSAGE_PREVIEW)}…` : text;
+  };
   if (reaction) {
     const glyph = REACTION_EMOJI[reaction.emoji];
     const preview = previewOf(reaction.message.text);

@@ -59,6 +59,8 @@ describe('Wintereffekte (Phase 162)', () => {
     let many: SleighGift[] = [];
     for (let i = 0; i < 10; i++) many = dropGifts(many, { x: 0, y: 0 }, size);
     expect(many).toHaveLength(MAX_GIFTS);
+    // Aus der Mütze fällt nur eines (Phase 169)
+    expect(dropGifts([], { x: 0, y: 0 }, size, 1)).toHaveLength(1);
   });
 
   it('Schlitten fliegt höchstens alle fünf Minuten; eine verstellte Uhr sperrt ihn nicht', () => {

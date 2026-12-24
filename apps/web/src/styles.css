@@ -471,12 +471,13 @@ tr.highlight .dim { color: color-mix(in srgb, var(--dim) 75%, var(--text)); }
 .ba-trail { fill: none; stroke: var(--accent-strong); stroke-width: 2; opacity: 0.55; }
 .ba-scan { fill: var(--accent-strong); opacity: 0.4; }
 /* Schiffe: verkleinert gezeichnet, Strichstärke bleibt; Umriss in der Rassenfarbe (Klasse race-<id>) */
-.ship-art *, .race-fleet * { vector-effect: non-scaling-stroke; }
-.ship-art .ba-body, .race-fleet .ba-body { stroke: var(--race-color); }
-.ship-art .ba-detail, .race-fleet .ba-detail { stroke: var(--race-color); }
+.ship-art *, .race-fleet *, .race-squadron * { vector-effect: non-scaling-stroke; }
+.ship-art .ba-body, .race-fleet .ba-body, .race-squadron .ba-body { stroke: var(--race-color); }
+.ship-art .ba-detail, .race-fleet .ba-detail, .race-squadron .ba-detail { stroke: var(--race-color); }
 .ba-wreck { fill: var(--bg-row); stroke: var(--dim); stroke-width: 1.2; stroke-dasharray: 2 2; }
 .ba-ghost { opacity: 0.55; }
 /* Flotte einer Rasse in Formation (Rassenauswahl, Hilfe) */
+.race-squadron { display: block; width: 100%; height: auto; stroke-linejoin: round; stroke-linecap: round; }
 .race-fleet { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 240 / 72; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; stroke-linejoin: round; stroke-linecap: round; }
 /* Heimatwelt hinter der Flotte (HomeworldArt): Rassenfarbe, Glut über --warn/--bad, Nachtseite über --bg */
 .homeworld * { vector-effect: non-scaling-stroke; }

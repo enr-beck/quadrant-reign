@@ -15,6 +15,7 @@ import { applySettings, initialSettings } from './useSettings';
 import './styles.css';
 import './race-ui.css';
 import './winter.css';
+import './eggs.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root fehlt in index.html');

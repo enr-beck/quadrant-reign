@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { isPushKind } from '@quadrant-reign/game-core';
+import { FindsPanel } from '../components/FindsPanel';
 import { InstallPanel } from '../components/InstallPanel';
 import { LanguageSelect, ThemeSelect } from '../components/SettingsMenu';
 import { Panel } from '../components/ui';
@@ -74,6 +75,7 @@ export function SettingsView({ game, navigate, sub }: { game: GameApi; navigate:
           <>
             <GamePanel />
             <ChatPanel />
+            <FindsPanel />
           </>
         )}
         {section === 'app' && <InstallPanel />}

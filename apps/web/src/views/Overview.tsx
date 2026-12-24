@@ -46,7 +46,7 @@ import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
 import { questTab } from '../game/quests';
 import { browserStorage, type GameApi } from '../game/useGame';
-import { Emblem } from '../components/Emblem';
+import { OwnCrest } from '../components/OwnCrest';
 import { FleetMovements } from '../components/FleetMovements';
 import { missionTarget, shipList, SHIP_KINDS } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
@@ -263,7 +263,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
 
   const panels: Record<OverviewPanelId, ReactNode> = {
     empire: (
-      <Panel className="empire-panel" title={`${e.name} · ${m.races[e.race].name}`} aside={options.empire.emblem ? <Emblem emblem={e.emblem} size={40} label={m.emblem.title} /> : undefined}>
+      <Panel className="empire-panel" title={`${e.name} · ${m.races[e.race].name}`} aside={options.empire.emblem ? <OwnCrest emblem={e.emblem} race={e.race} /> : undefined}>
         {/* Drei Gruppen als eigene Tabellen: die breite „/ Tick“-Spalte der Ressourcen bestimmt nicht die Breite der Gebäudenamen.
             Auf breiten Bildschirmen (0.90.4) stehen Ressourcen und Gebiet in der ersten Spalte, die Einrichtungen auf zwei Spalten verteilt. */}
         <div className="empire-cols">

@@ -4,6 +4,7 @@ import { Panel } from '../components/ui';
 import { CHAT_CLIENT_MAX, chatDayBreaks, chatTabs, messagesIn, type ChatTab } from '../game/chat';
 import { draftStorage, loadChatDraft, saveChatDraft } from '../game/chatDraft';
 import { parseChatInput, type ChatPlayer } from '../game/chatCommands';
+import { discover } from '../game/easterEggs';
 import { useFailedRequest } from '../game/failedRequest';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -211,7 +212,9 @@ export function Chat({ game, navigate, sub }: { game: GameApi; navigate: Navigat
     setStatus(null);
     switch (parsed.kind) {
       case 'send':
+      case 'fun':
         if (chat.send(channel, parsed.text)) {
+          if (parsed.kind === 'fun') discover(parsed.fun);
           lastSent.current = { channel, text: draft };
           setDraft('');
         }
@@ -251,11 +254,13 @@ export function Chat({ game, navigate, sub }: { game: GameApi; navigate: Navigat
         const text =
           parsed.error === 'unknown'
             ? e.unknown(parsed.command)
-            : parsed.error === 'usage'
-              ? e.usage(t.helpCommands[parsed.command].usage)
-              : parsed.error === 'notFound' || parsed.error === 'ambiguous'
-                ? e[parsed.error](parsed.name)
-                : e[parsed.error];
+            : parsed.error === 'snowballUsage'
+              ? e.usage(m.eggs.chat.snowballUsage)
+              : parsed.error === 'usage'
+                ? e.usage(t.helpCommands[parsed.command].usage)
+                : parsed.error === 'notFound' || parsed.error === 'ambiguous'
+                  ? e[parsed.error](parsed.name)
+                  : e[parsed.error];
         setStatus({ ok: false, text });
         return;
       }

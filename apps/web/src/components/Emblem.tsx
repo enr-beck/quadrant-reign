@@ -103,6 +103,9 @@ const SYMBOLS: readonly ((color: string) => ReactNode)[] = [
 
 const color = (index: number): string => EMBLEM_PALETTE[index] ?? EMBLEM_PALETTE[0]!;
 
+/** Die Farben eines Wappens: Feld, Muster, Symbol */
+export const emblemColors = (emblem: EmblemData): string[] => emblem.colors.map(color);
+
 /** Wappen als SVG; bei 16 px und kleiner ohne Muster (nur Form und Symbol). */
 export function Emblem({ emblem, size = 24, label }: { emblem: EmblemData; size?: number; label?: string }) {
   const clipId = useId();
