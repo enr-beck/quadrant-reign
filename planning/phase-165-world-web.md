@@ -1,6 +1,6 @@
 # Phase 165: Weltauswahl unter / und eigene Oberfläche je Welt
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ veröffentlicht mit v0.113.0, Vega/Altair noch auf 0.112.2 (Rest aus [Phase 157](phase-157-stable-worlds.md), „Weg 2“; Gespräch mit dem User 2026-12-23)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ veröffentlicht mit v0.113.0 auf allen Welten (Rest aus [Phase 157](phase-157-stable-worlds.md), „Weg 2“; Gespräch mit dem User 2026-12-23)
 
 ## Ausgangslage
 - Es gibt nur eine Weboberfläche: den neuesten Tag unter `$WEB_DIR/current` (`deploy/deploy-web.sh`), für alle Welten. Die Spielserver werden dagegen je Welt deployt (`deploy/deploy.sh`, Links `$APP_DIR/worlds/<id>/current`, Phase 157).
@@ -82,8 +82,8 @@ Vega/Altair müssen vor der Eröffnung am 2027-01-01 18:00 auf 0.113.0 sein. Rei
 - 2026-12-24: Einzelne Welt als Deploy-Ziel und tolerante gemeinsame Datenbanken (User: jede Welt eigene Version und eigenes Protokoll). Hilfe (8 Sprachen), Anleitung, README, CLAUDE.md, Skills, CHANGELOG, Neuigkeiten und Screenshots aktualisiert.
 - 2026-12-24: Gepusht (`358b053`, `2306bac`, `414128d`). PRs #50 und #52 (Phase 167) wurden parallel gemerged; auf dem gemeinsamen Stand `33fd71d` sind CI und der volle E2E-Lauf (alle drei Projekte) grün, Protokoll weiter 57.
 - 2026-12-24: PR #51 (Phase 168) gemerged (`8749151`), CI und voller E2E-Lauf grün. Live-Einsatz Schritte 2–5 nach Freigabe des Users ausgeführt: `setup-server.sh` (Sicherung: `/etc/caddy/Caddyfile.before-phase-165`, `/root/setup-0.113.0`), danach Tag `v0.113.0`; Release, Deploy web, Deploy server (edge) und Pages grün, `stable-follow` wie erwartet übersprungen. Geprüft: `/health` aller Welten `ok`, WebSocket aller Welten über beide Adressen (101, fremde Herkunft 403), alle Pfade und `/worlds.json`, Übersicht, `/solo/` und die drei Welten im Browser ohne Fehler. Prisma läuft auf 0.113.0. Der Server hat Caddy 2.6.2; `test-caddy.mjs` läuft in CI jetzt mit dieser Version.
+- 2026-12-24: Vega und Altair auf `v0.113.0` freigegeben (User) und deployt (Lauf 51475916103, grün). `promote-check.mjs`: alle Welten Server und Oberfläche 0.113.0, Protokoll 57, `ok`; Weltseiten im Browser ohne Fehler, WebSocket verbunden. Schritt 6 erledigt, die Welten dürfen ab jetzt auseinanderlaufen.
 
 ## Offene Punkte
-- **Vega/Altair auf 0.113.0 bringen** (`/promote`, Freigabe durch den User), spätestens vor der Eröffnung am 2027-01-01 18:00. Bis dahin zeigen sie die Oberfläche 0.113.0 mit dem Server 0.112.2 (gleiches Protokoll).
 - Noch nicht live geprüft: Anmeldung und Weltwechsel mit einem echten Konto, Update einer vor 0.113.0 installierten App.
 - E2E-Job `chromium online` braucht durch die neuen Tests rund 4:20 min (vorher 3:30): Gruppe teilen.

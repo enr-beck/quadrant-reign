@@ -34,7 +34,7 @@
 - 2026-12-23: Nr. 17: `test-offsite.sh` grün (abholen, entschlüsseln, in leeren Ordner zurückspielen, Server startet beim selben Tick mit demselben Konto). `setup-offsite.sh` zusätzlich in einem Wegwerf-Container mit echtem `sshd` und `sudo` geprobt: Liste und Abruf gehen, Shell und andere Befehle werden abgelehnt.
 
 - 2026-12-24: Nr. 18: Browser-Tests `chromium` (199) grün, nachdem ältere Tests die neuen Knopfnamen (sichtbarer Wert zuerst) erwarten; axe-Tests grün. Typecheck, 2049 Unit-Tests, Web-Build, `test-deploy.sh` und `test-offsite.sh` grün.
-- 2026-12-24: Veröffentlicht mit `v0.113.0` (`8749151`), läuft auf Prisma; Vega/Altair noch auf 0.112.2 (Ablauf und Prüfung: phase-165-world-web.md).
+- 2026-12-24: Veröffentlicht mit `v0.113.0` (`8749151`), läuft auf Prisma, Vega und Altair (Ablauf und Prüfung: phase-165-world-web.md).
 
 ## Offene Punkte
 - `fsync` vor dem Umbenennen des Spielstands (Rest von Nr. 16).
