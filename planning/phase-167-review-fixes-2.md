@@ -1,6 +1,6 @@
 # Phase 167: Konten, Zufall, Last und Fehleranzeige
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Code-Review 2026-12-23, Punkte 7–11 und Rest aus 3; Auftrag des Users)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ veröffentlicht mit v0.113.0 (Code-Review 2026-12-23, Punkte 7–11 und Rest aus 3; Auftrag des Users)
 
 ## Ziel & Scope
 - **Formulare:** Nach einem Fehler im Server ist jede wartende Ansicht wieder bedienbar.
@@ -37,7 +37,8 @@
 - 2026-12-24: Übrige Punkte umgesetzt. Tests: `persistence.test.ts`, `e2e/game/start.spec.ts`, `e2e/mobile/start-nav.spec.ts` (Speicher voll, Fehlerseite); `accounts.test.ts`, `room.test.ts`, `backup.test.ts`, `main.test.ts` (Konten, Zufall, Beenden); `saver.test.ts`, `stateBroadcast.test.ts` (Bündeln, langsame Verbindungen); `server/accountSync.test.ts` (Löschung und Passwort in allen Welten).
 - 2026-12-24: Messung mit `loadCli.ts` (40 Imperien, 20 Verbundene, 1.200 Ticks, 60 Aktionen im Abstand von 200 ms), je Aktion vorher → nachher: geschrieben 5,69 → 0,28 MB, gesendet 3,37 → 0,17 MB, Rechenzeit 65 → 14 ms, Antwort beim Handelnden 67 → 4 ms. Bei 1.500 ms Abstand: 5,69 → 1,52 MB, 3,37 → 0,21 MB, 70 → 59 ms, 62 → 4 ms.
 - 2026-12-24: Verlauf nur ergänzend senden (eigener Pull Request): `keepsHistory` in `JOIN`, `historyTail` in `TICK_UPDATE`/`STATE_UPDATE`. Gesendet je Aktion 0,17 → 0,10 MB. Tests: `stateBroadcast.test.ts`, `server/connection.test.ts`, `online.test.ts`.
+- 2026-12-24: Veröffentlicht mit `v0.113.0` (`8749151`), läuft auf Prisma; Vega/Altair noch auf 0.112.2 (Ablauf und Prüfung: phase-165-world-web.md).
 
 ## Offene Punkte
 - Datenschutztext: vom User am 2026-12-24 freigegeben, wie im Entwurf.
-- Merge, Tag und Freigabe für die Live-Welten macht der User.
+- Freigabe für Vega/Altair (`/promote`) durch den User.

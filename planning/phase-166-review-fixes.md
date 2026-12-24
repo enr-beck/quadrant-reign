@@ -1,6 +1,6 @@
 # Phase 166: Stabilität von Markt, Season-Wechsel und Spielstand
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Code-Review 2026-12-23, Punkte 1–6; Auftrag des Users)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ veröffentlicht mit v0.113.0 (Code-Review 2026-12-23, Punkte 1–6; Auftrag des Users)
 
 ## Ziel & Scope
 - **Markt:** Der Durchschnittspreis bleibt in festen Grenzen um den Startpreis und ändert sich je Tick nur begrenzt.
@@ -32,7 +32,8 @@
 - 2026-12-23: Unlesbarer Spielstand bricht den Start ab (`main.test.ts` mit echtem Prozess), neue Partie nur mit `season discard`; `deploy.sh` prüft nach dem Zurückrollen, ob die Welten wieder antworten (`test-deploy.sh`).
 - 2026-12-23: Neue Season nur mit gesichertem alten Stand (Datei im Archiv-Ordner; sonst Ablehnung `SEASON_NOT_SECURED` bzw. neuer Versuch), Eröffnung nur ohne laufende Season (`WORLD_OPENING_RUNNING`); Admin-Ansicht zeigt dann einen Hinweis statt des Formulars. Neu: `server/seasonSafety.test.ts`.
 - 2026-12-23: Version 0.113.0 mit CHANGELOG, Neuigkeiten und Prüfung von Hilfe und Anleitung (nächste fällig mit 0.116.0).
+- 2026-12-24: Veröffentlicht mit `v0.113.0` (`8749151`), läuft auf Prisma; Vega/Altair noch auf 0.112.2 (Ablauf und Prüfung: phase-165-world-web.md).
 
 ## Offene Punkte
 - Screenshots der Anleitung vor dem Tag auf dem Rechner des Users erneuern (`npm run screenshots`), falls sich die Hilfe- oder Marktbilder ändern; aus der Cloud nicht einchecken.
-- Merge, Tag und Freigabe für die Live-Welten macht der User.
+- Freigabe für Vega/Altair (`/promote`) durch den User.
