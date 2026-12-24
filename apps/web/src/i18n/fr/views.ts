@@ -242,7 +242,7 @@ export const queue: Messages['queue'] = {
     `Retirer ${single ? 'l’entrée' : `les ${n} entrées`} de la file commune ? Rien n’a encore été payé, rien n’est donc perdu.`,
   duration: (n: N) => `dure ${n} tick(s)`,
   finishIn: (n: N) => `terminé dans ${n} tick(s) au plus tôt`,
-  finishAt: (time: string) => `vers ${time} au plus tôt`,
+  finishAt: (time: string, day: string | null) => (day ? `${day} vers ${time}` : `vers ${time}`),
   up: (what: string) => `Monter ${what}`,
   drag: (what: string) => `Déplacer ${what} : glisser ou flèches du clavier`,
   down: (what: string) => `Descendre ${what}`,

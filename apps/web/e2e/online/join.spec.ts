@@ -122,6 +122,8 @@ test('Online: schnelle Klicks gehen nacheinander an den Server, Ablehnung als Hi
   const queue = page.getByRole('list', { name: 'Warteschlange: Forschung' });
   // Ein Tick dazwischen kann eine Forschung starten, mehr nicht
   await expect.poll(() => queue.getByRole('listitem').count()).toBeGreaterThanOrEqual(9);
+  // Online mit Uhrzeit, „frühestens“ nur einmal (kurz vor Mitternacht steht der Tag davor)
+  await expect(queue.locator('.queue-time').first()).toHaveText(/ · fertig frühestens in \d+ Tick\(s\) · (\S+ \d+\. \S+, )?gegen \d{1,2}:\d{2}$/);
   expect(await queue.getByRole('listitem').count()).toBeLessThanOrEqual(10);
   const toast = page.getByTestId('rejected-toast');
   await expect(toast).toHaveText(/Nicht ausgeführt: Die Warteschlange ist voll/);

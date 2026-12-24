@@ -496,6 +496,12 @@ describe('Ansichten rendern ohne Fehler', () => {
     // Forschung: Zielstufen nach laufender Forschung
     const research = renderToStaticMarkup(<Research game={game} />);
     expect(research).toMatch(/Waffentechnologie, Stufe 2.*wartet auf einen Eintrag darüber.*Tiefenbohrer, Stufe 1/s);
+    // Online mit Uhrzeit des frühesten Endes, mit Tag nur, wenn es nicht heute ist
+    const online = api({ ...s, state }, 'online');
+    const researchAt = (nextTickAt: number) =>
+      renderToStaticMarkup(<Research game={{ ...online, online: { ...online.online!, nextTickAt, tickIntervalMs: 1 } }} />);
+    expect(researchAt(Date.now())).toMatch(/fertig frühestens in \d+ Tick\(s\) · gegen \d{1,2}:\d{2}</);
+    expect(researchAt(Date.now() + 48 * 3_600_000)).toMatch(/fertig frühestens in \d+ Tick\(s\) · [A-Z][a-z]\., \d{1,2}\. \S+, gegen \d{1,2}:\d{2}</);
     // Je Art verschieben die Pfeile am nächsten Eintrag derselben Art vorbei
     expect(quadrants).toMatch(/<button class="icon" aria-label="7 Quadrant\(en\) nach oben" disabled=""/);
 

@@ -245,7 +245,7 @@ export const queue: Messages['queue'] = {
     `Удалить ${single ? 'запись' : `все записи (${n})`} из общей очереди? Ещё ничего не оплачено, поэтому ничего не теряется.`,
   duration: (n: N) => `длится ${n} т.`,
   finishIn: (n: N) => `готово не раньше чем через ${n} т.`,
-  finishAt: (time: string) => `не раньше чем около ${time}`,
+  finishAt: (time: string, day: string | null) => (day ? `${day}, около ${time}` : `около ${time}`),
   up: (what: string) => `${what}: выше`,
   drag: (what: string) => `Переместить ${what}: перетащите или используйте стрелки`,
   down: (what: string) => `${what}: ниже`,
