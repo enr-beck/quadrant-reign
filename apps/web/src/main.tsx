@@ -2,6 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { browserStorage } from './game/useGame';
+import { belongsToOverview, modeFromPath, startTarget } from './mode';
+import { loadSite } from './site';
 import { I18nContext } from './i18n/I18nContext';
 import { createI18n, loadMessagesWithFallback } from './i18n/i18n';
 import { ImportPage } from './move/ImportPage';
@@ -19,7 +22,6 @@ if (!root) throw new Error('#root fehlt in index.html');
 // Vor dem ersten Rendern, damit nichts kurz in falscher Sprache oder Farbe erscheint
 const settings = initialSettings();
 applySettings(settings);
-registerServiceWorker();
 listenForInstall();
 setupInstalledApp();
 
@@ -47,23 +49,38 @@ const movedTo =
   import.meta.env.VITE_MOVED_TO?.trim() || (import.meta.env.DEV ? new URLSearchParams(window.location.search).get('movedTo') : null) || null;
 const imported = movedTo ? null : importFromHash(window.location.hash);
 
-// Nur die Texte der gewählten Sprache laden (eigenes Bündel); misslingt das, ersatzweise eine andere Sprache
-loadMessagesWithFallback(settings.language).then(
-  (language) =>
-    createRoot(root).render(
-      <StrictMode>
-        {movedTo || imported ? (
-          <I18nContext.Provider value={createI18n(language)}>
-            {movedTo ? <MovePage target={movedTo} /> : <ImportPage encoded={imported!} />}
-          </I18nContext.Provider>
-        ) : (
-          <I18nContext.Provider value={createI18n(language)}>
-            <ErrorBoundary>
-              <App />
-            </ErrorBoundary>
-          </I18nContext.Provider>
-        )}
-      </StrictMode>,
-    ),
-  (error: unknown) => console.error('Sprachdateien konnten nicht geladen werden', error),
-);
+// Phase 165: Ein Build für alle Bereiche; der Pfad entscheidet zwischen Übersicht, Welt und Einzelspiel
+const mode = modeFromPath(window.location.pathname);
+const site = movedTo || imported ? null : loadSite(mode);
+
+/** Von der Übersicht in die zuletzt gespielte Welt bzw. ins Einzelspiel; ein Reiter in der Adresse geht mit. */
+async function redirectFromOverview(): Promise<boolean> {
+  if (!site || mode.kind !== 'overview' || belongsToOverview(window.location.hash)) return false;
+  const target = await startTarget(browserStorage(), async () => (await site).worlds);
+  if (target) window.location.replace(target + window.location.hash);
+  return target !== null;
+}
+
+async function start(container: HTMLElement): Promise<void> {
+  if (await redirectFromOverview()) return;
+  registerServiceWorker();
+  // Nur die Texte der gewählten Sprache laden (eigenes Bündel); misslingt das, ersatzweise eine andere Sprache
+  const [language, loaded] = await Promise.all([loadMessagesWithFallback(settings.language), site]);
+  createRoot(container).render(
+    <StrictMode>
+      {movedTo || imported ? (
+        <I18nContext.Provider value={createI18n(language)}>
+          {movedTo ? <MovePage target={movedTo} /> : <ImportPage encoded={imported!} />}
+        </I18nContext.Provider>
+      ) : (
+        <I18nContext.Provider value={createI18n(language)}>
+          <ErrorBoundary>
+            <App site={loaded!} />
+          </ErrorBoundary>
+        </I18nContext.Provider>
+      )}
+    </StrictMode>,
+  );
+}
+
+start(root).catch((error: unknown) => console.error('Das Spiel konnte nicht starten', error));

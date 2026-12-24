@@ -46,7 +46,7 @@ export const ONLINE_KEY = 'quadrant-reign.online';
  */
 export interface OnlineRecord {
   url: string;
-  /** true = beim nächsten Seitenaufruf automatisch wieder verbinden */
+  /** true = laufende Partie; seit Phase 165 verbindet die Seite einer Welt immer, der Wert zählt nur noch für ältere Fassungen und die erste Weiterleitung */
   active: boolean;
   session: string | null;
   username: string | null;
@@ -58,9 +58,21 @@ export interface OnlineRecord {
   name: string | null;
 }
 
+/**
+ * DAUERHAFTER VERTRAG (Phase 165): Alle Welten teilen sich diesen Eintrag, ihre Oberflächen laufen aber auf verschiedenen
+ * Versionen. Felder dürfen nur dazukommen, nie umbenannt, entfernt oder umgedeutet werden (`online.test.ts`). Felder
+ * einer neueren Version zur selben Sitzung bleiben beim Speichern stehen.
+ */
 export function saveOnlineRecord(storage: StorageLike, record: OnlineRecord): void {
+  let unknown: Record<string, unknown> = {};
+  try {
+    const stored: unknown = JSON.parse(storage.getItem(ONLINE_KEY) ?? 'null');
+    if (typeof stored === 'object' && stored !== null && (stored as OnlineRecord).session === record.session) unknown = { ...stored };
+  } catch {
+    // defekt → überschreiben
+  }
   // Speicher voll oder gesperrt: nach dem Neuladen muss man sich dann neu anmelden
-  trySetItem(storage, ONLINE_KEY, JSON.stringify(record));
+  trySetItem(storage, ONLINE_KEY, JSON.stringify({ ...unknown, ...record }));
 }
 
 /** Darf der Spieler die Serveradresse selbst wählen? Nur mit VITE_SERVER_SELECTION=true (Browser-Tests mit eigenen Servern). */

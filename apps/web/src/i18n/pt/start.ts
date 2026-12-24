@@ -18,9 +18,7 @@ export const newGame: Messages['newGame'] = {
   },
   incompatible: 'O jogo salvo é de uma versão antiga e foi descartado.',
   corrupt: 'O jogo salvo estava danificado e foi descartado.',
-  modeLabel: 'Modo de jogo',
   local: 'Um jogador',
-  online: 'Online',
   seasons: {
     title: 'Visão das temporadas',
     loading: 'Carregando visão das temporadas …',
@@ -60,6 +58,12 @@ export const newGame: Messages['newGame'] = {
     noEmpireIn: (world: string) => `Você ainda não tem um império em ${world}.`,
     opensAt: (at: string) => `abre em ${at}`,
     notOpen: (world: string, at: string) => `${world} abre em ${at}. Até lá você não pode fundar um império lá.`,
+    /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
+    soloIntro: 'Sozinho contra impérios de IA, direto no navegador e sem conta.',
+    soloOpen: 'Ir para um jogador',
+    /** Phase 165: Anmeldung auf der Seite der Welt, wenn die Übersicht sich nicht anmelden kann */
+    loginIn: (world: string) => `Entrar em ${world}`,
+    loginElsewhere: 'No momento não é possível entrar por aqui. Entre diretamente no mundo.',
   },
   savedEmpire: 'Império salvo',
   onServer: (url: string) => `em ${url}`,

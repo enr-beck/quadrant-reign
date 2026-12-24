@@ -27,7 +27,7 @@ export function useBackgroundAlerts(i18n: I18n, settings: NotificationSettings, 
   }, []);
 
   useEffect(() => setAppBadge(chatUnread + missed), [chatUnread, missed]);
-  // Partie verlassen bzw. Seite zu: keine alte Zahl auf dem Symbol stehen lassen
+  // Zur Weltauswahl bzw. Seite zu: keine alte Zahl auf dem Symbol stehen lassen
   useEffect(() => () => setAppBadge(0), []);
 
   const onBatch = useCallback((groups: NotificationGroup[], view: PlayerView) => {

@@ -145,13 +145,13 @@ export const app: Messages['app'] = {
     info: 'Инфо',
   },
   menu: 'Меню',
-  leave: 'Покинуть игру',
+  /** Phase 165: führt aus einer Welt bzw. dem Einzelspiel auf die Übersicht */
+  toWorlds: 'К выбору мира',
   logout: 'Выйти',
   logoutTitle: (name: string) => `Выйти из аккаунта ${name}`,
-  /** Phase 153: Menüpunkt, der zur Weltauswahl führt */
+  /** Phase 153: Auswahl der Welt im Spiel */
   world: 'Мир',
   worldOption: (world: string) => `Мир: ${world}`,
-  otherWorld: 'Выбрать другой мир …',
   newGame: 'Новая игра',
   confirmNewGame: 'Отменить текущую игру и начать новую?',
 };

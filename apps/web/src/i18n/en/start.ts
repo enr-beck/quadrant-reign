@@ -18,9 +18,7 @@ export const newGame: Messages['newGame'] = {
   },
   incompatible: 'The saved game is from an older version and was discarded.',
   corrupt: 'The saved game was damaged and was discarded.',
-  modeLabel: 'Game mode',
   local: 'Single player',
-  online: 'Online',
   seasons: {
     title: 'Season overview',
     loading: 'Loading season overview …',
@@ -60,6 +58,12 @@ export const newGame: Messages['newGame'] = {
     noEmpireIn: (world: string) => `You have no empire in ${world} yet.`,
     opensAt: (at: string) => `opens ${at}`,
     notOpen: (world: string, at: string) => `${world} opens on ${at}. Until then you cannot found an empire there.`,
+    /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
+    soloIntro: 'On your own against AI empires, right in the browser and without an account.',
+    soloOpen: 'Go to single player',
+    /** Phase 165: Anmeldung auf der Seite der Welt, wenn die Übersicht sich nicht anmelden kann */
+    loginIn: (world: string) => `Log in in ${world}`,
+    loginElsewhere: 'You cannot log in here right now. Log in directly in the world.',
   },
   savedEmpire: 'Saved empire',
   onServer: (url: string) => `on ${url}`,

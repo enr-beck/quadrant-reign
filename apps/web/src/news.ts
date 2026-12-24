@@ -218,8 +218,21 @@ export function loadSeenVersion(storage: StorageLike | null): string | null {
   }
 }
 
+/** -1, 0 oder 1 nach den Zahlen der Version */
+function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff !== 0) return Math.sign(diff);
+  }
+  return 0;
+}
+
+/** Eine ältere Oberfläche (Phase 165: je Welt eine eigene Version) setzt den Merker nicht zurück. */
 export function markNewsSeen(storage: StorageLike | null): void {
   try {
+    if (!hasUnseenNews(loadSeenVersion(storage))) return;
     storage?.setItem(NEWS_SEEN_KEY, LATEST_VERSION);
   } catch {
     // Speicher voll oder gesperrt: Hinweis erscheint beim nächsten Start erneut
@@ -228,5 +241,5 @@ export function markNewsSeen(storage: StorageLike | null): void {
 
 /** Gibt es Einträge, die noch nicht gesehen wurden? (auch beim allerersten Start) */
 export function hasUnseenNews(seen: string | null): boolean {
-  return seen !== LATEST_VERSION;
+  return seen === null || compareVersions(seen, LATEST_VERSION) < 0;
 }

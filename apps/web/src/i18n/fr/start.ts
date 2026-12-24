@@ -18,9 +18,7 @@ export const newGame: Messages['newGame'] = {
   },
   incompatible: 'La partie sauvegardée provient d’une ancienne version et a été supprimée.',
   corrupt: 'La partie sauvegardée était endommagée et a été supprimée.',
-  modeLabel: 'Mode de jeu',
   local: 'Solo',
-  online: 'En ligne',
   seasons: {
     title: 'Aperçu de la saison',
     loading: 'Chargement de l’aperçu de la saison …',
@@ -60,6 +58,12 @@ export const newGame: Messages['newGame'] = {
     noEmpireIn: (world: string) => `Tu n'as pas encore d'empire dans ${world}.`,
     opensAt: (at: string) => `ouvre le ${at}`,
     notOpen: (world: string, at: string) => `${world} ouvre le ${at}. D’ici là, tu ne peux pas y fonder d’empire.`,
+    /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
+    soloIntro: 'Seul contre des empires IA, directement dans le navigateur et sans compte.',
+    soloOpen: 'Vers le mode solo',
+    /** Phase 165: Anmeldung auf der Seite der Welt, wenn die Übersicht sich nicht anmelden kann */
+    loginIn: (world: string) => `Se connecter à ${world}`,
+    loginElsewhere: 'La connexion est impossible ici pour le moment. Connectez-vous directement dans le monde.',
   },
   savedEmpire: 'Empire sauvegardé',
   onServer: (url: string) => `sur ${url}`,

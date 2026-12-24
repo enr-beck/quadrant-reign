@@ -18,9 +18,7 @@ export const newGame: Messages['newGame'] = {
   },
   incompatible: 'La partida guardada era de una versión anterior y se ha descartado.',
   corrupt: 'La partida guardada estaba dañada y se ha descartado.',
-  modeLabel: 'Modo de juego',
   local: 'Un jugador',
-  online: 'Online',
   seasons: {
     title: 'Resumen de temporadas',
     loading: 'Cargando resumen de temporadas …',
@@ -60,6 +58,12 @@ export const newGame: Messages['newGame'] = {
     noEmpireIn: (world: string) => `Todavía no tienes un imperio en ${world}.`,
     opensAt: (at: string) => `abre el ${at}`,
     notOpen: (world: string, at: string) => `${world} abre el ${at}. Hasta entonces no puedes fundar un imperio allí.`,
+    /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
+    soloIntro: 'En solitario contra imperios de IA, directamente en el navegador y sin cuenta.',
+    soloOpen: 'Ir a un jugador',
+    /** Phase 165: Anmeldung auf der Seite der Welt, wenn die Übersicht sich nicht anmelden kann */
+    loginIn: (world: string) => `Iniciar sesión en ${world}`,
+    loginElsewhere: 'Ahora mismo no puedes iniciar sesión aquí. Hazlo directamente en el mundo.',
   },
   savedEmpire: 'Imperio guardado',
   onServer: (url: string) => `en ${url}`,

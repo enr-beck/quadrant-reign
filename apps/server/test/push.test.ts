@@ -171,6 +171,7 @@ function service(options: { now?: () => number; sessionValid?: (h: string) => bo
     sender: fake.sender,
     keys: store.vapidKeys(0),
     worldName: options.worldName === undefined ? 'Vega' : options.worldName,
+    worldPath: options.worldName === null ? null : '/w/vega/',
     sessionValid: options.sessionValid ?? (() => true),
     now: options.now ?? (() => 1_000_000),
     log: (m) => logs.push(m),
@@ -207,7 +208,7 @@ describe('Web Push: Versand neuer Ereignisse', () => {
     expect(sent).toEqual([
       {
         endpoint: sub.endpoint,
-        payload: { title: 'Angriff auf dich · Vega', body: 'Öffne den Bericht.', hash: '#reports', tag: 'attacked-Vega' },
+        payload: { title: 'Angriff auf dich · Vega', body: 'Öffne den Bericht.', hash: '#reports', tag: 'attacked-Vega', path: '/w/vega/' },
         options: { ttlSeconds: 43200, urgency: 'high', topic: 'attacked' },
       },
     ]);

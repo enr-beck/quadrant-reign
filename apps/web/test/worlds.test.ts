@@ -49,6 +49,7 @@ describe('Vorauswahl der Welt (0.110.1)', () => {
     world: null,
     worlds: [],
     serverVersion: null,
+    protocol: null,
   });
   const [vega, altair, prisma] = worlds.map((w) => w.url) as [string, string, string];
 

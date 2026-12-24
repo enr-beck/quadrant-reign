@@ -16,17 +16,17 @@ export type SeasonsInfoOutcome =
       past: PublicSeason[];
       world: WorldInfo | null;
       worlds: WorldInfo[];
-      /** nur bei einer Abfrage mit Sitzung: Imperium des Kontos in dieser Welt, null ohne (Phase 153) */
-      empire?: string | null;
       /** Version des Servers dieser Welt (Phase 157); null bei älteren Servern oder ohne Angabe */
       serverVersion: string | null;
+      /** Protokollnummer des Servers (Phase 165); null bei älteren Servern */
+      protocol: number | null;
     }
   | { ok: false };
 
-/** Kein Server, Fehler, keine Antwort oder Zeitüberschreitung: `{ ok: false }`. Mit `session` meldet der Server auch das Imperium des Kontos. */
+/** Kein Server, Fehler, keine Antwort oder Zeitüberschreitung: `{ ok: false }`. */
 export function fetchSeasonsInfo(
   url: string,
-  options: { createSocket?: (url: string) => SocketLike; timeoutMs?: number; session?: string } = {},
+  options: { createSocket?: (url: string) => SocketLike; timeoutMs?: number } = {},
 ): Promise<SeasonsInfoOutcome> {
   const createSocket = options.createSocket ?? ((u: string) => new WebSocket(u) as unknown as SocketLike);
   return new Promise((resolve) => {
@@ -52,7 +52,7 @@ export function fetchSeasonsInfo(
       return;
     }
     const s = socket;
-    s.onopen = () => s.send(JSON.stringify({ type: 'SEASONS_INFO_QUERY', requestId: 1, ...(options.session === undefined ? {} : { session: options.session }) }));
+    s.onopen = () => s.send(JSON.stringify({ type: 'SEASONS_INFO_QUERY', requestId: 1 }));
     s.onmessage = (ev) => {
       let raw: unknown;
       try {
@@ -63,9 +63,8 @@ export function fetchSeasonsInfo(
       const msg = parseServerMessage(raw);
       if (msg?.type === 'SEASONS_INFO') {
         const worlds = Array.isArray(msg.worlds) ? msg.worlds : [];
-        const empire = options.session === undefined ? {} : { empire: typeof msg.empire === 'string' ? msg.empire : null };
         const serverVersion = typeof msg.serverVersion === 'string' && msg.serverVersion !== 'unknown' ? msg.serverVersion : null;
-        finish({ ok: true, current: msg.current, past: msg.past, world: msg.world ?? null, worlds, serverVersion, ...empire });
+        finish({ ok: true, current: msg.current, past: msg.past, world: msg.world ?? null, worlds, serverVersion, protocol: typeof msg.protocol === 'number' ? msg.protocol : null });
       }
       else if (msg?.type === 'ERROR') finish({ ok: false });
     };

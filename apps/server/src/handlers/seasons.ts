@@ -1,6 +1,6 @@
 /** Season-Übersicht, Season-Details und Zwischenstand archivieren für Admins (Phase 70); öffentliche Übersicht (Phase 88). */
 import { archiveCurrent, currentSeason, publicSeasons, seasonDetail, toSeasonSummary } from '../seasonAdmin';
-import type { ValidationResult } from '@quadrant-reign/game-core';
+import { PROTOCOL_VERSION, type ValidationResult } from '@quadrant-reign/game-core';
 import type { HandlerTable, ServerContext } from './context';
 
 /** Name des Imperiums, das zum Konto der Sitzung gehört, oder null (keine gültige Sitzung, kein Imperium). */
@@ -113,7 +113,7 @@ export const seasonHandlers: HandlerTable<
       }
       // Phase 153: mit Sitzung das Imperium des Kontos in dieser Welt (Weltauswahl im Spielmenü); meldet nicht an
       const extra = msg.session === undefined ? {} : { empire: accountEmpireName(ctx, msg.session) };
-      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result, world: ctx.world, worlds: ctx.worlds, serverVersion: ctx.version, ...extra });
+      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result, world: ctx.world, worlds: ctx.worlds, serverVersion: ctx.version, protocol: PROTOCOL_VERSION, ...extra });
     },
   },
 

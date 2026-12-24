@@ -78,7 +78,7 @@ export function useAway(game: GameApi | null): AwayController {
     saveMarker(storage, key, seenMarker(view));
   }, [view, key, visible]);
 
-  // Beim Abbau (Partie verlassen) den normalen Titel wiederherstellen
+  // Beim Abbau (Zur Weltauswahl) den normalen Titel wiederherstellen
   useEffect(() => {
     const title = baseTitle.current;
     return () => {

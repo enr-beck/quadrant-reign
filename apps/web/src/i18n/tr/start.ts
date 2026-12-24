@@ -18,9 +18,7 @@ export const newGame: Messages['newGame'] = {
   },
   incompatible: 'Kayıtlı oyun eski bir sürümden ve silindi.',
   corrupt: 'Kayıtlı oyun bozulmuştu ve silindi.',
-  modeLabel: 'Oyun modu',
   local: 'Tek oyunculu',
-  online: 'Çevrim içi',
   seasons: {
     title: 'Sezon özeti',
     loading: 'Sezon özeti yükleniyor …',
@@ -60,6 +58,12 @@ export const newGame: Messages['newGame'] = {
     noEmpireIn: (world: string) => `${world} dünyasında henüz imparatorluğun yok.`,
     opensAt: (at: string) => `açılış ${at}`,
     notOpen: (world: string, at: string) => `${world} ${at} tarihinde açılıyor. O zamana kadar orada imparatorluk kuramazsın.`,
+    /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
+    soloIntro: 'Yapay zekâ imparatorluklarına karşı tek başına, doğrudan tarayıcıda ve hesap olmadan.',
+    soloOpen: 'Tek oyunculuya git',
+    /** Phase 165: Anmeldung auf der Seite der Welt, wenn die Übersicht sich nicht anmelden kann */
+    loginIn: (world: string) => `Giriş yap: ${world}`,
+    loginElsewhere: 'Şu anda buradan giriş yapamazsın. Doğrudan dünyada giriş yap.',
   },
   savedEmpire: 'Kayıtlı imparatorluk',
   onServer: (url: string) => `sunucu: ${url}`,

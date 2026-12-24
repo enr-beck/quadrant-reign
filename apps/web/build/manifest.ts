@@ -31,16 +31,17 @@ export function manifestFileName(lang: ManifestLanguage): string {
   return `manifest.${lang}.webmanifest`;
 }
 
-export function webManifest(lang: ManifestLanguage): Record<string, unknown> {
+/** `base`: Start und Geltungsbereich der App; `/` umfasst Übersicht, Welten und Einzelspiel als eine App (Phase 165). */
+export function webManifest(lang: ManifestLanguage, base = '/'): Record<string, unknown> {
   const m = MESSAGES[lang];
   return {
     name: 'Quadrant Reign',
     short_name: 'Quadrant Reign',
     description: m.install.manifestDescription,
     lang,
-    id: './',
-    start_url: './',
-    scope: './',
+    id: base,
+    start_url: base,
+    scope: base,
     display: 'standalone',
     background_color: THEMES.blue.vars.bg,
     theme_color: THEMES.blue.vars['bg-top'],
@@ -52,27 +53,28 @@ export function webManifest(lang: ManifestLanguage): Record<string, unknown> {
     ],
     shortcuts: SHORTCUT_TABS.map((tab) => ({
       name: m.app.tabs[tab],
-      url: `./#${tab}`,
+      // Die Übersicht leitet in die zuletzt gespielte Welt weiter und nimmt den Reiter mit
+      url: `${base}#${tab}`,
       icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
     })),
   };
 }
 
 /** Alle Manifest-Dateien mit Inhalt (Dateiname → JSON). */
-export function manifestFiles(): Record<string, string> {
+export function manifestFiles(base = '/'): Record<string, string> {
   const files: Record<string, string> = {};
-  for (const lang of MANIFEST_LANGUAGES) files[manifestFileName(lang)] = JSON.stringify(webManifest(lang), null, 2);
+  for (const lang of MANIFEST_LANGUAGES) files[manifestFileName(lang)] = JSON.stringify(webManifest(lang, base), null, 2);
   files['manifest.webmanifest'] = files[manifestFileName(DEFAULT_MANIFEST_LANGUAGE)]!;
   return files;
 }
 
-export function manifestPlugin(): Plugin {
+export function manifestPlugin(base = '/'): Plugin {
   return {
     name: 'quadrant-reign-manifest',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const name = (req.url ?? '').split('?')[0]!.replace(/^\/+/, '');
-        const body = manifestFiles()[name];
+        const body = manifestFiles(base)[name];
         if (body === undefined) {
           next();
           return;
@@ -82,7 +84,7 @@ export function manifestPlugin(): Plugin {
       });
     },
     generateBundle() {
-      for (const [fileName, source] of Object.entries(manifestFiles())) this.emitFile({ type: 'asset', fileName, source });
+      for (const [fileName, source] of Object.entries(manifestFiles(base))) this.emitFile({ type: 'asset', fileName, source });
     },
     // Eingefügt statt in index.html, weil Vite Verweise im HTML als Datei auflösen will; die Manifeste entstehen erst hier
     transformIndexHtml() {

@@ -91,7 +91,7 @@ function Compact({ text, short }: { text: string; short: ReactNode }) {
 /**
  * Zwei Gruppen (0.109.1): Rohstoffe und Quadranten, dazu Tick, Kapazität, Schutz und Tick-Steuerung. Am Desktop eine
  * gemeinsame Zeile (Tick per CSS vorn), auf dem Smartphone zwei kompakte Zeilen, die erste bleibt beim Scrollen oben.
- * `worldSwitch` (Phase 153): Weltauswahl neben der Tick-Anzeige im Online-Spiel.
+ * `worldSwitch` (Phase 153): Weltauswahl neben der Tick-Anzeige (nur am Desktop, sonst im Menü).
  */
 export function StatusBar({ game, worldSwitch }: { game: GameApi; worldSwitch?: ReactNode }) {
   const { m, fmt } = useI18n();
@@ -147,14 +147,14 @@ export function StatusBar({ game, worldSwitch }: { game: GameApi; worldSwitch?: 
             {protectedNow ? <Compact text={t.protectedUntil(fmt(e.protectedUntilTick))} short={fmt(e.protectedUntilTick)} /> : t.unprotected}
           </span>
         </div>
-        {game.local && <LocalTickControls local={game.local} tick={view.tick} />}
+        {game.local && <LocalTickControls local={game.local} tick={view.tick} worldSwitch={worldSwitch} />}
         {game.online && <OnlineTickInfo online={game.online} worldSwitch={worldSwitch} />}
       </div>
     </div>
   );
 }
 
-function LocalTickControls({ local, tick }: { local: LocalControls; tick: number }) {
+function LocalTickControls({ local, tick, worldSwitch }: { local: LocalControls; tick: number; worldSwitch?: ReactNode }) {
   const { m, fmt } = useI18n();
   const t = m.status;
   return (
@@ -172,6 +172,7 @@ function LocalTickControls({ local, tick }: { local: LocalControls; tick: number
           ))}
         </select>
       </label>
+      {worldSwitch}
     </div>
   );
 }

@@ -288,6 +288,19 @@ describe('gespeicherter Zugang', () => {
     expect(loadOnlineRecord(storage)).toBeNull();
   });
 
+  it('Vertrag (Phase 165): Format von 0.113.0 bleibt lesbar, Felder neuerer Fassungen bleiben stehen', () => {
+    const storage = memoryStorage();
+    // Dieses Beispiel nie ändern: Welten mit älterer Oberfläche lesen und schreiben genau diese Felder
+    const V1 = { url: 'wss://game.example/w/vega', active: true, session: 's', username: 'Cap', token: null, playerId: 'empire-04', name: 'Liga' };
+    storage.setItem('quadrant-reign.online', JSON.stringify({ ...V1, later: { a: 1 } }));
+    expect(loadOnlineRecord(storage)).toEqual(V1);
+    saveOnlineRecord(storage, { ...V1, url: 'wss://game.example' });
+    expect(JSON.parse(storage.getItem('quadrant-reign.online')!)).toEqual({ ...V1, url: 'wss://game.example', later: { a: 1 } });
+    // Neue Anmeldung: nichts von der alten Sitzung übernehmen
+    saveOnlineRecord(storage, { ...V1, session: 'neu' });
+    expect(JSON.parse(storage.getItem('quadrant-reign.online')!)).toEqual({ ...V1, session: 'neu' });
+  });
+
   it('defekte oder unvollständige Daten gelten als nicht vorhanden', () => {
     const storage = memoryStorage();
     storage.setItem(ONLINE_KEY, '{kaputt');

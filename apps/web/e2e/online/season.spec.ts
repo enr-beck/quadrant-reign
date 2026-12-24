@@ -1,3 +1,4 @@
+import { WORLD_NAME, WORLD_PATH } from '../paths';
 import { expect, test } from '../test';
 import { joinOnline, registerOnline, rememberOlderSeason, routeHallOfFame, routeSeason } from '../online-helpers';
 import { openTab } from '../nav';
@@ -6,11 +7,8 @@ import { openTab } from '../nav';
 // Jeder Test legt eigene Konten und Imperien an und läuft parallel (fullyParallel).
 
 test('Online: Season-Übersicht auf der Startseite, ohne Anmeldung (Phase 88)', async ({ page }) => {
-  await page.goto('/');
-  // Einzelspiel: keine Abfrage, kein Abschnitt
-  await expect(page.getByRole('region', { name: 'Season-Übersicht' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Online' }).click();
-  const overview = page.getByRole('region', { name: 'Season-Übersicht' });
+  await page.goto(WORLD_PATH);
+  const overview = page.getByRole('region', { name: `Season-Übersicht: ${WORLD_NAME}` });
   await expect(overview.getByRole('heading', { name: 'Laufende Season' })).toBeVisible();
   const row = overview.locator('table.seasons-current tbody tr');
   await expect(row.locator('td[data-label="Tickdauer"]')).toHaveText('2 s');
@@ -22,8 +20,7 @@ test('Online: Season-Übersicht auf der Startseite, ohne Anmeldung (Phase 88)', 
 
 test('Online: Hall of Fame mit kompletter Endrangliste auf der Startseite (Phase 104)', async ({ page }) => {
   await routeHallOfFame(page);
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Online' }).click();
+  await page.goto(WORLD_PATH);
   const hof = page.getByRole('region', { name: 'Hall of Fame' });
   await expect(hof.getByRole('heading', { name: /^Season .* bis / })).toBeVisible();
   // Sieger ist Platz 1, auch als KI
@@ -51,7 +48,7 @@ test('Online: Season-Hinweis nennt den Start der nächsten Season, auch während
   const context = await browser.newContext();
   const page = await context.newPage();
   const season = await routeSeason(page, { nextStartsAt: Date.UTC(2030, 0, 3, 11) });
-  await page.goto('/');
+  await page.goto(WORLD_PATH);
   await registerOnline(page, { empire: 'Pausenplaner', race: 'Terraner' });
   const notice = page.getByTestId('season-end-notice');
   await expect(notice).toContainText('Die Season endet am');
@@ -69,7 +66,7 @@ test('Online: Season-Hinweis nennt den Start der nächsten Season, auch während
 test('Online: Hinweis „Neue Season gestartet“ nach einem Wechsel, auch ohne Verbindung beim Wechsel (Phase 125)', async ({ browser }) => {
   const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto('/');
+  await page.goto(WORLD_PATH);
   await rememberOlderSeason(page);
   await registerOnline(page, {
     empire: 'Neuanfang',

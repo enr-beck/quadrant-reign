@@ -1,3 +1,4 @@
+import { SOLO_PATH } from './paths';
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { loadSession, unprotectedSession } from './fixtures';
@@ -152,10 +153,10 @@ test('Manifest folgt der Sprache, mit Shortcuts in die Reiter', async ({ page, r
   };
   await expect(link).toHaveAttribute('href', './manifest.de.webmanifest');
   expect(await shortcuts()).toEqual([
-    expect.objectContaining({ name: 'Kommandozentrale', url: './#overview' }),
-    expect.objectContaining({ name: 'Werft & Flotte', url: './#shipyard' }),
-    expect.objectContaining({ name: 'Galaxie', url: './#galaxy' }),
-    expect.objectContaining({ name: 'Berichte', url: './#reports' }),
+    expect.objectContaining({ name: 'Kommandozentrale', url: '/#overview' }),
+    expect.objectContaining({ name: 'Werft & Flotte', url: '/#shipyard' }),
+    expect.objectContaining({ name: 'Galaxie', url: '/#galaxy' }),
+    expect.objectContaining({ name: 'Berichte', url: '/#reports' }),
   ]);
   await page.getByLabel('Sprache', { exact: true }).selectOption('en');
   await expect(link).toHaveAttribute('href', './manifest.en.webmanifest');
@@ -212,7 +213,7 @@ test('Einstellungen in Unterseiten: Reiterleiste, eigene Adressen, Zurück-Taste
   await expect(page).toHaveURL(/#settings$/);
   await expect(settingsTab(page, 'Darstellung')).toHaveAttribute('aria-current', 'page');
   // Unbekannte Unterseite: erste Seite
-  await page.goto('/#settings/gibtsnicht');
+  await page.goto(`${SOLO_PATH}#settings/gibtsnicht`);
   await expect(settingsTab(page, 'Darstellung')).toHaveAttribute('aria-current', 'page');
 
   await page.getByTestId('theme-setting').getByRole('combobox').selectOption('amber');
