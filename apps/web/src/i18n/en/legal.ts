@@ -71,7 +71,7 @@ export const legal: Messages['legal'] = {
         title: 'Security and server log',
         paragraphs: [
           'To protect against abuse (too many connections, sign-in attempts or messages), the server briefly processes your IP address in memory. On registration, password change, account deletion and rejected sign-ins it writes your IP address and username to its log. It also records suspicious requests there (invalid messages, game actions that are not allowed or are rejected unusually often), summarized by type and number, together with your username and empire or, if you are not signed in, your IP address; it does not store their content. The log is deleted after 14 days. The legal basis is Art. 6(1)(f) GDPR (security of the game).',
-          'The server backs up the game data every hour. Backups are deleted after two days; until then they may still contain data that has already been deleted. Before a backup is restored, which is rare, the current state is backed up as well and deleted after 14 days at most.',
+          'The server backs up the game data every hour. Backups are deleted after two days; until then they may still contain data that has already been deleted. Before a backup is restored, which is rare, the current state is backed up as well and deleted after 14 days at most. In addition, an encrypted copy of the backups is stored on a computer of the operator every day and deleted after 14 days.',
         ],
       },
       {

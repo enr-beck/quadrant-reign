@@ -8,6 +8,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ### Changed
 - Queue panels online: the estimated finish of an entry names the day when it is not today (“Fri, Dec 25, around 8:57 PM”, new `fmtDay` in `i18n.ts`), and “at the earliest” appears only once per entry, after the number of ticks. In all eight languages, for every queue (research, quadrants, buildings, ships).
+- Privacy policy (all languages): mentions the daily encrypted copies of the backups on a computer of the operator, deleted after 14 days (`docs/offsite-backup.md`).
 
 ## [0.113.0] - 2026-12-24
 

@@ -71,7 +71,7 @@ export const legal: Messages['legal'] = {
         title: 'Güvenlik ve sunucu kaydı',
         paragraphs: [
           'Kötüye kullanıma (çok fazla bağlantı, giriş denemesi veya mesaj) karşı korunmak için sunucu IP adresini kısa süreliğine bellekte işler. Kayıt, şifre değişikliği, hesap silme ve reddedilen girişlerde IP adresini ve kullanıcı adını kaydına yazar. Şüpheli istekleri de (geçersiz mesajlar, izin verilmeyen veya olağandışı sıklıkta reddedilen oyun eylemleri) türüne ve sayısına göre özetleyerek, kullanıcı adın ve imparatorluğunla ya da giriş yapmadıysan IP adresinle birlikte oraya yazar; içeriklerini saklamaz. Kayıt 14 gün sonra silinir. Hukuki dayanak GDPR m. 6(1)(f)’dir (oyunun güvenliği).',
-          'Sunucu oyun verilerini her saat yedekler. Yedekler iki gün sonra silinir; o zamana kadar zaten silinmiş verileri hâlâ içerebilirler. Nadiren yapılan bir yedek geri yüklemesinden önce mevcut durum da yedeklenir ve en geç 14 gün sonra silinir.',
+          'Sunucu oyun verilerini her saat yedekler. Yedekler iki gün sonra silinir; o zamana kadar zaten silinmiş verileri hâlâ içerebilirler. Nadiren yapılan bir yedek geri yüklemesinden önce mevcut durum da yedeklenir ve en geç 14 gün sonra silinir. Ayrıca yedeklerin şifrelenmiş bir kopyası her gün işletmecinin bir bilgisayarına kaydedilir ve 14 gün sonra silinir.',
         ],
       },
       {
