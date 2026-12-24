@@ -242,7 +242,7 @@ export const queue: Messages['queue'] = {
     `Remove ${single ? 'the entry' : `all ${n} entries`} from the shared queue? Nothing has been paid yet, so nothing is lost.`,
   duration: (n: N) => `takes ${n} tick(s)`,
   finishIn: (n: N) => `done in ${n} tick(s) at the earliest`,
-  finishAt: (time: string) => `around ${time} at the earliest`,
+  finishAt: (time: string, day: string | null) => (day ? `${day}, around ${time}` : `around ${time}`),
   up: (what: string) => `Move ${what} up`,
   drag: (what: string) => `Move ${what}: drag or use the arrow keys`,
   down: (what: string) => `Move ${what} down`,

@@ -242,7 +242,7 @@ export const queue: Messages['queue'] = {
     `${single ? 'Kayıt' : `${n} kaydın tümü`} ortak kuyruktan kaldırılsın mı? Henüz bir şey ödenmedi, bu yüzden bir şey kaybolmaz.`,
   duration: (n: N) => `${n} tur sürer`,
   finishIn: (n: N) => `en erken ${n} tur sonra biter`,
-  finishAt: (time: string) => `en erken yaklaşık ${time}`,
+  finishAt: (time: string, day: string | null) => (day ? `${day}, yaklaşık ${time}` : `yaklaşık ${time}`),
   up: (what: string) => `Yukarı taşı: ${what}`,
   drag: (what: string) => `Taşı: ${what} – sürükle veya ok tuşlarını kullan`,
   down: (what: string) => `Aşağı taşı: ${what}`,

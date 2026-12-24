@@ -10,6 +10,7 @@ import {
   type QueueKind,
   type QueueStep,
 } from '@quadrant-reign/game-core';
+import { localDayKey } from '../game/chat';
 import { finishEstimate } from '../game/progress';
 import { queuedOrderText, reasonText } from '../game/text';
 import type { GameApi } from '../game/useGame';
@@ -51,7 +52,7 @@ export function QueueStepStatus({ i18n, step }: { i18n: I18n; step: QueueStep | 
  */
 export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; kind: QueueKind; hideEmpty?: boolean }) {
   const i18n = useI18n();
-  const { m, fmt, fmtTime } = i18n;
+  const { m, fmt, fmtTime, fmtDay } = i18n;
   const t = m.queue;
   const { playerId, self: e } = game.view;
   const entries = queueOf(e, kind);
@@ -125,10 +126,12 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
 
   function queueTime(time: { duration: number; finishIn: number }) {
     const eta = online ? finishEstimate(time.finishIn, online.nextTickAt, online.tickIntervalMs) : null;
+    // Der Tag steht nur dabei, wenn das Ende nicht heute ist
+    const day = eta !== null && localDayKey(eta) !== localDayKey(Date.now()) ? fmtDay(eta) : null;
     return (
       <span className="dim queue-time">
         {t.duration(fmt(time.duration))} · {t.finishIn(fmt(time.finishIn))}
-        {eta !== null && <> · {t.finishAt(fmtTime(eta))}</>}
+        {eta !== null && <> · {t.finishAt(fmtTime(eta), day)}</>}
       </span>
     );
   }

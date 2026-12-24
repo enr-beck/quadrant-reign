@@ -6,8 +6,9 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.113.1': {
-    title: 'Datenschutz ergänzt',
+    title: 'Warteschlangen mit Tag, Datenschutz ergänzt',
     items: [
+      changed('In den Warteschlangen steht online jetzt auch der Tag, wenn ein Eintrag nicht mehr heute fertig wird, zum Beispiel „Fr., 25. Dez., gegen 20:57“. „Frühestens“ steht nur noch einmal in der Zeile.'),
       changed('Der Datenschutztext nennt jetzt auch die verschlüsselten Kopien der Sicherungen, die der Betreiber 14 Tage lang auf einem eigenen Rechner aufbewahrt.'),
     ],
   },

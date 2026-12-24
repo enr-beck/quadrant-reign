@@ -4,8 +4,9 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.113.1': {
-    title: 'Privacy policy updated',
+    title: 'Queues show the day, privacy policy updated',
     items: [
+      changed('Online, the queues now also show the day when an entry will not be done today, for example “Fri, Dec 25, around 8:57 PM”. “At the earliest” appears only once per line.'),
       changed('The privacy policy now also covers the encrypted copies of the backups that the operator keeps on a computer of their own for 14 days.'),
     ],
   },

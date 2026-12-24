@@ -242,7 +242,7 @@ export const queue: Messages['queue'] = {
     `Remover ${single ? 'a entrada' : `todas as ${n} entradas`} da fila comum? Nada foi pago ainda, então nada se perde.`,
   duration: (n: N) => `leva ${n} tick(s)`,
   finishIn: (n: N) => `pronto em ${n} tick(s), no mínimo`,
-  finishAt: (time: string) => `por volta de ${time}, no mínimo`,
+  finishAt: (time: string, day: string | null) => (day ? `${day}, por volta de ${time}` : `por volta de ${time}`),
   up: (what: string) => `Mover ${what} para cima`,
   drag: (what: string) => `Mover ${what}: arraste ou use as setas`,
   down: (what: string) => `Mover ${what} para baixo`,

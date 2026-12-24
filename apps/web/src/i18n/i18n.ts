@@ -175,6 +175,8 @@ export interface I18n {
   fmtDateTime: (iso: string, timeZone?: string) => string;
   /** Uhrzeit eines Zeitpunkts (ms seit Epoche) in der Zeitzone des Spielers: "21:21" bzw. "9:21 PM" */
   fmtTime: (ms: number, timeZone?: string) => string;
+  /** Kurzer Kalendertag mit Wochentag in der Zeitzone des Spielers: "Fr., 25. Dez." bzw. "Fri, Dec 25" */
+  fmtDay: (ms: number, timeZone?: string) => string;
   /** Zahl mit höchstens zwei Nachkommastellen: "8,4" bzw. "8.4" */
   fmtDecimal: (value: number) => string;
   /** Kurs mit zwei Nachkommastellen: "4,00" bzw. "4.00" */
@@ -236,6 +238,8 @@ export function createI18n(lang: Language): I18n {
     fmtDateTime: (iso, timeZone) =>
       new Intl.DateTimeFormat(LOCALES[lang], { day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone }).format(new Date(iso)),
     fmtTime: (ms, timeZone) => new Intl.DateTimeFormat(LOCALES[lang], { hour: 'numeric', minute: '2-digit', timeZone }).format(new Date(ms)),
+    fmtDay: (ms, timeZone) =>
+      new Intl.DateTimeFormat(LOCALES[lang], { weekday: 'short', day: 'numeric', month: 'short', timeZone }).format(new Date(ms)),
     fmtDate: (isoDate) => dateFormat.format(new Date(`${isoDate}T00:00:00Z`)),
     fmtDecimal: (value) => decimalFormat.format(value),
     fmtPrice: (value) => priceFormat.format(value),
