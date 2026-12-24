@@ -45,6 +45,7 @@ export * from './intel';
 export * from './emblem';
 export * from './alliances';
 export * from './victory';
+export * from './achievements';
 export * from './idle';
 export * from './overviewLayout';
 export * from './overviewPanels';

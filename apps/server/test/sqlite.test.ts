@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AccountStore } from '../src/accounts';
+import { AchievementStore } from '../src/achievements';
 import { PushStore } from '../src/push';
 import { openDatabase, SQLITE_BUSY_TIMEOUT_MS, SqliteStore } from '../src/sqlite';
 
@@ -73,10 +74,12 @@ describe('SqliteStore', () => {
     dir = mkdtempSync(join(tmpdir(), 'qr-sqlite-'));
     const accountsFile = join(dir, 'accounts.db');
     const pushFile = join(dir, 'push.db');
+    const achievementsFile = join(dir, 'achievements.db');
     AccountStore.open(accountsFile).close();
     PushStore.open(pushFile).close();
+    AchievementStore.open(achievementsFile).close();
     // So hinterlässt sie ein neuerer Server: höhere Version, zusätzliche Tabelle und Spalte
-    for (const [file, table] of [[accountsFile, 'accounts'], [pushFile, 'subscriptions']] as const) {
+    for (const [file, table] of [[accountsFile, 'accounts'], [pushFile, 'subscriptions'], [achievementsFile, 'earned']] as const) {
       const db = openDatabase(file);
       db.exec(`ALTER TABLE ${table} ADD COLUMN later TEXT NOT NULL DEFAULT ''; CREATE TABLE later (id INTEGER); PRAGMA user_version = 99;`);
       db.close();
@@ -90,6 +93,10 @@ describe('SqliteStore', () => {
     push.save({ endpoint: 'https://push.example/1', accountId: 1, sessionHash: 's', p256dh: 'p', auth: 'a', kinds: {}, createdAt: 1, updatedAt: 1 });
     expect(push.forAccount(1)).toHaveLength(1);
     push.close();
+    const achievements = AchievementStore.open(achievementsFile);
+    achievements.record([{ accountId: 1, best: { points: 10_000 }, tiers: [{ id: 'points', tier: 1 }] }], { at: 1, world: null, matchId: 'm' });
+    expect(achievements.earned(1)).toHaveLength(1);
+    achievements.close();
     // Die höhere Version bleibt stehen, sonst liefen die Migrationen des neueren Servers noch einmal
     const db = openDatabase(accountsFile);
     expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 99 });

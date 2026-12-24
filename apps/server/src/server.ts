@@ -19,6 +19,7 @@ import type { Connection } from './handlers/context';
 import { dispatch, knownMessageType } from './handlers';
 import type { HostilityStore } from './hostility';
 import type { PushService } from './push';
+import type { AchievementService } from './achievements';
 import { RequestLog } from './requestLog';
 import type { GameRoom } from './room';
 import type { SaveFailure, SaveStats } from './saver';
@@ -110,6 +111,8 @@ export interface GameServerOptions {
   hostility?: HostilityStore;
   /** Web-Push (Phase 158); ohne Angabe keine Push-Meldungen */
   push?: PushService;
+  /** Achievements der Konten (Phase 170); ohne Angabe meldet die Ansicht `available: false` */
+  achievements?: AchievementService;
   /** Season-Archiv für die Admin-Ansicht (Phase 70); ohne Angabe meldet die Übersicht `available: false` */
   seasons?: SeasonAdminOptions;
   /** Konten (Benutzernamen) mit Admin-Rechten; ohne Angabe keine */
@@ -203,6 +206,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     feedback: options.feedback ?? null,
     hostility: options.hostility ?? null,
     push: options.push ?? null,
+    achievements: options.achievements ?? null,
     seasons: options.seasons ?? null,
     version: options.version ?? 'unknown',
     world: options.world ?? null,
@@ -351,8 +355,21 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     log(`Season beendet: ${room.matchId} bei Tick ${room.state.tick}${winnerId !== undefined ? ` – Siegbedingung erfüllt von ${winnerId}` : ''}`);
     ctx.changed();
     archiveEnded();
+    importSeasons();
     broadcastSeason();
     ctx.broadcastAdmin();
+  }
+
+  /** Plätze und Werte beendeter Seasons an die Konten (Phase 170); bei einem Fehler holt es der nächste Aufruf nach. */
+  function importSeasons(): void {
+    if (!options.achievements || !options.seasons) return;
+    try {
+      options.achievements.importSeasons(options.seasons.store, (id) => options.auth.account(id) !== null);
+      const accounts = new Set([...clients.values()].flatMap((conn) => conn.account?.id ?? []));
+      accounts.forEach((id) => ctx.announceAchievements(id));
+    } catch (error) {
+      log(`Fehler beim Übernehmen der Seasons in die Achievements: ${String(error)}`);
+    }
   }
 
   /** Beendete Season ins Archiv; bei einem Fehler versucht es secureSeason vor der nächsten Season erneut. */
@@ -417,6 +434,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     lastTickAt = now();
     nextTickAt = now() + tickIntervalMs;
     log(`Neue Season gestartet von ${by}: ${room.matchId} (Seed ${seed}, ${room.aiEmpireCount()} KI-Imperien; vorher ${old})`);
+    // falls der alte Stand erst eben ins Archiv kam (secureSeason)
+    importSeasons();
     ctx.changed();
     schedule();
     return { ok: true };
@@ -641,6 +660,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       nextTickAt = now() + tickIntervalMs;
       schedule();
       syncAccounts();
+      importSeasons();
       accountTimer = setInterval(syncAccounts, options.accountSyncMs ?? ACCOUNT_SYNC_MS);
       heartbeat = setInterval(() => void guarded('Heartbeat', checkHeartbeat), security.heartbeatMs);
       resolve({

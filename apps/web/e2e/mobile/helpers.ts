@@ -18,7 +18,7 @@ export const WIDTHS = { chromium: [412, 360], webkit: [390, 375] } as const;
 /** Kleinere Schrift in Eingabefeldern lässt iOS-Safari beim Antippen hineinzoomen */
 export const MIN_INPUT_FONT_PX = 16;
 export const MIN_TAP_PX = 40;
-export const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Markt', 'Galaxie', 'Kampfrechner', 'Rangliste', 'Berichte', 'Hilfe', 'Neuigkeiten'] as const;
+export const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Markt', 'Galaxie', 'Kampfrechner', 'Rangliste', 'Erfolge', 'Berichte', 'Hilfe', 'Neuigkeiten'] as const;
 
 
 export const startGame = (page: Page) => startLocalGame(page, { how: 'tap' });

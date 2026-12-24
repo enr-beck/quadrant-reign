@@ -15,6 +15,7 @@ import {
   type ValidationResult,
   type Emblem,
 } from '@quadrant-reign/game-core';
+import type { AchievementsApi } from './achievements';
 import { ActionPipeline, NOT_CONNECTED } from './actionPipeline';
 import { downloadJson } from './download';
 import { failRequest } from './failedRequest';
@@ -514,6 +515,20 @@ export function useOnlineGame({ fixedUrl, serverFor, play }: OnlineGameOptions):
     [username, state.session, accountResult, accountSeasons, sendRequest],
   );
 
+  const { achievements: achievementState, achievementsEarned } = state;
+  const hasAccount = account !== null;
+  const queryAchievements = useCallback(() => void sendRequest((requestId) => ({ type: 'ACHIEVEMENTS_QUERY', requestId }), 'session'), [sendRequest]);
+  const achievements = useMemo<AchievementsApi>(
+    () => ({
+      scope: 'account',
+      progress: achievementState,
+      available: hasAccount && achievementState?.available !== false,
+      fresh: achievementsEarned,
+      query: queryAchievements,
+    }),
+    [achievementState, achievementsEarned, hasAccount, queryAchievements],
+  );
+
   const { admin: isAdmin, adminView, adminLog, adminEmpireAccounts, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen, adminSeasons, adminSeason, adminSeasonArchived, adminSettings, adminPasswordReset } = state;
   const admin = useMemo<AdminApi | null>(
     () =>
@@ -644,9 +659,10 @@ export function useOnlineGame({ fixedUrl, serverFor, play }: OnlineGameOptions):
               reports,
               season: state.season,
             },
+            achievements,
           }
         : null,
-    [live, state, check, dispatch, dismissNotice, chat, admin, account, push, reports],
+    [live, state, check, dispatch, dismissNotice, chat, admin, account, push, reports, achievements],
   );
 
   return { game, state, savedRecord, account, join, resume, createEmpire, linkEmpire, prepareSwitch, logout, forget, sendFeedback, newSeason, dismissNewSeason };

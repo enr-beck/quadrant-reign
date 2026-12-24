@@ -353,6 +353,8 @@ Vor einem Angriff hilft der **Kampfrechner**: Übernimm den Gegner aus einem Auf
 
 Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet, die Mitglieder deiner Allianz sind in der Tabelle farbig hinterlegt und mit *Verbündet* markiert. Im selben Reiter findest du die **Allianz-Rangliste** und online die **Hall of Fame** mit Sieger und Endrangliste jeder beendeten Season.
 
+Daneben sammelt der Reiter *Erfolge* Abzeichen für besondere Leistungen: Punkte, Quadranten, Forschungs- und Ausbaustufen, starke Flotten, große Eroberungen, Raubzüge und Sabotagen, gewonnene und abgewehrte Angriffe, Allianzen und einen Platz unter den ersten drei einer Season. Die meisten gibt es in Bronze, Silber, Gold und Platin. Online bleiben sie für immer an deinem Konto, über alle Welten und Seasons; im Einzelspiel merkt sie sich dein Browser. Einen Vorteil im Spiel bringen sie nicht.
+
 ## Berichte
 
 ![Berichte, gefiltert auf Kämpfe, mit geöffnetem Kampfbericht](screenshots/de/10-reports.webp)

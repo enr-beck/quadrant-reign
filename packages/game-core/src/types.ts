@@ -507,6 +507,8 @@ export interface Empire {
   spyActions: number;
   /** Bruchteil eines Quadranten, den Pioniere schon erschlossen haben (Phase 53, 0 … < 1) */
   pioneerProgress: number;
+  /** Phase 170: Die Spielleitung hat Werte dieses Imperiums geändert; es sammelt bis zum Ende der Season keine Achievements */
+  adminAdjusted?: true;
   /** Raffinerien angehalten (Phase 89): keine Umwandlung, solange true */
   refineriesPaused: boolean;
   /** Eigene Notizen (Phase 121): Freitext, nur in der eigenen Spielersicht; fehlt, solange leer */
@@ -561,6 +563,39 @@ export interface EmpireStats {
    */
   spyRepelled: number;
   spySuffered: number;
+}
+
+// ---------------------------------------------------------------------------
+// Achievements (Phase 170)
+// ---------------------------------------------------------------------------
+
+/** Dauerhafte Abzeichen, Werte in constants/achievements.ts. */
+export type AchievementId =
+  | 'points'
+  | 'quadrants'
+  | 'researchLevel'
+  | 'topResearch'
+  | 'buildingLevels'
+  | 'attackPower'
+  | 'defensePower'
+  | 'conquest'
+  | 'theft'
+  | 'sabotage'
+  | 'attacksWon'
+  | 'defensesWon'
+  | 'seasonRank'
+  | 'allianceJoined'
+  | 'allianceFounded';
+
+/** Stufe eines Achievements: 1 = Bronze, 2 = Silber, 3 = Gold, 4 = Platin; einfache Achievements haben nur Stufe 1. */
+export type AchievementTier = 1 | 2 | 3 | 4;
+
+export interface AchievementDef {
+  id: AchievementId;
+  kind: 'tiers' | 'single' | 'medals';
+  /** Wert, ab dem Stufe `i + 1` erreicht ist, aufsteigend; leer bei Medaillen */
+  thresholds: readonly number[];
+  onlineOnly?: true;
 }
 
 // ---------------------------------------------------------------------------

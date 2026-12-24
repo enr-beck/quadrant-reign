@@ -121,13 +121,14 @@ export function validateAdminAction(state: GameState, action: AdminAction): Vali
 
 /**
  * Setzt die Werte und meldet dem Imperium den Eingriff (mit den aufgelösten absoluten Werten).
+ * Das Imperium sammelt danach keine Achievements mehr (`adminAdjusted`, Phase 170).
  * Wirft bei ungültiger Aktion (Aufrufer prüft vorher).
  */
 export function applyAdminAction(state: GameState, action: AdminAction): GameState {
   const result = validateAdminAction(state, action);
   if (!result.ok) throw new Error(`applyAdminAction: ${result.reason}`);
   const changes = resolveAdminChanges(state.empires[action.targetId]!, action);
-  const next = updateEmpire(state, action.targetId, (e) => changedEmpire(e, changes));
+  const next = updateEmpire(state, action.targetId, (e) => ({ ...changedEmpire(e, changes), adminAdjusted: true }));
   return appendEvents(next, [{ empireId: action.targetId, payload: { type: 'ADMIN_ADJUSTED', changes } }]);
 }
 

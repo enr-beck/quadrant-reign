@@ -59,6 +59,11 @@ export const THEME_VARIABLES = [
   'light-2',
   'light-3',
   'light-4',
+  // Abzeichen der Achievements (Phase 170)
+  'medal-bronze',
+  'medal-silver',
+  'medal-gold',
+  'medal-platinum',
 ] as const;
 
 export type ThemeVariable = (typeof THEME_VARIABLES)[number];
@@ -93,6 +98,21 @@ const WINTER_ON_LIGHT = {
   'light-2': '#e09b12',
   'light-3': '#1f9d55',
   'light-4': '#2c7fd0',
+} as const;
+
+/** Abzeichen der Achievements (Phase 170): je Helligkeit für alle Themes gleich */
+const MEDALS_ON_DARK = {
+  'medal-bronze': '#d9905a',
+  'medal-silver': '#b9c4d4',
+  'medal-gold': '#ffcf4d',
+  'medal-platinum': '#8be8e0',
+} as const;
+
+const MEDALS_ON_LIGHT = {
+  'medal-bronze': '#a85a24',
+  'medal-silver': '#6f7d90',
+  'medal-gold': '#b58100',
+  'medal-platinum': '#118a94',
 } as const;
 
 export const THEMES: Record<ThemeId, Theme> = {
@@ -140,6 +160,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-changed': '#5fd4ff',
       'news-fixed': '#ffc46b',
       ...WINTER_ON_DARK,
+      ...MEDALS_ON_DARK,
     },
   },
   terminal: {
@@ -186,6 +207,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-changed': '#5fd8ff',
       'news-fixed': '#ffa94d',
       ...WINTER_ON_DARK,
+      ...MEDALS_ON_DARK,
     },
   },
   imperial: {
@@ -232,6 +254,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-changed': '#7cc4ff',
       'news-fixed': '#ffa04d',
       ...WINTER_ON_DARK,
+      ...MEDALS_ON_DARK,
     },
   },
   /** Labor Grau (0.90.0, vorher „Hell“): neutrales Grau ohne Farbstich mit Petrol als Akzent */
@@ -279,6 +302,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-changed': '#0f6b78',
       'news-fixed': '#955800',
       ...WINTER_ON_LIGHT,
+      ...MEDALS_ON_LIGHT,
     },
   },
   /** Sand (0.63.2): helles, warmes Pergament mit Braun und Petrol */
@@ -326,6 +350,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-changed': '#1d5a96',
       'news-fixed': '#9a4a12',
       ...WINTER_ON_LIGHT,
+      ...MEDALS_ON_LIGHT,
     },
   },
   /** Arktis (0.63.2): kühles, helles Eisblau mit Violett als Akzent */
@@ -373,6 +398,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-changed': '#5b3cc4',
       'news-fixed': '#8f5200',
       ...WINTER_ON_LIGHT,
+      ...MEDALS_ON_LIGHT,
     },
   },
   /** Biosphäre Grün (0.90.0): helles Mintgrün mit Waldgrün als Akzent; „gut“ ist hier Blau, damit es sich vom Akzent abhebt */
@@ -420,6 +446,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-changed': '#1f6f4a',
       'news-fixed': '#8f5200',
       ...WINTER_ON_LIGHT,
+      ...MEDALS_ON_LIGHT,
     },
   },
   /** Nebel (0.63.2): Violett und Magenta auf tiefem Indigo */
@@ -467,6 +494,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-changed': '#d58bff',
       'news-fixed': '#ffc977',
       ...WINTER_ON_DARK,
+      ...MEDALS_ON_DARK,
     },
   },
   /** Bernstein (0.63.2): warmer Monochrom-Monitor, Gegenstück zu Terminal Grün */
@@ -514,6 +542,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-changed': '#7cc8ff',
       'news-fixed': '#ff9a4f',
       ...WINTER_ON_DARK,
+      ...MEDALS_ON_DARK,
     },
   },
   /** Hoher Kontrast (0.63.2): Schwarz, Weiß und Gelb für gute Lesbarkeit */
@@ -561,6 +590,7 @@ export const THEMES: Record<ThemeId, Theme> = {
       'news-changed': '#6ecbff',
       'news-fixed': '#ffb000',
       ...WINTER_ON_DARK,
+      ...MEDALS_ON_DARK,
     },
   },
 };

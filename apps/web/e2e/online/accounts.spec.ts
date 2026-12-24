@@ -104,7 +104,7 @@ test('Konten: Passwort ändern, Daten herunterladen, Konto löschen', async ({ b
   const download = await downloading;
   expect(download.suggestedFilename()).toMatch(new RegExp(`^quadrant-reign-${username}-\\d{4}-\\d{2}-\\d{2}\\.json$`));
   const data = JSON.parse(readFileSync((await download.path())!, 'utf8')) as { format: number; account: { username: string }; empire: { self: { name: string } }; reports: unknown[] };
-  expect(data.format).toBe(6);
+  expect(data.format).toBe(7);
   expect(Array.isArray(data.reports)).toBe(true);
   expect(data.account.username).toBe(username);
   expect(data.empire.self.name).toBe('Kontoreich');

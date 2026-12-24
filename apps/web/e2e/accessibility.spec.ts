@@ -8,7 +8,7 @@ import { registerOnline } from './online-helpers';
 
 /** Barrierefreiheit mit axe (Phase 168): Überschriften, Kontrast und Namen der Knöpfe; Smartphone in mobile/accessibility.spec.ts. */
 
-const LOCAL_TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Warteschlange', 'Markt', 'Galaxie', 'Kampfrechner', 'Rangliste', 'Berichte', 'Hilfe', 'Neuigkeiten', 'Einstellungen'];
+const LOCAL_TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Warteschlange', 'Markt', 'Galaxie', 'Kampfrechner', 'Rangliste', 'Erfolge', 'Berichte', 'Hilfe', 'Neuigkeiten', 'Einstellungen'];
 
 /** Startet eine Forschung (nach fünf Ticks reichen die Credits), damit auch die hervorgehobene Zeile geprüft wird. */
 async function startResearch(page: Page): Promise<void> {

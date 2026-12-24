@@ -5,6 +5,15 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.114.0': {
+    title: 'Erfolge sammeln',
+    items: [
+      added('Im neuen Reiter „Erfolge“ sammelst du Abzeichen für besondere Leistungen, von den ersten 10.000 Punkten bis zum Sieg in einer Season. Die meisten gibt es in Bronze, Silber, Gold und Platin. Sie sind reine Ehrensache und bringen keine Vorteile.'),
+      added('Online bleiben Erfolge für immer an deinem Konto, über alle Welten und Seasons hinweg. Deine Ergebnisse aus beendeten Seasons zählen rückwirkend mit. Im Einzelspiel merkt sie sich dein Browser.'),
+      added('Erreichst du etwas Neues, zeigt dir das Spiel einen Hinweis, spätestens beim nächsten Besuch.'),
+      changed('Der Datenschutztext nennt jetzt auch die Erfolge, die zu deinem Konto gespeichert werden.'),
+    ],
+  },
   '0.113.1': {
     title: 'Verstecke, Sammelalbum und Warteschlangen mit Tag',
     items: [
