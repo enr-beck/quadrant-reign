@@ -26,7 +26,7 @@ test('Wappen in der Kommandozentrale: bei jedem Klick etwas anderes, auch ohne s
   await loadSession(page, unprotectedSession());
   const crest = page.getByTestId('own-crest');
   await crest.click();
-  await expect(page.getByTestId('egg-find')).toHaveText('Neues Fundstück: Lebendiges Wappen (1 von 13)');
+  await expect(page.getByTestId('egg-find')).toHaveText('Neues Fundstück: Lebendiges Wappen (1 von 15)');
   expect(await tricks(crest, 5)).toEqual(new Set(['spin', 'sparks', 'shield', 'fleet', 'line']));
   await expect(page.getByTestId('egg-line')).not.toBeEmpty();
   await expect(page.getByTestId('egg-fleet')).toBeAttached();
@@ -68,7 +68,7 @@ test('Weihnachtsgrafik: Kugeln, Stern, Pakete, Kuppel, Rakete und Mond reagieren
   await expect(page.getByTestId('winter-tree')).not.toHaveClass('winter-lit');
   await openTab(page, 'Einstellungen');
   await settingsTab(page, 'Spiel').click();
-  await expect(page.getByTestId('finds-count')).toHaveText('5 von 13 Verstecken gefunden');
+  await expect(page.getByTestId('finds-count')).toHaveText('5 von 15 Verstecken gefunden');
   await expect(page.getByTestId('finds').getByRole('listitem')).toHaveText(['Ausgepacktes Paket', 'Geschmückter Baum', 'Schneekuppel', 'Festrakete', 'Mond']);
 });
 

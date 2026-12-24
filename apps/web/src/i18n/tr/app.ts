@@ -546,6 +546,11 @@ export const eggs: Messages['eggs'] = {
     ],
     thanks: 'Oynadığın için teşekkürler!',
   },
+  chat: {
+    dance: 'hangarın bir ucundan öbür ucuna dans ediyor.',
+    snowball: (name) => `${name} imparatorluğuna kartopu atıyor.`,
+    snowballUsage: '/snowball <oyuncu>',
+  },
   album: {
     title: 'Buluntular',
     count: (n, total) => `${total} gizli şeyden ${n} tanesi bulundu`,
@@ -566,6 +571,8 @@ export const eggs: Messages['eggs'] = {
       rocket: 'Şenlik roketi',
       moon: 'Ay',
       fireworks: 'Kendi havai fişeğin',
+      dance: 'Sohbette dans',
+      snowball: 'Kartopu',
     },
   },
 };

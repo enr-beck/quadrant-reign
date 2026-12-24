@@ -30,7 +30,7 @@ export function EggStage() {
   useParadeKeys();
   const [gifts, setGifts] = useState<readonly SleighGift[]>([]);
   const [line, setLine] = useState<{ id: number; text: string } | null>(null);
-  const [sparks, setSparks] = useState<{ id: number; at: Point; colors: readonly string[] } | null>(null);
+  const [sparks, setSparks] = useState<{ id: number; at: Point; colors: readonly string[]; big?: boolean } | null>(null);
   const [fleets, setFleets] = useState<readonly { id: number; race: RaceId; y: number; delay: number }[]>([]);
   const [find, setFind] = useState<{ id: FindId; count: number } | null>(null);
   const nextId = useRef(0);
@@ -60,7 +60,7 @@ export function EggStage() {
     () =>
       onEgg((cue) => {
         if (cue.kind === 'line') setLine({ id: nextId.current++, text: cue.text });
-        else if (cue.kind === 'sparks') setSparks({ id: nextId.current++, at: cue.at, colors: cue.colors });
+        else if (cue.kind === 'sparks') setSparks({ id: nextId.current++, at: cue.at, colors: cue.colors, big: cue.big });
         else if (cue.kind === 'unwrap') unwrapRef.current(cue.at);
         else if (cue.kind === 'gifts') setGifts((all) => dropGifts(all, cue.from, { width: window.innerWidth, height: window.innerHeight }, cue.count));
         else if (cue.kind === 'fleet') {
@@ -98,7 +98,7 @@ export function EggStage() {
         />
       ))}
       {sparks && (
-        <span key={sparks.id} className="egg-sparks" style={{ left: sparks.at.x, top: sparks.at.y }} aria-hidden="true">
+        <span key={sparks.id} className={sparks.big ? 'egg-sparks big' : 'egg-sparks'} style={{ left: sparks.at.x, top: sparks.at.y }} aria-hidden="true">
           {Array.from({ length: SPARKS }, (_, i) => {
             const angle = (i * 2 * Math.PI) / SPARKS;
             return (

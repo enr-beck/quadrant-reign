@@ -546,6 +546,11 @@ export const eggs: Messages['eggs'] = {
     ],
     thanks: 'Thank you for playing!',
   },
+  chat: {
+    dance: 'is dancing across the hangar.',
+    snowball: (name) => `throws a snowball at ${name}.`,
+    snowballUsage: '/snowball <player>',
+  },
   album: {
     title: 'Discoveries',
     count: (n, total) => `${n} of ${total} secrets found`,
@@ -566,6 +571,8 @@ export const eggs: Messages['eggs'] = {
       rocket: 'Festive rocket',
       moon: 'Moon',
       fireworks: 'Your own fireworks',
+      dance: 'Dance in the chat',
+      snowball: 'Snowball',
     },
   },
 };

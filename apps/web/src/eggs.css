@@ -7,6 +7,9 @@
 
 .egg-sparks { position: absolute; }
 .egg-sparks i { position: absolute; width: 8px; height: 8px; background: var(--piece); animation: egg-sparks 0.7s ease-out both; }
+/* Schneeball ins Gesicht (Chat) */
+.egg-sparks.big { scale: 5; }
+.egg-sparks.big i { width: 12px; height: 12px; border-radius: 50%; animation-duration: 1.2s; }
 @keyframes egg-sparks { to { transform: translate(var(--dx), var(--dy)) rotate(200deg); opacity: 0; } }
 
 .egg-texts { position: absolute; left: 1rem; right: 1rem; bottom: 64px; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
@@ -52,6 +55,14 @@
 .comet-head { fill: var(--text); stroke: var(--accent); stroke-width: 3; }
 @keyframes egg-comet { from { transform: translate(-160px, 0) rotate(12deg); } to { transform: translate(100vw, 34vh) rotate(12deg); } }
 
+/* Spaßbefehle im Chat */
+.chat-fun { font-style: italic; }
+.chat-fun-icon { display: inline-block; font-style: normal; }
+.chat-fun.dance .chat-fun-icon { animation: chat-dance 0.6s ease-in-out 8; }
+.chat-fun.snowball .chat-fun-icon { animation: chat-throw 0.7s ease-out; }
+@keyframes chat-dance { 25% { transform: translateY(-4px) rotate(-18deg); } 75% { transform: translateY(-4px) rotate(18deg) scaleX(-1); } }
+@keyframes chat-throw { from { transform: translateX(6rem) rotate(360deg); opacity: 0; } }
+
 /* Abspann */
 .credits-dialog { width: min(34rem, calc(100vw - 1.5rem)); padding: 1rem; background: var(--bg); color: var(--text); border: 1px solid var(--accent); border-radius: 4px; text-align: center; }
 .credits-dialog::backdrop { background: var(--backdrop); }
@@ -66,6 +77,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .egg-sparks { display: none; }
+  .chat-fun .chat-fun-icon { animation: none !important; }
   .santa-hat, .own-crest .emblem, .home-planet .knocked { animation: none !important; }
   .credits-space { overflow-y: auto; perspective: none; -webkit-mask: none; mask: none; }
   .credits-roll { height: auto; transform: none; animation: none; }

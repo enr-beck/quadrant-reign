@@ -10,6 +10,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - Hidden extras (phase 169), decoration only, client only: clicking the own emblem in the command center spins it, throws sparks in its colors, shows a shield, sends a fleet across the screen or shows a line. The Santa hat hops, changes color, drops a present, flies off, calls the sleigh, throws snow or shows a line. Each click does something different until everything has been shown.
 - The Christmas picture reacts to clicks on baubles, star, presents, snow globe, rocket and moon. Clicks in the New Year sky launch own fireworks, every tenth one a finale.
 - A small homeworld in the shipyard answers after three clicks (a line per race), a rare comet crosses the galaxy view, seven clicks on the version number roll the credits, and a well-known key sequence starts a parade of all fleets.
+- Chat: the hidden commands `/dance` and `/snowball <player>` are sent as plain messages and shown as a small scene in the reader's language; the server and the protocol are unchanged (`game/chatFun.ts`).
 - Album “Discoveries” under Settings → Game counts the secrets found in this browser (`game/finds.ts`). With reduced motion the lines appear without movement.
 
 ### Changed

@@ -5,10 +5,13 @@
  *   /create <raum>   /join <raum>   /leave [raum]
  *   /msg <spieler> [text]   /block <spieler>   /unblock <spieler>   /report <spieler> [grund]   /help
  *
+ *   Versteckt, nicht in /help: /dance   /snowball <spieler> (Phase 169, siehe chatFun.ts)
+ *
  * Spieler: Name in Anführungszeichen ("Liga von Sol"), der ganze Name oder ein eindeutiger Namensanfang (Groß-/Kleinschreibung egal).
  * Eine Nachricht, die mit einem Schrägstrich beginnen soll, beginnt mit zweien („//“).
  */
 import type { EmpireId } from '@quadrant-reign/game-core';
+import { danceMessage, FUN_COMMANDS, snowballMessage, type FunCommandName } from './chatFun';
 
 export const CHAT_COMMANDS = ['create', 'join', 'leave', 'msg', 'block', 'unblock', 'report', 'help'] as const;
 export type ChatCommandName = (typeof CHAT_COMMANDS)[number];
@@ -29,13 +32,16 @@ export type ChatCommand =
   | { kind: 'block' | 'unblock'; target: ChatPlayer }
   /** ohne Grund: Meldeformular öffnen */
   | { kind: 'report'; target: ChatPlayer; reason: string }
+  /** Spaßbefehl; `text` ist die Nachricht, die verschickt wird */
+  | { kind: 'fun'; fun: FunCommandName; text: string }
   | { kind: 'help' };
 
 export type ChatCommandError =
   | { kind: 'error'; error: 'unknown'; command: string }
   | { kind: 'error'; error: 'usage'; command: ChatCommandName }
+  | { kind: 'error'; error: 'snowballUsage' }
   | { kind: 'error'; error: 'notFound' | 'ambiguous'; name: string }
-  | { kind: 'error'; error: 'self' | 'ai'; command: ChatCommandName };
+  | { kind: 'error'; error: 'self' | 'ai'; command: ChatCommandName | FunCommandName };
 
 export type ParsedChatInput = ChatCommand | ChatCommandError;
 
@@ -78,6 +84,15 @@ function pick(name: string, rest: string, players: readonly ChatPlayer[]): Resol
   return { ok: false, error: exact.length + prefix.length === 0 ? 'notFound' : 'ambiguous', name: name.trim() };
 }
 
+function parseFun(fun: FunCommandName, args: string, players: readonly ChatPlayer[], selfId: EmpireId): ParsedChatInput {
+  if (fun === 'dance') return { kind: 'fun', fun, text: danceMessage() };
+  if (args.trim() === '') return { kind: 'error', error: 'snowballUsage' };
+  const resolved = resolvePlayer(args.trim().replace(/^@/, ''), players);
+  if (!resolved.ok) return { kind: 'error', error: resolved.error, name: resolved.name };
+  if (resolved.player.id === selfId) return { kind: 'error', error: 'self', command: fun };
+  return { kind: 'fun', fun, text: snowballMessage(resolved.player.name) };
+}
+
 /** Zerlegt die Eingabe in eine Nachricht oder einen Befehl. */
 export function parseChatInput(input: string, players: readonly ChatPlayer[], selfId: EmpireId): ParsedChatInput {
   const trimmed = input.trim();
@@ -86,6 +101,7 @@ export function parseChatInput(input: string, players: readonly ChatPlayer[], se
   const match = /^\/(\S*)\s*([\s\S]*)$/.exec(trimmed)!;
   const command = fold(match[1]!);
   const args = match[2]!;
+  if ((FUN_COMMANDS as readonly string[]).includes(command)) return parseFun(command as FunCommandName, args, players, selfId);
   if (!(CHAT_COMMANDS as readonly string[]).includes(command)) return { kind: 'error', error: 'unknown', command: match[1]! };
   const name = command as ChatCommandName;
 

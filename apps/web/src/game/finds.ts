@@ -1,7 +1,7 @@
 /** Sammelalbum der Verstecke (Phase 169): welche der Spieler in diesem Browser schon gefunden hat. */
 import { trySetItem, type StorageLike } from './persistence';
 
-export const FIND_IDS = ['hat', 'crest', 'planet', 'comet', 'credits', 'parade', 'sleigh', 'gift', 'tree', 'dome', 'rocket', 'moon', 'fireworks'] as const;
+export const FIND_IDS = ['hat', 'crest', 'planet', 'comet', 'credits', 'parade', 'sleigh', 'gift', 'tree', 'dome', 'rocket', 'moon', 'fireworks', 'dance', 'snowball'] as const;
 export type FindId = (typeof FIND_IDS)[number];
 
 const FINDS_KEY = 'quadrant-reign.finds';

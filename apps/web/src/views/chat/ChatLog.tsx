@@ -4,11 +4,13 @@ import { AdminTag } from '../../components/AdminTag';
 import { AllianceTag } from '../../components/AllianceTag';
 import { Emblem } from '../../components/Emblem';
 import type { ChatDayBreak } from '../../game/chat';
+import { chatFun, chatFunText } from '../../game/chatFun';
 import { replaceEmoticons } from '../../game/emoticons';
 import type { GameApi } from '../../game/useGame';
 import { useI18n } from '../../i18n/I18nContext';
 import type { Navigate } from '../../tabs';
 import { useSettingsContext } from '../../useSettings';
+import { ChatFunScene } from './ChatFunScene';
 import { ChatReactions } from './ChatReactions';
 
 /** Wem gerade das Namensmenü bzw. das Meldeformular gilt. */
@@ -77,6 +79,7 @@ export function ChatLog({
         const emblem = game.view.empires[msg.empireId]?.emblem;
         const own = msg.empireId === self;
         const target = { id: msg.empireId, name: msg.name };
+        const fun = chatFun(msg.text, game.view.empires);
         const menuOpen = menu?.messageId === msg.id;
         // Systemnachricht (Phase 124): übersetzter Hinweis statt Text, ohne Menü und Reaktionen
         if (msg.empireId === CHAT_SYSTEM_EMPIRE) {
@@ -155,7 +158,11 @@ export function ChatLog({
               {settings.chatAllianceTags && <AllianceTag view={game.view} empireId={msg.empireId} />}
               <AdminTag game={game} empireId={msg.empireId} />
             </span>
-            <span className="chat-text">{replaceEmoticons(msg.text)}</span>
+            {fun ? (
+              <ChatFunScene fun={fun} text={chatFunText(m.eggs.chat, msg.text, game.view.empires)} sentAt={msg.sentAt} self={self} />
+            ) : (
+              <span className="chat-text">{replaceEmoticons(msg.text)}</span>
+            )}
             {game.online?.chat && (
               <ChatReactions
                 message={msg}

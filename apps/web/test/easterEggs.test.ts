@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { parseChatInput, type ChatPlayer } from '../src/game/chatCommands';
+import { chatFun } from '../src/game/chatFun';
 import { createRotation } from '../src/game/easterEggs';
 import { addFind, FIND_IDS, loadFinds } from '../src/game/finds';
 import type { StorageLike } from '../src/game/persistence';
@@ -37,6 +39,26 @@ describe('Verstecke (Phase 169)', () => {
     expect(type(code)).toBe(10);
     expect(type(['ArrowUp', ...code])).toBe(10);
     expect(type([...code.slice(0, 5), 'x', ...code.slice(5)])).toBe(0);
+  });
+
+  it('Spaßbefehle im Chat: als lesbarer Text verschickt, beim Empfänger wieder erkannt', () => {
+    const players: ChatPlayer[] = [
+      { id: 'empire-01', name: 'Nordlicht', isAI: false },
+      { id: 'empire-02', name: 'Liga von Sol', isAI: true },
+    ];
+    const empires = Object.fromEntries(players.map((p) => [p.id, p]));
+    const parse = (input: string) => parseChatInput(input, players, 'empire-01');
+    expect(parse('/dance')).toEqual({ kind: 'fun', fun: 'dance', text: '/dance' });
+    expect(chatFun('/dance', empires)).toEqual({ kind: 'dance' });
+    for (const input of ['/snowball Liga von Sol', '/snowball @liga', '/snowball "Liga von Sol"']) {
+      expect(parse(input)).toEqual({ kind: 'fun', fun: 'snowball', text: '/snowball Liga von Sol' });
+    }
+    expect(chatFun('/snowball Liga von Sol', empires)).toEqual({ kind: 'snowball', targetId: 'empire-02', name: 'Liga von Sol' });
+    expect(chatFun('/snowball Niemand', empires)).toBeNull();
+    expect(chatFun('Wollen wir /dance?', empires)).toBeNull();
+    expect(parse('/snowball')).toEqual({ kind: 'error', error: 'snowballUsage' });
+    expect(parse('/snowball Nordlicht')).toMatchObject({ kind: 'error', error: 'self' });
+    expect(parse('/snowball Niemand')).toMatchObject({ kind: 'error', error: 'notFound' });
   });
 
   it('jede Sprache hat gleich viele Sprüche', async () => {

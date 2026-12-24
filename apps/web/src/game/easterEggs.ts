@@ -13,7 +13,7 @@ export interface Point {
 
 export type EggCue =
   | { kind: 'line'; text: string }
-  | { kind: 'sparks'; at: Point; colors: readonly string[] }
+  | { kind: 'sparks'; at: Point; colors: readonly string[]; big?: boolean }
   /** Ein Paket platzt auf: Schnipsel und einer der Sprüche */
   | { kind: 'unwrap'; at: Point }
   | { kind: 'gifts'; from: Point; count: number }

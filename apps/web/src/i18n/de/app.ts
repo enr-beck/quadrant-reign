@@ -577,6 +577,12 @@ export const eggs = {
     ],
     thanks: 'Danke, dass du mitspielst!',
   },
+  /** Spaßbefehle im Chat, hinter dem Namen des Absenders */
+  chat: {
+    dance: 'tanzt quer durch den Hangar.',
+    snowball: (name: string) => `wirft einen Schneeball auf ${name}.`,
+    snowballUsage: '/snowball <spieler>',
+  },
   album: {
     title: 'Fundstücke',
     count: (n: N, total: N) => `${n} von ${total} Verstecken gefunden`,
@@ -597,6 +603,8 @@ export const eggs = {
       rocket: 'Festrakete',
       moon: 'Mond',
       fireworks: 'Eigenes Feuerwerk',
+      dance: 'Tanz im Chat',
+      snowball: 'Schneeball',
     } satisfies Record<FindId, string>,
   },
 };
