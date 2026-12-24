@@ -1,7 +1,8 @@
 /** App-Rahmen: Onlinespiel, Konto, Einstellungen, Benachrichtigungen, Status, Wappen, Feedback, Update, Installation. Teil der deutschen Texte, zusammengesetzt in ../de.ts. */
-import type { FeedbackKind, PushKind } from '@quadrant-reign/game-core';
+import type { FeedbackKind, PushKind, RaceId } from '@quadrant-reign/game-core';
 import type { NotifyKind, NotifyToneChoice } from '../../game/notifications';
 import type { OnlineError } from '../../game/online';
+import type { FindId } from '../../game/finds';
 import type { Greeting } from '../../game/winter';
 import type { ThemeId } from '../../theme/themes';
 
@@ -524,4 +525,78 @@ export const winter = {
     christmas: { title: (name: string) => `Frohe Weihnachten, ${name}!`, text: 'Die Werften stehen still, die Lichter brennen in allen Quadranten. Ruhige Feiertage und eine sichere Heimkehr für deine Flotten.' },
     newYear: { title: (name: string) => `Frohes neues Jahr, ${name}!`, text: 'Ein neuer Umlauf beginnt. Mögen deine Quadranten wachsen und deine Schilde halten.' },
   } satisfies Record<Greeting, { title: (name: string) => string; text: string }>,
+};
+
+/** Verstecke (Phase 169): Sprüche von Mütze, Wappen, Heimatwelt und Komet, Abspann und Sammelalbum; jede Sprache hat gleich viele */
+export const eggs = {
+  hat: [
+    'Vorsicht, die Mütze ist antiautoritär.',
+    'Diese Mütze steht jeder Rasse. Sogar den Drakoniden.',
+    'Größe: Einheitsgröße. Gemeint ist die Einheitsgröße für Planeten.',
+    'Bitte nicht zupfen, der Bommel ist geladen.',
+    'Der Weihnachtsmann vermisst eine Mütze. Du hast nichts gesehen.',
+  ],
+  crest: [
+    'Dein Wappen grüßt zurück.',
+    'Heraldiker loben die Farbwahl. Deine Feinde merken sie sich.',
+    'Dieses Wappen hat schon mehr Schlachten gesehen als dein Admiral.',
+    'Irgendwo salutiert gerade eine Werftbesatzung.',
+    'Gerüchten zufolge bringt es Glück, das Wappen zu berühren.',
+    'Das Wappen schweigt. Aber es schweigt würdevoll.',
+  ],
+  crestPolished: 'Danke, das Wappen ist jetzt sauber poliert.',
+  finale: 'Großes Finale! Die Nachbarquadranten applaudieren.',
+  planetLabel: 'Heimatwelt',
+  planet: {
+    terran: 'Hier Heimatwelt. In der Werft brennt noch Licht. War das Absicht?',
+    drakonid: 'Hier Heimatwelt. Der Vulkan lässt grüßen. Er lässt immer grüßen.',
+    nyxari: 'Hier spricht niemand. Dieses Gespräch hat nie stattgefunden.',
+    collective: 'Anfrage empfangen. Antwort: ja. Bitte die Frage nachreichen.',
+    korund: 'Klopf, klopf. Hier Titanium. Sehr viel Titanium.',
+    lumen: 'Bitte leise. Hier wird gelesen.',
+    sylph: 'Hier Heimatwelt. Schön, dass du … ach, schon wieder weg.',
+    chitari: 'Hier sprechen wir. Und wir. Und wir auch.',
+    pyrarch: 'Heute sonnig. Morgen auch. Sehr, sehr sonnig.',
+    umbrite: 'Bei uns ist es gerade dunkel. Genau so mögen wir es.',
+  } satisfies Record<RaceId, string>,
+  comet: [
+    'Ein Komet! Wünsch dir etwas, aber verrate es nicht den Nyxari.',
+    'Erwischt! In ungefähr fünftausend Jahren kommt er wieder.',
+    'Du hast einen Kometen berührt. Bitte Hände waschen.',
+  ],
+  parade: 'Flottenparade! Alle Rassen fliegen im Gleichschritt.',
+  credits: {
+    lines: [
+      'Drehbuch: der Zufallsgenerator, mit festem Startwert',
+      'Kostüme: die Rassen haben ihre eigenen mitgebracht',
+      'Stunts: alle Flotten, die nicht zurückgekehrt sind',
+      'Verpflegung: die Titaniumraffinerie, Nachschlag im nächsten Tick',
+      'Beleuchtung: der Lumen-Orden',
+      'Requisiten: vermisst, seit die Nyxari am Set waren',
+      'Für diese Produktion kam kein Planet zu Schaden. Fast keiner.',
+    ],
+    thanks: 'Danke, dass du mitspielst!',
+  },
+  album: {
+    title: 'Fundstücke',
+    count: (n: N, total: N) => `${n} von ${total} Verstecken gefunden`,
+    hint: 'Im Spiel ist einiges versteckt, manches davon nur zu bestimmten Zeiten. Klick ruhig einmal etwas an, das nicht nach einem Knopf aussieht.',
+    complete: 'Du hast alles gefunden. Der Admiral ist sprachlos.',
+    found: (name: string, n: N, total: N) => `Neues Fundstück: ${name} (${n} von ${total})`,
+    names: {
+      hat: 'Vorlaute Mütze',
+      crest: 'Lebendiges Wappen',
+      planet: 'Funkspruch der Heimatwelt',
+      comet: 'Komet',
+      credits: 'Abspann',
+      parade: 'Flottenparade',
+      sleigh: 'Schlitten',
+      gift: 'Ausgepacktes Paket',
+      tree: 'Geschmückter Baum',
+      dome: 'Schneekuppel',
+      rocket: 'Festrakete',
+      moon: 'Mond',
+      fireworks: 'Eigenes Feuerwerk',
+    } satisfies Record<FindId, string>,
+  },
 };

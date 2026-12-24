@@ -6,6 +6,12 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.113.1] - 2026-12-24
 
+### Added
+- Hidden extras (phase 169), decoration only, client only: clicking the own emblem in the command center spins it, throws sparks in its colors, shows a shield, sends a fleet across the screen or shows a line. The Santa hat hops, changes color, drops a present, flies off, calls the sleigh, throws snow or shows a line. Each click does something different until everything has been shown.
+- The Christmas picture reacts to clicks on baubles, star, presents, snow globe, rocket and moon. Clicks in the New Year sky launch own fireworks, every tenth one a finale.
+- A small homeworld in the shipyard answers after three clicks (a line per race), a rare comet crosses the galaxy view, seven clicks on the version number roll the credits, and a well-known key sequence starts a parade of all fleets.
+- Album “Discoveries” under Settings → Game counts the secrets found in this browser (`game/finds.ts`). With reduced motion the lines appear without movement.
+
 ### Changed
 - Queue panels online: the estimated finish of an entry names the day when it is not today (“Fri, Dec 25, around 8:57 PM”, new `fmtDay` in `i18n.ts`), and “at the earliest” appears only once per entry, after the number of ticks. In all eight languages, for every queue (research, quadrants, buildings, ships).
 

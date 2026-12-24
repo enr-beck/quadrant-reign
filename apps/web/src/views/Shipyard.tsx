@@ -26,6 +26,7 @@ import {
   type ShipKind,
   type ShipTypeId,
 } from '@quadrant-reign/game-core';
+import { Homeplanet } from '../components/Homeplanet';
 import { FleetMovements } from '../components/FleetMovements';
 import { InProgress, workSummary } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
@@ -207,7 +208,7 @@ export function Shipyard({ game }: { game: GameApi }) {
         </p>
       )}
       {/* Eigene Flotten unterwegs auch hier (Feedback #26, 0.78.1), seit 0.80.1 ganz oben */}
-      <Panel title={m.overview.fleets}>
+      <Panel title={m.overview.fleets} aside={<Homeplanet race={e.race} />}>
         <FleetMovements game={game} />
       </Panel>
       <Panel title={m.inProgress.shipsTitle} collapseId="in-progress-ship" summary={workSummary(i18n, building)}>

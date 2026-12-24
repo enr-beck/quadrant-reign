@@ -71,15 +71,16 @@ const GIFT_SPREAD_PX = 400;
 const GIFT_SLOTS = [2, 4, 0, 5, 1, 3] as const;
 export const GIFTS_PER_CLICK = GIFT_SLOTS.length;
 
-/** Lässt an der Stelle (x, y) Pakete fallen, die im Fenster landen; ist die Grenze erreicht, kommen nur so viele dazu, wie noch passen. */
+/** Lässt an der Stelle (x, y) bis zu `wanted` Pakete fallen, die im Fenster landen; ist die Grenze erreicht, kommen nur so viele dazu, wie noch passen. */
 export function dropGifts(
   gifts: readonly SleighGift[],
   from: { x: number; y: number },
   size: { width: number; height: number },
+  wanted: number = GIFTS_PER_CLICK,
   random: () => number = Math.random,
 ): SleighGift[] {
   const firstId = gifts.reduce((max, g) => Math.max(max, g.id), 0) + 1;
-  const count = Math.max(0, Math.min(GIFTS_PER_CLICK, MAX_GIFTS - gifts.length));
+  const count = Math.max(0, Math.min(wanted, GIFTS_PER_CLICK, MAX_GIFTS - gifts.length));
   const spread = Math.min(GIFT_SPREAD_PX, size.width - 2 * GIFT_MARGIN_PX);
   const left = Math.max(GIFT_MARGIN_PX, Math.min(size.width - GIFT_MARGIN_PX - spread, from.x - spread / 2));
   const added = GIFT_SLOTS.slice(0, count).map((slot, i): SleighGift => {

@@ -1,6 +1,6 @@
 /*
  * Wintereffekte (Phase 162). useWinterDecor setzt am <html> `data-winter="snow festive"` nach Datum und Einstellung;
- * ohne das Attribut gilt nichts aus dieser Datei. Farben nur über die Theme-Variablen --snow*, --hat* und --light-1…4;
+ * ohne das Attribut erscheint nichts davon. Farben nur über die Theme-Variablen --snow*, --hat* und --light-1…4;
  * „black“ in den Masken ist reine Deckung, keine Farbe.
  */
 .winter-red { fill: var(--hat); }
@@ -47,7 +47,7 @@
 @keyframes winter-twinkle { 50% { opacity: 0.4; } }
 
 /* Mützen: auf dem Emblem im Kopf, ohne Rassen-Stil auf dem „Q“ des Schriftzugs, auf dem Startbildschirm auf dem großen „Q“ */
-.santa-hat { position: absolute; overflow: visible; pointer-events: none; }
+.santa-hat { position: absolute; z-index: 1; overflow: visible; pointer-events: all; }
 .hat-spot { position: relative; }
 .race-mark:has(> .santa-hat) { position: relative; }
 .race-mark > .santa-hat { width: 22px; height: 18px; left: 9px; top: -7px; transform: rotate(14deg); }
@@ -58,10 +58,8 @@
 .winter-sleigh { position: fixed; left: 0; top: 30vh; width: min(330px, 70vw); z-index: 14; pointer-events: none; animation: winter-fly 13s linear both; }
 /* Weihnachtsmann und Sack sind anklickbar, der Rest des Schlittens nicht */
 .winter-santa { pointer-events: all; cursor: pointer; touch-action: manipulation; }
-.winter-santa-area { fill: transparent; }
-.winter-gifts { position: fixed; inset: 0; z-index: 14; overflow: hidden; pointer-events: none; }
 /* !important: Der Rassen-Stil „Voll“ gibt jedem Knopf Rahmen, Verlauf und Eckenschnitt */
-.winter-gifts .winter-gift { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 6px; border: 0 !important; background: none !important; clip-path: none !important; pointer-events: auto; touch-action: manipulation; animation: winter-drop 2s cubic-bezier(0.45, 0, 0.85, 0.6) both; }
+.egg-stage .winter-gift { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 6px; border: 0 !important; background: none !important; clip-path: none !important; pointer-events: auto; touch-action: manipulation; animation: winter-drop 2s cubic-bezier(0.45, 0, 0.85, 0.6) both; }
 .winter-gift svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes winter-drop {
   0% { transform: scale(0); }
@@ -70,11 +68,6 @@
   88% { transform: translate(var(--dx), calc(var(--dy) - 26px)) rotate(var(--spin)) scale(var(--scale)); animation-timing-function: ease-in; }
   100% { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(var(--scale)); }
 }
-.winter-confetti { position: absolute; }
-.winter-confetti i { position: absolute; width: 8px; height: 8px; background: var(--piece); animation: winter-confetti 0.7s ease-out both; }
-@keyframes winter-confetti { to { transform: translate(var(--dx), var(--dy)) rotate(200deg); opacity: 0; } }
-.winter-surprise { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: 0.7rem 1rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--bg-panel); color: var(--text); box-shadow: var(--float-shadow); }
-.winter-surprise:empty { visibility: hidden; }
 @keyframes winter-fly {
   0% { transform: translate(-100%, 60px) rotate(-5deg); }
   50% { transform: translate(45vw, -30px); }
@@ -107,6 +100,29 @@
   100% { transform: scale(1.08); opacity: 0; }
 }
 
+/* Schnelles Klicken soll keinen Text markieren */
+.holiday-greeting svg { -webkit-user-select: none; user-select: none; }
+/* Anklickbare Teile der Grußkarten (Phase 169): durchsichtige Flächen über der Zeichnung */
+.winter-hits > * { fill: transparent; pointer-events: all; cursor: pointer; touch-action: manipulation; }
+.holiday-greeting .winter-sky { cursor: pointer; touch-action: manipulation; }
+.winter-lit .winter-bauble, .winter-lit .winter-tree-star { animation: winter-lit 0.5s ease-in-out 6; transform-box: fill-box; transform-origin: center; }
+.winter-lit .winter-bauble:nth-of-type(even) { animation-delay: -0.25s; }
+@keyframes winter-lit { 50% { transform: scale(1.6); opacity: 0.45; } }
+.winter-flake { fill: var(--snow); opacity: 0; }
+.winter-shaken .winter-flake { animation: winter-flake 1.9s linear 2 both; }
+@keyframes winter-flake { 0% { transform: translateY(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateY(92px); opacity: 0; } }
+.winter-flame { opacity: 0; }
+.winter-launched { animation: winter-launch 3.4s ease-in; }
+.winter-launched .winter-flame { opacity: 1; }
+@keyframes winter-launch {
+  45% { transform: translateY(-190px); opacity: 1; animation-timing-function: step-end; }
+  46% { transform: translateY(0); opacity: 0; animation-timing-function: linear; }
+  75% { transform: translateY(0); opacity: 0; }
+}
+.winter-trail { fill: none; stroke: var(--snow); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 0.3 1; animation: winter-trail 0.45s ease-out both; }
+@keyframes winter-trail { from { stroke-dashoffset: 0.3; } 90% { opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
+.winter-firework.once { animation: winter-burst 1.8s ease-out both; }
+
 @media (max-width: 720px) {
   [data-winter~='snow'] .panel > .panel-head::before { top: -0.75rem; left: -0.7rem; right: -0.7rem; height: 10px; }
   /* auf dem Planeten der Gruppe „Imperium“ */
@@ -120,5 +136,7 @@
   .holiday-greeting svg { order: -1; height: 140px; -webkit-mask: none; mask: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .winter-lights .bulbs, .winter-firework { animation: none; }
+  .winter-lights .bulbs, .winter-firework, .winter-firework.once { animation: none; }
+  .winter-trail { display: none; }
+  .winter-lit .winter-bauble, .winter-lit .winter-tree-star, .winter-shaken .winter-flake, .winter-launched { animation: none; }
 }

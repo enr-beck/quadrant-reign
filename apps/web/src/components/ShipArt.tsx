@@ -400,14 +400,27 @@ const FLEET_SLOTS: Record<ShipLook, { x: number; y: number; scale: number }[]> =
   spyDefense: [{ x: 28, y: 22, scale: 0.28 }],
 };
 
+function FleetShips({ race }: { race: RaceId }) {
+  const ships = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race);
+  return <>{ships.flatMap((id) => FLEET_SLOTS[ROLE[id]].map((slot, i) => <Ship key={`${id}-${i}`} ship={id} {...slot} />))}</>;
+}
+
 /** Flotte einer Rasse in Formation (Rassenauswahl, Hilfe): alle Schiffe der Rasse in einer Szene, vor ihrer Heimatwelt (0.90.6). */
 export function RaceFleet({ race }: { race: RaceId }) {
-  const ships = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race);
   return (
     <svg className={`race-fleet race-${race}`} viewBox="0 0 240 72" aria-hidden="true" focusable="false" data-testid="race-fleet">
       <Stars width={240} />
       <Homeworld race={race} />
-      {ships.flatMap((id) => FLEET_SLOTS[ROLE[id]].map((slot, i) => <Ship key={`${id}-${i}`} ship={id} {...slot} />))}
+      <FleetShips race={race} />
+    </svg>
+  );
+}
+
+/** Nur die Schiffe der Flotte ohne Himmel und Heimatwelt (Vorbeiflug beim Klick auf das Wappen, Phase 169) */
+export function RaceSquadron({ race }: { race: RaceId }) {
+  return (
+    <svg className={`race-squadron race-${race}`} viewBox="0 0 240 72" aria-hidden="true" focusable="false">
+      <FleetShips race={race} />
     </svg>
   );
 }

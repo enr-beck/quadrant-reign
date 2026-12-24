@@ -287,7 +287,7 @@ test('Saisonale Effekte (Winter): Schmuck und Grüße nach Datum, einzeln schlie
   await page.waitForTimeout(3500);
   await gifts.last().click();
   await expect(gifts).toHaveCount(5);
-  const surprise = page.getByTestId('winter-surprise');
+  const surprise = page.getByTestId('egg-line');
   const line = await surprise.textContent();
   expect(line).toBeTruthy();
   await page.screenshot({ path: 'e2e-screenshots/162-pakete.png' });

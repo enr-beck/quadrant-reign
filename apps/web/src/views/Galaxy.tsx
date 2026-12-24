@@ -46,6 +46,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { AdminTag } from '../components/AdminTag';
 import { AllianceTag } from '../components/AllianceTag';
+import { Comet } from '../components/Comet';
 import { Emblem } from '../components/Emblem';
 import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell, QuadrantHeader } from '../components/QuadrantCell';
@@ -156,6 +157,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
 
   return (
     <div className="grid">
+      <Comet />
       {/* Reihenfolge (0.76.1): Flottenbewegungen, gewähltes Ziel (Spionage/Angriff), erreichbare, dann nicht erreichbare Ziele */}
       <Panel title={m.overview.fleets}>
         <FleetMovements game={game} />

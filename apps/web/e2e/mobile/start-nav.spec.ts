@@ -507,8 +507,41 @@ forEachWidth((width) => {
     // Das zuletzt gefallene liegt obenauf
     await gifts.last().tap();
     await expect(gifts).toHaveCount(5);
-    await expect(page.getByTestId('winter-surprise')).not.toBeEmpty();
+    await expect(page.getByTestId('egg-line')).not.toBeEmpty();
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-162-pakete.png` });
+  });
+
+  test('Verstecke: Mütze, Wappen, Festgrafik, Heimatwelt, Abspann und Album passen und reagieren auf Tippen (Phase 169)', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-24T12:00:00') });
+    await loadSession(page, unprotectedSession());
+    await openTab(page, 'Einstellungen', 'tap');
+    await page.getByTestId('seasonal-effects-setting').getByRole('button', { name: 'An' }).tap();
+    await page.getByTestId('race-style-setting').getByRole('button', { name: 'Voll' }).tap();
+    await openTab(page, 'Kommandozentrale', 'tap');
+    const line = page.getByTestId('egg-line');
+    await page.getByTestId('hit-gift').first().tap();
+    await expect(line).not.toBeEmpty();
+    await page.getByTestId('own-crest').tap();
+    await expect(page.getByTestId('own-crest')).toHaveAttribute('data-trick', /./);
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-169-zentrale.png` });
+    const hat = page.locator('.nav-hat').getByTestId('santa-hat');
+    await hat.tap();
+    await expect(hat).toHaveAttribute('data-trick', /./);
+    await openTab(page, 'Werft & Flotte', 'tap');
+    for (let i = 0; i < 3; i++) await page.getByTestId('home-planet').tap();
+    await expect(page.getByTestId('egg-find')).toContainText('Heimatwelt');
+    await expectMobileLayout(page, width, 'Werft mit Heimatwelt');
+    for (let i = 0; i < 7; i++) await page.locator('.legal-version').tap();
+    const credits = page.getByTestId('credits');
+    await expect(credits).toBeVisible();
+    await page.waitForTimeout(6000);
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-169-abspann.png` });
+    await credits.getByRole('button', { name: 'Schließen' }).tap();
+    await openTab(page, 'Einstellungen', 'tap');
+    await settingsTab(page, 'Spiel').tap();
+    await expect(page.getByTestId('finds').getByRole('listitem')).toHaveCount(5);
+    await expectMobileLayout(page, width, 'Einstellungen → Spiel mit Album');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-169-album.png`);
   });
 
   test('Einstellungen → Spiel mit Zifferntasten und Chat, Kontrast „Text und Rahmen“ passen (Phase 164)', async ({ page }) => {

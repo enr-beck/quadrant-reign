@@ -6,8 +6,10 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.113.1': {
-    title: 'Warteschlangen mit Tag',
+    title: 'Verstecke, Sammelalbum und Warteschlangen mit Tag',
     items: [
+      added('Im Spiel ist jetzt einiges versteckt. Klick doch einmal auf dein Wappen in der Kommandozentrale, auf die Weihnachtsmütze oder auf die Bilder zu Weihnachten und Neujahr. Alles ist nur Spaß und ändert nichts an deinem Imperium.'),
+      added('Was du findest, landet im Sammelalbum „Fundstücke“ unter Einstellungen → Spiel. Wo der Rest steckt, verrät es nicht.'),
       changed('In den Warteschlangen steht online jetzt auch der Tag, wenn ein Eintrag nicht mehr heute fertig wird, zum Beispiel „Fr., 25. Dez., gegen 20:57“. „Frühestens“ steht nur noch einmal in der Zeile.'),
     ],
   },
