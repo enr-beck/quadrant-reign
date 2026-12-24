@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSE_CODE_ACCOUNT_DELETED, CLOSE_CODE_REPLACED, createInitialState, getPlayerView, PROTOCOL_VERSION, type AdminLogEntry, type AdminView, type PlayerView, type ServerMessage } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_ACCOUNT_DELETED, CLOSE_CODE_REPLACED, createInitialState, EMPIRE_HISTORY_TICKS, getPlayerView, PROTOCOL_VERSION, type AdminLogEntry, type AdminView, type PlayerView, type ServerMessage } from '@quadrant-reign/game-core';
 import {
   clearOnlineRecord,
   defaultServerUrl,
@@ -90,6 +90,18 @@ describe('onlineReducer', () => {
     const updated = run([{ type: 'message', receivedAt: 0, message: { type: 'STATE_UPDATE', view, adminEmpires: [] } }], s);
     expect(updated.view).toBe(view);
     expect(updated.adminEmpires).toEqual([]);
+  });
+
+  it('hängt neue Messpunkte an den vorhandenen Verlauf an, sonst gilt der ganze aus der Nachricht (Phase 167)', () => {
+    const point = (points: number) => ({ points, rank: 1, quadrants: 1, credits: 0, titanium: 0 });
+    const withHistory = (...points: number[]): PlayerView => ({ ...view, self: { ...view.self, history: points.map(point) } });
+    const update = (v: PlayerView, tail?: true): OnlineEvent => ({ type: 'message', receivedAt: 0, message: { type: 'STATE_UPDATE', view: v, adminEmpires: [], ...(tail ? { historyTail: tail } : {}) } });
+    const joined = run([connect, welcome, update(withHistory(1, 2))]);
+    expect(run([update(withHistory(3), true)], joined).view!.self.history.map((h) => h.points)).toEqual([1, 2, 3]);
+    expect(run([update(withHistory(), true)], joined).view!.self.history).toHaveLength(2);
+    expect(run([update(withHistory(7))], joined).view!.self.history.map((h) => h.points)).toEqual([7]);
+    const long = run([update(withHistory(...Array.from({ length: EMPIRE_HISTORY_TICKS }, (_, i) => i)))], joined);
+    expect(run([update(withHistory(-1), true)], long).view!.self.history).toHaveLength(EMPIRE_HISTORY_TICKS);
   });
 
   it('Tickdauer geändert: neue Dauer und nächster Tick; Einstellungen nur für Admins (Phase 100)', () => {
@@ -251,13 +263,13 @@ describe('openingMessage und joinMessage', () => {
     });
     expect(openingMessage(run([login, authOk('empire-01')]))).toEqual({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'session', session: 'sitzung' });
     expect(openingMessage(run([{ type: 'connect', request: { url: URL, session: 's' } }]))).toMatchObject({ mode: 'session', session: 's' });
-    expect(openingMessage(run([connect]))).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', token: 'geheim' });
+    expect(openingMessage(run([connect]))).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', token: 'geheim', keepsHistory: true });
     expect(openingMessage(INITIAL_ONLINE_STATE)).toBeNull();
   });
 
   it('Beitritt: übernehmen, gründen oder per Token', () => {
-    expect(joinMessage({})).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran' });
-    expect(joinMessage({ name: 'Reich', race: 'nyxari' })).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Reich', race: 'nyxari' });
+    expect(joinMessage({})).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', keepsHistory: true });
+    expect(joinMessage({ name: 'Reich', race: 'nyxari' })).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Reich', race: 'nyxari', keepsHistory: true });
     expect(joinMessage({ token: 't' })).toMatchObject({ token: 't' });
   });
 });

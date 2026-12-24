@@ -542,8 +542,10 @@ export type ClientMessage =
    * Beitreten. Ohne Anmeldung nur mit `token` (bestehendes Imperium ohne Konto).
    * Angemeldet: Das Imperium des Kontos wird übernommen; hat das Konto keins, verknüpft `token` ein
    * bestehendes Imperium, sonst legen Name und Rasse ein neues an.
+   * `keepsHistory` (freiwillig, Phase 167): Der Client führt den Verlauf seines Imperiums selbst weiter und versteht
+   * `historyTail`; ältere Server übergehen das Feld.
    */
-  | { type: 'JOIN'; protocol: number; name: string; race: RaceId; token?: string; emblem?: Emblem }
+  | { type: 'JOIN'; protocol: number; name: string; race: RaceId; token?: string; emblem?: Emblem; keepsHistory?: true }
   /** Sitzung beenden; der Server löscht sie und schließt die Verbindung. */
   | { type: 'LOGOUT' }
   /** `action.empireId` wird vom Server durch das Imperium der Verbindung ersetzt. */
@@ -751,12 +753,13 @@ export type ServerMessage =
       /** Phase 125: Start der laufenden Season (Hinweis „Neue Season gestartet“ schon vor dem Beitritt) */
       seasonStartedAt?: number;
     }
-  | { type: 'TICK_UPDATE'; view: PlayerView; msUntilNextTick: number; adminEmpires: EmpireId[] }
+  /** `historyTail` (Phase 167, nur nach `keepsHistory`): `view.self.history` enthält nur die Messpunkte, die der Client noch nicht hat */
+  | { type: 'TICK_UPDATE'; view: PlayerView; msUntilNextTick: number; adminEmpires: EmpireId[]; historyTail?: true }
   /** an alle: das Ende der Season wurde angekündigt, geändert, aufgehoben oder ist erreicht (Phase 90) */
   | { type: 'SEASON_UPDATE'; season: SeasonSchedule }
   /** Tickdauer geändert (Phase 100): neue Dauer und Zeit bis zum nächsten Tick */
   | { type: 'TICK_TIMING'; tickIntervalMs: number; msUntilNextTick: number }
-  | { type: 'STATE_UPDATE'; view: PlayerView; adminEmpires: EmpireId[] }
+  | { type: 'STATE_UPDATE'; view: PlayerView; adminEmpires: EmpireId[]; historyTail?: true }
   | { type: 'ACTION_RESULT'; requestId: number; result: ValidationResult }
   /** `requestId` nur bei SERVER_ERROR auf eine Anfrage mit Nummer: Diese Anfrage bekommt keine andere Antwort mehr (Phase 167) */
   | { type: 'ERROR'; code: ProtocolErrorCode; requestId?: number }
@@ -1123,6 +1126,7 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         if (!emblem) return null;
         msg.emblem = emblem;
       }
+      if (value.keepsHistory === true) msg.keepsHistory = true;
       return msg;
     }
     case 'ACTION': {

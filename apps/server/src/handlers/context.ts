@@ -31,6 +31,8 @@ export interface Connection {
   chatBucket: TokenBucket;
   /** eigene Grenze für Chat-Reaktionen (Phase 118) */
   reactionBucket: TokenBucket;
+  /** führt den Verlauf seines Imperiums selbst weiter (Phase 167): bekommt nur neue Messpunkte */
+  keepsHistory: boolean;
   /** verworfene Nachrichten in Folge */
   dropped: number;
   /** hat seit dem letzten Ping geantwortet */

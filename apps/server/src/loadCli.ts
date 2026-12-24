@@ -50,7 +50,7 @@ function runClients(): void {
     for (let i = 0; i < message.clients; i++) {
       const socket = new WebSocket(`ws://127.0.0.1:${message.port}`);
       sockets.push(socket);
-      socket.on('open', () => socket.send(JSON.stringify({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Last', race: 'terran', token: token(i) })));
+      socket.on('open', () => socket.send(JSON.stringify({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Last', race: 'terran', token: token(i), keepsHistory: true })));
       socket.on('message', (data) => {
         const text = data.toString();
         bytes += Buffer.byteLength(text);

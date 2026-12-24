@@ -32,6 +32,7 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
         }
       }
       conn.empireId = result.empireId;
+      conn.keepsHistory = msg.keepsHistory === true;
       if (conn.joinTimer) clearTimeout(conn.joinTimer);
       conn.joinTimer = null;
       const admin = ctx.isAdmin(conn);

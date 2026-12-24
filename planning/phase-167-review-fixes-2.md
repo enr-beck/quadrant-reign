@@ -36,8 +36,8 @@
 - 2026-12-23: `SERVER_ERROR` nennt die Nummer der gescheiterten Anfrage; wartende Ansichten werden darüber frei (`failedRequest.ts`). Tests: `server/errors.test.ts`, `e2e/admin.spec.ts` („Formulare sind nach einem Fehler im Server wieder frei“).
 - 2026-12-24: Übrige Punkte umgesetzt. Tests: `persistence.test.ts`, `e2e/game/start.spec.ts`, `e2e/mobile/start-nav.spec.ts` (Speicher voll, Fehlerseite); `accounts.test.ts`, `room.test.ts`, `backup.test.ts`, `main.test.ts` (Konten, Zufall, Beenden); `saver.test.ts`, `stateBroadcast.test.ts` (Bündeln, langsame Verbindungen); `server/accountSync.test.ts` (Löschung und Passwort in allen Welten).
 - 2026-12-24: Messung mit `loadCli.ts` (40 Imperien, 20 Verbundene, 1.200 Ticks, 60 Aktionen im Abstand von 200 ms), je Aktion vorher → nachher: geschrieben 5,69 → 0,28 MB, gesendet 3,37 → 0,17 MB, Rechenzeit 65 → 14 ms, Antwort beim Handelnden 67 → 4 ms. Bei 1.500 ms Abstand: 5,69 → 1,52 MB, 3,37 → 0,21 MB, 70 → 59 ms, 62 → 4 ms.
+- 2026-12-24: Verlauf nur ergänzend senden (eigener Pull Request): `keepsHistory` in `JOIN`, `historyTail` in `TICK_UPDATE`/`STATE_UPDATE`. Gesendet je Aktion 0,17 → 0,10 MB. Tests: `stateBroadcast.test.ts`, `server/connection.test.ts`, `online.test.ts`.
 
 ## Offene Punkte
-- Verlaufsdaten nur ergänzend senden (eigener Pull Request).
-- Datenschutztext: Freigabe durch den User.
+- Datenschutztext: vom User am 2026-12-24 freigegeben, wie im Entwurf.
 - Merge, Tag und Freigabe für die Live-Welten macht der User.

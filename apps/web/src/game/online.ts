@@ -25,6 +25,7 @@ import {
   type RaceId,
   type SeasonSchedule,
   type ServerMessage,
+  appendHistory,
   type ServerSettingsView,
   type ValidationResult,
   type Emblem,
@@ -464,9 +465,9 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         case 'ADMIN_SETTINGS':
           return state.admin ? { ...state, adminSettings: msg.settings } : state;
         case 'TICK_UPDATE':
-          return { ...state, view: msg.view, nextTickAt: event.receivedAt + msg.msUntilNextTick, adminEmpires: msg.adminEmpires };
+          return { ...state, view: withHistory(state.view, msg), nextTickAt: event.receivedAt + msg.msUntilNextTick, adminEmpires: msg.adminEmpires };
         case 'STATE_UPDATE':
-          return { ...state, view: msg.view, adminEmpires: msg.adminEmpires };
+          return { ...state, view: withHistory(state.view, msg), adminEmpires: msg.adminEmpires };
         case 'ACTION_RESULT':
           return msg.result.ok ? state : withNotice(state, msg.result.reason);
         case 'ERROR':
@@ -566,11 +567,17 @@ export function openingMessage(state: OnlineState): ClientMessage | null {
   return null;
 }
 
+/** Neue Sicht; schickt der Server nur neue Messpunkte des Verlaufs, kommen sie an den vorhandenen (Phase 167). */
+function withHistory(previous: PlayerView | null, msg: Extract<ServerMessage, { type: 'STATE_UPDATE' | 'TICK_UPDATE' }>): PlayerView {
+  if (!msg.historyTail || !previous) return msg.view;
+  return { ...msg.view, self: { ...msg.view.self, history: appendHistory(previous.self.history, msg.view.self.history) } };
+}
+
 /** Beitritt: Imperium des Kontos übernehmen (ohne Angaben), neues gründen (Name, Rasse) oder per Token. */
 export function joinMessage(what: { token: string } | { name: string; race: RaceId; emblem?: Emblem } | Record<string, never>): ClientMessage {
-  if ('token' in what) return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', token: what.token };
-  if ('name' in what) return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: what.name, race: what.race, ...(what.emblem ? { emblem: what.emblem } : {}) };
-  return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran' };
+  if ('token' in what) return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', token: what.token, keepsHistory: true };
+  if ('name' in what) return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: what.name, race: what.race, ...(what.emblem ? { emblem: what.emblem } : {}), keepsHistory: true };
+  return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', keepsHistory: true };
 }
 
 /** Wartezeit vor dem nächsten Wiederverbindungsversuch (exponentiell, max. 10 s). */

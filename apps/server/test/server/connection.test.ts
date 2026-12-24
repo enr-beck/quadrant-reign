@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
-import { CLOSE_CODE_REPLACED, PROTOCOL_VERSION } from '@quadrant-reign/game-core';
+import { appendHistory, CLOSE_CODE_REPLACED, PROTOCOL_VERSION } from '@quadrant-reign/game-core';
 import { CLOSE_CODE_POLICY, MAX_MESSAGE_BYTES } from '../../src/server';
 import { Client, PASSWORD, upgradeStatus, room, clients, saves, start, connect, closeAll } from './helpers';
 
@@ -53,6 +53,27 @@ describe('Spielserver über WebSocket', () => {
     const rejected = a.next('ACTION_RESULT');
     a.send({ type: 'ACTION', requestId: 8, action: { type: 'BUILD', empireId: 'x', building: 'dock', count: 99_999 } });
     expect((await rejected).result).toEqual({ ok: false, reason: 'NO_FREE_QUADRANTS' });
+  });
+
+  it('Verlauf: Mit keepsHistory kommt je Tick nur der neue Messpunkt, ohne wie bisher alles (Phase 167)', async () => {
+    const running = await start();
+    const [a, b] = [await connect(), await connect()];
+    await a.auth('Alpha');
+    const welcome = a.next('WELCOME');
+    a.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Alpha', race: 'terran', keepsHistory: true });
+    const { playerId, view } = await welcome;
+    const wb = await b.join('Beta');
+    let history = view.self.history;
+    for (let i = 0; i < 3; i++) {
+      const [ta, tb] = [a.next('TICK_UPDATE'), b.next('TICK_UPDATE')];
+      running.tickNow();
+      const tick = await ta;
+      expect(tick.historyTail).toBe(true);
+      expect(tick.view.self.history).toHaveLength(1);
+      history = appendHistory(history, tick.view.self.history);
+      expect((await tb).view.self.history).toEqual(room.view(wb.playerId).self.history);
+    }
+    expect(history).toEqual(room.view(playerId).self.history);
   });
 
   it('Notizen (Phase 121): am Imperium gespeichert, nur in der eigenen Sicht, zu lange abgelehnt', async () => {
