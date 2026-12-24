@@ -44,6 +44,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 164 | Chat-Optionen, Zifferntasten, Kontrast ✅ (0.112.5) | [phase-164-chat-keys-contrast.md](phase-164-chat-keys-contrast.md) |
 | 165 | Weltauswahl unter / und eigene Oberfläche je Welt ✅ (0.113.0, Veröffentlichung offen) | [phase-165-world-web.md](phase-165-world-web.md) |
 | 166 | Stabilität: Marktpreis, Season-Wechsel, Fehler, Spielstand 🚧 (0.113.0) | [phase-166-review-fixes.md](phase-166-review-fixes.md) |
+| 167 | Konten, Zufall, Last und Fehleranzeige 🚧 (0.113.0) | [phase-167-review-fixes-2.md](phase-167-review-fixes-2.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1153) verschieben (Überschrift dort mitziehen).
 

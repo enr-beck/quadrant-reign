@@ -31,7 +31,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { applyReactions, keepJoinedRooms, mergeChat } from './chat';
 import { sameServer } from './worlds';
-import type { StorageLike } from './persistence';
+import { trySetItem, type StorageLike } from './persistence';
 
 // ---------------------------------------------------------------------------
 // Gespeicherte Zugangsdaten
@@ -70,7 +70,8 @@ export function saveOnlineRecord(storage: StorageLike, record: OnlineRecord): vo
   } catch {
     // defekt → überschreiben
   }
-  storage.setItem(ONLINE_KEY, JSON.stringify({ ...unknown, ...record }));
+  // Speicher voll oder gesperrt: nach dem Neuladen muss man sich dann neu anmelden
+  trySetItem(storage, ONLINE_KEY, JSON.stringify({ ...unknown, ...record }));
 }
 
 /** Darf der Spieler die Serveradresse selbst wählen? Nur mit VITE_SERVER_SELECTION=true (Browser-Tests mit eigenen Servern). */
@@ -469,6 +470,10 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         case 'ACTION_RESULT':
           return msg.result.ok ? state : withNotice(state, msg.result.reason);
         case 'ERROR':
+          if (msg.requestId !== undefined) {
+            // Kein Grund, die Verbindung aufzugeben: nur diese eine Anfrage ist gescheitert
+            return state.phase === 'authenticated' ? { ...state, error: msg.code } : withNotice(state, msg.code);
+          }
           // Im laufenden Spiel nur ein Hinweis; angemeldet ohne Imperium bleibt die Verbindung (z. B. ungültiger Name)
           if (state.phase === 'joined') {
             if (CHAT_SEND_ERRORS.has(msg.code)) return { ...state, chatSendError: { code: msg.code, seq: (state.chatSendError?.seq ?? 0) + 1 } };

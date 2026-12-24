@@ -2,7 +2,7 @@
  * Anzeige-Einstellungen (Sprache, Theme, Benachrichtigungen, Zusatzgrafiken) – unabhängig vom Spielstand gespeichert.
  */
 import { parseNotificationSettings, type NotificationSettings } from './game/notifications';
-import type { StorageLike } from './game/persistence';
+import { trySetItem, type StorageLike } from './game/persistence';
 import { detectLanguage, isLanguage, type Language } from './i18n/i18n';
 import { DEFAULT_THEME, isContrastLevel, isThemeId, type ContrastLevel, type ThemeId } from './theme/themes';
 
@@ -132,5 +132,6 @@ export function saveSettings(storage: StorageLike, settings: Settings, base: Set
     // defekt → überschreiben
   }
   const merged = mergeChanges(isObject(stored) ? stored : {}, base as Record<string, unknown> | null, settings as unknown as Record<string, unknown>);
-  storage.setItem(SETTINGS_KEY, JSON.stringify(merged));
+  // Speicher voll oder gesperrt: die Wahl gilt dann nur bis zum Neuladen
+  trySetItem(storage, SETTINGS_KEY, JSON.stringify(merged));
 }

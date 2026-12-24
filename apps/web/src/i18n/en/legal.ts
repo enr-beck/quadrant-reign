@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Privacy',
   imprintLink: 'Imprint',
   versionLabel: (version: string) => `Version ${version}`,
-  updated: 'As of 21 December 2026',
+  updated: 'As of 24 December 2026',
   backToStart: 'Back to start',
   backToGame: 'Back to the game',
   loading: 'Loading details …',
@@ -77,7 +77,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Deleting your account and exporting your data',
         paragraphs: [
-          'In the “Account” tab you can download your data and delete your account at any time. On deletion the AI takes over your empire under a new name, your chat messages are removed, and feedback and archived rankings lose their link to your account. Empire names in the final rankings of past seasons remain as game results.',
+          'In the “Account” tab you can download your data and delete your account at any time. On deletion the AI takes over your empires in all worlds under a new name, your chat messages are removed, including those from earlier seasons, and feedback and archived rankings lose their link to your account. Empire names in the final rankings of past seasons remain as game results. In the other worlds this happens a few seconds later; a world that is not running catches up when it next starts. For this the server remembers the internal number of the deleted account and when it was created and deleted, but no name.',
         ],
       },
       {

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { browserStorage } from './game/useGame';
 import { belongsToOverview, modeFromPath, startTarget } from './mode';
 import { loadSite } from './site';
@@ -32,7 +33,11 @@ const RELOAD_PAUSE_MS = 60_000;
 window.addEventListener('vite:preloadError', (event) => {
   const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
   if (Date.now() - last < RELOAD_PAUSE_MS) return;
-  sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  try {
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  } catch {
+    return; // Zeitpunkt nicht merkbar: nicht neu laden, sonst droht eine Endlosschleife (Fehlerseite greift)
+  }
   event.preventDefault();
   window.location.reload();
 });
@@ -68,7 +73,11 @@ async function start(container: HTMLElement): Promise<void> {
           {movedTo ? <MovePage target={movedTo} /> : <ImportPage encoded={imported!} />}
         </I18nContext.Provider>
       ) : (
-        <App site={loaded!} />
+        <I18nContext.Provider value={createI18n(language)}>
+          <ErrorBoundary>
+            <App site={loaded!} />
+          </ErrorBoundary>
+        </I18nContext.Provider>
       )}
     </StrictMode>,
   );

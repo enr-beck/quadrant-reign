@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Privacidade',
   imprintLink: 'Impressum',
   versionLabel: (version: string) => `Versão ${version}`,
-  updated: 'Versão de 21 de dezembro de 2026',
+  updated: 'Versão de 24 de dezembro de 2026',
   backToStart: 'Voltar ao início',
   backToGame: 'Voltar ao jogo',
   loading: 'Carregando dados …',
@@ -77,7 +77,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Excluir sua conta e exportar seus dados',
         paragraphs: [
-          'Na aba “Conta” você pode baixar seus dados e excluir sua conta a qualquer momento. Na exclusão, a IA assume seu império com um novo nome, suas mensagens de chat são removidas, e o feedback e os rankings arquivados perdem o vínculo com sua conta. Os nomes de impérios nos rankings finais de temporadas passadas permanecem como resultados do jogo.',
+          'Na aba “Conta” você pode baixar seus dados e excluir sua conta a qualquer momento. Na exclusão, a IA assume seus impérios em todos os mundos com um novo nome, suas mensagens de chat são removidas, inclusive as de temporadas anteriores, e o feedback e os rankings arquivados perdem o vínculo com sua conta. Os nomes de impérios nos rankings finais de temporadas passadas permanecem como resultados do jogo. Nos outros mundos isso acontece alguns segundos depois; um mundo que não esteja em execução faz isso na próxima vez que iniciar. Para isso, o servidor guarda o número interno da conta excluída e as datas de criação e exclusão, mas nenhum nome.',
         ],
       },
       {

@@ -17,6 +17,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { ActionPipeline, NOT_CONNECTED } from './actionPipeline';
 import { downloadJson } from './download';
+import { failRequest } from './failedRequest';
 import { FEEDBACK_TIMEOUT_MS, feedbackMessage, type FeedbackDraft, type FeedbackOutcome } from './feedback';
 import {
   clearOnlineRecord,
@@ -207,6 +208,10 @@ export function useOnlineGame({ fixedUrl, serverFor, play }: OnlineGameOptions):
         if (message.type === 'FEEDBACK_RESULT') {
           feedbackWaiters.current.get(message.requestId)?.(message.result.ok ? { ok: true } : message.result);
         }
+        if (message.type === 'ERROR' && message.requestId !== undefined) {
+          feedbackWaiters.current.get(message.requestId)?.({ ok: false, code: message.code });
+          failRequest({ requestId: message.requestId, code: message.code });
+        }
         if (message.type === 'ACCOUNT_RESULT' && message.result.ok) {
           if (message.request === 'exportData' && message.export) {
             downloadJson(exportFileName(message.export.account.username, message.export.exportedAt), message.export);
@@ -239,7 +244,7 @@ export function useOnlineGame({ fixedUrl, serverFor, play }: OnlineGameOptions):
           }
         }
         const authenticated = stateRef.current.phase === 'authenticated';
-        if (message.type === 'ERROR' && !joined && !authenticated) {
+        if (message.type === 'ERROR' && message.requestId === undefined && !joined && !authenticated) {
           const record = savedRef.current;
           if (record && message.code === 'UNKNOWN_TOKEN') storeRecord(record.session ? { ...record, token: null, playerId: null } : null);
           if (record && message.code === 'SESSION_EXPIRED') {
@@ -252,6 +257,7 @@ export function useOnlineGame({ fixedUrl, serverFor, play }: OnlineGameOptions):
         stateRef.current = onlineReducer(stateRef.current, { type: 'message', message, receivedAt: Date.now() });
         // Erst nach dem neuen Stand: wartende Aktionen werden gegen ihn geprüft
         if (message.type === 'ACTION_RESULT') pipeline.onResult(message.requestId, message.result.ok);
+        if (message.type === 'ERROR' && message.requestId !== undefined) pipeline.onResult(message.requestId, false);
         if (message.type === 'STATE_UPDATE' || message.type === 'TICK_UPDATE') pipeline.onState();
       };
       socket.onclose = (ev) => {

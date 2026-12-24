@@ -42,6 +42,12 @@ export interface SecurityOptions {
   joinTimeoutMs: number;
   /** Abstand der Pings; wer bis zum nächsten nicht antwortet, wird getrennt */
   heartbeatMs: number;
+  /** Änderungen durch Aktionen anderer kommen gebündelt, höchstens so viele ms später (Phase 167) */
+  stateBroadcastMs: number;
+  /** liegt für einen Client mehr als das ungesendet im Speicher, bekommt er vorerst keine weiteren Spielersichten (Phase 167) */
+  stateSkipBytes: number;
+  /** ab so viel Rückstand wird er getrennt */
+  maxBufferedBytes: number;
   /** Zeitfenster, für das auffällige Anfragen eines Absenders in einer Protokollzeile stehen (Phase 152) */
   requestLogWindowMs: number;
   /** normale Ablehnungen je Zeitfenster, ab denen sie ins Protokoll kommen */
@@ -68,6 +74,9 @@ export const DEFAULT_SECURITY: SecurityOptions = {
   feedbackPerHour: 30,
   joinTimeoutMs: 10_000,
   heartbeatMs: 30_000,
+  stateBroadcastMs: 1_000,
+  stateSkipBytes: 512 * 1024,
+  maxBufferedBytes: 8 * 1024 * 1024,
   requestLogWindowMs: 10 * 60 * 1000,
   requestLogRejectedThreshold: 30,
   requestLogMaxSenders: 200,

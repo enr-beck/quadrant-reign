@@ -8,8 +8,10 @@
  *                                                          ohne die Option bleiben die aktuellen Einstellungen, damit ein altes Set sie nicht still zurückdreht
  * Dateien und Ordner kommen aus DATA_FILE, ACCOUNTS_FILE, FEEDBACK_FILE, HOSTILITY_FILE, CHAT_FILE, SEASONS_FILE, SETTINGS_FILE, BACKUP_DIR, BACKUP_KEEP und BACKUP_KEEP_BEFORE_RESTORE, wie beim Server.
  */
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { AccountStore } from './accounts';
 import { createBackup, listBackups, RestorePartialError, restoreBackup, SETTINGS_SET_FILE, settingsSource, snapshotFileSource, sqliteSource, type BackupSource, type RestoreTarget } from './backup';
 import { backupDirFor, readConfig, type ServerConfig } from './config';
 import { withStoredSettings } from './settings';
@@ -63,6 +65,31 @@ export interface CommandDeps {
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+/**
+ * Reserve beim Zurückspielen der Konten (Phase 167): Seit der Sicherung vergebene Nummern stehen in der ersetzten Datei;
+ * ist sie nicht lesbar, deckt der Zuschlag sie ab.
+ */
+const ACCOUNT_ID_MARGIN = 1000;
+
+/** Höchste vergebene Kontonummer der vorhandenen Datei; 0, wenn sie fehlt oder unlesbar ist (der Grund fürs Zurückspielen). */
+function lastAccountId(file: string): number {
+  if (!existsSync(file)) return 0;
+  try {
+    return AccountStore.lastIdIn(file);
+  } catch {
+    return 0;
+  }
+}
+
+function reserveAccountIds(file: string, lastId: number): void {
+  const store = AccountStore.open(file);
+  try {
+    store.reserveIds(Math.max(lastId, store.lastId()) + ACCOUNT_ID_MARGIN);
+  } finally {
+    store.close();
+  }
+}
+
 function restoreCommand(args: readonly string[], config: ServerConfig, now: number, out: (line: string) => void, err: (line: string) => void, deps: CommandDeps): number {
   const flags = args.filter((a) => a.startsWith('--'));
   const names = args.filter((a) => !a.startsWith('--'));
@@ -81,6 +108,7 @@ function restoreCommand(args: readonly string[], config: ServerConfig, now: numb
     err(`Wiederherstellen abgebrochen: ${describeHolder(lock.holder)} nutzt ${dataFile}. Erst den Server beenden.`);
     return 1;
   }
+  const lastId = lastAccountId(resolve(config.accountsFile));
   try {
     const result = restoreBackup(dir, names[0]!, restoreTargets(config, gameOnly, withSettings), {
       now,
@@ -100,6 +128,10 @@ function restoreCommand(args: readonly string[], config: ServerConfig, now: numb
       out(`Rückgängig machen: npm run backup -- restore ${result.before.name}`);
     }
     if (result.removedBeforeRestore.length > 0) out(`Entfernt (ältere Stände vor dem Wiederherstellen): ${result.removedBeforeRestore.join(', ')}`);
+    if (result.replaced.includes('accounts.db')) {
+      reserveAccountIds(resolve(config.accountsFile), lastId);
+      out('Neue Konten bekommen nur Nummern, die noch nie vergeben waren (Phase 167).');
+    }
     out('Jetzt den Server starten.');
     return 0;
   } catch (error) {

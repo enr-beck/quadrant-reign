@@ -19,7 +19,7 @@ export const adminHandlers: HandlerTable<'ADMIN_ACTION' | 'ADMIN_CHAT_REPORT_DON
         const fields = result.entry.fields.map((f) => `${'id' in f ? `${f.field}:${f.id}` : f.field} ${f.before} → ${f.after}`);
         ctx.log(`Admin ${empireId} ändert ${msg.action.targetId} (#${result.entry.id}): ${fields.join(', ') || 'keine Änderung'}`);
         ctx.changed();
-        ctx.broadcastState();
+        ctx.state.changed(socket);
       }
     },
   },

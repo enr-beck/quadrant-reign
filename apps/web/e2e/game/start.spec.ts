@@ -122,3 +122,43 @@ test('Neues Spiel verwirft den Stand nach Bestätigung', async ({ page }) => {
   await page.getByRole('button', { name: 'Neues Spiel' }).click();
   await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
 });
+
+test('Voller Browserspeicher: Das Spiel läuft weiter und zeigt einen Hinweis, bis das Speichern wieder klappt (Phase 167)', async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => {
+      throw new DOMException('voll', 'QuotaExceededError');
+    };
+    (window as unknown as { freeStorage: () => void }).freeStorage = () => void (Storage.prototype.setItem = original);
+  });
+  await ticks(page, 1);
+  const notice = page.getByTestId('save-failed');
+  await expect(notice).toContainText('Spielstand konnte nicht gespeichert werden');
+  await ticks(page, 1);
+  await expect(stat(page, 'Tick')).toHaveText('2');
+  await openTab(page, 'Forschung');
+  await expect(notice).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/167-speicher-voll.png' });
+  await page.evaluate(() => (window as unknown as { freeStorage: () => void }).freeStorage());
+  await ticks(page, 1);
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(stat(page, 'Tick')).toHaveText('3');
+});
+
+test('Darstellungsfehler: Seite mit „Neu laden“ statt einer leeren Seite, der Spielstand bleibt (Phase 167)', async ({ page }) => {
+  await startGame(page);
+  await ticks(page, 1);
+  // Die nachgeladene Ansicht fehlt: React bekommt beim Darstellen einen Fehler
+  await page.route(/\/src\/views\/Research\.tsx/, (route) => route.abort());
+  await page.reload();
+  await page.getByRole('button', { name: 'Forschung' }).first().click();
+  const error = page.getByRole('alert');
+  await expect(error).toContainText('Etwas ist schiefgelaufen');
+  await page.screenshot({ path: 'e2e-screenshots/167-fehlerseite.png' });
+  await page.unroute(/\/src\/views\/Research\.tsx/);
+  await error.getByRole('button', { name: 'Neu laden' }).click();
+  await expect(page.locator('.view[data-view="Forschung"]')).toBeVisible();
+  await expect(stat(page, 'Tick')).toHaveText('1');
+});

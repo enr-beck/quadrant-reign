@@ -3,7 +3,7 @@ import type { WebSocket } from 'ws';
 import { CLOSE_CODE_ACCOUNT_DELETED, PROTOCOL_VERSION, type AccountRequestKind, type EmpireId, type GameEvent } from '@quadrant-reign/game-core';
 import type { Account, AccountChangeResult, AuthResult } from '../accounts';
 import type { Connection, HandlerTable, ServerContext } from './context';
-import { anonymizeArchivedAccount } from '../seasonAdmin';
+import { announceReleased, dropConnection, removeAccountData } from '../accountSync';
 
 function sendAccountResult(ctx: ServerContext, socket: WebSocket, requestId: number, request: AccountRequestKind, result: AccountChangeResult): void {
   ctx.send(socket, { type: 'ACCOUNT_RESULT', requestId, request, result });
@@ -13,10 +13,7 @@ function sendAccountResult(ctx: ServerContext, socket: WebSocket, requestId: num
 function closeOtherConnections(ctx: ServerContext, socket: WebSocket, accountId: number, code: number, reason: string): void {
   for (const [other, otherConn] of ctx.clients) {
     if (other === socket || otherConn.account?.id !== accountId) continue;
-    otherConn.account = null;
-    otherConn.session = null;
-    otherConn.empireId = null;
-    other.close(code, reason);
+    dropConnection(ctx, other, code, reason);
   }
 }
 
@@ -134,7 +131,7 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
       if (conn.joinTimer) clearTimeout(conn.joinTimer);
       conn.joinTimer = null;
       if (msg.mode === 'register') log(`Neues Konto: ${result.account.username} (${conn.ip})`);
-      const empireId = ctx.room.accountEmpire(result.account.id);
+      const empireId = ctx.room.accountEmpire(result.account);
       ctx.send(socket, {
         type: 'AUTH_OK',
         username: result.account.username,
@@ -173,15 +170,11 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
 
   DELETE_ACCOUNT: {
     async handle(ctx, socket, conn, msg) {
-      const { room } = ctx;
       let released: EmpireId | null = null;
       const done = await withPassword(ctx, socket, conn, msg.requestId, 'deleteAccount', (account) =>
-        // Erst das Imperium freigeben, dann das Konto löschen
+        // Erst das Imperium freigeben, dann das Konto löschen; die anderen Welten ziehen nach (accountSync.ts, Phase 167)
         ctx.auth.deleteAccount(account.id, msg.password, () => {
-          released = room.releaseAccount(account.id);
-          ctx.push?.removeAccount(account.id);
-          ctx.feedback?.anonymizeAccount(account.id);
-          if (ctx.seasons) anonymizeArchivedAccount(ctx.seasons, account.id);
+          released = removeAccountData(ctx, account.id, account.createdAt);
         }),
       );
       if (!done) return;
@@ -189,18 +182,8 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
       ctx.log(`Konto gelöscht: ${done.account.username}${released ? ` (Imperium ${released} an die KI)` : ''} (${conn.ip})`);
       closeOtherConnections(ctx, socket, done.account.id, CLOSE_CODE_ACCOUNT_DELETED, 'account deleted');
       sendAccountResult(ctx, socket, msg.requestId, 'deleteAccount', done.result);
-      conn.account = null;
-      conn.session = null;
-      conn.empireId = null;
-      socket.close(1000, 'account deleted');
-      if (released !== null) {
-        ctx.changed();
-        ctx.broadcastState();
-        // Nachrichten, Räume und Blockierungen des Imperiums sind weg
-        for (const [other, otherConn] of ctx.clients) {
-          if (otherConn.empireId !== null) ctx.sendChatState(other, otherConn.empireId, true);
-        }
-      }
+      dropConnection(ctx, socket, 1000, 'account deleted');
+      if (released !== null) announceReleased(ctx);
     },
   },
 
@@ -209,7 +192,7 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
       const { room } = ctx;
       const data = conn.account ? ctx.auth.exportAccount(conn.account.id, conn.session) : null;
       if (!conn.account || !data) return sendAccountResult(ctx, socket, msg.requestId, 'exportData', { ok: false, code: 'NOT_AUTHENTICATED' });
-      const empireId = room.accountEmpire(conn.account.id);
+      const empireId = room.accountEmpire(conn.account);
       const game =
         empireId === null ? { empire: null, chat: [], chatRooms: [], chatBlocked: [], chatReports: [], chatReactions: [], adminLog: [] } : room.exportEmpire(empireId);
       ctx.send(socket, {

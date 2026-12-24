@@ -37,7 +37,8 @@ describe('Ausnahmen im laufenden Server', () => {
     room.snapshot = broken;
     const error = c.next('ERROR');
     c.send({ type: 'SEASONS_INFO_QUERY', requestId: 1 });
-    expect((await error).code).toBe('SERVER_ERROR');
+    // mit der Nummer der Anfrage, damit das wartende Formular wieder frei wird (Phase 167)
+    expect(await error).toEqual({ type: 'ERROR', code: 'SERVER_ERROR', requestId: 1 });
     expect(lines.some((l) => l.includes('SEASONS_INFO_QUERY') && l.includes('kaputt'))).toBe(true);
     room.snapshot = original;
     const info = c.next('SEASONS_INFO');

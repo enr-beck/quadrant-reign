@@ -336,6 +336,10 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
       requestLogWindowMs: intFrom(env.REQUEST_LOG_WINDOW_SECONDS, d.requestLogWindowMs / 1000, 1, 86_400, 'REQUEST_LOG_WINDOW_SECONDS') * 1000,
       requestLogRejectedThreshold: intFrom(env.REQUEST_LOG_REJECTED_THRESHOLD, d.requestLogRejectedThreshold, 1, 100_000, 'REQUEST_LOG_REJECTED_THRESHOLD'),
       requestLogMaxSenders: intFrom(env.REQUEST_LOG_MAX_SENDERS, d.requestLogMaxSenders, 1, 10_000, 'REQUEST_LOG_MAX_SENDERS'),
+      // nicht einstellbar (Phase 167)
+      stateBroadcastMs: d.stateBroadcastMs,
+      stateSkipBytes: d.stateSkipBytes,
+      maxBufferedBytes: d.maxBufferedBytes,
     },
   };
 }

@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { HostileFilter, HostileLogEntry } from '@quadrant-reign/game-core';
+import { useFailedRequest } from './failedRequest';
 import type { HostilePage } from './online';
 import type { AdminApi } from './useGame';
 
@@ -91,6 +92,12 @@ export function useHostileLog(admin: AdminApi, filter: HostileFilter, pageSize?:
     setBusy(false);
     setList((l) => applyHostilePage(l, p.mode, last));
   }, [last]);
+
+  useFailedRequest((failed) => {
+    if (failed.requestId !== pending.current?.requestId) return;
+    pending.current = null;
+    setBusy(false);
+  });
 
   const loadMore = () => {
     const oldest = list.entries[list.entries.length - 1];

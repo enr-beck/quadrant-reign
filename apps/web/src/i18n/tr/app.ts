@@ -182,9 +182,9 @@ export const account: Messages['account'] = {
   exported: 'İndirme başladı.',
   deleteTitle: 'Hesabı sil',
   deleteText:
-    'Hesabını ve tüm girişlerini siler. İmparatorluğun galakside kalır ama bir YZ adıyla YZ tarafından oynanır; sohbet mesajların kaldırılır. Bu geri alınamaz.',
+    'Hesabını ve tüm girişlerini tüm dünyalarda siler. İmparatorlukların galakside kalır ama bir YZ adıyla YZ tarafından oynanır; sohbet mesajların kaldırılır. Bu geri alınamaz.',
   deleteButton: 'Hesabı sil …',
-  confirmDelete: 'Gerçekten silinsin mi? İmparatorluk YZ’ye geçer ve hesap kalıcı olarak silinir.',
+  confirmDelete: 'Gerçekten silinsin mi? Tüm dünyalardaki imparatorlukların YZ’ye geçer ve hesap kalıcı olarak silinir.',
   deleteTextNoEmpire: 'Hesabını ve tüm girişlerini siler. Bu geri alınamaz.',
   confirmDeleteNoEmpire: 'Gerçekten silinsin mi? Hesap kalıcı olarak silinir.',
   deleteFinal: 'Kalıcı olarak sil',
@@ -427,6 +427,14 @@ export const update: Messages['update'] = {
   body: 'Kullanmak için sayfayı yenile. Oyunun korunur.',
   reload: 'Şimdi yenile',
   later: 'Sonra',
+};
+
+export const failure: Messages['failure'] = {
+  saveTitle: 'Oyun kaydedilemedi.',
+  saveBody: 'Tarayıcının depolama alanı dolu veya engellenmiş. Oynamaya devam edebilirsin, ancak boş alan olmazsa oyunu bir sonraki açışında son kayıttan sonraki her şey eksik olur.',
+  errorTitle: 'Bir şeyler ters gitti',
+  errorBody: 'Bu sayfa görüntülenemedi. Sayfayı yenile; son kaydedilen oyunun korunur.',
+  reload: 'Yenile',
 };
 
 export const install: Messages['install'] = {

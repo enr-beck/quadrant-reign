@@ -182,9 +182,9 @@ export const account: Messages['account'] = {
   exported: 'Téléchargement lancé.',
   deleteTitle: 'Supprimer le compte',
   deleteText:
-    'Supprime votre compte et toutes les connexions. Votre empire reste dans la galaxie mais est joué par l’IA sous un nom d’IA ; vos messages de chat sont effacés. Action irréversible.',
+    'Supprime votre compte et toutes les connexions, dans tous les mondes. Vos empires restent dans la galaxie mais sont joués par l’IA sous un nom d’IA ; vos messages de chat sont effacés. Action irréversible.',
   deleteButton: 'Supprimer le compte …',
-  confirmDelete: 'Vraiment supprimer ? L’empire passe à l’IA et le compte disparaît définitivement.',
+  confirmDelete: 'Vraiment supprimer ? Vos empires dans tous les mondes passent à l’IA et le compte disparaît définitivement.',
   deleteTextNoEmpire: 'Supprime votre compte et toutes les connexions. Action irréversible.',
   confirmDeleteNoEmpire: 'Vraiment supprimer ? Le compte disparaît alors définitivement.',
   deleteFinal: 'Supprimer définitivement',
@@ -427,6 +427,14 @@ export const update: Messages['update'] = {
   body: 'Rechargez la page pour l’utiliser. Votre partie est conservée.',
   reload: 'Recharger',
   later: 'Plus tard',
+};
+
+export const failure: Messages['failure'] = {
+  saveTitle: 'La partie n’a pas pu être sauvegardée.',
+  saveBody: 'Le stockage du navigateur est plein ou bloqué. Vous pouvez continuer à jouer, mais sans espace libre, tout ce qui suit la dernière sauvegarde manquera à la prochaine ouverture.',
+  errorTitle: 'Une erreur est survenue',
+  errorBody: 'Cette page n’a pas pu être affichée. Rechargez-la ; votre dernière sauvegarde est conservée.',
+  reload: 'Recharger',
 };
 
 export const install: Messages['install'] = {

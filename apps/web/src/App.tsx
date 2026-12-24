@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppMenu } from './components/AppMenu';
 import { WorldSwitch } from './components/WorldSwitch';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { IconText, type IconName } from './components/Icon';
 import { AwayPanel } from './components/AwayPanel';
 import { FeedbackButton } from './components/FeedbackDialog';
@@ -134,8 +135,10 @@ export function App({ site }: { site: Site }) {
       <SettingsContext.Provider value={settingsContext}>
         <WinterContext.Provider value={winter}>
           {update && <UpdateBanner update={update} onDismiss={dismiss} />}
-          <Game site={site} settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
-          <WinterEffects />
+          <ErrorBoundary>
+            <Game site={site} settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
+            <WinterEffects />
+          </ErrorBoundary>
         </WinterContext.Provider>
       </SettingsContext.Provider>
     </I18nContext.Provider>
@@ -563,6 +566,11 @@ function Game({ site, settingsMenu }: { site: Site; settingsMenu: React.ReactNod
         <WinterLights />
       </div>
       <main className="content">
+        {game.local?.saveFailed && (
+          <div className="save-failed" role="status" data-testid="save-failed">
+            <strong>{m.failure.saveTitle}</strong> {m.failure.saveBody}
+          </div>
+        )}
         {threat.threats.length > 0 && <ThreatNotice threats={threat.threats} view={game.view} navigate={navigate} onDismiss={threat.dismiss} />}
         {game.online && (
           <SeasonEndNotice

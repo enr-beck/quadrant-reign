@@ -14,7 +14,7 @@ export const legal = {
   privacyLink: 'Datenschutz',
   imprintLink: 'Impressum',
   versionLabel: (version: string) => `Version ${version}`,
-  updated: 'Stand: 21. Dezember 2026',
+  updated: 'Stand: 24. Dezember 2026',
   backToStart: 'Zurück zum Start',
   backToGame: 'Zurück zum Spiel',
   loading: 'Angaben werden geladen …',
@@ -86,7 +86,7 @@ export const legal = {
       {
         title: 'Konto löschen und Daten exportieren',
         paragraphs: [
-          'Im Reiter „Konto“ kannst du deine Daten jederzeit herunterladen und dein Konto löschen. Beim Löschen übernimmt die KI dein Imperium unter neuem Namen, deine Chatnachrichten werden entfernt, und Feedback sowie archivierte Ranglisten verlieren den Bezug zu deinem Konto. Imperiumsnamen in den Endranglisten vergangener Seasons bleiben als Spielergebnis stehen.',
+          'Im Reiter „Konto“ kannst du deine Daten jederzeit herunterladen und dein Konto löschen. Beim Löschen übernimmt die KI in allen Welten deine Imperien unter neuem Namen, deine Chatnachrichten werden auch aus früheren Seasons entfernt, und Feedback sowie archivierte Ranglisten verlieren den Bezug zu deinem Konto. Imperiumsnamen in den Endranglisten vergangener Seasons bleiben als Spielergebnis stehen. In den anderen Welten geschieht das wenige Sekunden später; läuft eine Welt gerade nicht, holt sie es beim nächsten Start nach. Dafür merkt sich der Server die interne Nummer des gelöschten Kontos sowie die Zeitpunkte von Anlage und Löschung, aber keinen Namen.',
         ],
       },
       {

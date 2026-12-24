@@ -29,6 +29,26 @@ forEachWidth((width) => {
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-imprint.png` });
   });
 
+  test('Hinweis bei vollem Browserspeicher und Fehlerseite passen auf den Bildschirm (Phase 167)', async ({ page }) => {
+    await startGame(page);
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException('voll', 'QuotaExceededError');
+      };
+    });
+    await nextTick(page);
+    await expect(page.getByTestId('save-failed')).toBeVisible();
+    await expectMobileLayout(page, width, 'Hinweis Speicher voll');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-167-save-failed.png` });
+    // Neu geladen (Speicher wieder frei) fehlt der Code einer Ansicht: Fehlerseite
+    await page.route(/\/src\/views\/Research\.tsx/, (route) => route.abort());
+    await page.goto('/#research');
+    await page.reload();
+    await expect(page.getByRole('alert')).toContainText('Etwas ist schiefgelaufen');
+    await expectMobileLayout(page, width, 'Fehlerseite');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-167-error-page.png` });
+  });
+
   test('Umzugsseite und Übernahme passen auf den Bildschirm (Phase 138)', async ({ page }) => {
     await startGame(page);
     const origin = new URL(page.url()).origin;

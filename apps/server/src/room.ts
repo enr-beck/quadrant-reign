@@ -25,6 +25,7 @@ import {
   getAdminView,
   getPlayerView,
   migrateState,
+  mixEntropy,
   normalizeEmpireName,
   RACE_IDS,
   RACES,
@@ -48,7 +49,8 @@ import {
   type RaceId,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
+import type { AccountRef } from './accounts';
 import { AdminLog, checkAdminLog, DEFAULT_ADMIN_LOG_SIZE } from './adminLog';
 import { ChatStore } from './chat';
 import { ChatService, type ChatLimits } from './chatService';
@@ -62,9 +64,25 @@ export interface PlayerRecord {
   tokenHash: string | null;
   empireId: EmpireId;
   accountId?: number;
+  /** Anlagezeitpunkt des Kontos (Phase 167); fehlt in älteren Spielständen, bis der Server ihn beim Start ergänzt */
+  accountCreatedAt?: number;
 }
 
+/** Gehört das Imperium diesem Konto? Ohne Anlagezeitpunkt (älterer Spielstand) zählt nur die Nummer. */
+const ownedBy = (p: PlayerRecord, account: AccountRef): boolean =>
+  p.accountId === account.id && (p.accountCreatedAt === undefined || p.accountCreatedAt === account.createdAt);
+
 export const SNAPSHOT_FORMAT = 2;
+
+/** Frischer Zufall, der vor diesem Tick eingemischt wurde (Phase 167). */
+export interface TickEntropy {
+  /** Tick, der damit berechnet wurde */
+  tick: number;
+  entropy: number;
+}
+
+/** So viele letzte Werte stehen im Spielstand: Damit lässt sich ein Tick aus einer Sicherung nachrechnen. */
+export const TICK_ENTROPY_KEEP = 100;
 
 /** Inhalt der Speicherdatei. */
 export interface RoomSnapshot {
@@ -91,6 +109,8 @@ export interface RoomSnapshot {
   winnerId?: EmpireId;
   /** Phase 153: Eröffnung der Welt; fehlt, wenn sie offen ist */
   opensAt?: number;
+  /** Phase 167: Zufall der letzten Ticks, älteste zuerst; fehlt, solange es keinen gab */
+  tickEntropy?: TickEntropy[];
 }
 
 /** Reason bzw. Fehlercode, solange die Season beendet ist (Phase 90). */
@@ -111,6 +131,8 @@ export interface RoomOptions {
   adminLogSize?: number;
   /** Zeitquelle für den Start einer neuen Partie (Standard Date.now) */
   now?: () => number;
+  /** Frischer Zufall je Tick als uint32 (Standard: Zufall des Betriebssystems; Tests geben feste Werte vor) */
+  tickEntropy?: () => number;
   /** Sekunden je Tick: schätzt den Start alter Spielstände ohne `startedAt` als jetzt − Tick × Tickdauer (Standard 0) */
   tickSeconds?: number;
 }
@@ -129,6 +151,8 @@ export type JoinResult =
       linked?: boolean;
     }
   | { ok: false; code: ProtocolErrorCode };
+
+const randomEntropy = (): number => randomBytes(4).readUInt32LE(0);
 
 /** KI-Gegner reihum über alle Rassen, mit zufälligen Namen aus dem Seed der Partie (Phase 76). */
 export function aiPlayers(seed: number, count: number): PlayerSetup[] {
@@ -167,6 +191,8 @@ export class GameRoom {
   private noticedEventId: number;
   /** Schon gemeldete geteilte Aufklärung (Phase 148): Speicher beim letzten Aufruf von postAllyNotices */
   private noticedIntel: readonly SharedSpyReport[];
+  /** Zufall der letzten Ticks (Phase 167) */
+  private tickEntropy: TickEntropy[];
 
   constructor(
     state: GameState,
@@ -175,10 +201,11 @@ export class GameRoom {
     adminLog: readonly AdminLogEntry[] = [],
     matchId: string = randomUUID(),
     startedAt?: number,
-    season: { endsAt?: number; endedAt?: number; nextStartsAt?: number; tickChanged?: boolean; victoryStreak?: VictoryStreak; winnerId?: EmpireId; opensAt?: number } = {},
+    season: { endsAt?: number; endedAt?: number; nextStartsAt?: number; tickChanged?: boolean; victoryStreak?: VictoryStreak; winnerId?: EmpireId; opensAt?: number; tickEntropy?: TickEntropy[] } = {},
   ) {
     this.nextStart = season.nextStartsAt ?? null;
     this.opening = season.opensAt ?? null;
+    this.tickEntropy = [...(season.tickEntropy ?? [])];
     this.victoryStreak = season.victoryStreak ?? null;
     this.winnerId = season.winnerId ?? null;
     this.matchId = matchId;
@@ -226,6 +253,7 @@ export class GameRoom {
     this.endTime = null;
     this.nextStart = null;
     this.opening = null;
+    this.tickEntropy = [];
     this.tickDurationChanged = false;
     this.victoryStreak = null;
     this.winnerId = null;
@@ -283,6 +311,7 @@ export class GameRoom {
       ...(snapshot.endedAt !== undefined ? { endedAt: snapshot.endedAt } : {}),
       ...(snapshot.nextStartsAt !== undefined ? { nextStartsAt: snapshot.nextStartsAt } : {}),
       ...(snapshot.opensAt !== undefined ? { opensAt: snapshot.opensAt } : {}),
+      ...(snapshot.tickEntropy ? { tickEntropy: snapshot.tickEntropy } : {}),
       ...(snapshot.tickChanged ? { tickChanged: true } : {}),
       ...(snapshot.victoryStreak ? { victoryStreak: snapshot.victoryStreak } : {}),
       ...(snapshot.winnerId !== undefined ? { winnerId: snapshot.winnerId } : {}),
@@ -305,6 +334,7 @@ export class GameRoom {
       ...(this.endTime !== null ? { endedAt: this.endTime } : {}),
       ...(this.nextStart !== null ? { nextStartsAt: this.nextStart } : {}),
       ...(this.opening !== null ? { opensAt: this.opening } : {}),
+      ...(this.tickEntropy.length > 0 ? { tickEntropy: [...this.tickEntropy] } : {}),
       ...(this.tickDurationChanged ? { tickChanged: true as const } : {}),
       ...(this.victoryStreak ? { victoryStreak: this.victoryStreak } : {}),
       ...(this.winnerId !== null ? { winnerId: this.winnerId } : {}),
@@ -451,7 +481,7 @@ export class GameRoom {
    * Legt ein neues menschliches Imperium an (Name, Rasse und Wappen werden geprüft).
    * Ohne Wappen vergibt addEmpire ein Zufallswappen; danach ist es im Match nicht mehr änderbar (Phase 67).
    */
-  private createEmpire(name: string, race: string, owner: { accountId: number } | { tokenHash: string }, emblem?: unknown): JoinResult & { ok: true } | { ok: false; code: ProtocolErrorCode } {
+  private createEmpire(name: string, race: string, owner: { account: AccountRef } | { tokenHash: string }, emblem?: unknown): JoinResult & { ok: true } | { ok: false; code: ProtocolErrorCode } {
     if (this.ended) return { ok: false, code: SEASON_ENDED };
     const cleanName = normalizeEmpireName(name);
     if (!cleanName || !Object.prototype.hasOwnProperty.call(RACES, race)) return { ok: false, code: 'INVALID_NAME' };
@@ -460,7 +490,7 @@ export class GameRoom {
     if (this.players.length >= this.maxPlayers) return { ok: false, code: 'GAME_FULL' };
     const { state, empireId } = addEmpire(this.gameState, { name: cleanName, race: race as RaceId, isAI: false, ...(emblem !== undefined ? { emblem } : {}) });
     this.gameState = state;
-    if ('accountId' in owner) this.players.push({ tokenHash: null, empireId, accountId: owner.accountId });
+    if ('account' in owner) this.players.push({ tokenHash: null, empireId, accountId: owner.account.id, accountCreatedAt: owner.account.createdAt });
     else this.players.push({ tokenHash: owner.tokenHash, empireId });
     return { ok: true, empireId, rejoined: false };
   }
@@ -480,22 +510,46 @@ export class GameRoom {
     return result.ok ? { ...result, token: newToken } : result;
   }
 
-  /** Imperien mit Konto: je Konto-ID das Imperium (für das Admin-Etikett, Phase 86). */
-  accountEmpires(): { accountId: number; empireId: EmpireId }[] {
-    return this.players.flatMap((p) => (p.accountId === undefined ? [] : [{ accountId: p.accountId, empireId: p.empireId }]));
+  /** Imperien mit Konto und wem sie gehören; ob es das Konto noch gibt, prüft der Aufrufer (`ownedBy` wie beim Beitritt). */
+  accountEmpires(): { accountId: number; accountCreatedAt?: number; empireId: EmpireId }[] {
+    return this.players.flatMap((p) =>
+      p.accountId === undefined
+        ? []
+        : [{ accountId: p.accountId, ...(p.accountCreatedAt === undefined ? {} : { accountCreatedAt: p.accountCreatedAt }), empireId: p.empireId }],
+    );
+  }
+
+  /** Imperien, deren Konto es gibt, mit diesem Konto (Phase 167). */
+  ownedEmpires<T extends AccountRef>(find: (accountId: number) => T | null): { account: T; empireId: EmpireId }[] {
+    return this.players.flatMap((p) => {
+      const account = p.accountId === undefined ? null : find(p.accountId);
+      return account !== null && ownedBy(p, account) ? [{ account, empireId: p.empireId }] : [];
+    });
+  }
+
+  /** Ergänzt fehlende Anlagezeitpunkte aus der Kontendatenbank (Spielstände vor Phase 167); true, wenn sich etwas geändert hat. */
+  completeAccounts(createdAt: (accountId: number) => number | null): boolean {
+    let changed = false;
+    this.players = this.players.map((p) => {
+      const at = p.accountId === undefined || p.accountCreatedAt !== undefined ? null : createdAt(p.accountId);
+      if (at === null) return p;
+      changed = true;
+      return { ...p, accountCreatedAt: at };
+    });
+    return changed;
   }
 
   /** Imperium eines Kontos in dieser Partie oder null. */
-  accountEmpire(accountId: number): EmpireId | null {
-    return this.players.find((p) => p.accountId === accountId)?.empireId ?? null;
+  accountEmpire(account: AccountRef): EmpireId | null {
+    return this.players.find((p) => ownedBy(p, account))?.empireId ?? null;
   }
 
   /**
    * Beitritt mit Konto: Hat das Konto ein Imperium, wird es übernommen. Sonst verknüpft `token` ein
    * Imperium ohne Konto (dessen Token wird ungültig), oder Name und Rasse legen ein neues an.
    */
-  joinAccount(accountId: number, name: string, race: string, token?: string, emblem?: unknown): JoinResult {
-    const own = this.accountEmpire(accountId);
+  joinAccount(account: AccountRef, name: string, race: string, token?: string, emblem?: unknown): JoinResult {
+    const own = this.accountEmpire(account);
     if (own !== null) return { ok: true, empireId: own, rejoined: true };
     if (token !== undefined) {
       const hash = hashToken(token);
@@ -503,10 +557,10 @@ export class GameRoom {
       if (index < 0) return { ok: false, code: 'UNKNOWN_TOKEN' };
       const player = this.players[index]!;
       if (player.accountId !== undefined) return { ok: false, code: 'ALREADY_LINKED' };
-      this.players[index] = { tokenHash: null, empireId: player.empireId, accountId };
+      this.players[index] = { tokenHash: null, empireId: player.empireId, accountId: account.id, accountCreatedAt: account.createdAt };
       return { ok: true, empireId: player.empireId, rejoined: true, linked: true };
     }
-    return this.createEmpire(name, race, { accountId }, emblem);
+    return this.createEmpire(name, race, { account }, emblem);
   }
 
   /**
@@ -514,24 +568,30 @@ export class GameRoom {
    * Seine Chatnachrichten, Raummitgliedschaften und Blockierungen verschwinden, im Änderungsprotokoll steht der neue Name.
    * Gibt das freigegebene Imperium zurück (null, wenn das Konto keins hat).
    */
-  releaseAccount(accountId: number): EmpireId | null {
-    const index = this.players.findIndex((p) => p.accountId === accountId);
+  releaseAccount(account: AccountRef): EmpireId | null {
+    return this.releasePlayer((p) => ownedBy(p, account))?.empireId ?? null;
+  }
+
+  private releasePlayer(match: (p: PlayerRecord) => boolean): PlayerRecord | null {
+    const index = this.players.findIndex(match);
     if (index < 0) return null;
-    const { empireId } = this.players[index]!;
+    const player = this.players[index]!;
+    const { empireId } = player;
     this.players.splice(index, 1);
     this.gameState = abandonEmpire(this.gameState, empireId);
     this.chat.removeEmpire(empireId);
     this.adminLogBook.rename(empireId, this.gameState.empires[empireId]!.name);
-    return empireId;
+    return player;
   }
 
   /**
-   * Imperien, deren Konto es nicht mehr gibt, gibt der Server wie beim Löschen eines Kontos frei (die KI übernimmt).
+   * Imperien, deren Konto gelöscht wurde, gibt der Server wie beim Löschen eines Kontos frei (die KI übernimmt).
    * Das passiert, wenn nur der Spielstand aus einer Sicherung zurückgespielt wurde und Konten seitdem gelöscht wurden.
    */
-  releaseDeletedAccounts(wasDeleted: (accountId: number) => boolean): { accountId: number; empireId: EmpireId }[] {
-    const missing = this.players.filter((p) => p.accountId !== undefined && wasDeleted(p.accountId)).map((p) => p.accountId!);
-    return missing.map((accountId) => ({ accountId, empireId: this.releaseAccount(accountId)! }));
+  releaseDeletedAccounts(wasDeleted: (accountId: number, createdAt?: number) => boolean): { accountId: number; empireId: EmpireId }[] {
+    const deleted = this.players.filter((p) => p.accountId !== undefined && wasDeleted(p.accountId, p.accountCreatedAt));
+    for (const player of deleted) this.releasePlayer((p) => p === player);
+    return deleted.map((p) => ({ accountId: p.accountId!, empireId: p.empireId }));
   }
 
   /** Spieldaten eines Imperiums für den Datenexport des Kontos. */
@@ -584,10 +644,15 @@ export class GameRoom {
     return getAdminView(this.gameState);
   }
 
-  /** Ein Spielzug: erst ziehen die KI-Imperien, dann wird der Tick berechnet. */
+  /**
+   * Ein Spielzug: erst ziehen die KI-Imperien, dann wird der Tick berechnet. Vorher kommt frischer Zufall in den
+   * Generator (Phase 167); die Werte stehen im Spielstand, damit ein Tick nachrechenbar bleibt.
+   */
   tick(): void {
     if (this.ended) return;
-    this.gameState = advanceTick(runAiTurns(this.gameState));
+    const entropy = (this.options.tickEntropy ?? randomEntropy)() >>> 0;
+    this.gameState = advanceTick(runAiTurns({ ...this.gameState, rng: mixEntropy(this.gameState.rng, entropy) }));
+    this.tickEntropy = [...this.tickEntropy, { tick: this.gameState.tick, entropy }].slice(-TICK_ENTROPY_KEEP);
   }
 
   view(empireId: EmpireId): PlayerView {
@@ -662,7 +727,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   if (!state) return { ok: false, reason: 'incompatible' };
   const players: PlayerRecord[] = [];
   for (const raw of v.players as unknown[]) {
-    const p = (typeof raw === 'object' && raw !== null ? raw : {}) as { token?: unknown; tokenHash?: unknown; empireId?: unknown; accountId?: unknown };
+    const p = (typeof raw === 'object' && raw !== null ? raw : {}) as { token?: unknown; tokenHash?: unknown; empireId?: unknown; accountId?: unknown; accountCreatedAt?: unknown };
     if (typeof p.empireId !== 'string' || !Object.prototype.hasOwnProperty.call(state.empires, p.empireId)) {
       return { ok: false, reason: 'corrupt' };
     }
@@ -678,7 +743,8 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
     if ((p.tokenHash !== null && p.tokenHash !== undefined && tokenHash === null) || (tokenHash === null && accountId === undefined)) {
       return { ok: false, reason: 'corrupt' };
     }
-    players.push(accountId === undefined ? { tokenHash, empireId: p.empireId } : { tokenHash, empireId: p.empireId, accountId });
+    const accountCreatedAt = Number.isSafeInteger(p.accountCreatedAt) ? { accountCreatedAt: p.accountCreatedAt as number } : {};
+    players.push(accountId === undefined ? { tokenHash, empireId: p.empireId } : { tokenHash, empireId: p.empireId, accountId, ...accountCreatedAt });
   }
   const adminLog = checkAdminLog((value as { adminLog?: unknown }).adminLog);
   const rawMatchId = (value as { matchId?: unknown }).matchId;
@@ -690,6 +756,11 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   const endedAt = time((value as { endedAt?: unknown }).endedAt);
   const nextStartsAt = time((value as { nextStartsAt?: unknown }).nextStartsAt);
   const opensAt = time((value as { opensAt?: unknown }).opensAt);
+  // Phase 167: nur fürs Nachrechnen; Ungültiges fällt still weg
+  const rawEntropy = (value as { tickEntropy?: unknown }).tickEntropy;
+  const tickEntropy = (Array.isArray(rawEntropy) ? (rawEntropy as Partial<TickEntropy>[]) : []).flatMap((e) =>
+    Number.isSafeInteger(e?.tick) && Number.isSafeInteger(e?.entropy) ? [{ tick: e.tick!, entropy: e.entropy! }] : [],
+  );
   const tickChanged = (value as { tickChanged?: unknown }).tickChanged === true;
   // Phase 125: Serie der Siegbedingung und Sieger; Ungültiges fällt still weg
   const rawStreak = (value as { victoryStreak?: unknown }).victoryStreak as { empireId?: unknown; since?: unknown } | undefined;
@@ -710,6 +781,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
       ...(endedAt !== undefined ? { endedAt } : {}),
       ...(nextStartsAt !== undefined ? { nextStartsAt } : {}),
       ...(opensAt !== undefined ? { opensAt } : {}),
+      ...(tickEntropy.length > 0 ? { tickEntropy } : {}),
       ...(tickChanged ? { tickChanged: true as const } : {}),
       ...(victoryStreak ? { victoryStreak } : {}),
       ...(winnerId !== undefined ? { winnerId } : {}),

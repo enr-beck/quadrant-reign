@@ -5,7 +5,7 @@ export const legal: Messages['legal'] = {
   privacyLink: 'Privacidad',
   imprintLink: 'Aviso legal',
   versionLabel: (version: string) => `Versión ${version}`,
-  updated: 'Versión del 21 de diciembre de 2026',
+  updated: 'Versión del 24 de diciembre de 2026',
   backToStart: 'Volver al inicio',
   backToGame: 'Volver al juego',
   loading: 'Cargando datos …',
@@ -77,7 +77,7 @@ export const legal: Messages['legal'] = {
       {
         title: 'Eliminar tu cuenta y exportar tus datos',
         paragraphs: [
-          'En la pestaña «Cuenta» puedes descargar tus datos y eliminar tu cuenta en cualquier momento. Al eliminarla, la IA asume tu imperio con un nombre nuevo, tus mensajes de chat se eliminan, y los comentarios y las clasificaciones archivadas pierden su vínculo con tu cuenta. Los nombres de imperio en las clasificaciones finales de temporadas pasadas se mantienen como resultados del juego.',
+          'En la pestaña «Cuenta» puedes descargar tus datos y eliminar tu cuenta en cualquier momento. Al eliminarla, la IA asume tus imperios en todos los mundos con un nombre nuevo, tus mensajes de chat se eliminan, también los de temporadas anteriores, y los comentarios y las clasificaciones archivadas pierden su vínculo con tu cuenta. Los nombres de imperio en las clasificaciones finales de temporadas pasadas se mantienen como resultados del juego. En los demás mundos esto ocurre unos segundos después; si un mundo no está en marcha, lo hace en su próximo inicio. Para ello, el servidor guarda el número interno de la cuenta eliminada y las fechas de creación y eliminación, pero ningún nombre.',
         ],
       },
       {
