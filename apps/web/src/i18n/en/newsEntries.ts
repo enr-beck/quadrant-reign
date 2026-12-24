@@ -4,8 +4,11 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.113.0': {
-    title: 'Steady market, steady server',
+    title: 'All worlds at a glance, steady market',
     items: [
+      added('A new start page shows all worlds and the single player game. On your next visit you land right where you played last; “To the world selection” takes you back.'),
+      added('The “World: …” field switches straight to another world or to single player without a new login. A chat message you started stays there.'),
+      changed('Every world now runs its own version of the game: new features reach Vega and Altair only after they have proven themselves on Prisma.'),
       changed('The average price on the market no longer swings as much: it stays between half and twice the starting price and changes by at most 1 % per tick. The system buys titanium for at most 2 and nexium for at most 50 credits.'),
       changed('The server keeps running when errors occur and protects the game and the season archive better. If something goes wrong with a command, you get a notice.'),
       changed('The guide now also covers settings, push notifications and number keys.'),

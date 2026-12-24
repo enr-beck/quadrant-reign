@@ -3,7 +3,7 @@
 // the newest version tag, and what changed in between – protocol, game-core and the CHANGELOG entries.
 // Used by the skills /promote and /release; changes nothing.
 //
-//   node deploy/promote-check.mjs [--tag v0.112.0] [--base https://5-222-85-223.sslip.io]
+//   node deploy/promote-check.mjs [--tag v0.112.0] [--base https://5-222-85-223.sslip.io] [--web https://quadrant-reign.5-222-85-223.sslip.io]
 //
 // Exit code 0; the line "verdict:" at the end sums up: up-to-date, promote, protocol-differs, rollback or unknown.
 import { execFileSync } from 'node:child_process';
@@ -15,6 +15,8 @@ const option = (name) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const BASE = (option('--base') ?? 'https://5-222-85-223.sslip.io').replace(/\/$/, '');
+// The web interface lives on its own subdomain (deploy/setup-server.sh, phase 165: every world under /w/<id>/)
+const WEB = (option('--web') ?? BASE.replace('://', '://quadrant-reign.')).replace(/\/$/, '');
 const HEALTH_TIMEOUT_MS = 8000;
 const MAX_ENTRY_LENGTH = 140;
 
@@ -61,14 +63,24 @@ const health = await Promise.all(
   }),
 );
 
+const webVersion = async (path) => {
+  try {
+    const res = await fetch(`${WEB}${path}version.json`, { signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) });
+    return res.ok ? ((await res.json()).version ?? null) : null;
+  } catch {
+    return null;
+  }
+};
+const [overviewWeb, ...web] = await Promise.all(['/', ...worlds.map((w) => `/w/${w.id}/`)].map(webVersion));
+
 const hours = (seconds) => (typeof seconds === 'number' ? `${Math.round(seconds / 360) / 10} h` : '?');
-console.log(`newest tag: ${tags[0]}${tag !== tags[0] ? ` · chosen: ${tag}` : ''} · protocol ${protocolAt(tag) ?? '?'}`);
+console.log(`newest tag: ${tags[0]}${tag !== tags[0] ? ` · chosen: ${tag}` : ''} · protocol ${protocolAt(tag) ?? '?'} · overview and single player: web ${overviewWeb ?? '?'}`);
 console.log('');
-console.log('world    channel  version   protocol  status    up');
+console.log('world    channel  version   web       protocol  status    up');
 worlds.forEach((w, i) => {
   const h = health[i];
   console.log(
-    [w.id.padEnd(8), (w.channel ?? 'edge').padEnd(8), String(h.version ?? '?').padEnd(9), String(h.protocol ?? '?').padEnd(9), String(h.status).padEnd(9), hours(h.uptimeSeconds)].join(' '),
+    [w.id.padEnd(8), (w.channel ?? 'edge').padEnd(8), String(h.version ?? '?').padEnd(9), String(web[i] ?? '?').padEnd(9), String(h.protocol ?? '?').padEnd(9), String(h.status).padEnd(9), hours(h.uptimeSeconds)].join(' '),
   );
 });
 
@@ -84,16 +96,21 @@ if (edge?.h.version) console.log(`edge (${edge.w.id}) runs ${edge.h.version}${ed
 
 const oldest = stableVersions.sort(compare)[0];
 const verdicts = new Set();
+// A world whose web interface does not match its server (patches aside) has no own web build yet: a protocol change locks its players out
+const minorOf = (v) => v?.split('.').slice(0, 2).join('.');
+const withoutOwnWeb = worlds.filter((w, i) => w.channel === 'stable' && health[i].version && minorOf(web[i]) !== minorOf(health[i].version)).map((w) => w.id);
+if (withoutOwnWeb.length > 0) console.log(`web interface does not match the server: ${withoutOwnWeb.join(', ')}`);
 for (const version of stableVersions) {
   const from = `v${version}`;
+  const ids = worlds.filter((w, i) => w.channel === 'stable' && health[i].version === version).map((w) => w.id);
   const order = compare(tag, from);
   if (order === 0) {
-    console.log(`stable ${version}: already on ${tag}`);
+    console.log(`${ids.join(', ')} ${version}: already on ${tag}`);
     verdicts.add('up-to-date');
     continue;
   }
   if (!tags.includes(from)) {
-    console.log(`stable ${version}: no tag ${from} – cannot compare`);
+    console.log(`${ids.join(', ')} ${version}: no tag ${from} – cannot compare`);
     verdicts.add('unknown');
     continue;
   }
@@ -101,11 +118,11 @@ for (const version of stableVersions) {
   const gameCore = gitOrNull('diff', '--name-only', older, newer, '--', 'packages/game-core/src')?.split('\n').filter(Boolean) ?? [];
   const server = gitOrNull('diff', '--name-only', older, newer, '--', 'apps/server/src')?.split('\n').filter(Boolean) ?? [];
   const [p1, p2] = [protocolAt(from), protocolAt(tag)];
-  console.log(`stable ${version} → ${tag.slice(1)}${order < 0 ? ' (OLDER: this is a rollback)' : ''}`);
-  console.log(`  protocol ${p1 ?? '?'} → ${p2 ?? '?'}${p1 !== p2 ? '  ← differs: the web interface only fits one of them' : ''}`);
+  console.log(`${ids.join(', ')} ${version} → ${tag.slice(1)}${order < 0 ? ' (OLDER: this is a rollback)' : ''}`);
+  console.log(`  protocol ${p1 ?? '?'} → ${p2 ?? '?'}${p1 !== p2 ? '  ← differs' : ''}`);
   console.log(`  game-core: ${gameCore.length} file(s) changed${gameCore.length ? ` (${gameCore.slice(0, 6).map((f) => f.replace('packages/game-core/src/', '')).join(', ')}${gameCore.length > 6 ? ', …' : ''})` : ''}`);
   console.log(`  server: ${server.length} file(s) changed`);
-  verdicts.add(order < 0 ? 'rollback' : p1 !== p2 ? 'protocol-differs' : 'promote');
+  verdicts.add(order < 0 ? 'rollback' : p1 !== p2 && ids.some((id) => withoutOwnWeb.includes(id)) ? 'protocol-differs' : 'promote');
 }
 
 // CHANGELOG entries after the oldest stable version up to the chosen tag (as the tag has them)

@@ -7,11 +7,20 @@ Larger changes and everything that affects the server (server code, protocol, sa
 ## [0.113.0] - 2026-12-23
 
 ### Added
+- World selection under `/`: all worlds and the single player game, login, account, settings, help, news. With a saved login it leads to the world played last, “To the world selection” goes back without redirecting (phase 165).
+- Every world has its own web interface under `/w/<id>/`, always the build of the version its server runs, so each world can run its own version and protocol. The single player game is at `/solo/` (existing saved games stay).
+- Direct switch between worlds and the single player game in the header (in the menu on phones), without a new login; a started chat message is kept.
+- `/worlds.json` lists the worlds for every build. Its format and the format of the saved session may only gain fields.
+- `SEASONS_INFO` carries the server's protocol version (optional field, the protocol version stays 57); push notifications open the world they come from.
+- `deploy-server.yml` accepts a single world as target (`-f target=vega`).
 - `/health` reports `save-failed` (HTTP 503) with `saveFailure` (first failure, attempts, error code) while the game state cannot be written (phase 166).
 - `npm run season -- discard` sets an unreadable `game.json` aside; the next start then creates a new game.
 - Error code `SERVER_ERROR` for unexpected errors while the server handles a message, with a text in all eight languages. The protocol version stays 57.
 
 ### Changed
+- A server deployment carries the web build of the same commit; `deploy.sh` switches (and rolls back) server and web interface of a world together. `deploy-web.yml` publishes the overview, the single player game and `/worlds.json`, patch tags also Prisma's interface. Needs `setup-server.sh` once on the server (Caddy routes, web folders).
+- The accounts and push databases, which all worlds share, also open when a newer server has already extended them; before, an older world would have refused to start. Their migrations may only add.
+- One service worker per area of the site; the one of the overview no longer answers for worlds and single player.
 - The average market price stays between half and twice the starting price (titanium 2–8, nexium 50–200) and changes by at most 1 % per tick; the system trader buys at no more than its price at the starting price (titanium 2, nexium 50). Values in `constants/market.ts`, explained in the help and the guide.
 - Errors in message handlers, timers, broadcasts and saving are logged and no longer stop the server. A failed save is retried after 5 seconds, then at growing intervals up to a minute, and on every change.
 - The server refuses to start with a damaged or incompatible game state, names the reason and leaves the file unchanged. Before, it set the file aside and created a new game.

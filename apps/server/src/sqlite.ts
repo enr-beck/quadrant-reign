@@ -33,14 +33,19 @@ export abstract class SqliteStore {
    * Bringt das Schema auf den neuesten Stand. `migrations[i]` hebt die Datenbank von Version `i` auf `i + 1`;
    * jede Migration läuft samt neuer `user_version` in einer eigenen Transaktion.
    * `label` benennt die Datenbank in der Fehlermeldung, wenn sie neuer ist als dieser Server.
+   *
+   * `shared` (Phase 165): Alle Welten teilen sich die Datei, und jede darf ihre eigene Version haben. Ein älterer Server
+   * arbeitet deshalb mit einem neueren Schema weiter, statt den Start zu verweigern. Dafür dürfen Migrationen dieser
+   * Datenbanken nur ergänzen: neue Tabellen oder Spalten mit Vorgabewert, nichts umbenennen, entfernen oder umdeuten.
    */
   protected constructor(
     protected readonly db: DatabaseSync,
     label: string,
     migrations: readonly string[],
+    { shared = false }: { shared?: boolean } = {},
   ) {
     const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
-    if (version > migrations.length) throw new Error(`${label} ist neuer als dieser Server (Version ${version})`);
+    if (version > migrations.length && !shared) throw new Error(`${label} ist neuer als dieser Server (Version ${version})`);
     for (let next = version; next < migrations.length; next++) {
       this.transaction(() => db.exec(`${migrations[next]}\nPRAGMA user_version = ${next + 1};`));
     }

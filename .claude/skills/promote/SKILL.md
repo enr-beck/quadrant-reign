@@ -15,9 +15,11 @@ node deploy/promote-check.mjs [--tag <tag>]
 Liest `/health` aller Welten und Git (holt Tags), ändert nichts. Die Ausgabe dem User kompakt zeigen (Tabelle der Welten, Unterschiede, CHANGELOG-Einträge; bei langen Listen nur die Versionen mit je 1–2 wichtigen Punkten). Nach der letzten Zeile `verdict:` richten:
 - `up-to-date`: nichts zu tun, melden und aufhören.
 - `promote`: normaler Fall, weiter mit 2.
-- `protocol-differs`: Die Weboberfläche (immer der neueste Tag) passt nur zu einer der beiden Versionen; meist sperrt sie die stable-Welten gerade aus. Dringend empfehlen, nicht nur anbieten.
-- `rollback`: Der Tag ist älter als die laufende Version. Nur auf ausdrücklichen Wunsch; warnen, wenn sich das Protokoll unterscheidet (die Weboberfläche bleibt neu, Spieler kämen nicht mehr hinein) und dass ein älterer Spielstand-Code mit dem neueren Spielstand nicht immer zurechtkommt (CHANGELOG der übersprungenen Versionen auf Spielstand-Änderungen prüfen).
+- `protocol-differs`: Das Protokoll ändert sich **und** eine stable-Welt hat noch keine eigene Oberfläche (Spalte `web` passt nicht zu `version`, nur vor ihrem ersten Deploy mit Phase 165); meist sind ihre Spieler gerade ausgesperrt. Dringend empfehlen, nicht nur anbieten. Mit eigener Oberfläche ist ein anderes Protokoll kein Problem (`promote`).
+- `rollback`: Der Tag ist älter als die laufende Version. Nur auf ausdrücklichen Wunsch; die Oberfläche der Welt geht mit zurück (vor 0.113.0 ohne eigene Weltauswahl unter `/`). Warnen, dass ein älterer Spielstand-Code mit dem neueren Spielstand nicht immer zurechtkommt (CHANGELOG der übersprungenen Versionen auf Spielstand-Änderungen prüfen).
 - `unknown`: Welt nicht erreichbar oder Version ohne Tag; Ursache nennen (Skill `server-ops`), nicht deployen.
+
+Jede Welt bekommt Server und Oberfläche derselben Version zusammen (Phase 165) und darf auf ihrer eigenen Version samt Protokoll bleiben. Will der User nur eine Welt umstellen: `target=<id>` statt `stable` (Schritt 3).
 
 Zusätzlich prüfen und nennen:
 - Läuft der Tag schon auf Prisma und wie lange (Zeile `edge … since`)? Weniger als etwa ein Tag Laufzeit auf Prisma: darauf hinweisen (Freigabe ist trotzdem Sache des Users).
@@ -29,7 +31,7 @@ Immer per `AskUserQuestion` fragen, nie ohne ausdrückliches Ja deployen (betrif
 
 ## 3. Deploy starten und verfolgen
 ```bash
-gh workflow run deploy-server.yml -f target=stable -f ref=<tag>
+gh workflow run deploy-server.yml -f target=stable -f ref=<tag>   # oder target=vega bzw. altair für eine einzelne Welt
 sleep 5; gh run list --workflow=deploy-server.yml --event=workflow_dispatch --limit 1 --json databaseId,status,createdAt
 gh run watch <id> --exit-status 2>&1 | tail -15
 ```
@@ -45,7 +47,7 @@ Scheitert der Deploy, hat `deploy.sh` die Welten schon auf ihr vorheriges Releas
 ```bash
 node deploy/promote-check.mjs --tag <tag> | head -6
 ```
-Vega und Altair müssen die neue Version mit Status `ok` zeigen (vor der Weltöffnung kann eine Welt bis Version 0.110.x `stalled` melden, ab 0.111.0 nicht mehr). Warnungen aus dem Deploy-Log (`gh run view <id> --log | grep "::warning::"`) dem User nennen, besonders „still runs every world from …“: Dann ist `setup-server.sh` auf dem Server noch nicht neu gelaufen, und alle Welten wurden gemeinsam umgestellt (Phase 157, Offene Punkte).
+Vega und Altair müssen die neue Version mit Status `ok` zeigen, in den Spalten `version` (Server) und `web` (Oberfläche unter `/w/<id>/`) (vor der Weltöffnung kann eine Welt bis Version 0.110.x `stalled` melden, ab 0.111.0 nicht mehr). Warnungen aus dem Deploy-Log (`gh run view <id> --log | grep "::warning::"`) dem User nennen, besonders „still runs every world from …“: Dann ist `setup-server.sh` auf dem Server noch nicht neu gelaufen, und alle Welten wurden gemeinsam umgestellt (Phase 157); „has no web folder“ heißt dasselbe für die Oberfläche (Phase 165).
 
 ## Abschluss
 Kurz melden: Tag, Welten alt → neu, Ergebnis des Laufs (Link), Warnungen. Bei der zugehörigen Phase (Version in `planning/plan.md`) eine Statuslog-Zeile „auf Vega/Altair freigegeben“ mit Datum ergänzen, committen und pushen (`Planning: v<version> released to the live worlds`), nur die eigene Datei stagen.
