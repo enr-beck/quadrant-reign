@@ -71,7 +71,7 @@ export const legal: Messages['legal'] = {
         title: 'Bezpieczeństwo i dziennik serwera',
         paragraphs: [
           'W celu ochrony przed nadużyciami (zbyt wiele połączeń, prób logowania lub wiadomości) serwer krótkotrwale przetwarza twój adres IP w pamięci operacyjnej. Przy rejestracji, zmianie hasła, usunięciu konta i odrzuconych logowaniach zapisuje twój adres IP i nazwę użytkownika w swoim dzienniku. Zapisuje tam również podejrzane żądania (nieprawidłowe wiadomości, niedozwolone lub nietypowo często odrzucane akcje w grze), w podsumowaniu według rodzaju i liczby, wraz z twoją nazwą użytkownika i imperium albo, bez zalogowania, z adresem IP; ich treści nie zapisuje. Dziennik jest usuwany po 14 dniach. Podstawą prawną jest art. 6 ust. 1 lit. f RODO (bezpieczeństwo gry).',
-          'Serwer co godzinę tworzy kopię zapasową danych gry. Kopie zapasowe są usuwane po dwóch dniach; do tego czasu mogą jeszcze zawierać dane, które zostały już usunięte. Przed przywróceniem kopii zapasowej, co zdarza się rzadko, zabezpieczany jest również bieżący stan, który jest usuwany najpóźniej po 14 dniach.',
+          'Serwer co godzinę tworzy kopię zapasową danych gry. Kopie zapasowe są usuwane po dwóch dniach; do tego czasu mogą jeszcze zawierać dane, które zostały już usunięte. Przed przywróceniem kopii zapasowej, co zdarza się rzadko, zabezpieczany jest również bieżący stan, który jest usuwany najpóźniej po 14 dniach. Ponadto codziennie zaszyfrowana kopia tych kopii zapasowych jest zapisywana na komputerze operatora i usuwana po 14 dniach.',
         ],
       },
       {

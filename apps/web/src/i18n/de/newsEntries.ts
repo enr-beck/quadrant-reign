@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.113.1': {
+    title: 'Datenschutz ergänzt',
+    items: [
+      changed('Der Datenschutztext nennt jetzt auch die verschlüsselten Kopien der Sicherungen, die der Betreiber 14 Tage lang auf einem eigenen Rechner aufbewahrt.'),
+    ],
+  },
   '0.113.0': {
     title: 'Welten auf einen Blick, stabiler Markt',
     items: [

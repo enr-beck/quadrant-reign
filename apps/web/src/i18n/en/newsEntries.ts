@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.113.1': {
+    title: 'Privacy policy updated',
+    items: [
+      changed('The privacy policy now also covers the encrypted copies of the backups that the operator keeps on a computer of their own for 14 days.'),
+    ],
+  },
   '0.113.0': {
     title: 'All worlds at a glance, steady market',
     items: [

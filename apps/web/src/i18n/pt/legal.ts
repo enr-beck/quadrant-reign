@@ -71,7 +71,7 @@ export const legal: Messages['legal'] = {
         title: 'Segurança e registro do servidor',
         paragraphs: [
           'Para proteger contra abusos (conexões, tentativas de login ou mensagens demais), o servidor trata brevemente seu endereço IP na memória. No cadastro, na troca de senha, na exclusão da conta e em logins recusados, ele grava seu endereço IP e nome de usuário no registro. Ele também anota ali solicitações suspeitas (mensagens inválidas, ações de jogo não permitidas ou recusadas com frequência incomum), resumidas por tipo e quantidade, junto com seu nome de usuário e império ou, sem login, seu endereço IP; o conteúdo delas não é gravado. O registro é apagado após 14 dias. A base legal é o art. 6(1)(f) do RGPD (segurança do jogo).',
-          'O servidor faz backup dos dados do jogo a cada hora. Os backups são apagados após dois dias; até lá, podem ainda conter dados já apagados. Antes de restaurar um backup, o que é raro, o estado atual também é salvo e apagado após no máximo 14 dias.',
+          'O servidor faz backup dos dados do jogo a cada hora. Os backups são apagados após dois dias; até lá, podem ainda conter dados já apagados. Antes de restaurar um backup, o que é raro, o estado atual também é salvo e apagado após no máximo 14 dias. Além disso, uma cópia criptografada dos backups é guardada todos os dias em um computador do operador e apagada após 14 dias.',
         ],
       },
       {
