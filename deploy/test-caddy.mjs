@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks the routes of the Caddyfile written by deploy/setup-server.sh with a real Caddy (phase 165): WebSocket upgrades
-// and /health reach the game server of the right world, everything else the right web build.
+// and /health reach the game server of the right world, everything else the right web build. Sites of other projects are
+// imported and do not disturb the game.
 //
 //   node deploy/test-caddy.mjs [path to caddy]     (default: caddy from PATH)
 //
@@ -16,6 +17,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const caddy = process.argv[2] ?? 'caddy';
 const SITE = 'example.org';
 const GAME_SITE = `quadrant-reign.${SITE}`;
+const OTHER_SITE = `other-project.${SITE}`;
 const CADDY_PORT = 18080;
 const START_WAIT_MS = 10_000;
 
@@ -30,6 +32,7 @@ write('web/current/index.html', 'web:newest');
 write('web/current/assets/a.js', 'asset:newest');
 write('web/public/worlds.json', 'worlds');
 write('conf/imprint.json', 'imprint');
+write('sites/other-project.caddy', `http://${OTHER_SITE}:${CADDY_PORT} {\n\trespond "other project"\n}\n`);
 for (const w of worlds) {
   write(`web/worlds/${w.id}/current/index.html`, `web:${w.id}`);
   write(`web/worlds/${w.id}/current/assets/a.js`, `asset:${w.id}`);
@@ -51,7 +54,13 @@ const servers = await Promise.all(
 
 let caddyfile = execFileSync('bash', [slashes(path.join(here, 'setup-server.sh')), SITE, 'https://example.org', 'unused'], {
   encoding: 'utf8',
-  env: { ...process.env, PRINT_CADDYFILE: '1', CADDY_TEST_WEB_DIR: slashes(path.join(work, 'web')), CADDY_TEST_CONF_DIR: slashes(path.join(work, 'conf')) },
+  env: {
+    ...process.env,
+    PRINT_CADDYFILE: '1',
+    CADDY_TEST_WEB_DIR: slashes(path.join(work, 'web')),
+    CADDY_TEST_CONF_DIR: slashes(path.join(work, 'conf')),
+    CADDY_TEST_SITES_DIR: slashes(path.join(work, 'sites')),
+  },
 });
 for (const { world, port } of servers) caddyfile = caddyfile.replaceAll(`127.0.0.1:${world.port}`, `127.0.0.1:${port}`);
 // Plain HTTP on a local port, no certificates, no admin port
@@ -120,6 +129,7 @@ try {
   await expect('missing file', '/nothing.txt', { status: 404 });
   await expect('old address in the browser', '/', { status: 302, location: `https://${GAME_SITE}/` }, { host: SITE });
   await expect('old address: upgrade for the main world', '/', { status: 101, body: `upgrade:${worlds.find((w) => w.path === '/').id}/` }, { upgrade: true, host: SITE });
+  await expect('site of another project', '/', { status: 200, body: 'other project' }, { host: OTHER_SITE });
 } catch (error) {
   failures++;
   console.error(error instanceof Error ? error.message : error);
