@@ -31,6 +31,7 @@
 ## Statuslog
 - 2026-12-24: Umsetzung; Typecheck, Unit-Tests und Build grün. Browser-Tests lokal grün (easter-eggs, settings, emblem, accessibility in Chromium; mobile/start-nav gezielt mit 412 und 360 px). WebKit läuft auf GitHub.
 - 2026-12-24: PRs #53, #54, #55 gemerged (`8a9ebb2`), CI und voller E2E-Lauf (alle drei Projekte) grün. Screenshots erneuert (`9df6dbd`), Tag `v0.113.1` (User); Release, Deploy web und Pages grün. Übersicht, Einzelspiel und Oberfläche von Prisma auf 0.113.1, im Browser ohne Fehler (Server Prisma bleibt 0.113.0, Patch-Tag). Deploy auf Vega/Altair vom User gewählt.
+- 2026-12-27: v0.113.1 auf Vega/Altair freigegeben (Lauf 51486866928, Freigabe durch den User), beide Welten gesund.
 - 2026-12-27: Vega und Altair vom User freigegeben und auf `v0.113.1` deployt (Lauf 51486866928, grün). Server und Oberfläche beider Welten 0.113.1, `ok`, Protokoll 57; Weltseiten im Browser ohne Fehler, WebSocket verbunden.
 
 ## Offene Punkte

@@ -35,9 +35,9 @@
 
 - 2026-12-24: Nr. 18: Browser-Tests `chromium` (199) grün, nachdem ältere Tests die neuen Knopfnamen (sichtbarer Wert zuerst) erwarten; axe-Tests grün. Typecheck, 2049 Unit-Tests, Web-Build, `test-deploy.sh` und `test-offsite.sh` grün.
 - 2026-12-24: Veröffentlicht mit `v0.113.0` (`8749151`), läuft auf Prisma, Vega und Altair (Ablauf und Prüfung: phase-165-world-web.md).
+- 2026-12-27: Nr. 17 eingerichtet (Auftrag des Users): `setup-offsite.sh` auf dem Server, tägliche Aufgabe um 19:00 Uhr auf dem PC des Users. Je drei Kopien von Prisma, Vega und Altair geholt, die neueste jeder Welt zur Probe entschlüsselt und entpackt. Hinweis: age 1.4.0 (Windows) erzeugt Schlüssel, die age 1.2.1 auf dem Server (Ubuntu) nicht versteht; verwendet wird ein klassischer Schlüssel (`age1…`).
 
 ## Offene Punkte
 - `fsync` vor dem Umbenennen des Spielstands (Rest von Nr. 16).
-- Nr. 17 einrichten (User): Schlüssel anlegen, `setup-offsite.sh` als root, tägliche Aufgabe auf dem PC. Erst einschalten, wenn 0.113.1 veröffentlicht ist: Dort nennt die Datenschutzerklärung die Kopien (Wortlaut vom User am 2026-12-24 freigegeben).
 - Weitere Knöpfe mit abweichendem Label (axe, außerhalb des Auftrags): „Max“-Knöpfe und Kacheln der Rangliste.
 - `ALLIANCE_FOUNDER_INACTIVE_TICKS` = 432 Ticks sind auf Vega 18 Tage, auf Altair 9; unverändert.
