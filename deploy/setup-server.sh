@@ -18,7 +18,8 @@
 #
 # <site> carries the game server (WebSocket, /health) and sends browsers on to <game-site>, which serves the
 # web interface (default quadrant-reign.<site>). Other projects get their own subdomain, never a path below the game:
-# browsers separate storage by origin, not by path (phase 138).
+# browsers separate storage by origin, not by path (phase 138). Their Caddy sites are files in /etc/caddy/sites/*.caddy,
+# which the Caddyfile imports; this script writes only the Caddyfile and leaves these files alone.
 #
 # Installs Node.js, Caddy (TLS, WebSocket proxy and the web interface), a systemd service and two users:
 #   quadrant  runs the service and owns the data in /var/lib/quadrant-reign
@@ -44,6 +45,7 @@ DATA_DIR=/var/lib/$APP
 CONF_DIR=/etc/$APP
 PUBLIC_CONF_DIR=${CADDY_TEST_CONF_DIR:-$CONF_DIR/public}
 WEB_DIR=${CADDY_TEST_WEB_DIR:-/var/www/$APP}
+SITES_DIR=${CADDY_TEST_SITES_DIR:-/etc/caddy/sites}
 SERVICE_USER=quadrant
 DEPLOY_USER=deploy
 PORT=8787
@@ -161,6 +163,9 @@ $SITE {
 		}
 	}
 }
+
+# Other projects on this server, one file each; no file is fine
+import $SITES_DIR/*.caddy
 EOF
 }
 
@@ -435,6 +440,7 @@ if ! apt-get install -y -q caddy; then
   apt-get update -q
   apt-get install -y -q caddy
 fi
+install -d -o root -g root -m 755 "$SITES_DIR"
 caddyfile > /etc/caddy/Caddyfile
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 systemctl enable --now caddy
