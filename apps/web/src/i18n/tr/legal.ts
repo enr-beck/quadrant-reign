@@ -4,6 +4,7 @@ import type { Messages } from '../de.ts';
 export const legal: Messages['legal'] = {
   privacyLink: 'Gizlilik',
   imprintLink: 'Künye',
+  licensesLink: 'Lisanslar',
   versionLabel: (version: string) => `Sürüm ${version}`,
   updated: '24 Aralık 2026 itibarıyla',
   backToStart: 'Başlangıca dön',
@@ -101,5 +102,9 @@ export const legal: Messages['legal'] = {
     title: 'Künye',
     lead: 'DDG § 5 uyarınca bilgiler (Alman Dijital Hizmetler Kanunu)',
     note: 'Quadrant Reign özel, ticari olmayan bir hobi projesidir.',
+  },
+  licenses: {
+    title: 'Lisanslar',
+    intro: 'Oyun bu açık kaynaklı kütüphaneleri kullanır. Telif hakkı bildirimleri ve lisans metinleri İngilizce asıllarıyla aşağıdadır.',
   },
 };

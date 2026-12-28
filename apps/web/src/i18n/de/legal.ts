@@ -13,6 +13,7 @@ export interface LegalSection {
 export const legal = {
   privacyLink: 'Datenschutz',
   imprintLink: 'Impressum',
+  licensesLink: 'Lizenzen',
   versionLabel: (version: string) => `Version ${version}`,
   updated: 'Stand: 24. Dezember 2026',
   backToStart: 'Zurück zum Start',
@@ -110,5 +111,9 @@ export const legal = {
     title: 'Impressum',
     lead: 'Angaben gemäß § 5 DDG',
     note: 'Quadrant Reign ist ein privates, nicht kommerzielles Hobbyprojekt.',
+  },
+  licenses: {
+    title: 'Lizenzen',
+    intro: 'Das Spiel nutzt diese freien Bibliotheken. Hier stehen ihre Copyright-Vermerke und Lizenztexte im englischen Original.',
   },
 };

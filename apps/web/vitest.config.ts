@@ -1,8 +1,9 @@
 import { defineConfig } from 'vitest/config';
 import { gameplayDocsPlugin } from './build/gameplayDocs.ts';
+import { licensesPlugin } from './build/licenses.ts';
 
 export default defineConfig({
-  plugins: [gameplayDocsPlugin()],
+  plugins: [gameplayDocsPlugin(), licensesPlugin()],
   // Wie in vite.config.ts eingebaute Build-Kennung, für Tests fest
   define: {
     __APP_VERSION__: JSON.stringify('0.0.0-test'),

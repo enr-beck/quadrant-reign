@@ -43,9 +43,10 @@ describe('Adressen der Ansichten', () => {
 });
 
 describe('rechtliche Seiten (Phase 138)', () => {
-  it('#privacy und #imprint sind eigene Seiten, keine Reiter', () => {
+  it('#privacy, #imprint und #licenses sind eigene Seiten, keine Reiter', () => {
     expect(parseRoute(legalHash('privacy'))).toEqual({ kind: 'legal', page: 'privacy' });
     expect(parseRoute('#imprint')).toEqual({ kind: 'legal', page: 'imprint' });
+    expect(parseRoute('#licenses')).toEqual({ kind: 'legal', page: 'licenses' });
     expect(parseRoute('#imprint/x')).toEqual({ kind: 'none' });
   });
 });

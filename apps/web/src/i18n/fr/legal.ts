@@ -4,6 +4,7 @@ import type { Messages } from '../de.ts';
 export const legal: Messages['legal'] = {
   privacyLink: 'Confidentialité',
   imprintLink: 'Mentions légales',
+  licensesLink: 'Licences',
   versionLabel: (version: string) => `Version ${version}`,
   updated: 'Version du 24 décembre 2026',
   backToStart: 'Retour à l’accueil',
@@ -101,5 +102,9 @@ export const legal: Messages['legal'] = {
     title: 'Mentions légales',
     lead: 'Informations conformément à l’article 5 de la DDG (loi allemande sur les services numériques)',
     note: 'Quadrant Reign est un projet de loisir privé et non commercial.',
+  },
+  licenses: {
+    title: 'Licences',
+    intro: 'Le jeu utilise ces bibliothèques libres. Voici leurs mentions de copyright et leurs textes de licence, en version originale anglaise.',
   },
 };

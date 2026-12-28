@@ -614,6 +614,18 @@ test('Datenschutz und Impressum (Phase 138): vom Start und aus dem Spiel, Angabe
   await expect(page).toHaveURL(/#market$/);
 });
 
+test('Lizenzen (Phase 171): Copyright-Vermerk und Lizenztext von React, erreichbar neben dem Impressum', async ({ page }) => {
+  await page.goto(SOLO_PATH);
+  await page.getByRole('link', { name: 'Lizenzen' }).click();
+  const licenses = page.getByTestId('legal-licenses');
+  await expect(licenses.getByRole('heading', { name: 'Lizenzen', level: 1 })).toBeVisible();
+  await expect(licenses.getByRole('heading', { name: /react-dom/ })).toBeVisible();
+  await expect(licenses).toContainText('Copyright (c) Meta Platforms');
+  await expect(licenses).toContainText('Permission is hereby granted');
+  await page.getByRole('link', { name: 'Zurück zum Start' }).first().click();
+  await expect(page.getByRole('heading', { name: 'QUADRANT REIGN' })).toBeVisible();
+});
+
 test('Installierte App: kein Browser-Kontextmenü (außer in Eingabefeldern und auf markiertem Text), kein Nachziehen zum Neuladen (0.102.1)', async ({ page, context }) => {
   // Öffnet ein Rechtsklick hier das Browser-Menü? (dispatchEvent liefert false, wenn die Seite es unterdrückt)
   const menuAllowed = (target: Page, selector: string) =>

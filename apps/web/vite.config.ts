@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { contentSecurityPolicyPlugin } from './build/contentSecurityPolicy.ts';
 import { gameplayDocsPlugin } from './build/gameplayDocs.ts';
+import { licensesPlugin } from './build/licenses.ts';
 import { manifestPlugin } from './build/manifest.ts';
 import { serviceWorkerPlugin } from './build/serviceWorker.ts';
 import { siteLayoutPlugin } from './build/siteLayout.ts';
@@ -46,6 +47,7 @@ export default defineConfig({
     react(),
     versionFile(),
     gameplayDocsPlugin(),
+    licensesPlugin(),
     // Installiert wird immer die ganze Seite mit der Übersicht als Start; nur die Umzugsseite liegt in einem Unterpfad
     manifestPlugin(process.env.VITE_MOVED_TO?.trim() ? './' : '/'),
     serviceWorkerPlugin(`${BUILD_INFO.version}-${BUILD_INFO.build}`),

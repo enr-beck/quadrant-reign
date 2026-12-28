@@ -9,6 +9,7 @@ export const newsEntries: NewsEntries = {
       added('The new “Achievements” tab collects badges for special feats, from your first 10,000 points to winning a season. Most come in bronze, silver, gold and platinum. They are purely a matter of honor and give no advantages.'),
       added('Online, achievements stay with your account forever, across all worlds and seasons. Your results from finished seasons count retroactively. In single player your browser remembers them.'),
       added('When you reach something new, the game shows you a notice, at the latest on your next visit.'),
+      added('Next to the privacy policy and the imprint there is now a “Licenses” page with the open source libraries used in the game.'),
       changed('The privacy policy now also mentions the achievements stored with your account.'),
     ],
   },
