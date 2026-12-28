@@ -34,6 +34,7 @@ describe('Verteiltabelle der Client-Nachrichten', () => {
       ADMIN_SEASON_ARCHIVE: 'admin',
       ADMIN_SEASON_NEW: 'admin',
       ACCOUNT_SEASONS_QUERY: 'none',
+      ACHIEVEMENTS_QUERY: 'none',
       ADMIN_SEASON_SCHEDULE: 'admin',
       ADMIN_WORLD_OPENING: 'admin',
       ADMIN_SETTINGS_QUERY: 'admin',

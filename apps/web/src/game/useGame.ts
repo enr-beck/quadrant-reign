@@ -31,6 +31,8 @@ import {
 } from '@quadrant-reign/game-core';
 import type { AccountResult, PushResult, AdminEmpireDetail, AdminPasswordReset, AdminSeasonArchived, AdminSeasonDetail, AdminSeasons, ChatResult, HostilePage, ReportsPage } from './online';
 import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
+import type { AchievementsApi } from './achievements';
+import { useLocalAchievements } from './useLocalAchievements';
 import { createSession, type NewGameOptions } from './setup';
 
 /** Ein Spielzug: erst ziehen die KI-Imperien, dann wird der Tick berechnet. */
@@ -234,6 +236,8 @@ export interface GameApi {
   dispatch: (action: PlayerAction) => ValidationResult;
   local: LocalControls | null;
   online: OnlineInfo | null;
+  /** Achievements des Kontos bzw. dieses Browsers (Phase 170) */
+  achievements: AchievementsApi;
 }
 
 export interface LocalGameController {
@@ -326,6 +330,7 @@ export function useLocalGame(enabled = true): LocalGameController {
     setSession(null);
   }, []);
 
+  const achievements = useLocalAchievements(session, browserStorage);
   const view = useMemo(() => (session ? getPlayerView(session.state, session.playerId) : null), [session]);
 
   const game = useMemo<GameApi | null>(
@@ -337,9 +342,10 @@ export function useLocalGame(enabled = true): LocalGameController {
             dispatch,
             local: { nextTurn, autoTickSeconds: session.autoTickSeconds, setAutoTick, saveFailed },
             online: null,
+            achievements,
           }
         : null,
-    [session, view, check, dispatch, nextTurn, setAutoTick, saveFailed],
+    [session, view, check, dispatch, nextTurn, setAutoTick, saveFailed, achievements],
   );
 
   return { game, initialLoad, startNewGame, abandonGame };

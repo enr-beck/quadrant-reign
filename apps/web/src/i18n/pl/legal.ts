@@ -44,6 +44,7 @@ export const legal: Messages['legal'] = {
           'Do gry online zakładasz konto. Serwer przechowuje twoją nazwę użytkownika, twoje hasło wyłącznie w postaci nieodwracalnego skrótu (hash) oraz logowania twoich urządzeń, również tylko jako skróty; logowanie wygasa po 30 dniach. Adres e-mail nie jest zbierany. Najlepiej nie używaj swojego prawdziwego imienia i nazwiska jako nazwy użytkownika.',
           'Gra obejmuje twoje imperium z jego nazwą, herbem, rasą i wszystkimi działaniami w grze. Inni gracze widzą nazwę twojego imperium, twój herb i twoje wyniki, na przykład w rankingu. Podstawą prawną jest art. 6 ust. 1 lit. b RODO (udostępnianie gry, z której chcesz korzystać).',
           'Stan gry danego sezonu jest przechowywany do końca sezonu. Następnie ranking końcowy (nazwa imperium, rasa, herb, punkty) oraz archiwum stanu gry są przechowywane na stałe jako publiczny wynik sezonu (art. 6 ust. 1 lit. f RODO).',
+          'Serwer zapisuje też przy koncie twoje osiągnięcia: jakie stopnie zdobyto, kiedy i w którym świecie, twoje najlepsze wartości i miejsca na koniec sezonów. Są przechowywane do usunięcia konta (art. 6 ust. 1 lit. b RODO).',
         ],
       },
       {

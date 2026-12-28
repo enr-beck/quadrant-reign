@@ -139,6 +139,7 @@ function api(
             season: { endsAt: null, endedAt: null },
           }
         : null,
+    achievements: { scope: mode === 'local' ? 'browser' : 'account', progress: { earned: [], best: {} }, available: true, fresh: null, query: () => {} },
   };
 }
 

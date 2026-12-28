@@ -30,6 +30,7 @@ import {
   type ValidationResult,
   type Emblem,
 } from '@quadrant-reign/game-core';
+import type { AchievementProgress, EarnedTier } from './achievements';
 import { applyReactions, keepJoinedRooms, mergeChat } from './chat';
 import { sameServer } from './worlds';
 import { trySetItem, type StorageLike } from './persistence';
@@ -216,6 +217,10 @@ export interface OnlineState {
   accountResult: AccountResult | null;
   /** Phase 125: „Meine Seasons“ (Antwort auf ACCOUNT_SEASONS_QUERY) */
   accountSeasons: { requestId: number; available: boolean; seasons: AccountSeason[] } | null;
+  /** Achievements des Kontos (Phase 170, Antwort auf ACHIEVEMENTS_QUERY) */
+  achievements: (AchievementProgress & { available: boolean }) | null;
+  /** zuletzt gemeldete neue Stufen */
+  achievementsEarned: EarnedTier[] | null;
   /** neuestes Feedback, neueste zuerst (nur für Admins) */
   adminFeedback: FeedbackEntry[];
   adminFeedbackUnread: number;
@@ -338,6 +343,8 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminResult: null,
   accountResult: null,
   accountSeasons: null,
+  achievements: null,
+  achievementsEarned: null,
   adminFeedback: [],
   adminFeedbackUnread: 0,
   feedbackResult: null,
@@ -520,6 +527,10 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return { ...state, pushResult: { requestId: msg.requestId, result: msg.result } };
         case 'ACCOUNT_SEASONS':
           return { ...state, accountSeasons: { requestId: msg.requestId, available: msg.available, seasons: msg.seasons } };
+        case 'ACHIEVEMENTS':
+          return { ...state, achievements: { available: msg.available, earned: msg.earned, best: msg.best } };
+        case 'ACHIEVEMENTS_EARNED':
+          return { ...state, achievementsEarned: msg.earned };
         case 'SEASONS_INFO':
           // nur für die eigene kurze Verbindung der Startseite (seasonsInfo.ts), nicht für das laufende Spiel
           return state;

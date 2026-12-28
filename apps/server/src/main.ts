@@ -13,6 +13,7 @@
  *   Chat:       CHAT_FILE, CHAT_KEEP_DAYS, CHAT_HISTORY (Nachrichten je Kanal beim Beitritt), CHAT_ROOMS_PER_PLAYER, CHAT_REPORTS_PER_HOUR
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
  *   Web-Push:   PUSH_ENABLED, PUSH_FILE (Standard push.db neben ACCOUNTS_FILE), PUSH_SUBJECT (Absender, sonst erster https-Eintrag aus ALLOWED_ORIGINS)
+ *   Erfolge:    ACHIEVEMENTS_FILE (Standard achievements.db neben ACCOUNTS_FILE)
  *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
  *   Protokoll:  HOSTILITY_FILE, HOSTILITY_KEEP_DAYS (Angriffe und Spionage für die Spielleitung)
  *   Seasons:    SEASONS_FILE, SEASON_SAMPLE_TICKS (Messpunkte je Imperium im Season-Archiv),
@@ -33,6 +34,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { AccountStore, AuthService } from './accounts';
+import { AchievementService, AchievementStore } from './achievements';
 import { BackupService, settingsSource, snapshotSource, sqliteSource } from './backup';
 import { ChatStore } from './chat';
 import { backupDirFor, pushSubjectFor, readConfig } from './config';
@@ -167,6 +169,11 @@ async function main(): Promise<void> {
     log(`Push-Datenbank: ${pushFile} (${pushStore.count()} Abos, Absender ${pushSubject})`);
     if (!pushSubjectFor(config)) log('WARNUNG: Kein PUSH_SUBJECT und kein https-Eintrag in ALLOWED_ORIGINS – manche Push-Dienste (Apple) lehnen Meldungen dann ab');
   } else log('Web-Push ist aus (PUSH_ENABLED=false)');
+  // Achievements (Phase 170): eigene Datenbank neben den Konten, von allen Welten geteilt
+  const achievementsFile = resolve(config.achievementsFile);
+  const achievementStore = AchievementStore.open(achievementsFile);
+  const achievements = new AchievementService({ store: achievementStore, worldName: worlds.world?.name ?? null, log });
+  log(`Achievement-Datenbank: ${achievementsFile}`);
   const feedbackFile = resolve(config.feedbackFile);
   const feedback = FeedbackStore.open(feedbackFile);
   log(`Feedback-Datenbank: ${feedbackFile} (${feedback.unreadCount()} ungelesen)`);
@@ -250,6 +257,7 @@ async function main(): Promise<void> {
       ...(config.backupAccounts ? [sqliteSource('accounts.db', accountsFile)] : []),
       // Phase 158: Push-Abos gehören zu den Konten
       ...(config.backupAccounts && pushStore ? [sqliteSource('push.db', pushFile)] : []),
+      ...(config.backupAccounts ? [sqliteSource('achievements.db', achievementsFile)] : []),
       sqliteSource('feedback.db', feedbackFile),
       sqliteSource('hostility.db', hostilityFile),
       sqliteSource('chat.db', chatFile),
@@ -298,6 +306,7 @@ async function main(): Promise<void> {
     feedback,
     hostility,
     ...(push ? { push } : {}),
+    achievements,
     seasons: seasonOptions,
     settings,
     seasonEndAt: config.seasonEndAt,
@@ -333,7 +342,7 @@ async function main(): Promise<void> {
     clearInterval(pruneTimer);
     void server.close().finally(() => {
       if (!saver.close()) log(`FEHLER: Der letzte Spielstand ist nicht gespeichert, ${dataFile} enthält einen älteren`);
-      for (const store of [accounts, pushStore, feedback, hostility, chat, seasons]) {
+      for (const store of [accounts, pushStore, achievementStore, feedback, hostility, chat, seasons]) {
         try {
           store?.close();
         } catch (error) {

@@ -6,6 +6,7 @@
 import type { WebSocket } from 'ws';
 import type { ClientMessage, EmpireId, ProtocolErrorCode, ServerMessage, WorldInfo, ValidationResult } from '@quadrant-reign/game-core';
 import type { Account, AuthService } from '../accounts';
+import type { AchievementService } from '../achievements';
 import type { FeedbackStore } from '../feedback';
 import type { HostilityStore } from '../hostility';
 import type { PushService } from '../push';
@@ -62,6 +63,10 @@ export interface ServerContext {
   hostility: HostilityStore | null;
   /** Web-Push (Phase 158); null = Server ohne Push */
   push: PushService | null;
+  /** Achievements der Konten (Phase 170); null = Server ohne Achievements */
+  achievements: AchievementService | null;
+  /** Schickt dem Konto seine noch nicht gemeldeten Achievements, sofern es mit dieser Welt verbunden ist. */
+  announceAchievements: (accountId: number) => void;
   /** Hat das Konto gerade eine Verbindung zu dieser Welt (beigetreten)? Dann kein Push. */
   accountConnected: (accountId: number) => boolean;
   /** Imperien, deren Konto es gibt, mit diesem Konto (Phase 167) */

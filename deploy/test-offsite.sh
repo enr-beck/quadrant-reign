@@ -46,7 +46,7 @@ export PATH=$BIN:$PATH NODE_NO_WARNINGS=1
 
 env_file() { # env_file <file> <world> <data folder>
   { echo "WORLD_ID=$2"; echo "DATA_FILE=$3/game.json"; echo "BACKUP_DIR=$3/backups"
-    for db in CHAT ACCOUNTS FEEDBACK HOSTILITY SEASONS PUSH; do echo "${db}_FILE=$3/$(echo "$db" | tr '[:upper:]' '[:lower:]').db"; done
+    for db in CHAT ACCOUNTS FEEDBACK HOSTILITY SEASONS PUSH ACHIEVEMENTS; do echo "${db}_FILE=$3/$(echo "$db" | tr '[:upper:]' '[:lower:]').db"; done
     echo "SETTINGS_FILE=$3/settings.json"; } > "$1"
 }
 env_file "$R/etc/quadrant-reign/env" prisma "$DATA"

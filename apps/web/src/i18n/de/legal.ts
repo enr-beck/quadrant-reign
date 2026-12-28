@@ -53,6 +53,7 @@ export const legal = {
           'Für das Online-Spiel legst du ein Konto an. Gespeichert werden dein Benutzername, dein Passwort nur als nicht umkehrbarer Hash und die Anmeldungen deiner Geräte, ebenfalls nur als Hash; eine Anmeldung läuft nach 30 Tagen ab. Eine E-Mail-Adresse wird nicht erhoben. Wähle als Benutzernamen am besten keinen Klarnamen.',
           'Zum Spiel gehören dein Imperium mit Name, Wappen, Rasse und allen Spielaktionen. Andere Spieler sehen deinen Imperiumsnamen, dein Wappen und deine Spielergebnisse, etwa in der Rangliste. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Spiels, das du nutzen möchtest).',
           'Der Spielstand einer Season wird bis zu ihrem Ende gespeichert. Danach bleiben die Endrangliste (Imperiumsname, Rasse, Wappen, Punkte) und ein Archiv des Spielstands dauerhaft erhalten, als öffentliches Ergebnis der Season (Art. 6 Abs. 1 lit. f DSGVO).',
+          'Zu deinem Konto speichert der Server außerdem deine Erfolge: welche Stufen du wann und in welcher Welt erreicht hast, deine Bestwerte und deine Plätze am Ende von Seasons. Sie bleiben gespeichert, bis du dein Konto löschst (Art. 6 Abs. 1 lit. b DSGVO).',
         ],
       },
       {

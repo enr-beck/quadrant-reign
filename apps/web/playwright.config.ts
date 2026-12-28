@@ -40,6 +40,8 @@ const ADMIN_ACCOUNTS_FILE = join(DATA_DIR, `admin-accounts-${Date.now()}.db`);
 // Phase 158: Push-Abos und VAPID-Schlüssel je Testserver getrennt
 const PUSH_FILE = join(DATA_DIR, `push-${Date.now()}.db`);
 const ADMIN_PUSH_FILE = join(DATA_DIR, `admin-push-${Date.now()}.db`);
+const ACHIEVEMENTS_FILE = join(DATA_DIR, `achievements-${Date.now()}.db`);
+const ADMIN_ACHIEVEMENTS_FILE = join(DATA_DIR, `admin-achievements-${Date.now()}.db`);
 /** Feedback der Testserver: ebenfalls temporär, nie die echte data/feedback.db */
 const FEEDBACK_FILE = join(DATA_DIR, `feedback-${Date.now()}.db`);
 const ADMIN_FEEDBACK_FILE = join(DATA_DIR, `admin-feedback-${Date.now()}.db`);
@@ -138,6 +140,7 @@ export default defineConfig({
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
         ACCOUNTS_FILE,
         PUSH_FILE,
+        ACHIEVEMENTS_FILE,
         FEEDBACK_FILE,
         HOSTILITY_FILE,
         CHAT_FILE,
@@ -165,6 +168,7 @@ export default defineConfig({
         TEST_ALL_ADMINS: '1',
         ACCOUNTS_FILE: ADMIN_ACCOUNTS_FILE,
         PUSH_FILE: ADMIN_PUSH_FILE,
+        ACHIEVEMENTS_FILE: ADMIN_ACHIEVEMENTS_FILE,
         FEEDBACK_FILE: ADMIN_FEEDBACK_FILE,
         HOSTILITY_FILE: ADMIN_HOSTILITY_FILE,
         CHAT_FILE: ADMIN_CHAT_FILE,

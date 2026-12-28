@@ -44,6 +44,7 @@ export const legal: Messages['legal'] = {
           'Para jugar online creas una cuenta. El servidor guarda tu nombre de usuario, tu contraseña solo como hash irreversible y los inicios de sesión de tus dispositivos, también solo como hash; un inicio de sesión caduca a los 30 días. No se recoge ninguna dirección de correo electrónico. Preferiblemente no uses tu nombre real como nombre de usuario.',
           'El juego incluye tu imperio con su nombre, escudo, raza y todas las acciones de juego. Los demás jugadores ven el nombre de tu imperio, tu escudo y tus resultados, por ejemplo en la clasificación. La base jurídica es el art. 6, apdo. 1, letra b RGPD (prestación del juego que quieres usar).',
           'El estado de juego de una temporada se conserva hasta que termina la temporada. Después, la clasificación final (nombre del imperio, raza, escudo, puntos) y un archivo del estado de juego se conservan de forma permanente como resultado público de la temporada (art. 6, apdo. 1, letra f RGPD).',
+          'El servidor guarda además tus logros con tu cuenta: qué niveles alcanzaste, cuándo y en qué mundo, tus mejores valores y tus puestos al final de las temporadas. Se conservan hasta que elimines tu cuenta (art. 6, apdo. 1, letra b RGPD).',
         ],
       },
       {

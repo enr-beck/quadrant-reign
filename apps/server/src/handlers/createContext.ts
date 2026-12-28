@@ -10,7 +10,7 @@ import { sendText, StateBroadcaster } from './stateBroadcast';
 /** So viele neueste Feedback-Einträge bekommt die Admin-Ansicht */
 export const ADMIN_FEEDBACK_LIMIT = 100;
 
-export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'push' | 'seasons' | 'version' | 'world' | 'worlds' | 'tickIntervalMs' | 'settings' | 'clients' | 'limits' | 'requestLog' | 'now' | 'log' | 'msUntilNextTick' | 'seasonScheduleChanged' | 'startNewSeason'> {
+export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'push' | 'achievements' | 'seasons' | 'version' | 'world' | 'worlds' | 'tickIntervalMs' | 'settings' | 'clients' | 'limits' | 'requestLog' | 'now' | 'log' | 'msUntilNextTick' | 'seasonScheduleChanged' | 'startNewSeason'> {
   /** Konten (Benutzernamen) mit Admin-Rechten */
   adminAccounts: Iterable<string>;
   /** Nur für Browser-Tests: jedes beigetretene Konto hat Admin-Rechte */
@@ -21,7 +21,7 @@ export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'f
 }
 
 export function createContext(options: ContextOptions): ServerContext {
-  const { room, clients, feedback, hostility, push, now, log } = options;
+  const { room, clients, feedback, hostility, push, achievements, now, log } = options;
   const adminAccounts = new Set([...options.adminAccounts].map(usernameKey));
   const allAdmins = options.allAdmins;
 
@@ -72,6 +72,27 @@ export function createContext(options: ContextOptions): ServerContext {
       push.afterChange(room.state, ownedEmpires().map(({ account, empireId }) => ({ accountId: account.id, empireId })), accountConnected);
     } catch (error) {
       log(`Fehler beim Push: ${String(error)}`);
+    }
+  }
+
+  function announceAchievements(accountId: number): void {
+    if (!achievements || !accountConnected(accountId)) return;
+    const earned = achievements.takeUnseen(accountId);
+    if (earned.length === 0) return;
+    for (const [socket, conn] of clients) {
+      if (conn.empireId !== null && conn.account?.id === accountId) send(socket, { type: 'ACHIEVEMENTS_EARNED', earned });
+    }
+  }
+
+  /** Neu erreichte Achievements am Konto festhalten und melden (Phase 170); ein Fehler darf Tick und Aktionen nicht aufhalten. */
+  function collectAchievements(): void {
+    if (!achievements) return;
+    try {
+      const empires = ownedEmpires().map(({ account, empireId }) => ({ accountId: account.id, empireId }));
+      const adjusted = new Set(room.adminLog().map((e) => e.targetId));
+      achievements.afterChange(room.matchId, room.state, empires, adjusted).forEach(announceAchievements);
+    } catch (error) {
+      log(`Fehler bei den Achievements: ${String(error)}`);
     }
   }
 
@@ -157,6 +178,8 @@ export function createContext(options: ContextOptions): ServerContext {
     feedback,
     hostility,
     push,
+    achievements,
+    announceAchievements,
     seasons: options.seasons,
     version: options.version,
     world: options.world,
@@ -180,6 +203,7 @@ export function createContext(options: ContextOptions): ServerContext {
       recordHostility();
       postAllyNotices();
       sendPush();
+      collectAchievements();
       save(urgent);
     },
     send,

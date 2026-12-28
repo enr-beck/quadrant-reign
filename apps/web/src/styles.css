@@ -50,6 +50,10 @@
   --light-2: #ffd166;
   --light-3: #66e08f;
   --light-4: #6cc4ff;
+  --medal-bronze: #d9905a;
+  --medal-silver: #b9c4d4;
+  --medal-gold: #ffcf4d;
+  --medal-platinum: #8be8e0;
   color-scheme: dark;
   font-family: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
   /* Darstellungsgröße aus den Einstellungen (0.99.0), gesetzt in applySettings */
@@ -1239,3 +1243,23 @@ button.toggle { display: inline-flex; align-items: center; gap: 0.4rem; text-ali
 .idle-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .idle-chips button.bad { color: var(--bad); border-color: var(--bad); }
 .queue-group .meter { display: block; margin: 0.2rem 0 0; }
+
+/* Achievements (Phase 170) */
+.achievements { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.achievement { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.7rem; border: 1px solid var(--line); border-radius: 4px; background: var(--bg-row); }
+.achievement.earned { border-color: var(--control-border); }
+.achievement h3, .achievement p { margin: 0; }
+.achievement-tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; margin: 0; padding: 0; list-style: none; text-align: center; }
+.achievement-tiers li { display: flex; flex-direction: column; align-items: center; color: var(--dim); overflow-wrap: anywhere; }
+.achievement-tiers li.earned { color: var(--text); }
+.achievement-next { display: flex; align-items: center; gap: 0.5rem; }
+.achievement-next .meter { flex: 1 1 auto; }
+.achievement-next .small { white-space: nowrap; }
+.medal { width: 2.2rem; height: 2.2rem; fill: none; stroke: var(--dim); stroke-width: 1.2; opacity: 0.55; }
+.medal.earned { opacity: 1; stroke: var(--medal); }
+.medal.earned .medal-disc { fill: var(--medal); }
+.medal.earned .medal-star { fill: var(--bg-panel); stroke: none; }
+.medal.tier-1 { --medal: var(--medal-bronze); }
+.medal.tier-2 { --medal: var(--medal-silver); }
+.medal.tier-3 { --medal: var(--medal-gold); }
+.medal.tier-4 { --medal: var(--medal-platinum); }

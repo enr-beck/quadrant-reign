@@ -17,10 +17,11 @@ export const ACCOUNT_SYNC_MS = 10_000;
  * kommt vor den Ranglisten, denn nur diese sagen, welches Imperium dem Konto gehörte. Ohne `createdAt` (vor Phase 167
  * gelöscht) zählt nur die Nummer. Gibt das freigegebene Imperium zurück.
  */
-export function removeAccountData(ctx: Pick<ServerContext, 'room' | 'push' | 'feedback' | 'seasons'>, id: number, createdAt: number | null): EmpireId | null {
+export function removeAccountData(ctx: Pick<ServerContext, 'room' | 'push' | 'achievements' | 'feedback' | 'seasons'>, id: number, createdAt: number | null): EmpireId | null {
   const { room } = ctx;
   const [released] = room.releaseDeletedAccounts((accountId, at) => accountId === id && (createdAt === null || at === undefined || at === createdAt));
   ctx.push?.removeAccount(id);
+  ctx.achievements?.removeAccount(id);
   ctx.feedback?.anonymizeAccount(id);
   if (ctx.seasons) {
     for (const { matchId, empireId } of ctx.seasons.store.accountEmpires(id)) {

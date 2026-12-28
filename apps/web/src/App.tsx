@@ -67,6 +67,7 @@ const TAB_ICONS: Partial<Record<TabId, IconName>> = {
   reports: 'reports',
   market: 'trade',
   ranking: 'ranking',
+  achievements: 'achievements',
   alliance: 'alliance',
   chat: 'chat',
   help: 'info',
@@ -95,6 +96,7 @@ const Market = lazyView(() => import('./views/Market').then((m) => m.Market));
 const Galaxy = lazyView(() => import('./views/Galaxy').then((m) => m.Galaxy));
 const Calculator = lazyView(() => import('./views/Calculator').then((m) => m.Calculator));
 const Ranking = lazyView(() => import('./views/Ranking').then((m) => m.Ranking));
+const Achievements = lazyView(() => import('./views/Achievements').then((m) => m.Achievements));
 const Alliance = lazyView(() => import('./views/Alliance').then((m) => m.Alliance));
 const Reports = lazyView(() => import('./views/Reports').then((m) => m.Reports));
 const Chat = lazyView(() => import('./views/Chat').then((m) => m.Chat));
@@ -114,6 +116,7 @@ const VIEWS: Record<TabId, ViewComponent> = {
   galaxy: Galaxy,
   calculator: Calculator,
   ranking: Ranking,
+  achievements: Achievements,
   alliance: Alliance,
   reports: Reports,
   help: Help,
@@ -614,6 +617,7 @@ function Game({ site, settingsMenu }: { site: Site; settingsMenu: React.ReactNod
         view={game.view}
         navigate={navigate}
         onDismiss={notifications.dismiss}
+        achievements={game.achievements.fresh}
         notice={game.online?.notice ? { code: game.online.notice, seq: game.online.noticeSeq, onDismiss: game.online.dismissNotice } : null}
       />
     </div>

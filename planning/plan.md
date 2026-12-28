@@ -47,6 +47,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 167 | Konten, Zufall, Last und Fehleranzeige ✅ (0.113.0) | [phase-167-review-fixes-2.md](phase-167-review-fixes-2.md) |
 | 168 | Kleinere Review-Funde: Gründer, Deploy, Backups, Kontrast ✅ (0.113.0) | [phase-168-review-small-fixes.md](phase-168-review-small-fixes.md) |
 | 169 | Verstecke in der Oberfläche und Sammelalbum ✅ (0.113.1) | [phase-169-easter-eggs.md](phase-169-easter-eggs.md) |
+| 170 | Achievements am Konto, Ansicht „Erfolge“ 🚧 (0.114.0) | [phase-170-achievements.md](phase-170-achievements.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1153) verschieben (Überschrift dort mitziehen).
 

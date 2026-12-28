@@ -57,6 +57,8 @@ export interface ServerConfig {
   pushFile: string;
   /** Absender im VAPID-Token (Phase 158, PUSH_SUBJECT: `mailto:…` oder https-Adresse); null = erster https-Eintrag aus ALLOWED_ORIGINS */
   pushSubject: string | null;
+  /** Achievements der Konten (Phase 170, ACHIEVEMENTS_FILE); ohne Angabe `achievements.db` neben der Kontendatenbank (von allen Welten geteilt) */
+  achievementsFile: string;
   /** Liste aller Spielwelten (Phase 153, WORLDS_FILE); null = Server ohne Weltkonfiguration */
   worldsFile: string | null;
   /** Welt dieses Prozesses (Phase 153, WORLD_ID); nur zusammen mit worldsFile */
@@ -128,6 +130,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   pushEnabled: true,
   pushFile: join('data', 'push.db'),
   pushSubject: null,
+  achievementsFile: join('data', 'achievements.db'),
   worldsFile: null,
   worldId: null,
   feedbackFile: 'data/feedback.db',
@@ -292,6 +295,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     pushEnabled: boolFrom(env.PUSH_ENABLED, DEFAULT_CONFIG.pushEnabled, 'PUSH_ENABLED'),
     pushFile: env.PUSH_FILE?.trim() || join(dirname(env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile), 'push.db'),
     pushSubject: pushSubjectFrom(env.PUSH_SUBJECT),
+    achievementsFile: env.ACHIEVEMENTS_FILE?.trim() || join(dirname(env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile), 'achievements.db'),
     worldsFile: env.WORLDS_FILE?.trim() || DEFAULT_CONFIG.worldsFile,
     worldId: env.WORLD_ID?.trim() || DEFAULT_CONFIG.worldId,
     feedbackFile: env.FEEDBACK_FILE?.trim() || DEFAULT_CONFIG.feedbackFile,

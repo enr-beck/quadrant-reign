@@ -201,13 +201,14 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
         request: 'exportData',
         result: { ok: true },
         export: {
-          format: 6,
+          format: 7,
           exportedAt: ctx.now(),
           ...data,
           ...game,
           reports: exportReports(ctx, empireId),
           feedback: ctx.feedback?.forAccount(conn.account.id) ?? [],
           pushSubscriptions: ctx.push?.exportFor(conn.account.id) ?? [],
+          achievements: ctx.achievements?.exportFor(conn.account.id) ?? { earned: [], best: {}, seasons: [] },
         },
       });
     },
