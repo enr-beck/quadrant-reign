@@ -1,6 +1,6 @@
 # Phase 171: Lizenzseite für die ausgelieferten Bibliotheken
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Lizenzprüfung, Auftrag des Users vom 2026-12-28)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ veröffentlicht mit v0.114.0 (Lizenzprüfung, Auftrag des Users vom 2026-12-28)
 
 ## Ausgangslage
 Die Lizenzprüfung ergab: React, React DOM und Scheduler (MIT) stecken im Web-Build, ihr Copyright-Vermerk und Lizenztext aber nicht. MIT verlangt, dass beides mitgeliefert wird. Eine eigene Lizenz braucht das Repository nicht.
@@ -22,6 +22,7 @@ Die Lizenzprüfung ergab: React, React DOM und Scheduler (MIT) stecken im Web-Bu
 
 ## Statuslog
 - 2026-12-28: Phase angelegt und umgesetzt. Typecheck grün; 2127 von 2128 Unit-Tests grün, der eine Fehler (Reihenfolge in den Neuigkeiten) ist behoben und `news.test.ts` danach grün; Web-Build enthält den Lizenztext; Browser-Tests `chromium` und `mobile` der Rechtsseiten grün (`iphone` erst auf GitHub).
+- 2026-12-28: Mit `v0.114.0` veröffentlicht (`e05eb2e`), voller E2E-Lauf mit `iphone` grün; Details im Statuslog von [Phase 170](phase-170-achievements.md).
 
 ## Offene Punkte
 - Der Smartphone-Test „Verstecke“ (Phase 169) scheitert gelegentlich, unabhängig von dieser Phase: Ein Tipp auf die Mütze löst einen zufälligen Trick aus. Ist es der Schlitten, fliegt er 13 s über den Rand, die Layoutprüfung wartet nur 5 s.
