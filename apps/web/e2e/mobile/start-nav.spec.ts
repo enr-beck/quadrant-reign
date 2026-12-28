@@ -14,7 +14,7 @@ import { TABS, startGame, screenshot, expectMobileLayout, forEachWidth } from '.
 test.describe.configure({ mode: 'parallel' });
 
 forEachWidth((width) => {
-  test('Datenschutz und Impressum passen auf den Bildschirm (Phase 138)', async ({ page }) => {
+  test('Datenschutz, Impressum und Lizenzen passen auf den Bildschirm (Phasen 138, 171)', async ({ page }) => {
     await page.route('**/imprint.json', (route) =>
       route.fulfill({ json: { name: 'Erika Muster', address: ['Musterweg 1', '12345 Musterstadt'], email: 'kontakt@example.org' } }),
     );
@@ -27,6 +27,10 @@ forEachWidth((width) => {
     await expect(page.getByTestId('legal-imprint').getByTestId('legal-operator')).toContainText('kontakt@example.org');
     await expectMobileLayout(page, width, 'Impressum');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-imprint.png` });
+    await page.getByRole('link', { name: 'Lizenzen' }).click();
+    await expect(page.getByTestId('legal-licenses')).toContainText('Permission is hereby granted');
+    await expectMobileLayout(page, width, 'Lizenzen');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-171-licenses.png`, fullPage: true });
   });
 
   test('Hinweis bei vollem Browserspeicher und Fehlerseite passen auf den Bildschirm (Phase 167)', async ({ page }) => {

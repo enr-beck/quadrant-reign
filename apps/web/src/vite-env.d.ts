@@ -14,6 +14,11 @@ declare const __APP_VERSION__: string;
 declare const __APP_BUILD__: string;
 
 /** Spielanleitung als HTML je Sprache (apps/web/build/gameplayDocs.ts) */
+declare module 'virtual:licenses' {
+  const licenses: import('./legal/licenses').LicenseGroup[];
+  export default licenses;
+}
+
 declare module 'virtual:gameplay-docs' {
   const docs: Record<'de' | 'en', string>;
   export default docs;

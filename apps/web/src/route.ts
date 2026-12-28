@@ -5,14 +5,14 @@ import { TAB_IDS, type TabId } from './tabs';
 export const GAMEPLAY_HASH = '#gameplay';
 
 /** Rechtliche Seiten (Phase 138): wie die Anleitung eigene Seiten über dem Spiel, vom Start und aus dem Spiel erreichbar. */
-export const LEGAL_PAGES = ['privacy', 'imprint'] as const;
+export const LEGAL_PAGES = ['privacy', 'imprint', 'licenses'] as const;
 export type LegalPageId = (typeof LEGAL_PAGES)[number];
 export const legalHash = (page: LegalPageId) => `#${page}`;
 
 /**
  * Was die Adresse zeigt:
  *  - `#gameplay` die Spielanleitung,
- *  - `#privacy` / `#imprint` Datenschutzerklärung bzw. Impressum,
+ *  - `#privacy` / `#imprint` / `#licenses` Datenschutzerklärung, Impressum bzw. Lizenzen,
  *  - `#<reiter>` einen Reiter, optional mit Unterziel (`#help/combat`),
  *  - sonst nichts Bestimmtes (leerer oder unbekannter Hash → Kommandozentrale).
  */

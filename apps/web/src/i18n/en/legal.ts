@@ -4,6 +4,7 @@ import type { Messages } from '../de.ts';
 export const legal: Messages['legal'] = {
   privacyLink: 'Privacy',
   imprintLink: 'Imprint',
+  licensesLink: 'Licenses',
   versionLabel: (version: string) => `Version ${version}`,
   updated: 'As of 24 December 2026',
   backToStart: 'Back to start',
@@ -101,5 +102,9 @@ export const legal: Messages['legal'] = {
     title: 'Imprint',
     lead: 'Information pursuant to Section 5 DDG (German Digital Services Act)',
     note: 'Quadrant Reign is a private, non-commercial hobby project.',
+  },
+  licenses: {
+    title: 'Licenses',
+    intro: 'The game uses these open source libraries. These are their copyright notices and license texts.',
   },
 };

@@ -11,6 +11,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - Online they belong to the account across all worlds, in a new shared database `achievements.db` (`ACHIEVEMENTS_FILE`, next to `ACCOUNTS_FILE`), backed up with the accounts, part of the data export (format 7) and deleted with the account. Finished seasons in the archive are taken over once at the first start: final rank, score, quadrants, research, attacks won and repelled.
 - A notice for new badges, right away or at the next join. Single player collects the same achievements, without season and alliances, in the browser.
 - Empires whose values an admin has changed collect nothing for the rest of the season (`Empire.adminAdjusted`).
+- “Licenses” page (`#licenses`, phase 171), linked next to the privacy policy and the imprint: copyright notices and license texts of the bundled libraries (React, MIT), which were missing from the build. `apps/web/build/licenses.ts` collects them from `node_modules`; the build fails if a bundled package has no license text.
 
 ### Changed
 - Protocol version 58: `ACHIEVEMENTS_QUERY`, `ACHIEVEMENTS` and `ACHIEVEMENTS_EARNED`.
