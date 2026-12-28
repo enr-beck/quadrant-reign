@@ -4,7 +4,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.114.0': {
-    title: 'Collect achievements',
+    title: 'Achievements and a licenses page',
     items: [
       added('The new “Achievements” tab collects badges for special feats, from your first 10,000 points to winning a season. Most come in bronze, silver, gold and platinum. They are purely a matter of honor and give no advantages.'),
       added('Online, achievements stay with your account forever, across all worlds and seasons. Your results from finished seasons count retroactively. In single player your browser remembers them.'),

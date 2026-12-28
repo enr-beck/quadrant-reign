@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { SETTINGS_KEY } from '../src/settings';
 import type { ThemeId } from '../src/theme/themes';
-import { LANGS, MESSAGES, openDemo, openTab, shoot, shootGrid, shootPage, shotsDir, test } from './load';
+import { LANGS, MESSAGES, openDemo, openTab, shoot, shootGrid, shootPage, shotsDir, SHOT_STYLE, test } from './load';
 
 /** Themes der Collage: drei dunkle mit verschiedenen Akzentfarben und das helle, damit die Unterschiede sichtbar sind */
 const COLLAGE_THEMES: readonly ThemeId[] = ['blue', 'imperial', 'terminal', 'light'];
@@ -39,7 +39,7 @@ for (const lang of LANGS) {
     const pngs: Buffer[] = [];
     for (const theme of COLLAGE_THEMES) {
       await openDemo(page, lang, theme);
-      pngs.push(await page.screenshot());
+      pngs.push(await page.screenshot({ style: SHOT_STYLE }));
     }
     await shootGrid(page, `${SHOTS}/18-themes.webp`, pngs, 2);
   });

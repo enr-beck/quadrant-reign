@@ -4,7 +4,7 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.114.0] - 2026-12-24
+## [0.114.0] - 2026-12-28
 
 ### Added
 - Achievements (phase 170): 15 achievements with 53 badges in the new “Achievements” tab. They cover score, quadrants, research and facility levels, attack and defense power, conquests, thefts, sabotage, attacks won and repelled, alliances and the top three of a season. Most have the tiers bronze, silver, gold and platinum. They give no advantage in the game.

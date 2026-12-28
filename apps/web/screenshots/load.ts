@@ -92,9 +92,15 @@ async function saveWebp(page: Page, png: Buffer | Buffer[], path: string, column
   }
 }
 
+/**
+ * Der Hinweis auf neue Erfolge (0.114.0) erscheint in jeder frisch geladenen Partie und läge auf allen Bildern über
+ * dem Inhalt. Nur während der Aufnahme ausblenden.
+ */
+export const SHOT_STYLE = '[data-testid="achievement-toast"] { display: none !important; }';
+
 /** Screenshot des sichtbaren Fensters bzw. eines Elements als WebP */
 export async function shoot(page: Page, path: string, target: Page | Locator = page, clip?: { x: number; y: number; width: number; height: number }) {
-  await saveWebp(page, await (clip ? page.screenshot({ clip }) : target.screenshot()), path);
+  await saveWebp(page, await (clip ? page.screenshot({ clip, style: SHOT_STYLE }) : target.screenshot({ style: SHOT_STYLE })), path);
 }
 
 /** Mehrere PNG-Aufnahmen als Raster in halber Größe in einem WebP (z. B. dieselbe Ansicht in mehreren Themes) */
