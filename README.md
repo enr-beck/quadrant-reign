@@ -9,7 +9,7 @@ A tick-based space strategy game for the browser. You grow an empire of space qu
 
 The idea comes from classic browser games of the early 2000s. Names, texts and graphics are original.
 
-**Play:** [quadrant-reign.5-222-85-223.sslip.io](https://quadrant-reign.5-222-85-223.sslip.io/) (single-player without an account, online with a username and password).
+**Play:** [quadrant-reign.softcapgames.com](https://quadrant-reign.softcapgames.com/) (single-player without an account, online with a username and password).
 
 ![Command center: mission, empire overview, events and the history chart](docs/screenshots/en/02-command-center.webp)
 
@@ -312,7 +312,7 @@ For games that run around the clock, use a small VPS instead (see the next secti
 
 ### Game server on a VPS (Hetzner)
 
-The game server runs on a Hetzner Cloud server (Ubuntu) at `wss://5-222-85-223.sslip.io`; the web interface is served by the same server at `https://quadrant-reign.5-222-85-223.sslip.io` (`.github/workflows/deploy-web.yml` on every version tag; the bare address redirects browsers there). Caddy in front of it gets Let's Encrypt certificates, forwards WebSocket connections to the game server, which only listens on `127.0.0.1:8787`, and serves the built web files: overview and single player from `/var/www/quadrant-reign/current`, each world from `/var/www/quadrant-reign/worlds/<id>/current`. Other projects on the same server get their own subdomain, never a path below the game, because browsers separate storage by origin. [sslip.io](https://sslip.io) resolves the name to the IP without any DNS setup; with an own domain, only the Caddyfile, `ALLOWED_ORIGINS` and `VITE_GAME_SERVER_URL` change.
+The game server runs on a Hetzner Cloud server (Ubuntu) at `wss://quadrant-reign.softcapgames.com`; the web interface is served by the same server at `https://quadrant-reign.softcapgames.com` (`.github/workflows/deploy-web.yml` on every version tag; the former addresses under `5-222-85-223.sslip.io` keep working, see “Another web address” below). Caddy in front of it gets Let's Encrypt certificates, forwards WebSocket connections to the game server, which only listens on `127.0.0.1:8787`, and serves the built web files: overview and single player from `/var/www/quadrant-reign/current`, each world from `/var/www/quadrant-reign/worlds/<id>/current`. Other projects on the same server get their own subdomain, never a path below the game, because browsers separate storage by origin. [sslip.io](https://sslip.io) resolves the name to the IP without any DNS setup; with an own domain, only the Caddyfile, `ALLOWED_ORIGINS` and `VITE_GAME_SERVER_URL` change.
 
 **One-time setup** of a fresh Ubuntu server, as root (can run again):
 
@@ -331,10 +331,19 @@ The configuration is `/etc/quadrant-reign/env` (same variables as above). The sc
 
 **Other projects on the same server** get their own subdomain and their own Caddy site in `/etc/caddy/sites/<project>.caddy`. The Caddyfile imports all of these files, and `setup-server.sh` never changes them. `caddy validate` checks them together with the game, so run it before every reload.
 
+**Another web address** (phase 172): point the DNS record of the new name to the server first, then run this on the server as root. It shows the changes and asks before it applies them:
+
+```sh
+git clone --depth 1 https://github.com/enr-beck/quadrant-reign /root/quadrant-reign-address
+bash /root/quadrant-reign-address/deploy/change-address.sh <ip-with-dashes>.sslip.io quadrant-reign.example.com
+```
+
+Both addresses then serve the same game. Set the variable `WEB_URL` (and `VITE_GAME_SERVER_URL`, if the game servers should use the new name too) and deploy every world: under any other address than `WEB_URL` the web interface shows the move page, which takes the data in the browser along. Players sign in once more. If you run `setup-server.sh` again later, pass the new name as its fourth argument, otherwise the Caddyfile loses it.
+
 **Security headers:** The Caddyfile written by the script sends HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and a Content-Security-Policy that allows nothing (`default-src 'none'`), because Caddy only serves the WebSocket and `/health`. The web client comes from GitHub Pages, which cannot set headers: its Content-Security-Policy is a `<meta>` tag that the build puts into `index.html` ([`apps/web/build/contentSecurityPolicy.ts`](apps/web/build/contentSecurityPolicy.ts)); it allows only the own origin and the game server from `VITE_GAME_SERVER_URL`. Deployments do not change the Caddyfile. `PRINT_CADDYFILE=1 bash deploy/setup-server.sh <site> x x` prints it without changing anything, and `node deploy/test-caddy.mjs <path to caddy>` (in CI) checks its routes with a real Caddy. After a change to the Caddy block in the script, either run `setup-server.sh` again as root (it needs `deploy_key.pub` again and also upgrades packages, rewrites the service and the deploy user's `authorized_keys` and reloads SSH), or replace only the Caddyfile:
 
 ```sh
-PRINT_CADDYFILE=1 bash deploy/setup-server.sh <ip-with-dashes>.sslip.io x x > Caddyfile.new
+PRINT_CADDYFILE=1 bash deploy/setup-server.sh <ip-with-dashes>.sslip.io x x <game-site> > Caddyfile.new
 scp Caddyfile.new root@<ip>:/etc/caddy/Caddyfile.new
 ssh root@<ip> 'caddy validate --config /etc/caddy/Caddyfile.new --adapter caddyfile \
   && cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak \
@@ -364,7 +373,8 @@ Patch tags publish the web interface of the overview, the single player game and
 | `DEPLOY_HOST` | variable | server IP |
 | `DEPLOY_SSH_KEY` | secret | private deploy key |
 | `DEPLOY_KNOWN_HOSTS` | secret | `ssh-keyscan <ip>` output; compare the fingerprint with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the server |
-| `VITE_GAME_SERVER_URL` | variable | `wss://<ip-with-dashes>.sslip.io`, used by the web builds |
+| `VITE_GAME_SERVER_URL` | variable | address of the game servers, e.g. `wss://quadrant-reign.example.com`, used by the web builds; a change signs players out |
+| `WEB_URL` | variable | official address of the game, e.g. `https://quadrant-reign.example.com`; any other shows the move page |
 
 [`deploy/deploy.sh`](deploy/deploy.sh) runs on the server:
 1. unpacks the release to `/opt/quadrant-reign/releases/<version>-<time>` (its web build to `/var/www/quadrant-reign/releases`) and installs it with `npm ci --omit=dev`

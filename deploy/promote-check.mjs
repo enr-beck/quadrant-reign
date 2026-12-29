@@ -3,7 +3,7 @@
 // the newest version tag, and what changed in between – protocol, game-core and the CHANGELOG entries.
 // Used by the skills /promote and /release; changes nothing.
 //
-//   node deploy/promote-check.mjs [--tag v0.112.0] [--base https://5-222-85-223.sslip.io] [--web https://quadrant-reign.5-222-85-223.sslip.io]
+//   node deploy/promote-check.mjs [--tag v0.112.0] [--base https://quadrant-reign.softcapgames.com] [--web https://quadrant-reign.softcapgames.com]
 //
 // Exit code 0; the line "verdict:" at the end sums up: up-to-date, promote, protocol-differs, rollback or unknown.
 import { execFileSync } from 'node:child_process';
@@ -14,9 +14,9 @@ const option = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const BASE = (option('--base') ?? 'https://5-222-85-223.sslip.io').replace(/\/$/, '');
-// The web interface lives on its own subdomain (deploy/setup-server.sh, phase 165: every world under /w/<id>/)
-const WEB = (option('--web') ?? BASE.replace('://', '://quadrant-reign.')).replace(/\/$/, '');
+const BASE = (option('--base') ?? 'https://quadrant-reign.softcapgames.com').replace(/\/$/, '');
+// The web interface has the same address as the game servers (deploy/setup-server.sh, phase 165: every world under /w/<id>/)
+const WEB = (option('--web') ?? BASE).replace(/\/$/, '');
 const HEALTH_TIMEOUT_MS = 8000;
 const MAX_ENTRY_LENGTH = 140;
 

@@ -16,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const caddy = process.argv[2] ?? 'caddy';
 const SITE = 'example.org';
-const GAME_SITE = `quadrant-reign.${SITE}`;
+const GAME_SITE = 'game.example.net';
+const OLD_GAME_SITE = `quadrant-reign.${SITE}`;
 const OTHER_SITE = `other-project.${SITE}`;
 const CADDY_PORT = 18080;
 const START_WAIT_MS = 10_000;
@@ -52,7 +53,7 @@ const servers = await Promise.all(
   }),
 );
 
-let caddyfile = execFileSync('bash', [slashes(path.join(here, 'setup-server.sh')), SITE, 'https://example.org', 'unused'], {
+const print = (...gameSite) => execFileSync('bash', [slashes(path.join(here, 'setup-server.sh')), SITE, 'https://example.org', 'unused', ...gameSite], {
   encoding: 'utf8',
   env: {
     ...process.env,
@@ -62,9 +63,10 @@ let caddyfile = execFileSync('bash', [slashes(path.join(here, 'setup-server.sh')
     CADDY_TEST_SITES_DIR: slashes(path.join(work, 'sites')),
   },
 });
+let caddyfile = print(GAME_SITE);
 for (const { world, port } of servers) caddyfile = caddyfile.replaceAll(`127.0.0.1:${world.port}`, `127.0.0.1:${port}`);
 // Plain HTTP on a local port, no certificates, no admin port
-caddyfile = caddyfile.replace(`\n${GAME_SITE} {`, `\nhttp://${GAME_SITE}:${CADDY_PORT} {`).replace(`\n${SITE} {`, `\nhttp://${SITE}:${CADDY_PORT} {`);
+caddyfile = caddyfile.replace(`\n${GAME_SITE}, ${OLD_GAME_SITE} {`, `\nhttp://${GAME_SITE}:${CADDY_PORT}, http://${OLD_GAME_SITE}:${CADDY_PORT} {`).replace(`\n${SITE} {`, `\nhttp://${SITE}:${CADDY_PORT} {`);
 writeFileSync(path.join(work, 'Caddyfile'), `{\n\tadmin off\n\tauto_https off\n}\n${caddyfile}`);
 
 let log = '';
@@ -90,6 +92,11 @@ const request = (url, { upgrade = false, host = GAME_SITE } = {}) =>
   });
 
 let failures = 0;
+// Without an address of its own the game stays on the subdomain of the server
+if (!print().includes(`\n${OLD_GAME_SITE} {`)) {
+  failures++;
+  console.log('  FAIL default address');
+}
 const expect = async (what, url, wanted, options) => {
   const r = await request(url, options).catch((e) => ({ status: 0, body: e.message, headers: {} }));
   const got = { body: r.body, status: r.status, location: r.headers.location, cache: r.headers['cache-control'], frame: r.headers['x-frame-options'] };
@@ -129,6 +136,10 @@ try {
   await expect('missing file', '/nothing.txt', { status: 404 });
   await expect('old address in the browser', '/', { status: 302, location: `https://${GAME_SITE}/` }, { host: SITE });
   await expect('old address: upgrade for the main world', '/', { status: 101, body: `upgrade:${worlds.find((w) => w.path === '/').id}/` }, { upgrade: true, host: SITE });
+  // Phase 172: the former address serves the same files (they show the move page) and still takes connections
+  await expect('former web address', '/', { status: 200, body: 'web:newest' }, { host: OLD_GAME_SITE });
+  await expect('former web address: world', '/w/vega/', { status: 200, body: 'web:vega' }, { host: OLD_GAME_SITE });
+  await expect('former web address: upgrade', '/w/vega', { status: 101, body: 'upgrade:vega/' }, { upgrade: true, host: OLD_GAME_SITE });
   await expect('site of another project', '/', { status: 200, body: 'other project' }, { host: OTHER_SITE });
 } catch (error) {
   failures++;

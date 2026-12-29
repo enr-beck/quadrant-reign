@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_SERVER_SELECTION?: string;
   /** Nur im Build für die alte Adresse (GitHub Pages, Phase 138): neue Adresse des Spiels; zeigt statt des Spiels die Umzugsseite */
   readonly VITE_MOVED_TO?: string;
+  /** Offizielle Adresse des Spiels (Phase 172); unter jeder anderen zeigt der Build die Umzugsseite. Ohne Angabe überall das Spiel */
+  readonly VITE_WEB_URL?: string;
 }
 
 /** Version und Build-Kennung dieses Clients (vite.config.ts) */

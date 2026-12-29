@@ -27,19 +27,25 @@ function memoryStorage(initial: Record<string, string> = {}) {
   };
 }
 
+const SERVER = 'wss://spiel.example.org';
 const record = (extra: object) =>
   JSON.stringify({ url: 'wss://server', active: true, session: null, username: null, token: null, playerId: null, name: 'Alpha', ...extra });
 
 describe('Umzug (Phase 138)', () => {
   it('nimmt nur Einträge des Spiels mit, keine fremden Seiten unter derselben Adresse', () => {
     const storage = memoryStorage({ [SAVE_KEY]: '{"x":1}', 'quadrant-reign.settings': '{}', 'andere-seite.daten': 'x' });
-    expect(collectTransfer(storage)).toEqual({ [SAVE_KEY]: '{"x":1}', 'quadrant-reign.settings': '{}' });
+    expect(collectTransfer(storage, SERVER)).toEqual({ [SAVE_KEY]: '{"x":1}', 'quadrant-reign.settings': '{}' });
   });
 
   it('lässt die Sitzung eines Kontos zurück, behält aber das Token eines Imperiums ohne Konto', () => {
-    expect(collectTransfer(memoryStorage({ [ONLINE_KEY]: record({ session: 'geheim', username: 'Cap' }) }))).toEqual({});
-    const legacy = collectTransfer(memoryStorage({ [ONLINE_KEY]: record({ token: 't-1', playerId: 'empire-02' }) }));
+    expect(collectTransfer(memoryStorage({ [ONLINE_KEY]: record({ session: 'geheim', username: 'Cap' }) }), SERVER)).toEqual({});
+    const legacy = collectTransfer(memoryStorage({ [ONLINE_KEY]: record({ token: 't-1', playerId: 'empire-02' }) }), SERVER);
     expect(JSON.parse(legacy[ONLINE_KEY]!)).toMatchObject({ token: 't-1', playerId: 'empire-02', session: null, username: null });
+  });
+
+  it('nennt im mitgenommenen Zugang die heutige Serveradresse (Phase 172)', () => {
+    const taken = collectTransfer(memoryStorage({ [ONLINE_KEY]: record({ url: 'wss://5-222-85-223.sslip.io/w/vega', token: 't-1' }) }), SERVER);
+    expect(JSON.parse(taken[ONLINE_KEY]!)).toMatchObject({ url: `${SERVER}/w/vega`, token: 't-1' });
   });
 
   it('packt und entpackt verlustfrei; Kaputtes und Fremdes ergibt null', async () => {

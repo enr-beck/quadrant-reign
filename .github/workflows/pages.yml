@@ -3,7 +3,7 @@
 # players who still have the old address updates to it; the page carries their local data to the new address.
 # Ordinary pushes to master do not deploy. Manual run: gh workflow run pages.yml (deploys the chosen branch).
 # Tags publish only after a full green E2E run for the tagged commit (e2e-gate.yml).
-# Repository variables: WEB_URL (new address of the game, e.g. https://quadrant-reign.5-222-85-223.sslip.io) and
+# Repository variables: WEB_URL (new address of the game, e.g. https://quadrant-reign.softcapgames.com) and
 # VITE_GAME_SERVER_URL (e.g. wss://game.example.com, only for the Content-Security-Policy of the build).
 name: Pages
 

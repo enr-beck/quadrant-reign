@@ -1,20 +1,20 @@
 ---
 name: server-ops
-description: Operate the live Quadrant Reign game server on Hetzner (wss://5-222-85-223.sslip.io) over SSH - health, service status, logs, configuration, backups and restore, accounts (reset password, admin) and feedback. Use when the user asks about the live/production server, "Server-Status", logs, backups, an account problem of a player, or live feedback.
+description: Operate the live Quadrant Reign game server on Hetzner (wss://quadrant-reign.softcapgames.com) over SSH - health, service status, logs, configuration, backups and restore, accounts (reset password, admin) and feedback. Use when the user asks about the live/production server, "Server-Status", logs, backups, an account problem of a player, or live feedback.
 argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
 ---
 
 # Live-Server betreiben
 
 ## Verbindung
-- Server: Hetzner CPX02, `root@5.222.85.223`; öffentlich `wss://5-222-85-223.sslip.io` (Caddy → `127.0.0.1:8787`, Browser werden weitergeleitet), Web-Client `https://quadrant-reign.5-222-85-223.sslip.io` aus `/var/www/quadrant-reign/current` (seit Phase 138; Caddyfile in `deploy/setup-server.sh`, Impressumsdaten `/etc/quadrant-reign/public/imprint.json`).
+- Server: Hetzner CPX02, `root@5.222.85.223`; öffentlich `wss://quadrant-reign.softcapgames.com` (Caddy → `127.0.0.1:8787`; bis Phase 172 live ist und weiterhin auch unter `5-222-85-223.sslip.io`), Web-Client `https://quadrant-reign.softcapgames.com` aus `/var/www/quadrant-reign/current` (seit Phase 138; Caddyfile in `deploy/setup-server.sh`, Impressumsdaten `/etc/quadrant-reign/public/imprint.json`).
 - **SSH nur aus Git Bash mit dem Windows-Client** (ssh-agent hält den Schlüssel):
   `/c/Windows/System32/OpenSSH/ssh.exe root@5.222.85.223 '<befehl>'`
   Nicht aus PowerShell 5.1 (entfernt Anführungszeichen). Keine interaktiven/endlosen Befehle (`-f`, `less`, `nano`): immer mit Limit, z. B. `journalctl ... -n 100 --no-pager`.
 - Pfade: Service `quadrant-reign`, Konfiguration `/etc/quadrant-reign/env`, Daten `/var/lib/quadrant-reign`, Releases `/opt/quadrant-reign/releases`, aktiv `/opt/quadrant-reign/current`, Service-User `quadrant`.
 
 ## Nur lesen (ohne Rückfrage)
-- Status von außen: `curl -s https://5-222-85-223.sslip.io/health`
+- Status von außen: `curl -s https://quadrant-reign.softcapgames.com/health`
 - Service: `systemctl status quadrant-reign --no-pager`
 - Log: `journalctl -u quadrant-reign -n 200 --no-pager` (ggf. `--since "1 hour ago"`, `| grep -i error`)
 - Auffällige Anfragen (Phase 152): `journalctl -u quadrant-reign --since "14 days ago" --no-pager | grep "Auffällige Anfragen" | tail -50`. Je Absender und Zeitfenster (10 min) eine Zeile; „verdächtig“ schickt der Web-Client nie, „abgelehnt“ sind gehäufte normale Ablehnungen. Vor einem Verdacht gegen Spieler prüfen, ob ein Fehler im Client oder ein veralteter Client die Ursache ist.
@@ -40,7 +40,7 @@ argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
 - Passwort zurücksetzen / Admin setzen: `accountsCli` mit entsprechendem Befehl; temporäres Passwort nur dem User zeigen.
 - Feedback als gelesen markieren: `feedbackCli.ts read <ID|all>`.
 - Manuelles Zurückrollen: lieber `gh workflow run deploy-server.yml -f target=<stable|edge> -f ref=v<alt>`; per Hand den Symlink der Welt (`/opt/quadrant-reign/current` für Prisma, `/opt/quadrant-reign/worlds/<id>/current` für Vega/Altair) auf ein älteres Release, Neustart (README, „Game server on a VPS (Hetzner)“).
-- Welche Version läuft wo: `curl -s https://5-222-85-223.sslip.io/health` (Prisma) und `…/w/vega/health`, `…/w/altair/health` (Feld `version`).
+- Welche Version läuft wo: `curl -s https://quadrant-reign.softcapgames.com/health` (Prisma) und `…/w/vega/health`, `…/w/altair/health` (Feld `version`).
 
 ## Deployment
 Nicht per SSH, sondern über die GitHub Action `deploy-server.yml` (Phase 157): Ein Minor-Tag `v0.<n>.0` deployt nur die edge-Welt Prisma; die Produktivwelten Vega und Altair (`channel: stable` in `deploy/worlds.json`) nur per `gh workflow run deploy-server.yml -f target=stable [-f ref=v0.<n>.<m>]` (ohne Tag: neuester Versions-Tag), mit Freigabe in GitHub. Bei einer Protokolländerung startet der Tag-Lauf danach selbst den stable-Deploy (Job `stable-follow`), der ebenfalls auf die Freigabe wartet. Ungetaggter Stand nur auf Prisma: `-f target=edge -f ref=<branch|commit>` (ohne E2E-Gate). Tags und Freigaben nur auf ausdrücklichen Wunsch.

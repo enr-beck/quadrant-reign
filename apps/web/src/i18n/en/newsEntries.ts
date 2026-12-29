@@ -3,6 +3,14 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.114.1': {
+    title: 'An address of its own',
+    items: [
+      changed('The game now has an address of its own: quadrant-reign.softcapgames.com. The previous one takes your single-player game, settings and read markers along. For online play, sign in once more; your empire stays as it is.'),
+      changed('Turn notifications on once more at the new address. If you installed the game as an app, install it again there.'),
+      changed('Privacy, imprint and licenses open in a tab of their own, so your game stays open.'),
+    ],
+  },
   '0.114.0': {
     title: 'Achievements and a licenses page',
     items: [

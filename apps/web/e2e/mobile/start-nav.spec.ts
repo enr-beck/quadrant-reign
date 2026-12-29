@@ -19,7 +19,9 @@ forEachWidth((width) => {
       route.fulfill({ json: { name: 'Erika Muster', address: ['Musterweg 1', '12345 Musterstadt'], email: 'kontakt@example.org' } }),
     );
     await startGame(page);
-    await page.getByRole('link', { name: 'Datenschutz' }).click();
+    // Die Links öffnen einen eigenen Tab (app.spec.ts); für die Maße genügt dieselbe Adresse hier
+    await expect(page.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute('target', '_blank');
+    await page.goto(`${SOLO_PATH}#privacy`);
     await expect(page.getByTestId('legal-operator')).toContainText('Erika Muster');
     await expectMobileLayout(page, width, 'Datenschutzerklärung');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-42-privacy.png`, fullPage: true });

@@ -457,10 +457,10 @@ export const install: Messages['install'] = {
 
 export const move: Messages['move'] = {
   title: 'Quadrant Reign a déménagé',
-  body: 'Le jeu fonctionne désormais à une nouvelle adresse, juste à côté du serveur de jeu :',
+  body: 'Le jeu a désormais sa propre adresse :',
   carry: 'Votre partie solo, vos paramètres et marqueurs de lecture vous suivent. Ils voyagent emballés dans le lien et n’atteignent jamais un serveur.',
   nothing: 'Rien du jeu n’est stocké dans ce navigateur, vous pouvez donc changer tout de suite.',
-  login: 'Jeu en ligne : connectez-vous à la nouvelle adresse avec votre nom d’utilisateur et votre mot de passe. Votre empire reste tel quel.',
+  login: 'Jeu en ligne : connectez-vous à la nouvelle adresse avec votre nom d’utilisateur et votre mot de passe. Votre empire reste tel quel. Réactivez-y les notifications.',
   go: 'Déménager avec mes données',
   goPlain: 'Aller à la nouvelle adresse',
   preparing: 'Emballage de vos données …',
