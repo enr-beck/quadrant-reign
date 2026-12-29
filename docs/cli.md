@@ -10,6 +10,7 @@ A wrong call prints the usage line of the command and exits with code 2.
 | [`npm run server`](#development) | online game server | – |
 | [`npm run typecheck`, `npm test`, `npm run e2e`](#development) | checks | – |
 | [`npm run docs`, `npm run screenshots`](#generated-documentation) | regenerate tables and screenshots of the guide | – |
+| [`npm run website`](#generated-documentation) | texts and pictures for the page on softcapgames.com | – |
 | [`npm run simulate`](#simulate) | offline AI simulation for balancing | – |
 | [`npm run simulate:reference`, `npm run simulate:compare`](#simulation-archive) | reference run and comparison of archived runs | – |
 | [`npm run accounts`](#accounts) | reset a password | yes |
@@ -36,6 +37,7 @@ Targeted browser tests run inside `apps/web`: `npx playwright test e2e/game/app.
 ```sh
 npm run docs         # race and ship tables in docs/gameplay*.md from the constants (after balancing changes)
 npm run screenshots  # screenshots in docs/screenshots/{en,de} from a simulated game
+npm run website      # texts, screenshots and news for the page on softcapgames.com, into apps/web/dist/website (after the web build)
 npm run icons -w apps/web   # app icons from the SVG source
 ```
 

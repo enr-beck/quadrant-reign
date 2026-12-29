@@ -14,12 +14,17 @@ export interface NewsRelease {
    * Zeitzone. Daraus kommen Datum (CHANGELOG) und Uhrzeit (Anzeige in der Zeitzone des Spielers).
    */
   published: string;
+  /**
+   * Größere Neuerung (neue Inhalte oder Spielweisen, keine Korrekturen, kein Balancing). softcapgames.com zeigt die
+   * neuesten drei mit Titel und erstem Punkt, der also für sich verständlich sein muss.
+   */
+  highlight?: true;
 }
 
 export const NEWS: readonly NewsRelease[] = [
-  { version: '0.114.0', published: '2026-12-28T21:20:48+01:00' },
+  { version: '0.114.0', published: '2026-12-28T21:20:48+01:00', highlight: true },
   { version: '0.113.1', published: '2026-12-24T02:19:30+01:00' },
-  { version: '0.113.0', published: '2026-12-24T01:27:29+01:00' },
+  { version: '0.113.0', published: '2026-12-24T01:27:29+01:00', highlight: true },
   { version: '0.112.5', published: '2026-12-23T20:00:25+01:00' },
   { version: '0.112.4', published: '2026-12-23T17:21:05+01:00' },
   { version: '0.112.3', published: '2026-12-23T15:54:58+01:00' },
@@ -39,7 +44,7 @@ export const NEWS: readonly NewsRelease[] = [
   { version: '0.106.0', published: '2026-12-17T00:15:00+01:00' },
   { version: '0.105.0', published: '2026-12-16T23:16:00+01:00' },
   { version: '0.104.0', published: '2026-12-16T21:36:04+01:00' },
-  { version: '0.103.0', published: '2026-12-16T19:26:39+01:00' },
+  { version: '0.103.0', published: '2026-12-16T19:26:39+01:00', highlight: true },
   { version: '0.102.1', published: '2026-12-16T18:40:21+01:00' },
   { version: '0.102.0', published: '2026-12-16T02:09:02+01:00' },
   { version: '0.101.0', published: '2026-12-16T00:33:02+01:00' },
