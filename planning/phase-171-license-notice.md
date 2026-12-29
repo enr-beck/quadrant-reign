@@ -25,4 +25,4 @@ Die Lizenzprüfung ergab: React, React DOM und Scheduler (MIT) stecken im Web-Bu
 - 2026-12-28: Mit `v0.114.0` veröffentlicht (`e05eb2e`), voller E2E-Lauf mit `iphone` grün; Details im Statuslog von [Phase 170](phase-170-achievements.md).
 
 ## Offene Punkte
-- Der Smartphone-Test „Verstecke“ (Phase 169) scheitert gelegentlich, unabhängig von dieser Phase: Ein Tipp auf die Mütze löst einen zufälligen Trick aus. Ist es der Schlitten, fliegt er 13 s über den Rand, die Layoutprüfung wartet nur 5 s.
+- Keine (der zufällig scheiternde Smartphone-Test „Verstecke“ ist behoben, siehe phase-169-easter-eggs.md).
