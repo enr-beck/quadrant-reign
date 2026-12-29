@@ -8,6 +8,7 @@
  */
 import { loadOnlineRecord, ONLINE_KEY } from '../game/online';
 import { SAVE_KEY, type StorageLike } from '../game/persistence';
+import { currentServerUrl } from './address';
 
 /** Alle Einträge des Spiels beginnen so; andere Seiten unter derselben Adresse (github.io) bleiben unberührt. */
 export const TRANSFER_PREFIX = 'quadrant-reign.';
@@ -17,8 +18,8 @@ export const MAX_TRANSFER_LENGTH = 900_000;
 
 export type TransferEntries = Record<string, string>;
 
-/** Einträge des Spiels zum Mitnehmen; der Online-Zugang nur ohne Konto-Sitzung. */
-export function collectTransfer(storage: StorageLike & { length: number; key(index: number): string | null }): TransferEntries {
+/** Einträge des Spiels zum Mitnehmen; der Online-Zugang nur ohne Konto-Sitzung und mit der heutigen Serveradresse. */
+export function collectTransfer(storage: StorageLike & { length: number; key(index: number): string | null }, serverUrl: string): TransferEntries {
   const entries: TransferEntries = {};
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
@@ -27,7 +28,7 @@ export function collectTransfer(storage: StorageLike & { length: number; key(ind
     if (value !== null) entries[key] = value;
   }
   const online = loadOnlineRecord(storage);
-  if (online?.token) entries[ONLINE_KEY] = JSON.stringify({ ...online, session: null, username: null });
+  if (online?.token) entries[ONLINE_KEY] = JSON.stringify({ ...online, url: currentServerUrl(online.url, serverUrl), session: null, username: null });
   return entries;
 }
 

@@ -1,12 +1,24 @@
 /**
- * Umzugsseite (Phase 138): Ein Build mit VITE_MOVED_TO (GitHub Pages) zeigt nur diese Seite statt des Spiels.
+ * Umzugsseite (Phase 138): Ein Build mit VITE_MOVED_TO (GitHub Pages) zeigt nur diese Seite statt des Spiels, ebenso
+ * jeder Build unter einer anderen als der offiziellen Adresse (VITE_WEB_URL, Phase 172).
  * Der Spieler entscheidet per Knopf, ob seine Daten mitreisen; ohne gespeicherte Daten genügt ein Link.
  */
 import { useMemo, useState } from 'react';
 import { browserStorage } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
+import { removePushSubscription } from '../push';
+import { DEFAULT_SERVER_URL } from '../site';
 import { LegalLinks } from '../views/Legal';
 import { collectTransfer, encodeTransfer, transferUrl, type TransferEntries } from './transfer';
+
+/** So lange wartet der Umzug höchstens auf das Abmelden der Benachrichtigungen */
+const PUSH_TIMEOUT_MS = 1_500;
+
+/** Das Abo dieser Adresse endet mit dem Umzug, sonst käme am neuen Ort jede Benachrichtigung doppelt. */
+async function endPush(): Promise<void> {
+  if (!('serviceWorker' in navigator)) return;
+  await Promise.race([removePushSubscription().catch(() => null), new Promise((resolve) => setTimeout(resolve, PUSH_TIMEOUT_MS))]);
+}
 
 type Problem = 'tooLarge' | 'failed' | null;
 
@@ -15,7 +27,7 @@ export function MovePage({ target }: { target: string }) {
   const t = m.move;
   const entries = useMemo<TransferEntries>(() => {
     const storage = browserStorage();
-    return storage ? collectTransfer(storage) : {};
+    return storage ? collectTransfer(storage, DEFAULT_SERVER_URL) : {};
   }, []);
   const hasData = Object.keys(entries).length > 0;
   const [busy, setBusy] = useState(false);
@@ -26,7 +38,10 @@ export function MovePage({ target }: { target: string }) {
     try {
       const url = transferUrl(target, await encodeTransfer(entries));
       if (url === null) setProblem('tooLarge');
-      else window.location.assign(url);
+      else {
+        await endPush();
+        window.location.assign(url);
+      }
     } catch {
       setProblem('failed');
     } finally {
@@ -64,7 +79,7 @@ export function MovePage({ target }: { target: string }) {
         </div>
         <p className="dim">{t.bookmark}</p>
         {/* Datenschutz und Impressum liegen bei der neuen Adresse (dort gibt es imprint.json) */}
-        <LegalLinks base={`${target.replace(/\/+$/, '')}/`} />
+        <LegalLinks base={new URL('/', target).href} />
       </main>
     </div>
   );

@@ -105,7 +105,7 @@ export function Legal({ page, inGame, backHref = '#', settingsMenu }: { page: Le
             </>
           )}
           {page !== 'licenses' && <p className="dim">{t.updated}</p>}
-          <LegalLinks />
+          <LegalLinks base="" newTab={false} />
         </article>
         <p className="gameplay-foot">{back}</p>
       </main>
@@ -115,17 +115,19 @@ export function Legal({ page, inGame, backHref = '#', settingsMenu }: { page: Le
 
 /**
  * Links zu Datenschutz, Impressum und Lizenzen (Startbildschirm, Spiel, Umzugsseite) und die Version dieses Builds.
- * `base`: Adresse der Seiten, sonst diese Seite.
+ * Sie öffnen einen eigenen Tab (Phase 172), damit niemand das Spiel verlässt, und dort die Übersicht: In einer Welt würde
+ * der zweite Tab dem ersten die Verbindung nehmen. `base`: Adresse, unter der die Seiten liegen.
  */
-export function LegalLinks({ base = '' }: { base?: string }) {
+export function LegalLinks({ base = '/', newTab = true }: { base?: string; newTab?: boolean }) {
   const { m } = useI18n();
+  const tab = newTab ? { target: '_blank', rel: 'noopener' } : {};
   return (
     <nav className="legal-links" aria-label={`${m.legal.privacyLink} · ${m.legal.imprintLink} · ${m.legal.licensesLink}`}>
-      <a href={`${base}#privacy`}>{m.legal.privacyLink}</a>
+      <a href={`${base}#privacy`} {...tab}>{m.legal.privacyLink}</a>
       <span aria-hidden="true"> · </span>
-      <a href={`${base}#imprint`}>{m.legal.imprintLink}</a>
+      <a href={`${base}#imprint`} {...tab}>{m.legal.imprintLink}</a>
       <span aria-hidden="true"> · </span>
-      <a href={`${base}#licenses`}>{m.legal.licensesLink}</a>
+      <a href={`${base}#licenses`} {...tab}>{m.legal.licensesLink}</a>
       <span aria-hidden="true"> · </span>
       <VersionCredits />
     </nav>

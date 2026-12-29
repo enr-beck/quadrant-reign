@@ -484,10 +484,10 @@ export const install = {
 /** Umzugsseite auf der alten Adresse (GitHub Pages, Phase 138) */
 export const move = {
   title: 'Quadrant Reign ist umgezogen',
-  body: 'Das Spiel läuft jetzt auf einer neuen Adresse, direkt beim Spielserver:',
+  body: 'Das Spiel hat jetzt eine eigene Adresse:',
   carry: 'Dein Einzelspiel, deine Einstellungen und Lesemarken nimmst du mit. Sie reisen gepackt im Link und gehen an keinen Server.',
   nothing: 'In diesem Browser ist nichts vom Spiel gespeichert, du kannst direkt wechseln.',
-  login: 'Online-Spiel: Melde dich auf der neuen Adresse mit Benutzername und Passwort an. Dein Imperium bleibt, wie es ist.',
+  login: 'Online-Spiel: Melde dich auf der neuen Adresse mit Benutzername und Passwort an. Dein Imperium bleibt, wie es ist. Benachrichtigungen schaltest du dort neu ein.',
   go: 'Mit meinen Daten umziehen',
   goPlain: 'Zur neuen Adresse',
   preparing: 'Daten werden gepackt …',

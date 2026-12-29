@@ -43,7 +43,7 @@ jobs:
     # Erscheint dadurch unter "Deployments" im Repository (wie GitHub Pages)
     environment:
       name: ${{ inputs.environment }}
-      url: https://5-222-85-223.sslip.io
+      url: https://quadrant-reign.softcapgames.com
     outputs:
       stable_behind: ${{ steps.upload.outputs.stable_behind }}
     env:
@@ -71,12 +71,23 @@ jobs:
             echo "::error::Tag $TAG does not match package.json version $expected"
             exit 1
           fi
+      - name: The official address answers
+        # Phase 172: every other address shows the move page, so nobody could play if this one did not work
+        if: vars.WEB_URL != ''
+        env:
+          WEB_URL: ${{ vars.WEB_URL }}
+        run: |
+          curl -fsS --retry 5 --retry-all-errors --max-time 20 -o /dev/null "${WEB_URL%/}/worlds.json" || {
+            echo "::error::$WEB_URL/worlds.json does not answer - set up the address first (deploy/change-address.sh) or correct the variable WEB_URL"
+            exit 1
+          }
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
       - run: npm run build -w apps/web
         env:
           VITE_GAME_SERVER_URL: ${{ vars.VITE_GAME_SERVER_URL }}
+          VITE_WEB_URL: ${{ vars.WEB_URL }}
           # GITHUB_SHA is the commit of the workflow run, not of the deployed version
           BUILD_SHA: ${{ inputs.sha }}
       - name: Package release

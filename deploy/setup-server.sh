@@ -17,7 +17,8 @@
 # runs; / (overview) and /solo/ (single player) show $WEB_DIR/current. PRINT_CADDYFILE=1 only prints the Caddyfile.
 #
 # <site> carries the game server (WebSocket, /health) and sends browsers on to <game-site>, which serves the
-# web interface (default quadrant-reign.<site>). Other projects get their own subdomain, never a path below the game:
+# web interface (default quadrant-reign.<site>). With another <game-site>, quadrant-reign.<site> keeps serving the same files
+# as the former address (phase 172); a running server gets a new address with deploy/change-address.sh. Other projects get their own subdomain, never a path below the game:
 # browsers separate storage by origin, not by path (phase 138). Their Caddy sites are files in /etc/caddy/sites/*.caddy,
 # which the Caddyfile imports; this script writes only the Caddyfile and leaves these files alone.
 #
@@ -34,7 +35,8 @@ set -euo pipefail
 SITE=${1:?usage: setup-server.sh <site> <allowed-origin> <deploy-public-key-file>}
 ORIGIN=${2:?missing allowed origin, e.g. https://user.github.io}
 DEPLOY_KEY_FILE=${3:?missing deploy public key file}
-GAME_SITE=${4:-quadrant-reign.$SITE}
+OLD_GAME_SITE=quadrant-reign.$SITE
+GAME_SITE=${4:-$OLD_GAME_SITE}
 WORLDS_SOURCE=${5:-$(dirname "$(readlink -f "$0")")/worlds.json}
 NODE_MAJOR=24
 SWAP_SIZE=1G
@@ -85,6 +87,8 @@ caddyfile() {
     printf "\t\thandle /w/%s {\n\t\t\tredir * /w/%s/ 302\n\t\t}\n", $1, $1
     printf "\t\thandle_path /w/%s/* {\n\t\t\troot * %s/worlds/%s/current\n\t\t\timport web_files\n\t\t}\n", $1, dir, $1
   }')
+  local web_sites=$GAME_SITE
+  [ "$GAME_SITE" = "$OLD_GAME_SITE" ] || web_sites="$GAME_SITE, $OLD_GAME_SITE"
   cat <<EOF
 (security) {
 	header {
@@ -122,7 +126,7 @@ $server_routes
 	file_server
 }
 
-$GAME_SITE {
+$web_sites {
 	import security
 	route {
 		import game_server
@@ -247,7 +251,7 @@ if [ ! -f "$CONF_DIR/env" ]; then
 HOST=127.0.0.1
 PORT=$PORT
 TRUST_PROXY=true
-ALLOWED_ORIGINS=$ORIGIN,https://$GAME_SITE
+ALLOWED_ORIGINS=$ORIGIN,https://$GAME_SITE$([ "$GAME_SITE" = "$OLD_GAME_SITE" ] || echo ",https://$OLD_GAME_SITE")
 DATA_FILE=$DATA_DIR/game.json
 ACCOUNTS_FILE=$DATA_DIR/accounts.db
 CHAT_FILE=$DATA_DIR/chat.db

@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.114.1] - 2026-12-29
+
+### Added
+- Address of its own (phase 172): the game moves to https://quadrant-reign.softcapgames.com. Every web build knows its official address (`VITE_WEB_URL`, from the repository variable `WEB_URL`) and shows the move page under any other, which leads to the same world or the single-player game. The former address keeps serving the files and taking connections.
+- `deploy/change-address.sh` gives a running server a new web address: Caddyfile with both addresses and `ALLOWED_ORIGINS` for every world, with a preview, a question and a way back if a world does not answer. `deploy/test-change-address.sh` checks it in CI.
+- The deployments stop if the official address does not answer.
+
+### Changed
+- Privacy policy, imprint and licenses open in a tab of their own, so nobody leaves a running game. The tab shows the overview, because a second tab of the same world would take over its connection.
+- The move page ends the push subscription of the former address, otherwise notifications would arrive twice. An empire without an account takes its access along with the new server address.
+- `setup-server.sh` with a game site of its own keeps `quadrant-reign.<site>` as the former address.
+
 ## [0.114.0] - 2026-12-28
 
 ### Added

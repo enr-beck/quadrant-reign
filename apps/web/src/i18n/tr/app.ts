@@ -457,10 +457,10 @@ export const install: Messages['install'] = {
 
 export const move: Messages['move'] = {
   title: 'Quadrant Reign taşındı',
-  body: 'Oyun artık oyun sunucusunun hemen yanında, yeni bir adreste çalışıyor:',
+  body: 'Oyunun artık kendi adresi var:',
   carry: 'Tek oyunculu oyunun, ayarların ve okundu işaretlerin de gelir. Bağlantının içinde paketlenmiş olarak taşınır ve hiçbir sunucuya ulaşmaz.',
   nothing: 'Bu tarayıcıda oyuna ait hiçbir şey saklanmıyor, hemen geçebilirsin.',
-  login: 'Çevrim içi oyun: yeni adreste kullanıcı adın ve şifrenle giriş yap. İmparatorluğun olduğu gibi kalır.',
+  login: 'Çevrim içi oyun: yeni adreste kullanıcı adın ve şifrenle giriş yap. İmparatorluğun olduğu gibi kalır. Bildirimleri orada yeniden aç.',
   go: 'Verilerimle taşın',
   goPlain: 'Yeni adrese git',
   preparing: 'Verilerin paketleniyor …',
