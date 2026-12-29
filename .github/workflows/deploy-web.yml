@@ -75,6 +75,9 @@ jobs:
         env:
           VITE_GAME_SERVER_URL: ${{ vars.VITE_GAME_SERVER_URL }}
           VITE_WEB_URL: ${{ vars.WEB_URL }}
+      # softcapgames.com fetches these texts and pictures every night for its page about the game
+      - name: Texts and pictures for softcapgames.com
+        run: npm run website
       - name: Package web interface
         run: |
           echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"

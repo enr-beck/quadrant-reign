@@ -12,6 +12,7 @@
     "e2e": "playwright test",
     "screenshots": "playwright test -c playwright.screenshots.config.ts",
     "docs": "tsx build/updateDocs.ts",
+    "website": "tsx build/website.ts",
     "icons": "node build/renderIcons.mjs"
   },
   "dependencies": {

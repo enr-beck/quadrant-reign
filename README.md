@@ -416,7 +416,10 @@ npm test             # unit tests (Vitest) in all packages
 npm run e2e          # browser tests (Playwright): desktop, Android (Chromium) and iPhone (WebKit)
 npm run screenshots  # regenerate the screenshots in docs/screenshots/{en,de} from a simulated game
 npm run docs         # regenerate the race and ship tables in docs/gameplay*.md after balancing changes
+npm run website      # texts and pictures for the page on softcapgames.com, into apps/web/dist/website (after the web build)
 ```
+
+`deploy-web.yml` publishes the output of `npm run website` with the game, and [softcapgames.com](https://www.softcapgames.com/) fetches it every night. The texts are in `apps/web/build/website-texts.ts`.
 
 Playwright needs its browsers once: `npx playwright install chromium webkit`. The browser tests start their own web and game servers, so stop `npm run dev` before running them.
 
