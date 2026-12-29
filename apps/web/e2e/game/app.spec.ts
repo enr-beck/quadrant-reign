@@ -584,45 +584,54 @@ test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neu
   await expect(page.locator('.statusbar')).toBeVisible();
 });
 
-test('Datenschutz und Impressum (Phase 138): vom Start und aus dem Spiel, Angaben aus imprint.json', async ({ page }) => {
+/** Die Rechtsseiten öffnen einen eigenen Tab (Phase 172), das Spiel bleibt stehen. */
+async function openLegal(page: Page, name: string): Promise<Page> {
+  const [tab] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name }).click()]);
+  return tab;
+}
+
+test('Datenschutz und Impressum (Phasen 138, 172): eigener Tab vom Start und aus dem Spiel, Angaben aus imprint.json', async ({ page, context }) => {
   // Ohne imprint.json (Dev-Server): Hinweis statt leerer Angaben
   await page.goto(SOLO_PATH);
   // Version des Builds neben den Links (0.104.0)
   await expect(page.locator('.legal-links .legal-version')).toHaveText(/^Version \d+\.\d+\.\d+/);
-  await page.getByRole('link', { name: 'Datenschutz' }).click();
-  const privacy = page.getByTestId('legal-privacy');
+  const privacyTab = await openLegal(page, 'Datenschutz');
+  await expect(privacyTab).toHaveURL(/^[^/]+\/\/[^/]+\/#privacy$/);
+  const privacy = privacyTab.getByTestId('legal-privacy');
   await expect(privacy.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeVisible();
   await expect(privacy.getByRole('heading', { name: 'Hosting und Verschlüsselung' })).toBeVisible();
   await expect(privacy.getByRole('note')).toContainText('noch nicht hinterlegt');
-  await page.getByRole('link', { name: 'Zurück zum Start' }).first().click();
+  // Von dort zum Impressum geht es im selben Tab weiter
+  await privacyTab.getByRole('link', { name: 'Impressum' }).click();
+  await expect(privacyTab.getByTestId('legal-imprint')).toBeVisible();
+  await privacyTab.getByRole('link', { name: 'Zurück zum Start' }).first().click();
+  await expect(privacyTab.getByRole('heading', { name: 'QUADRANT REIGN' })).toBeVisible();
+  await privacyTab.close();
   await expect(page.getByRole('heading', { name: 'QUADRANT REIGN' })).toBeVisible();
 
   // Mit imprint.json (auf dem Server aus /etc/quadrant-reign/public/)
-  await page.route('**/imprint.json', (route) =>
+  await context.route('**/imprint.json', (route) =>
     route.fulfill({ json: { name: 'Erika Muster', address: ['Musterweg 1', '12345 Musterstadt'], email: 'kontakt@example.org' } }),
   );
   await startGame(page);
-  // Im Spiel: Links unter jeder Ansicht, Rückweg zum zuletzt offenen Reiter
+  // Im Spiel: Links unter jeder Ansicht, das Spiel bleibt auf seinem Reiter
   await openTab(page, 'Markt');
-  await page.getByRole('link', { name: 'Impressum' }).click();
-  const imprint = page.getByTestId('legal-imprint');
+  const imprint = (await openLegal(page, 'Impressum')).getByTestId('legal-imprint');
   await expect(imprint.getByRole('heading', { name: 'Angaben gemäß § 5 DDG' })).toBeVisible();
   await expect(imprint.getByTestId('legal-operator')).toContainText('Erika Muster');
   await expect(imprint.getByTestId('legal-operator')).toContainText('12345 Musterstadt');
   await expect(imprint.getByRole('link', { name: 'kontakt@example.org' })).toHaveAttribute('href', 'mailto:kontakt@example.org');
-  await page.getByRole('link', { name: 'Zurück zum Spiel' }).first().click();
   await expect(page).toHaveURL(/#market$/);
+  await expect(page.locator('.statusbar')).toBeVisible();
 });
 
 test('Lizenzen (Phase 171): Copyright-Vermerk und Lizenztext von React, erreichbar neben dem Impressum', async ({ page }) => {
   await page.goto(SOLO_PATH);
-  await page.getByRole('link', { name: 'Lizenzen' }).click();
-  const licenses = page.getByTestId('legal-licenses');
+  const licenses = (await openLegal(page, 'Lizenzen')).getByTestId('legal-licenses');
   await expect(licenses.getByRole('heading', { name: 'Lizenzen', level: 1 })).toBeVisible();
   await expect(licenses.getByRole('heading', { name: /react-dom/ })).toBeVisible();
   await expect(licenses).toContainText('Copyright (c) Meta Platforms');
   await expect(licenses).toContainText('Permission is hereby granted');
-  await page.getByRole('link', { name: 'Zurück zum Start' }).first().click();
   await expect(page.getByRole('heading', { name: 'QUADRANT REIGN' })).toBeVisible();
 });
 

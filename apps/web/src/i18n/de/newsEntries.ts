@@ -5,6 +5,14 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.114.1': {
+    title: 'Eigene Adresse',
+    items: [
+      changed('Das Spiel hat jetzt eine eigene Adresse: quadrant-reign.softcapgames.com. Die bisherige nimmt dein Einzelspiel, deine Einstellungen und Lesemarken mit. Online meldest du dich einmal neu an, dein Imperium bleibt, wie es ist.'),
+      changed('Benachrichtigungen schaltest du am neuen Ort einmal neu ein. Hast du das Spiel als App installiert, installiere es dort neu.'),
+      changed('Datenschutz, Impressum und Lizenzen öffnen einen eigenen Tab, dein Spiel bleibt offen.'),
+    ],
+  },
   '0.114.0': {
     title: 'Erfolge und Lizenzseite',
     items: [

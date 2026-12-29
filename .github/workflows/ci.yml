@@ -72,6 +72,8 @@ jobs:
         # Phases 157 and 165: edge/stable/all/single world, server and web interface together, protocol guard, rollback
         # and cleanup of deploy/deploy.sh and deploy/deploy-web.sh with stubbed system commands
         run: bash deploy/test-deploy.sh
+      - name: New web address for a running server (dry run)
+        run: bash deploy/test-change-address.sh
       - name: Caddy routes worlds, overview and single player (deploy/setup-server.sh)
         env:
           CADDY_VERSION: 2.6.2 # the version on the server (Ubuntu package)

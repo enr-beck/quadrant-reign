@@ -7,6 +7,7 @@ import { belongsToOverview, modeFromPath, startTarget } from './mode';
 import { loadSite } from './site';
 import { I18nContext } from './i18n/I18nContext';
 import { createI18n, loadMessagesWithFallback } from './i18n/i18n';
+import { officialTarget } from './move/address';
 import { ImportPage } from './move/ImportPage';
 import { MovePage } from './move/MovePage';
 import { importFromHash } from './move/transfer';
@@ -45,9 +46,12 @@ window.addEventListener('vite:preloadError', (event) => {
 
 // Phase 138: Ein Build für die alte Adresse (VITE_MOVED_TO) zeigt nur die Umzugsseite; die neue Adresse übernimmt
 // mitgebrachte Daten (#import=…), bevor das Spiel den Speicher liest.
+// Phase 172: Dasselbe zeigt der normale Build unter jeder anderen als der offiziellen Adresse (VITE_WEB_URL).
 // Im Dev-Server (Browser-Tests) zusätzlich per ?movedTo=…, weil er die Umgebung nur beim Start liest; im Build entfällt das.
 const movedTo =
-  import.meta.env.VITE_MOVED_TO?.trim() || (import.meta.env.DEV ? new URLSearchParams(window.location.search).get('movedTo') : null) || null;
+  import.meta.env.VITE_MOVED_TO?.trim() ||
+  (import.meta.env.DEV ? new URLSearchParams(window.location.search).get('movedTo') : null) ||
+  officialTarget(import.meta.env.VITE_WEB_URL, window.location);
 const imported = movedTo ? null : importFromHash(window.location.hash);
 
 // Phase 165: Ein Build für alle Bereiche; der Pfad entscheidet zwischen Übersicht, Welt und Einzelspiel
