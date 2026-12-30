@@ -1,6 +1,6 @@
 # Phase 173: Seite auf softcapgames.com: Rassen und Prüfung
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt, Pull Request offen (Auftrag des Users vom 2026-12-30)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-30, PR #65 (Auftrag des Users vom 2026-12-30)
 
 ## Ausgangslage
 Seit 0.114.1 veröffentlicht das Spiel `website/page.json` und Bilder für die Detailseite auf softcapgames.com (PR #62, ohne eigene Phase). Gegenüber dem Auftrag fehlten: Zeiten genau in der Form `2026-12-30T10:00Z`, ein Test für alle Regeln samt Bilddateien und die Rassen mit ihren Flotten.

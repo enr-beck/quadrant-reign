@@ -14,6 +14,7 @@
     "simulate:reference": "tsx src/simulateCli.ts --reference",
     "simulate:compare": "tsx src/simulateArchive.ts",
     "changelog": "tsx src/changelogCli.ts",
+    "website-texts": "tsx src/websiteTextsCli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
