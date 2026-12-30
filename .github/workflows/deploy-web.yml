@@ -15,6 +15,7 @@
 #   variable DEPLOY_HOST           server address, e.g. 5.222.85.223
 #   secret   DEPLOY_SSH_KEY        private key of the deploy user (ed25519)
 #   secret   DEPLOY_KNOWN_HOSTS    host key line(s) of the server (ssh-keyscan output, checked)
+#   secret   WEBSITE_TOKEN         starts the update of softcapgames.com, see README.md
 name: Deploy web
 
 on:
@@ -75,7 +76,7 @@ jobs:
         env:
           VITE_GAME_SERVER_URL: ${{ vars.VITE_GAME_SERVER_URL }}
           VITE_WEB_URL: ${{ vars.WEB_URL }}
-      # softcapgames.com fetches these texts and pictures every night for its page about the game
+      # softcapgames.com fetches these texts and pictures for its page about the game, see the job "website"
       - name: Texts and pictures for softcapgames.com
         run: npm run website
       - name: Package web interface
@@ -100,3 +101,20 @@ jobs:
           archive="incoming/web-$VERSION-${GITHUB_SHA::8}.tgz"
           scp -q -o StrictHostKeyChecking=yes web.tgz "$HOST:$archive"
           ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$VERSION" "$archive" "$PROTOCOL" < deploy/deploy-web.sh
+
+  # softcapgames.com fetches the page about the game right away instead of at night. Without WEBSITE_TOKEN, nothing happens here.
+  website:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Start the update of the website
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::WEBSITE_TOKEN is not set, softcapgames.com fetches the page at night"
+            exit 0
+          fi
+          gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main
