@@ -19,7 +19,8 @@ export interface WebsiteTexts {
   features: { title: string; text: string }[];
   /** Bilder vom Smartphone: Datei in docs/screenshots/<sprache> und Bildunterschrift. */
   screens: [file: string, caption: string][];
-  gallery: { title: string; text: string; pictures: [file: string, caption: string][] };
+  /** Die Flotten aller Rassen; Namen und Beschreibungen kommen aus dem Spiel. `alt` beschreibt das Bild einer Rasse. */
+  gallery: { title: string; text: string; alt: (race: string) => string };
 }
 
 export const websiteTexts: Record<ContentLanguage, WebsiteTexts> = {
@@ -58,14 +59,9 @@ export const websiteTexts: Record<ContentLanguage, WebsiteTexts> = {
       ['13-mobile-market', 'Der Markt für unterwegs'],
     ],
     gallery: {
-      title: 'Ein Blick ins Imperium',
-      text: `Tabellen, Kurven und Berichte, wie es sich für ein Browsergame gehört. Die Oberfläche gibt es in ${themes} Farbschemas.`,
-      pictures: [
-        ['09-ranking', 'Rangliste mit allen Imperien'],
-        ['18-themes', `Vier von ${themes} Farbschemas`],
-        ['15-emblem', 'Das eigene Wappen entwerfen'],
-        ['21-chat', 'Chat, auch nur für die Allianz'],
-      ],
+      title: `${races} Rassen, ${races} Flotten`,
+      text: `Jede Rasse baut ihre eigenen Schiffe, dazu ein Spezialschiff, das keine andere hat. Hier siehst du sie vor ihrer Heimatwelt. Die Oberfläche gibt es in ${themes} Farbschemas.`,
+      alt: (race) => `Gezeichnete Flotte vor ihrer Heimatwelt, Rasse: ${race}.`,
     },
   },
   en: {
@@ -103,14 +99,9 @@ export const websiteTexts: Record<ContentLanguage, WebsiteTexts> = {
       ['13-mobile-market', 'The market on the go'],
     ],
     gallery: {
-      title: 'A look inside the empire',
-      text: `Tables, charts and reports, just as a browser game should have them. The interface comes in ${themes} color themes.`,
-      pictures: [
-        ['09-ranking', 'Ranking with all empires'],
-        ['18-themes', `Four of ${themes} color themes`],
-        ['15-emblem', 'Design your own emblem'],
-        ['21-chat', 'Chat, also just for the alliance'],
-      ],
+      title: `${races} races, ${races} fleets`,
+      text: `Every race builds its own ships, plus a special ship no other race has. Here they are in front of their home worlds. The interface comes in ${themes} color themes.`,
+      alt: (race) => `Drawing of a fleet in front of its home world, race: ${race}.`,
     },
   },
 };
