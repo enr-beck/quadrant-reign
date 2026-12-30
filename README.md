@@ -421,6 +421,14 @@ npm run website      # texts and pictures for the page on softcapgames.com, into
 
 `deploy-web.yml` publishes the output of `npm run website` with the game, and [softcapgames.com](https://www.softcapgames.com/) fetches it every night. With the secret `WEBSITE_TOKEN`, the workflow also starts that right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games). The texts are in `apps/web/build/website-texts.ts`, the pictures of the fleets in `docs/website` (also from `npm run screenshots`).
 
+On pull requests, [`.github/workflows/website-texts.yml`](.github/workflows/website-texts.yml) reminds you of these texts. If `CHANGELOG.md` gets a new entry under “Added”, either `website-texts.ts` changes too, or the description of the pull request says in a line of its own why the texts still hold. Read them before you write that line:
+
+```
+Website texts: not affected, because <reason>
+```
+
+The same check locally, for the commits of your branch: `npm run --silent website-texts -w apps/server -- $(git merge-base origin/master HEAD) HEAD` (the description comes from the environment variable `PR_BODY`).
+
 Playwright needs its browsers once: `npx playwright install chromium webkit`. The browser tests start their own web and game servers, so stop `npm run dev` before running them.
 
 On GitHub, [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) runs the browser tests on every push to `master` that changes the app (`apps/`, `packages/`, the guide or the dependencies), and on demand with `gh workflow run e2e.yml`. A newer push cancels a run still in progress. If a run fails, the Playwright report and traces are attached to it as an artifact for 7 days.

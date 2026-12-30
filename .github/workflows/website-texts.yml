@@ -1,0 +1,36 @@
+# Reminder on pull requests: a new entry under "Added" in CHANGELOG.md needs a look at the texts for softcapgames.com
+# (apps/web/build/website-texts.ts). Passes if that file changes too, or if the description of the pull request has the line
+#   Website texts: not affected, because <reason>
+# Also runs when the description is edited. The logic is in apps/server/src/websiteTextsCli.ts.
+name: Website texts
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-texts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  website-texts:
+    name: Website texts up to date
+    runs-on: ubuntu-latest
+    steps:
+      # The merge commit of the pull request: HEAD^1 is the target branch
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: New features and website texts
+        env:
+          # Text from outside: only as an environment variable, never inside the command
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: npm run --silent website-texts -w apps/server -- HEAD^1 HEAD
