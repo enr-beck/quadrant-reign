@@ -31,6 +31,7 @@ const write = (file, text) => {
 const { worlds } = JSON.parse(readFileSync(path.join(here, 'worlds.json'), 'utf8'));
 write('web/current/index.html', 'web:newest');
 write('web/current/assets/a.js', 'asset:newest');
+write('web/current/website/page.json', 'page');
 write('web/public/worlds.json', 'worlds');
 write('conf/imprint.json', 'imprint');
 write('sites/other-project.caddy', `http://${OTHER_SITE}:${CADDY_PORT} {\n\trespond "other project"\n}\n`);
@@ -134,6 +135,11 @@ try {
   await expect('worlds.json', '/worlds.json', { status: 200, body: 'worlds', cache: 'no-cache' });
   await expect('imprint.json', '/imprint.json', { status: 200, body: 'imprint', cache: 'no-cache' });
   await expect('missing file', '/nothing.txt', { status: 404 });
+  // Phase 173: softcapgames.com fetches these, under the former address too
+  for (const host of [GAME_SITE, OLD_GAME_SITE]) {
+    await expect(`page for the website on ${host}`, '/website/page.json', { status: 200, body: 'page' }, { host });
+    await expect(`missing picture for the website on ${host}`, '/website/nothing.webp', { status: 404 }, { host });
+  }
   await expect('old address in the browser', '/', { status: 302, location: `https://${GAME_SITE}/` }, { host: SITE });
   await expect('old address: upgrade for the main world', '/', { status: 101, body: `upgrade:${worlds.find((w) => w.path === '/').id}/` }, { upgrade: true, host: SITE });
   // Phase 172: the former address serves the same files (they show the move page) and still takes connections

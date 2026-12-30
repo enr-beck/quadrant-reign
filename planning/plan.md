@@ -50,6 +50,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 170 | Achievements am Konto, Ansicht „Erfolge“ ✅ (0.114.0) | [phase-170-achievements.md](phase-170-achievements.md) |
 | 171 | Lizenzseite für die ausgelieferten Bibliotheken ✅ (0.114.0) | [phase-171-license-notice.md](phase-171-license-notice.md) |
 | 172 | Eigene Adresse quadrant-reign.softcapgames.com 🚧 (0.114.1) | [phase-172-own-domain.md](phase-172-own-domain.md) |
+| 173 | Seite auf softcapgames.com: Rassen und Prüfung 🚧 | [phase-173-website-races.md](phase-173-website-races.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1153) verschieben (Überschrift dort mitziehen).
 
