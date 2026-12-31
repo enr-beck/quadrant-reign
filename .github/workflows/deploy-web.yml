@@ -101,6 +101,12 @@ jobs:
           archive="incoming/web-$VERSION-${GITHUB_SHA::8}.tgz"
           scp -q -o StrictHostKeyChecking=yes web.tgz "$HOST:$archive"
           ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$VERSION" "$archive" "$PROTOCOL" < deploy/deploy-web.sh
+      - name: Show what was published
+        env:
+          URL: ${{ vars.WEB_URL || 'https://quadrant-reign.softcapgames.com' }}
+        run: |
+          commit="[${GITHUB_SHA::7}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
+          echo "Published: <$URL>, version $VERSION, commit $commit" >> "$GITHUB_STEP_SUMMARY"
 
   # softcapgames.com fetches the page about the game right away instead of at night. Without WEBSITE_TOKEN, nothing happens here.
   website:

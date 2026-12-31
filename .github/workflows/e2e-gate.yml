@@ -76,6 +76,10 @@ jobs:
                   && echo "$names" | grep -q '^e2e (iphone'; then
                   echo "Full green E2E run for $c: https://github.com/$REPO/actions/runs/$id"
                   [ "$c" != "$SHA" ] && echo "Commits after it change no E2E-relevant files."
+                  # Also shows up in the runs that call this gate
+                  note="E2E gate: [full green run](https://github.com/$REPO/actions/runs/$id) for ${c::7}"
+                  [ "$c" != "$SHA" ] && note="$note, ${SHA::7} changes no E2E-relevant files since"
+                  echo "$note" >> "$GITHUB_STEP_SUMMARY"
                   exit 0
                 fi
                 partial=1
