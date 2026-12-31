@@ -1,6 +1,6 @@
 # Phase 175: Welt-Eröffnung ohne Datum („Termin folgt“)
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt, wartet auf Merge und Veröffentlichung (Auftrag Enrico, 2026-12-31)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ veröffentlicht mit v0.115.0 (Auftrag Enrico, 2026-12-31)
 
 ## Ausgangslage
 Vega und Altair sollten am 1.1.2027 öffnen, sollen aber erst starten, wenn es mehr Spieler gibt. Eine Eröffnung (Phase 153) brauchte bisher immer ein Datum; „aufheben“ öffnet die Welt sofort. Enrico hat den Termin vorerst auf den 1.3. verschoben.
@@ -25,7 +25,7 @@ Vega und Altair sollten am 1.1.2027 öffnen, sollen aber erst starten, wenn es m
 
 ## Statuslog
 - 2026-12-31: Phase angelegt und umgesetzt. Typecheck, 2.154 Unit-Tests und Web-Build grün; Browser-Tests zu Weltauswahl und Admin-Seasons lokal grün (`chromium`, `mobile` mit 412 und 360 px).
+- 2026-12-31: Tag `v0.115.0` auf `4ac7c2c`; E2E-Lauf 53023118720 voll und grün, Release, Deploy web, Pages und Deploy server grün. Screenshots auf dem Entwicklungsrechner neu erzeugt (nur Versionsnummer). Prisma `/health` `ok`, 0.115.0, Protokoll 58. Vega/Altair auf 0.115.0 freigegeben (User), Lauf 53024341371 grün, beide `ok`.
 
 ## Offene Punkte
-- Vor dem Tag: Screenshots der Anleitung auf dem Entwicklungsrechner erzeugen (in der Cloud-Sitzung andere Schrift).
-- Nach dem Deploy auf Vega und Altair (`/promote`): dort in Admin → Seasons „Termin folgt“ wählen, sonst öffnen beide am 1.3.
+- In Vega und Altair (laufen seit 2026-12-31 auf 0.115.0) in Admin → Seasons „Termin folgt“ wählen, sonst öffnen beide am 1.3.
