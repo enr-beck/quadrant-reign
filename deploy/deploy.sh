@@ -31,6 +31,9 @@
 # deployment changes PROTOCOL_VERSION, such stable worlds lock their players out until they get the version too. They are not
 # switched here (that needs the approval of the environment game-server-stable): the last line "STABLE_BEHIND=<ids>"
 # names them, and deploy-server.yml then starts a stable deployment that waits for the approval.
+#
+# Every world gets a line "WORLD=…" with its result, which deploy/deploy-summary.sh shows on the page of the run.
+#
 # Other changes in packages/game-core (costs, rules the client computes itself) are only reported as a warning.
 set -euo pipefail
 
@@ -127,6 +130,20 @@ while read -r id port channel; do
     warn "world $id is in deploy/worlds.json but not installed – re-run deploy/setup-server.sh on the server as root"
   fi
 done < <(node -e 'for (const w of JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).worlds) console.log(w.id, w.port, w.channel ?? "edge")' "$RELEASE/deploy/worlds.json")
+
+# What every world runs before the deployment, empty if nothing
+BEFORE=()
+for i in "${!UNITS[@]}"; do
+  running=$(readlink -f "${LINKS[$i]}" 2>/dev/null || true)
+  if [ -n "$running" ] && [ -d "$running" ]; then running=$(basename "$running"); BEFORE+=("${running%%-*}"); else BEFORE+=(""); fi
+done
+
+report() { # report <index> <updated|unchanged|rolled-back|down>: result of a world, read by deploy-summary.sh
+  local server web
+  server=$(health_field "${PORTS[$1]}" version || true)
+  web=$(web_version "${IDS[$1]}" || true)
+  echo "WORLD=${IDS[$1]}|${CHANNELS[$1]}|${BEFORE[$1]}|$server|$web|$2"
+}
 
 # Chosen worlds (indexes into the lists above)
 SELECTED=()
@@ -274,6 +291,12 @@ if [ -n "$FAILED" ]; then
       echo "::error::$unit is still down on $old. Its data is unchanged. If the log says the game state is unreadable, restore the backup made before this deployment: systemctl stop $unit; sudo -u quadrant $APP-backup ${world}list; sudo -u quadrant $APP-backup ${world}restore <name> --game-only; systemctl start $unit" >&2
     fi
   done
+  for i in "${!UNITS[@]}"; do
+    if ! is_selected "$i"; then report "$i" unchanged
+    elif [ -n "${BEFORE[$i]}" ] && [ "$(health_field "${PORTS[$i]}" version || true)" = "${BEFORE[$i]}" ]; then report "$i" rolled-back
+    else report "$i" down
+    fi
+  done
   rm -rf "$RELEASE" "$WEB_RELEASE"
   fail "deployment of $VERSION failed:$FAILED"
 fi
@@ -281,6 +304,7 @@ fi
 step "Versions of all worlds"
 for i in "${!UNITS[@]}"; do
   printf '%-10s %-7s server %-9s web %s\n' "${IDS[$i]}" "${CHANNELS[$i]}" "$(health_field "${PORTS[$i]}" version || true)" "$(web_version "${IDS[$i]}")"
+  if is_selected "$i"; then report "$i" updated; else report "$i" unchanged; fi
 done
 
 step "Clean up"

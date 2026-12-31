@@ -57,7 +57,7 @@ jobs:
       # The deploy script of this workflow run, not the commit's: older tags have one without targets that would switch every world
       - name: Check out the commit
         run: |
-          cp deploy/deploy.sh "$RUNNER_TEMP/deploy.sh"
+          cp deploy/deploy.sh deploy/deploy-summary.sh "$RUNNER_TEMP/"
           git checkout --quiet --detach "$SHA"
       - uses: actions/setup-node@v7
         with:
@@ -115,3 +115,7 @@ jobs:
           scp -q -o StrictHostKeyChecking=yes release.tgz "$HOST:$archive"
           ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$VERSION" "$archive" "$TARGET" < "$RUNNER_TEMP/deploy.sh" | tee "$RUNNER_TEMP/deploy.log"
           echo "stable_behind=$(sed -n 's/^STABLE_BEHIND=//p' "$RUNNER_TEMP/deploy.log" | tail -n 1)" >> "$GITHUB_OUTPUT"
+      # Also after a failed deployment, when it matters most which world was rolled back
+      - name: Show the result of every world
+        if: always() && steps.upload.outcome != 'skipped'
+        run: bash "$RUNNER_TEMP/deploy-summary.sh" "$RUNNER_TEMP/deploy.log" "$VERSION" "$TARGET" >> "$GITHUB_STEP_SUMMARY"
