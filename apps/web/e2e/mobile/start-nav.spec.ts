@@ -196,6 +196,7 @@ forEachWidth((width) => {
     await expect(page.locator('li.planned')).toHaveCount(0);
     await expect(page.locator('li.special-ship')).toHaveCount(10);
     await expect(page.getByTestId('start-hero')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Soft Cap Games' })).toBeVisible();
     await expectMobileLayout(page, width, 'Startbildschirm');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });
     // Rasse je Gegner bei 15 Gegnern

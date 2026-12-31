@@ -3,6 +3,10 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.114.2': {
+    title: 'Logo on the start page',
+    items: [changed('The start page now ends with the logo of Soft Cap Games, the studio behind the game.')],
+  },
   '0.114.1': {
     title: 'An address of its own',
     items: [
