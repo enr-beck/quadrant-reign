@@ -76,13 +76,15 @@ export default defineConfig({
   // CI (.github/workflows/e2e.yml): ein vergessenes test.only bricht ab; ein einmaliger Fehlschlag
   // wird wiederholt und als „flaky“ gemeldet, ein Absturz von Browser oder Worker bis zu dreimal (Playwright 1.66:
   // Regeln nach Fehlermeldung, die größte passende Zahl gilt); Wiederholungen laufen am Ende parallel ('deferred')
-  // statt sofort im selben Worker; HTML-Bericht zum Herunterladen
+  // statt sofort im selben Worker; HTML-Bericht zum Herunterladen, Ergebnisse auch auf der Seite des Laufs (e2e/summary.ts)
   forbidOnly: CI,
   retries: CI
     ? [{ count: 1 }, { count: 3, condition: /Target crashed|worker process exited unexpectedly|Browser closed/ }]
     : 0,
   retryStrategy: 'deferred',
-  reporter: CI ? [['list'], ['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }]] : [['list']],
+  reporter: CI
+    ? [['list'], ['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }], ['./e2e/summary.ts']]
+    : [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1400, height: 900 },
