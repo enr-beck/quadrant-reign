@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SEASON_VICTORY_HOLD_TICKS, victoryTicksLeft, type EmpireId, type SeasonSchedule } from '@quadrant-reign/game-core';
+import { isOpeningUnannounced, SEASON_VICTORY_HOLD_TICKS, victoryTicksLeft, type EmpireId, type SeasonSchedule } from '@quadrant-reign/game-core';
 import type { Messages } from '../i18n/de';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
@@ -52,7 +52,9 @@ export function SeasonEndNotice({
   const next = season.nextStartsAt;
   const text =
     opening !== undefined
-      ? t.opening(date(opening), remainingText(t, opening - now))
+      ? isOpeningUnannounced(opening)
+        ? t.openingUnannounced
+        : t.opening(date(opening), remainingText(t, opening - now))
       : season.endedAt !== null
       ? next !== undefined
         ? `${t.paused(date(next), remainingText(t, next - now))}${season.winnerId !== undefined ? ` ${t.pausedWon(nameOf(season.winnerId))}` : ''}`

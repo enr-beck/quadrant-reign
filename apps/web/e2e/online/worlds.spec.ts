@@ -2,6 +2,7 @@ import { E2E_PASSWORD, registerOnline, routeWorlds, uniqueUsername } from '../on
 import { openMenu, openTab, resetStorage, startLocalGame } from '../nav';
 import { OVERVIEW_PATH, SOLO_PATH, WORLD_NAME, WORLD_PATH } from '../paths';
 import { expect, test } from '../test';
+import { OPENING_TO_BE_ANNOUNCED } from '@quadrant-reign/game-core';
 
 // Phase 165: Übersicht unter /, Welten unter /w/<id>/, Einzelspiel unter /solo/; Wechsel als Seitenwechsel mit derselben Anmeldung.
 
@@ -19,6 +20,18 @@ test('Online: Eine noch nicht eröffnete Welt zeigt ihren Termin (Phase 153)', a
   await expect(page.getByTestId('world-not-open')).toHaveText('Vega öffnet am 10.1.2027, 18:00. Bis dahin kannst du dort noch kein Imperium gründen.');
   await page.getByTestId('world-card').nth(1).click();
   await expect(page.getByTestId('world-not-open')).toHaveCount(0);
+});
+
+test('Online: Eine Welt ohne Eröffnungstermin zeigt „Termin folgt“ (Phase 175)', async ({ page }) => {
+  await routeWorlds(page, { vegaOpensAt: OPENING_TO_BE_ANNOUNCED });
+  await page.goto('/');
+  const vega = page.getByTestId('world-card').nth(0);
+  await expect(vega).toContainText('Termin folgt');
+  await expect(vega).not.toContainText('öffnet am');
+  await expect(page.getByTestId('world-card').nth(1)).toHaveClass(/selected/);
+  await vega.click();
+  await expect(page.getByTestId('world-not-open')).toHaveText('Vega ist noch nicht eröffnet, der Termin folgt. Bis dahin kannst du dort noch kein Imperium gründen.');
+  await page.screenshot({ path: 'e2e-screenshots/world-opening-unannounced.png', fullPage: true });
 });
 
 test('Übersicht: Welt wählen, Konto anlegen, in der Welt gründen und direkt wechseln (Phase 153, 165)', async ({ page }) => {

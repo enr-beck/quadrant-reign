@@ -3,8 +3,10 @@ import { validateAction } from '../src/actions';
 import { MAX_EMPIRE_NAME_LENGTH, PUSH_BODY_MAX_LENGTH, PUSH_ENDPOINT_MAX_LENGTH, PUSH_KEY_MAX_LENGTH, PUSH_TITLE_MAX_LENGTH } from '../src/constants';
 import { isPushKind, NOTIFY_KINDS, PUSH_KINDS } from '../src/notify';
 import {
+  isOpeningUnannounced,
   isValidPassword,
   MAX_CHAT_MESSAGE_LENGTH,
+  OPENING_TO_BE_ANNOUNCED,
   normalizeUsername,
   usernameKey,
   normalizeChatText,
@@ -113,9 +115,15 @@ describe('parseAction', () => {
 });
 
 describe('parseClientMessage', () => {
+  it('„Termin folgt“ ist ein fester Wert, der in Spielständen steht (Phase 175)', () => {
+    expect(OPENING_TO_BE_ANNOUNCED).toBe(253_370_764_800_000);
+    expect([OPENING_TO_BE_ANNOUNCED, 5000, null, undefined].map(isOpeningUnannounced)).toEqual([true, false, false, false]);
+  });
+
   it('ADMIN_WORLD_OPENING mit Zeitpunkt oder null (Phase 153)', () => {
     expect(parseClientMessage({ type: 'ADMIN_WORLD_OPENING', requestId: 1, opensAt: 5000 })).toEqual({ type: 'ADMIN_WORLD_OPENING', requestId: 1, opensAt: 5000 });
     expect(parseClientMessage({ type: 'ADMIN_WORLD_OPENING', requestId: 1, opensAt: null })).toEqual({ type: 'ADMIN_WORLD_OPENING', requestId: 1, opensAt: null });
+    expect(parseClientMessage({ type: 'ADMIN_WORLD_OPENING', requestId: 1, opensAt: OPENING_TO_BE_ANNOUNCED })).toMatchObject({ opensAt: OPENING_TO_BE_ANNOUNCED });
     expect(parseClientMessage({ type: 'ADMIN_WORLD_OPENING', requestId: 1, opensAt: -1 })).toBeNull();
     expect(parseClientMessage({ type: 'ADMIN_WORLD_OPENING', requestId: 1 })).toBeNull();
   });

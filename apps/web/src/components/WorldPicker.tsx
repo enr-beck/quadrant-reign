@@ -1,4 +1,4 @@
-import type { PublicSeason } from '@quadrant-reign/game-core';
+import { isOpeningUnannounced, type PublicSeason } from '@quadrant-reign/game-core';
 import type { SeasonsInfoOutcome } from '../game/seasonsInfo';
 import type { WorldEntry } from '../game/worlds';
 import { useI18n } from '../i18n/I18nContext';
@@ -37,10 +37,10 @@ export function WorldPicker({
   const tickLength = (seconds: number | null) =>
     seconds === null ? s.unknown : seconds >= 60 && seconds % 60 === 0 ? s.everyMinutes(fmt(seconds / 60)) : s.everySeconds(fmt(seconds));
   const date = (ms: number) => fmtDateTime(new Date(ms).toISOString());
-  // Phase 153: vor der Eröffnung statt Spielern und Ende den Termin
+  // Phase 153: vor der Eröffnung statt Spielern und Ende den Termin, ohne Datum „Termin folgt“ (Phase 175)
   const details = (season: PublicSeason) =>
     season.opensAt !== undefined
-      ? [t.tickEvery(tickLength(season.tickSeconds)), t.opensAt(date(season.opensAt))]
+      ? [t.tickEvery(tickLength(season.tickSeconds)), isOpeningUnannounced(season.opensAt) ? t.opensUnannounced : t.opensAt(date(season.opensAt))]
       : [
           t.tickEvery(tickLength(season.tickSeconds)),
           t.playersCount(fmt(season.humans)),
@@ -89,7 +89,7 @@ export function WorldPicker({
       </div>
       {selected && selectedOpensAt !== undefined && (
         <p className="notice" role="status" data-testid="world-not-open">
-          {t.notOpen(selected.name, date(selectedOpensAt))}
+          {isOpeningUnannounced(selectedOpensAt) ? t.notOpenUnannounced(selected.name) : t.notOpen(selected.name, date(selectedOpensAt))}
         </p>
       )}
     </fieldset>

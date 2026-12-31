@@ -4,6 +4,12 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.115.0] - 2026-12-31
+
+### Added
+- World opening without a date (phase 175): the admin area (Seasons → World opening) has a button “Date to be announced”. The world stays closed (no ticks, only admins found empires) until an admin schedules an opening or cancels it. The start page and the notice in the game then say that the date will be announced.
+- `OPENING_TO_BE_ANNOUNCED` is a fixed value of `opensAt` in the year 9999, exempt from the limit of one year (`WORLD_OPENING_TOO_FAR`). Older web builds and servers therefore still treat the world as closed, also after going back to an earlier version. The protocol version stays the same.
+
 ## [0.114.2] - 2026-12-31
 
 ### Changed

@@ -268,6 +268,18 @@ export interface PublicSeason {
 }
 
 /**
+ * Eröffnung ohne Datum, „Termin folgt“ (Phase 175): fester Wert für `opensAt` weit in der Zukunft (1.1.9999, UTC).
+ * Bewusst eine Zahl und kein eigenes Feld: Ältere Oberflächen und Server, auch nach dem Zurückgehen auf eine frühere
+ * Version, behandeln die Welt damit weiter als geschlossen. Der Wert steht in Spielständen und darf sich nie ändern.
+ */
+export const OPENING_TO_BE_ANNOUNCED = Date.UTC(9999, 0, 1);
+
+/** Wartet die Welt auf ihre Eröffnung, ohne dass ein Termin feststeht (Phase 175)? */
+export function isOpeningUnannounced(opensAt: number | null | undefined): boolean {
+  return opensAt === OPENING_TO_BE_ANNOUNCED;
+}
+
+/**
  * Angekündigtes Ende der laufenden Season (Phase 90), ms seit 1970. `endsAt`: geplantes Ende, null ohne Termin;
  * `endedAt`: tatsächliches Ende, null, solange sie läuft. Nach dem Ende ist die Welt eingefroren (keine Ticks, keine Aktionen).
  */
@@ -289,7 +301,7 @@ export interface SeasonSchedule {
   winnerId?: EmpireId;
   /**
    * Phase 153: Eröffnung der Welt (ms seit 1970); fehlt, wenn sie offen ist. Bis dahin laufen keine Ticks, neue Imperien
-   * gründen nur Admins; zur Eröffnung startet eine frische Season.
+   * gründen nur Admins; zur Eröffnung startet eine frische Season. `OPENING_TO_BE_ANNOUNCED`: Termin folgt (Phase 175).
    */
   opensAt?: number;
 }

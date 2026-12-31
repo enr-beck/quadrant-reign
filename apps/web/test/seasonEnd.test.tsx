@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createInitialState, getPlayerView, type PlayerView } from '@quadrant-reign/game-core';
+import { createInitialState, getPlayerView, OPENING_TO_BE_ANNOUNCED, type PlayerView } from '@quadrant-reign/game-core';
 import { remainingText, SeasonEndNotice } from '../src/components/SeasonEndNotice';
 import { INITIAL_ONLINE_STATE, onlineReducer } from '../src/game/online';
 import { de } from '../src/i18n/de';
@@ -32,6 +32,14 @@ describe('Season-Ende im Client (Phase 90)', () => {
     const won = renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: null, endedAt: 2, winnerId: 'empire-02' }} rankingOpen {...extra} />);
     expect(won).toContain('Sternenreich hat die Siegbedingung erfüllt');
     expect(won).not.toContain('Siegbedingung: Wer');
+  });
+
+  it('Welt vor der Eröffnung: mit Termin bzw. „Termin folgt“ (Phase 175)', () => {
+    const notice = (opensAt: number) => renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: null, endedAt: null, opensAt }} rankingOpen {...extra} />);
+    expect(notice(Date.now() + 3 * 24 * HOUR + 60_000)).toContain('in 3 Tagen');
+    const unannounced = notice(OPENING_TO_BE_ANNOUNCED);
+    expect(unannounced).toContain('Die Welt ist noch nicht eröffnet, der Termin folgt.');
+    expect(unannounced).not.toContain('9999');
   });
 
   it('Hinweis nur mit angekündigtem oder erreichtem Ende', () => {

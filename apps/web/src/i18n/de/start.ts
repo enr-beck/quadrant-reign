@@ -60,6 +60,9 @@ export const newGame = {
     noEmpireIn: (world: string) => `In ${world} hast du noch kein Imperium.`,
     opensAt: (at: string) => `öffnet am ${at}`,
     notOpen: (world: string, at: string) => `${world} öffnet am ${at}. Bis dahin kannst du dort noch kein Imperium gründen.`,
+    /** Phase 175: Eröffnung ohne Datum */
+    opensUnannounced: 'Termin folgt',
+    notOpenUnannounced: (world: string) => `${world} ist noch nicht eröffnet, der Termin folgt. Bis dahin kannst du dort noch kein Imperium gründen.`,
     /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
     soloIntro: 'Allein gegen KI-Imperien, direkt im Browser und ohne Konto.',
     soloOpen: 'Zum Einzelspieler',

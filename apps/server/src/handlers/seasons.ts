@@ -1,6 +1,6 @@
 /** Season-Übersicht, Season-Details und Zwischenstand archivieren für Admins (Phase 70); öffentliche Übersicht (Phase 88). */
 import { archiveCurrent, currentSeason, publicSeasons, seasonDetail, toSeasonSummary } from '../seasonAdmin';
-import { PROTOCOL_VERSION, type ValidationResult } from '@quadrant-reign/game-core';
+import { isOpeningUnannounced, PROTOCOL_VERSION, type ValidationResult } from '@quadrant-reign/game-core';
 import type { HandlerTable, ServerContext } from './context';
 
 /** Name des Imperiums, das zum Konto der Sitzung gehört, oder null (keine gültige Sitzung, kein Imperium). */
@@ -93,18 +93,20 @@ export const seasonHandlers: HandlerTable<
    * Eröffnung der Welt setzen, verschieben oder aufheben (Phase 153). Der Termin muss in der Zukunft liegen und höchstens
    * SEASON_END_MAX_DAYS entfernt sein; danach plant der Server neu (keine Ticks bis dahin) und schickt allen SEASON_UPDATE.
    * Phase 166: Auf einer Welt mit laufender Season lehnt der Raum eine Eröffnung ab.
+   * Phase 175: `OPENING_TO_BE_ANNOUNCED` („Termin folgt“) ist als einziger Zeitpunkt jenseits der Grenze erlaubt.
    */
   ADMIN_WORLD_OPENING: {
     needs: 'admin',
     handle(ctx, socket, conn, msg) {
       const now = ctx.now();
+      const unannounced = isOpeningUnannounced(msg.opensAt);
       let result: ValidationResult;
       if (msg.opensAt !== null && msg.opensAt <= now) result = { ok: false, reason: 'WORLD_OPENING_IN_PAST' };
-      else if (msg.opensAt !== null && msg.opensAt > now + SEASON_END_MAX_DAYS * DAY_MS) result = { ok: false, reason: 'WORLD_OPENING_TOO_FAR' };
+      else if (msg.opensAt !== null && !unannounced && msg.opensAt > now + SEASON_END_MAX_DAYS * DAY_MS) result = { ok: false, reason: 'WORLD_OPENING_TOO_FAR' };
       else result = ctx.room.setOpening(msg.opensAt, ctx.adminEmpires());
       ctx.send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result });
       if (!result.ok) return;
-      ctx.log(`Eröffnung der Welt ${msg.opensAt === null ? 'aufgehoben' : `geplant für ${new Date(msg.opensAt).toISOString()}`} von ${conn.account?.username ?? conn.empireId}`);
+      ctx.log(`Eröffnung der Welt ${msg.opensAt === null ? 'aufgehoben' : unannounced ? 'ohne Termin („Termin folgt“)' : `geplant für ${new Date(msg.opensAt).toISOString()}`} von ${conn.account?.username ?? conn.empireId}`);
       ctx.changed();
       ctx.seasonScheduleChanged();
     },

@@ -2,7 +2,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { CLOSE_CODE_NEW_SEASON } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_NEW_SEASON, OPENING_TO_BE_ANNOUNCED, PROTOCOL_VERSION } from '@quadrant-reign/game-core';
+import { checkSnapshot, GameRoom } from '../../src/room';
 import { SeasonStore } from '../../src/seasons';
 import { closeAll, connect, room, server, start } from './helpers';
 
@@ -135,6 +136,33 @@ describe('Eröffnung nur ohne laufende Season', () => {
     expect(await plan(admin, 2, at + 1000)).toEqual({ ok: true });
     expect(room.opensAt).toBe(at + 1000);
     expect(await plan(admin, 3, null)).toEqual({ ok: true });
+    expect(room.opensAt).toBeNull();
+  });
+
+  it('„Termin folgt“ (Phase 175): bleibt ohne Datum geschlossen, auch nach dem Laden, bis ein Termin kommt', async () => {
+    await launch();
+    const admin = await joinAdmin();
+    expect(await plan(admin, 1, Date.now() + 60_000)).toEqual({ ok: true });
+    const update = admin.next('SEASON_UPDATE');
+    expect(await plan(admin, 2, OPENING_TO_BE_ANNOUNCED)).toEqual({ ok: true });
+    expect((await update).season.opensAt).toBe(OPENING_TO_BE_ANNOUNCED);
+    const match = room.matchId;
+    // keine Eröffnung von selbst (setTimeout verträgt so lange Wartezeiten nicht), /health bleibt in Ordnung
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect([room.matchId, room.state.tick, room.openingDue(Date.now())]).toEqual([match, 0, false]);
+    expect((await fetch(`http://127.0.0.1:${server!.port}/health`)).status).toBe(200);
+    const late = await connect();
+    await late.auth('Spaet');
+    const refusedJoin = late.next('ERROR');
+    late.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Spaet', race: 'terran' });
+    expect((await refusedJoin).code).toBe('WORLD_NOT_OPEN');
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(room.snapshot())));
+    if (!checked.ok) throw new Error('Spielstand ungültig');
+    expect(GameRoom.fromSnapshot(checked.snapshot, { maxPlayers: 4, createToken: () => 't' }).opensAt).toBe(OPENING_TO_BE_ANNOUNCED);
+    // andere Zeitpunkte jenseits der Grenze bleiben verboten, ein Termin eröffnet die Welt wie gewohnt
+    expect(await plan(admin, 3, OPENING_TO_BE_ANNOUNCED - 1)).toEqual({ ok: false, reason: 'WORLD_OPENING_TOO_FAR' });
+    expect(await plan(admin, 4, Date.now() + 300)).toEqual({ ok: true });
+    await expect.poll(() => room.matchId, { timeout: 3000 }).not.toBe(match);
     expect(room.opensAt).toBeNull();
   });
 });

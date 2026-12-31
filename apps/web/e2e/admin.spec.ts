@@ -1,8 +1,8 @@
 import { WORLD_PATH } from './paths';
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
-import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
-import { registerOnline } from './online-helpers';
+import { OPENING_TO_BE_ANNOUNCED, SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
+import { registerOnline, routeWorldOpening } from './online-helpers';
 import { adminSection, empireTab, group, openMenu, openTab, resetStorage, tab } from './nav';
 
 // Teilt sich Zustand des Admin-Testservers (Imperien, Ticks, Einstellungen): nacheinander in einem Worker.
@@ -432,6 +432,27 @@ test('Admin: Eröffnung der Welt – auf einer Welt mit laufender Season nur ein
   await expect(page.getByRole('heading', { name: 'Eröffnung der Welt' })).toBeVisible();
   await expect(page.getByText('Auf dieser Welt läuft schon eine Season')).toBeVisible();
   await expect(page.getByRole('form', { name: 'Eröffnung der Welt' })).toHaveCount(0);
+});
+
+test('Admin: Eröffnung der Welt auf „Termin folgt“ stellen und wieder planen (Phase 175)', async ({ page }) => {
+  const { sent } = await routeWorldOpening(page, new Date(2027, 0, 10, 18, 0).getTime());
+  await joinAdminServer(page, 'Termin folgt');
+  await openTab(page, 'Admin');
+  await adminSection(page, 'Seasons').click();
+  const form = page.getByRole('form', { name: 'Eröffnung der Welt' });
+  const field = form.getByLabel('Eröffnung (deine Ortszeit)');
+  await expect(field).toHaveValue('2027-01-10T18:00');
+  await form.getByRole('button', { name: 'Termin folgt' }).click();
+  await expect(page.getByTestId('season-end-notice')).toContainText('Die Welt ist noch nicht eröffnet, der Termin folgt.');
+  await expect(form.getByRole('status')).toContainText('Gespeichert.');
+  await expect(field).toHaveValue('');
+  await expect(form.getByRole('button', { name: 'Termin folgt' })).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/admin-opening-unannounced.png', fullPage: true });
+  // später einen Termin planen
+  await field.fill('2027-03-01T18:00');
+  await form.getByRole('button', { name: 'Eröffnung planen' }).click();
+  await expect(page.getByTestId('season-end-notice')).toContainText('Die Welt öffnet am 1.3.2027, 18:00');
+  expect(sent).toEqual([OPENING_TO_BE_ANNOUNCED, new Date(2027, 2, 1, 18, 0).getTime()]);
 });
 
 test('Admin: Server-Einstellungen ändern, im Verlauf sehen und auf den Standard zurücksetzen (Phase 100)', async ({ page }) => {

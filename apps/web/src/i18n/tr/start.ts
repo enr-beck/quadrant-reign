@@ -58,6 +58,9 @@ export const newGame: Messages['newGame'] = {
     noEmpireIn: (world: string) => `${world} dünyasında henüz imparatorluğun yok.`,
     opensAt: (at: string) => `açılış ${at}`,
     notOpen: (world: string, at: string) => `${world} ${at} tarihinde açılıyor. O zamana kadar orada imparatorluk kuramazsın.`,
+    /** Phase 175: Eröffnung ohne Datum */
+    opensUnannounced: 'tarih duyurulacak',
+    notOpenUnannounced: (world: string) => `${world} henüz açılmadı, tarih duyurulacak. O zamana kadar orada imparatorluk kuramazsın.`,
     /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
     soloIntro: 'Yapay zekâ imparatorluklarına karşı tek başına, doğrudan tarayıcıda ve hesap olmadan.',
     soloOpen: 'Tek oyunculuya git',

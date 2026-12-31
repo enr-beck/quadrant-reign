@@ -58,6 +58,9 @@ export const newGame: Messages['newGame'] = {
     noEmpireIn: (world: string) => `В ${world} у тебя пока нет империи.`,
     opensAt: (at: string) => `открытие ${at}`,
     notOpen: (world: string, at: string) => `${world} откроется ${at}. До тех пор ты не можешь основать там империю.`,
+    /** Phase 175: Eröffnung ohne Datum */
+    opensUnannounced: 'дата будет объявлена',
+    notOpenUnannounced: (world: string) => `${world} ещё не открыт, дата будет объявлена. До тех пор ты не можешь основать там империю.`,
     /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
     soloIntro: 'В одиночку против империй ИИ, прямо в браузере и без аккаунта.',
     soloOpen: 'К одиночной игре',

@@ -173,11 +173,12 @@ export const adminSeasons: Messages['adminSeasons'] = {
   /** Eröffnung der Welt (Phase 153) */
   openingTitle: 'Dünyanın açılışı',
   openingIntro:
-    'Açılışa kadar tick yoktur ve yeni imparatorlukları yalnızca adminler kurabilir (hazırlık için). Başlangıç sayfası tarihi gösterir. Açılışta yeni bir sezon başlar ve önceki tüm imparatorluklar silinir. „Açılışı iptal et” dünyayı yeni sezon olmadan hemen açar.',
+    'Açılışa kadar tick yoktur ve yeni imparatorlukları yalnızca adminler kurabilir (hazırlık için). Başlangıç sayfası tarihi gösterir. Açılışta yeni bir sezon başlar ve önceki tüm imparatorluklar silinir. „Tarih duyurulacak” sen bir açılış planlayana kadar dünyayı tarihsiz olarak kapalı tutar. „Açılışı iptal et” dünyayı yeni sezon olmadan hemen açar.',
   openingLabel: 'Açılış (yerel saatin)',
   openingSet: 'Açılışı planla',
   openingChange: 'Açılışı ertele',
   openingClear: 'Açılışı iptal et',
+  openingUnannounced: 'Tarih duyurulacak',
   openingSaved: 'Kaydedildi. Başlangıç sayfası ve oyun yeni durumu gösterir.',
   openingErrors: {
     WORLD_OPENING_IN_PAST: 'Açılış gelecekte olmalı.',

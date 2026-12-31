@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import type { SeasonSchedule } from '@quadrant-reign/game-core';
+import { isOpeningUnannounced, OPENING_TO_BE_ANNOUNCED, type SeasonSchedule } from '@quadrant-reign/game-core';
 import type { AdminApi } from '../../../game/useGame';
 import { codeText } from '../../../game/text';
 import { useRequest } from '../../../game/useRequest';
@@ -145,11 +145,13 @@ export function SeasonEndForm({ admin, season }: { admin: AdminApi; season: Seas
 /**
  * Eröffnung der Welt planen, verschieben oder aufheben (Phase 153). Bis dahin keine Ticks und neue Imperien nur für Admins;
  * zur Eröffnung startet der Server eine frische Season. Prüfung und Grenzen macht der Server.
+ * „Termin folgt“ (Phase 175) hält die Welt ohne Datum geschlossen, bis ein Termin geplant oder die Eröffnung aufgehoben wird.
  */
 export function WorldOpeningForm({ admin, season }: { admin: AdminApi; season: SeasonSchedule }) {
   const i18n = useI18n();
   const t = i18n.m.adminSeasons;
-  const [value, setValue] = useState(() => (season.opensAt !== undefined ? toLocalInput(season.opensAt) : ''));
+  const unannounced = isOpeningUnannounced(season.opensAt);
+  const [value, setValue] = useState(() => (season.opensAt !== undefined && !unannounced ? toLocalInput(season.opensAt) : ''));
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const request = useRequest(admin.seasons.setOpening, admin.lastResult, (answer) =>
     setNotice(answer.result.ok ? { ok: true, text: t.openingSaved } : { ok: false, text: t.openingErrors[answer.result.reason] ?? codeText(i18n, answer.result.reason) }),
@@ -176,8 +178,20 @@ export function WorldOpeningForm({ admin, season }: { admin: AdminApi; season: S
       </div>
       <div className="admin-actions">
         <button className="primary" type="submit" disabled={request.pending || !Number.isFinite(parsed)}>
-          {season.opensAt === undefined ? t.openingSet : t.openingChange}
+          {season.opensAt === undefined || unannounced ? t.openingSet : t.openingChange}
         </button>
+        {!unannounced && (
+          <button
+            type="button"
+            disabled={request.pending}
+            onClick={() => {
+              setValue('');
+              submit(OPENING_TO_BE_ANNOUNCED);
+            }}
+          >
+            {t.openingUnannounced}
+          </button>
+        )}
         {season.opensAt !== undefined && (
           <button
             type="button"

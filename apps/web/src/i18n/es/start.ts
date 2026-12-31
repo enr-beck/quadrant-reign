@@ -58,6 +58,9 @@ export const newGame: Messages['newGame'] = {
     noEmpireIn: (world: string) => `Todavía no tienes un imperio en ${world}.`,
     opensAt: (at: string) => `abre el ${at}`,
     notOpen: (world: string, at: string) => `${world} abre el ${at}. Hasta entonces no puedes fundar un imperio allí.`,
+    /** Phase 175: Eröffnung ohne Datum */
+    opensUnannounced: 'fecha por anunciar',
+    notOpenUnannounced: (world: string) => `${world} aún no ha abierto; la fecha se anunciará. Hasta entonces no puedes fundar un imperio allí.`,
     /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
     soloIntro: 'En solitario contra imperios de IA, directamente en el navegador y sin cuenta.',
     soloOpen: 'Ir a un jugador',

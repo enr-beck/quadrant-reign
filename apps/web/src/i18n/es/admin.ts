@@ -173,11 +173,12 @@ export const adminSeasons: Messages['adminSeasons'] = {
   /** Eröffnung der Welt (Phase 153) */
   openingTitle: 'Apertura del mundo',
   openingIntro:
-    'Hasta la apertura no hay ticks y solo los admins pueden fundar imperios nuevos (para preparar). La página de inicio muestra la fecha. En la apertura empieza una temporada nueva y se eliminan todos los imperios anteriores. «Anular apertura» abre el mundo de inmediato, sin temporada nueva.',
+    'Hasta la apertura no hay ticks y solo los admins pueden fundar imperios nuevos (para preparar). La página de inicio muestra la fecha. En la apertura empieza una temporada nueva y se eliminan todos los imperios anteriores. «Fecha por anunciar» mantiene el mundo cerrado sin fecha hasta que programes una apertura. «Anular apertura» abre el mundo de inmediato, sin temporada nueva.',
   openingLabel: 'Apertura (tu hora local)',
   openingSet: 'Programar apertura',
   openingChange: 'Mover apertura',
   openingClear: 'Anular apertura',
+  openingUnannounced: 'Fecha por anunciar',
   openingSaved: 'Guardado. La página de inicio y el juego muestran el nuevo estado.',
   openingErrors: {
     WORLD_OPENING_IN_PAST: 'La apertura debe estar en el futuro.',
