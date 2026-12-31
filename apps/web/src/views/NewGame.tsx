@@ -4,6 +4,7 @@ import { EmblemEditor, randomEmblem } from '../components/EmblemEditor';
 import { RacePicker } from '../components/RacePicker';
 import { SeasonOverview } from '../components/SeasonOverview';
 import { StartHero } from '../components/StartHero';
+import { StudioLogo } from '../components/StudioLogo';
 import { SantaHat } from '../components/SantaHat';
 import type { LoadResult } from '../game/persistence';
 import { cycleRaces, MAX_OPPONENTS, MIN_OPPONENTS, OPPONENT_RACE_MODES, type NewGameOptions, type OpponentRaceMode } from '../game/setup';
@@ -210,6 +211,7 @@ export function NewGame({
         </>
       )}
       <LegalLinks />
+      <StudioLogo />
     </main>
   );
 }

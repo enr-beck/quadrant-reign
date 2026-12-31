@@ -1,4 +1,5 @@
 import { expect, test } from '../test';
+import { SETTINGS_KEY } from '../../src/settings';
 import { openMenu, openTab, resetStorage } from '../nav';
 import { startGame, stat, ticks } from './helpers';
 
@@ -93,6 +94,19 @@ test('Rassenwahl: zehn Rassen, Nachteile nur bei der Nexium-Ausbeute; Lumen baut
   const firstPanel = page.locator('.panel').first();
   await expect(firstPanel.getByRole('heading', { level: 2 })).toContainText('Sylphen');
   await expect(firstPanel.getByRole('heading', { level: 3 })).toHaveText(['Ressourcen', 'Gebiet', 'Einrichtungen']);
+});
+
+test('Startseite endet mit dem Logo von Soft Cap Games, passend zum Theme', async ({ page }) => {
+  await resetStorage(page);
+  const logo = page.getByRole('img', { name: 'Soft Cap Games' });
+  const load = async (theme: string) => {
+    await page.evaluate(([key, value]) => localStorage.setItem(key!, value!), [SETTINGS_KEY, JSON.stringify({ theme })]);
+    await page.reload();
+    await expect(logo).toBeVisible();
+    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    return logo.getAttribute('src');
+  };
+  expect(await load('sand')).not.toBe(await load('blue'));
 });
 
 test('Spielstand übersteht einen Reload', async ({ page }) => {

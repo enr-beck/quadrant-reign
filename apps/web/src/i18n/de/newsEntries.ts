@@ -5,6 +5,10 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.114.2': {
+    title: 'Logo auf der Startseite',
+    items: [changed('Unten auf der Startseite steht jetzt das Logo von Soft Cap Games, dem Studio hinter dem Spiel.')],
+  },
   '0.114.1': {
     title: 'Eigene Adresse',
     items: [

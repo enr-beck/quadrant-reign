@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.114.2] - 2026-12-31
+
+### Changed
+- The start page shows the logo of Soft Cap Games at the end, light or dark to match the theme (`StudioLogo`). The files are unchanged copies from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand).
+
 ## [0.114.1] - 2026-12-29
 
 ### Added
