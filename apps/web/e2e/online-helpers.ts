@@ -150,3 +150,36 @@ export async function routeWorlds(page: Page, options: { vegaOpensAt?: number } 
     });
   });
 }
+
+/**
+ * Eröffnung einer Welt im Admin-Bereich vortäuschen (Phase 175): Der geteilte Admin-Testserver (:8789) darf nicht stillstehen.
+ * Die Route zeigt die Welt mit `opensAt` als noch geschlossen und beantwortet ADMIN_WORLD_OPENING selbst, wie es der
+ * Server täte (Prüfungen dort: seasonSafety.test.ts). `sent` sammelt die geschickten Zeitpunkte.
+ */
+export async function routeWorldOpening(page: Page, opensAt: number): Promise<{ sent: (number | null)[] }> {
+  const sent: (number | null)[] = [];
+  let opening: number | null = opensAt;
+  await page.routeWebSocket(/:8789/, (ws) => {
+    const server = ws.connectToServer();
+    let season: Record<string, unknown> = {};
+    const waiting = () => ({ ...season, ...(opening === null ? {} : { opensAt: opening }) });
+    server.onMessage((data) => {
+      // auch SEASON_UPDATE: parallele Tests ändern das Season-Ende desselben Servers
+      if (typeof data === 'string' && /^\{"type":"(WELCOME|SEASON_UPDATE)"/.test(data)) {
+        const msg = JSON.parse(data) as { season: Record<string, unknown> };
+        season = msg.season;
+        ws.send(JSON.stringify({ ...msg, season: waiting() }));
+      } else ws.send(data);
+    });
+    ws.onMessage((data) => {
+      if (typeof data === 'string' && data.startsWith('{"type":"ADMIN_WORLD_OPENING"')) {
+        const msg = JSON.parse(data) as { requestId: number; opensAt: number | null };
+        sent.push(msg.opensAt);
+        opening = msg.opensAt;
+        ws.send(JSON.stringify({ type: 'ADMIN_RESULT', requestId: msg.requestId, result: { ok: true } }));
+        ws.send(JSON.stringify({ type: 'SEASON_UPDATE', season: waiting() }));
+      } else server.send(data);
+    });
+  });
+  return { sent };
+}

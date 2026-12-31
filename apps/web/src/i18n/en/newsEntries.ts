@@ -3,6 +3,10 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.115.0': {
+    title: 'Worlds without a set opening date',
+    items: [added('If a new world has no opening date yet, the start page shows “date to be announced”. The world rests until it opens, then everyone starts at the same time.')],
+  },
   '0.114.2': {
     title: 'Logo on the start page',
     items: [changed('The start page now ends with the logo of Soft Cap Games, the studio behind the game.')],

@@ -58,6 +58,9 @@ export const newGame: Messages['newGame'] = {
     noEmpireIn: (world: string) => `You have no empire in ${world} yet.`,
     opensAt: (at: string) => `opens ${at}`,
     notOpen: (world: string, at: string) => `${world} opens on ${at}. Until then you cannot found an empire there.`,
+    /** Phase 175: Eröffnung ohne Datum */
+    opensUnannounced: 'date to be announced',
+    notOpenUnannounced: (world: string) => `${world} has not opened yet, the date will be announced. Until then you cannot found an empire there.`,
     /** Phase 165: Einzelspiel in der Weltauswahl (Name: `newGame.local`) */
     soloIntro: 'On your own against AI empires, right in the browser and without an account.',
     soloOpen: 'Go to single player',

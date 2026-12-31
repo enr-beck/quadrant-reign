@@ -175,11 +175,12 @@ export const adminSeasons = {
   /** Eröffnung der Welt (Phase 153) */
   openingTitle: 'Eröffnung der Welt',
   openingIntro:
-    'Bis zur Eröffnung laufen keine Ticks, und neue Imperien können nur Admins gründen (zum Einrichten). Die Startseite zeigt den Termin. Zur Eröffnung startet eine frische Season, alle Imperien von vorher entfallen. „Eröffnung aufheben“ öffnet die Welt sofort, ohne neue Season.',
+    'Bis zur Eröffnung laufen keine Ticks, und neue Imperien können nur Admins gründen (zum Einrichten). Die Startseite zeigt den Termin. Zur Eröffnung startet eine frische Season, alle Imperien von vorher entfallen. „Termin folgt“ hält die Welt ohne Datum geschlossen, bis du eine Eröffnung planst. „Eröffnung aufheben“ öffnet die Welt sofort, ohne neue Season.',
   openingLabel: 'Eröffnung (deine Ortszeit)',
   openingSet: 'Eröffnung planen',
   openingChange: 'Eröffnung verschieben',
   openingClear: 'Eröffnung aufheben',
+  openingUnannounced: 'Termin folgt',
   openingSaved: 'Gespeichert. Startseite und Spiel zeigen den neuen Stand.',
   openingErrors: {
     WORLD_OPENING_IN_PAST: 'Die Eröffnung muss in der Zukunft liegen.',

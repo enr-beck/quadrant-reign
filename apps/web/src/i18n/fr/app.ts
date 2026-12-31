@@ -382,6 +382,8 @@ export const seasonEnd: Messages['seasonEnd'] = {
   nextNow: 'La prochaine saison commence juste après.',
   /** Phase 153: Welt noch nicht eröffnet */
   opening: (at: N, remaining: N) => `Le monde ouvre le ${at} (${remaining}). D’ici là, aucun tick ne tourne ; une nouvelle saison démarre à l’ouverture.`,
+  /** Phase 175: Eröffnung ohne Datum */
+  openingUnannounced: 'Le monde n’est pas encore ouvert, la date sera annoncée. D’ici là, aucun tick ne tourne ; une nouvelle saison démarre à l’ouverture.',
   paused: (at: N, remaining: N) => `Saison terminée – la prochaine commence le ${at} (${remaining}). D’ici là, le monde reste figé.`,
   pausedWon: (name: string) => `${name} a rempli la condition de victoire.`,
   ended: (at: N) => `La saison s’est terminée le ${at}. Le monde est figé ; classement, rapports et chat restent visibles jusqu’à la prochaine saison.`,

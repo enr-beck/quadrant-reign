@@ -173,11 +173,12 @@ export const adminSeasons: Messages['adminSeasons'] = {
   /** Eröffnung der Welt (Phase 153) */
   openingTitle: 'World opening',
   openingIntro:
-    'Until the opening no ticks run, and only admins can found new empires (for setting up). The start page shows the date. At the opening a fresh season starts and all earlier empires are dropped. “Cancel opening” opens the world right away, without a new season.',
+    'Until the opening no ticks run, and only admins can found new empires (for setting up). The start page shows the date. At the opening a fresh season starts and all earlier empires are dropped. “Date to be announced” keeps the world closed without a date until you schedule an opening. “Cancel opening” opens the world right away, without a new season.',
   openingLabel: 'Opening (your local time)',
   openingSet: 'Schedule opening',
   openingChange: 'Move opening',
   openingClear: 'Cancel opening',
+  openingUnannounced: 'Date to be announced',
   openingSaved: 'Saved. The start page and the game show the new state.',
   openingErrors: {
     WORLD_OPENING_IN_PAST: 'The opening must be in the future.',

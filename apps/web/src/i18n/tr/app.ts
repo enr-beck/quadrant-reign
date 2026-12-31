@@ -382,6 +382,8 @@ export const seasonEnd: Messages['seasonEnd'] = {
   nextNow: 'Sonraki sezon hemen ardından başlar.',
   /** Phase 153: Welt noch nicht eröffnet */
   opening: (at: N, remaining: N) => `Dünya ${at} tarihinde açılıyor (${remaining}). O zamana kadar tick yok; açılışta yeni bir sezon başlar.`,
+  /** Phase 175: Eröffnung ohne Datum */
+  openingUnannounced: 'Dünya henüz açılmadı, tarih duyurulacak. O zamana kadar tick yok; açılışta yeni bir sezon başlar.',
   paused: (at: N, remaining: N) => `Sezon bitti – sonraki sezonun başlangıcı: ${at} (${remaining}). O zamana kadar dünya donduruldu.`,
   pausedWon: (name: string) => `${name} zafer koşulunu sağladı.`,
   ended: (at: N) => `Sezon bitti: ${at}. Dünya donduruldu; sıralama, raporlar ve sohbet sonraki sezona kadar görünür kalır.`,

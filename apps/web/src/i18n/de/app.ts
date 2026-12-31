@@ -406,6 +406,8 @@ export const seasonEnd = {
   nextNow: 'Danach startet sofort die nächste Season.',
   /** Phase 153: Welt noch nicht eröffnet */
   opening: (at: N, remaining: N) => `Die Welt öffnet am ${at} (${remaining}). Bis dahin laufen keine Ticks; zur Eröffnung startet eine frische Season.`,
+  /** Phase 175: Eröffnung ohne Datum */
+  openingUnannounced: 'Die Welt ist noch nicht eröffnet, der Termin folgt. Bis dahin laufen keine Ticks; zur Eröffnung startet eine frische Season.',
   paused: (at: N, remaining: N) => `Season beendet – die nächste Season startet am ${at} (${remaining}). Bis dahin bleibt die Welt eingefroren.`,
   pausedWon: (name: string) => `${name} hat die Siegbedingung erfüllt.`,
   ended: (at: N) => `Die Season ist am ${at} zu Ende gegangen. Die Welt ist eingefroren; Rangliste, Berichte und Chat bleiben bis zur nächsten Season sichtbar.`,

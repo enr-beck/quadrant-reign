@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
-import { registerOnline } from '../online-helpers';
+import { registerOnline, routeWorldOpening } from '../online-helpers';
 import { adminSection, empireTab, openMenu, openTab, resetStorage } from '../nav';
 import { expectMobileLayout, forEachWidth, WIDTHS } from './helpers';
 
@@ -164,4 +164,24 @@ test('Admin: Season-Ende ankündigen passt auf den Bildschirm (alle Breiten)', a
   }
   await page.getByRole('button', { name: 'Ende aufheben' }).tap();
   await expect(page.getByTestId('season-end-notice')).toHaveCount(0);
+});
+
+test('Admin: Eröffnung der Welt mit „Termin folgt“ passt auf den Bildschirm (Phase 175, alle Breiten)', async ({ page, browserName }) => {
+  const widths = WIDTHS[browserName as keyof typeof WIDTHS];
+  await page.setViewportSize({ width: widths[0], height: 800 });
+  await routeWorldOpening(page, new Date(2027, 0, 10, 18, 0).getTime());
+  await resetStorage(page);
+  await registerOnline(page, { empire: 'Termin folgt', server: 'ws://localhost:8789', touch: true });
+  await openTab(page, 'Admin', 'tap');
+  await adminSection(page, 'Seasons').tap();
+  // mit Termin stehen drei Knöpfe im Formular, das ist die engste Ansicht
+  const form = page.getByRole('form', { name: 'Eröffnung der Welt' });
+  await expect(form.getByRole('button')).toHaveCount(3);
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    await expectMobileLayout(page, width, 'Admin-Eröffnung');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38c-opening.png`, fullPage: true });
+  }
+  await form.getByRole('button', { name: 'Termin folgt' }).tap();
+  await expect(page.getByTestId('season-end-notice')).toContainText('der Termin folgt');
 });

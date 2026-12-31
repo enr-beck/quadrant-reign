@@ -1,3 +1,4 @@
+import { OPENING_TO_BE_ANNOUNCED } from '@quadrant-reign/game-core';
 import { expect, test } from '../test';
 import { E2E_PASSWORD, registerOnline, rememberOlderSeason, routeWorlds } from '../online-helpers';
 import { openMenu, openTab, resetStorage } from '../nav';
@@ -28,6 +29,17 @@ forEachWidth((width) => {
     await page.getByTestId('solo-card').tap();
     await expect(page.getByRole('link', { name: 'Zum Einzelspieler' })).toBeVisible();
     await expectMobileLayout(page, width, 'Weltauswahl mit Einzelspiel');
+  });
+
+  test('Weltauswahl mit „Termin folgt“ passt auf den Bildschirm (Phase 175)', async ({ page }) => {
+    await routeWorlds(page, { vegaOpensAt: OPENING_TO_BE_ANNOUNCED });
+    await resetStorage(page, OVERVIEW_PATH);
+    // erst wenn die Antworten da sind, springt die Vorauswahl von Vega auf die geöffnete Welt
+    await expect(page.getByTestId('world-card').nth(1)).toHaveClass(/selected/);
+    await page.getByTestId('world-card').nth(0).tap();
+    await expect(page.getByTestId('world-not-open')).toContainText('der Termin folgt');
+    await expectMobileLayout(page, width, 'Weltauswahl, Termin folgt');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-43b-termin-folgt.png`, fullPage: true });
   });
 
   test('Erfolge passen auf den Bildschirm (Phase 170)', async ({ page }) => {
