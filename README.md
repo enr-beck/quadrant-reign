@@ -384,6 +384,8 @@ Patch tags publish the web interface of the overview, the single player game and
 5. switches their `current` symlinks (`/opt/quadrant-reign/current` for the original service, `/opt/quadrant-reign/worlds/<id>/current` for the others), their web interface (`/var/www/quadrant-reign/worlds/<id>/current`) along with them, and restarts them
 6. waits up to 60 seconds for `/health` of every chosen world to report the new version; otherwise it switches them back to their previous release
 
+The page of the run on GitHub then shows a table of all worlds: version before and now, web interface, and whether the world was updated, left alone or rolled back ([`deploy/deploy-summary.sh`](deploy/deploy-summary.sh)).
+
 The newest 3 releases and web builds stay, and every one a world still uses. A lock on the server keeps `deploy.sh` and `deploy-web.sh` from switching links at the same time. `bash deploy/test-deploy.sh` (in CI) checks both scripts with stubbed system commands. Servers set up before phase 165 need `setup-server.sh` once more (Caddy routes, web folders); until then only the servers move and the deployment warns. Servers set up before phase 157 need `setup-server.sh` once more (own symlink per world); until then all worlds move together and the deployment warns.
 
 **Operation** (as root on the server):

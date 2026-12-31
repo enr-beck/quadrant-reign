@@ -80,6 +80,8 @@ runs() { # runs <world> <version>: the world's link points to a release of that 
   [ "$1" = prisma ] || { grep -q 'worlds/%i/current' "$R/etc/systemd/system/quadrant-reign@.service" && link=$A/worlds/$1/current; }
   local v; v=$(basename "$(readlink -f "$link")"); [ "${v%%-*}" = "$2" ]
 }
+# result <world> <before> <server> <result>: the line of the world in the table of deploy-summary.sh, web interface aside
+result() { bash "$REPO/deploy/deploy-summary.sh" "$WORK/out" 1.2.3 test | grep -E "^\| $1 \| (edge|stable) \| $2 \| $3 \| [^|]* \| .*$4" > /dev/null; }
 logged() { grep -qxF "$1" "$R/state/log"; }
 not_logged() { ! grep -qxF "$1" "$R/state/log"; }
 web_is() { grep -q "\"$2\"" "$W/worlds/$1/current/version.json" 2>/dev/null; }
@@ -136,6 +138,8 @@ check "edge: Vega and Altair stay on 0.1.0" runs vega 0.1.0
 check "  Altair too" runs altair 0.1.0
 check "  only Prisma is backed up and restarted" not_logged "restart quadrant-reign@vega 0.2.0"
 check "  warns that game-core differs" grep -q 'game-core differs from 0.2.0' "$WORK/out"
+check "  the summary shows Prisma as updated" result prisma 0.1.0 0.2.0 updated
+check "  and Vega as unchanged" result vega 0.1.0 0.1.0 unchanged
 
 deploy 0.3.0 56 c
 deploy 0.4.0 56 d
@@ -163,12 +167,16 @@ check "  Vega too" runs vega 0.4.0
 check "  the failed release is removed" bash -c '! compgen -G "$0/releases/0.6.0-*" > /dev/null' "$A"
 
 check "  and answers again" grep -q "quadrant-reign@vega is back on 0.4.0" "$WORK/out"
+check "  the summary shows it as rolled back" result vega 0.4.0 0.4.0 'rolled back'
+check "  Prisma too" result prisma 0.5.0 0.5.0 'rolled back'
 
 touch "$R/state/broken-quadrant-reign-0.6.1" "$R/state/broken-quadrant-reign-0.5.0"
 deploy 0.6.1 57 f
 check "a world that does not come back after the rollback is reported" grep -q 'quadrant-reign is still down on 0.5.0' "$WORK/out"
 check "  with the way to the backup" grep -q 'quadrant-reign-backup list' "$WORK/out"
 check "  and stays on its previous release" runs prisma 0.5.0
+check "  the summary shows that it does not answer" result prisma 0.5.0 – 'does not answer'
+check "  and the others as unchanged" result vega 0.4.0 0.4.0 unchanged
 rm "$R/state/broken-quadrant-reign-0.5.0"
 
 echo 1 > "$R/state/restart-fails-quadrant-reign@vega"
@@ -191,6 +199,7 @@ rm "$R/state/restart-fails-quadrant-reign"
 deploy 0.7.0 57 g nightly
 check "an unknown target is refused" test "$STATUS" != 0
 check "  and moves nothing" runs prisma 0.5.0
+check "  the summary says that there is no result" bash -c 'bash "$0" "$1" 0.7.0 nightly | grep -q "^No result for the worlds"' "$REPO/deploy/deploy-summary.sh" "$WORK/out"
 
 echo; echo "Phase 165: web interface per world"
 deploy_web 0.7.0 57
@@ -215,6 +224,7 @@ deploy 0.7.0 57 g vega
 check "one world: Vega gets 0.7.0" runs vega 0.7.0
 check "  with its web interface" web_is vega 0.7.0
 check "  Altair stays on 0.4.0" runs altair 0.4.0
+check "  the summary shows the web interface" bash -c 'grep -qx "WORLD=vega|stable|0.4.0|0.7.0|0.7.0|updated" "$0"' "$WORK/out"
 deploy 0.4.0 56 d altair
 check "every world on its own version and protocol: Altair 0.4.0" web_is altair 0.4.0
 check "  Vega 0.7.0" web_is vega 0.7.0
