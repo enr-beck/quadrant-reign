@@ -34,8 +34,8 @@ Das Spiel läuft unter `quadrant-reign.5-222-85-223.sslip.io`, die Spielserver u
 
 ## Statuslog
 - 2026-12-29: Phase angelegt und umgesetzt, noch nicht veröffentlicht. Typecheck ✓, Unit-Tests 2132/2132 ✓, Build ✓, `app`, `achievements` und `start-nav` in `chromium` und `mobile` 94/94 ✓ (`iphone` erst auf GitHub), `test-deploy.sh`, `test-change-address.sh` und `test-caddy.mjs` ✓. Umzug mit echtem Build hinter Caddy zwischen zwei lokalen Adressen ✓.
+- 2026-12-31: Tag `v0.114.2` auf `f744714` (Logo auf der Startseite); E2E-Lauf 52889391491 voll und grün, Release, Deploy web und Pages grün. Screenshots auf dem Entwicklungsrechner neu erzeugt. Übersicht und Oberfläche von Prisma 0.114.2; Vega/Altair auf 0.114.2 freigegeben (User), Lauf 52968342741 grün. Direkt davor lief der noch wartende Lauf 52613885361 mit `v0.114.1` durch, den der User ebenfalls freigegeben hatte.
 
 ## Offene Punkte
 - Umzug mit installierter App auf einem echten Gerät ausprobieren (User). Ob der eigene Tab der Rechtsseiten dort im Browser oder in der App aufgeht, entscheidet das Gerät: Die Seiten gehören zur selben Adresse.
 - `ALLOWED_ORIGINS` behält die alten Adressen, bis keine alten Clients mehr verbinden.
-- Screenshots der Anleitung vor dem Tag auf dem Entwicklungsrechner prüfen (`npm run screenshots`; in der Cloud-Sitzung andere Schrift, siehe learnings.md).

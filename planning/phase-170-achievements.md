@@ -32,8 +32,8 @@ Im Backlog stand der Wunsch nach dauerhaften Abzeichen für besondere Leistungen
 - 2026-12-24: Phase angelegt und umgesetzt. Typecheck und Web-Build grün; Unit-Tests game-core 1205, Server 394, Web 525 grün (zwei Zeitüberschreitungen beim parallelen Lauf, einzeln wiederholt grün). Browser-Tests lokal gezielt (chromium und mobile: Erfolge, Online, Barrierefreiheit, Routen) grün; der volle Lauf mit iPhone läuft auf GitHub.
 - 2026-12-28: Release vorbereitet (`e05eb2e`): Neuigkeit heißt jetzt „Erfolge und Lizenzseite“ (User), Datum auf den Tag der Veröffentlichung gesetzt. Screenshots der Anleitung neu erzeugt (26 Bilder); der Hinweis auf neue Erfolge verdeckte auf allen Bildern Inhalt und wird jetzt nur während der Aufnahme ausgeblendet (`SHOT_STYLE` in `screenshots/load.ts`). CI und voller E2E-Lauf (52378266023, alle drei Projekte) grün.
 - 2026-12-28: Tag `v0.114.0` auf `e05eb2e` (User); Release, Deploy web, Pages und Deploy server (Lauf 52379229444) grün. Prisma: Server und Oberfläche 0.114.0, `/health` `ok`, Protokoll 58; `achievements.db` angelegt, drei beendete Seasons übernommen, Sicherung enthält die Datenbank. Vega und Altair bleiben auf 0.113.1 (Entscheidung des Users: später per `/promote`).
+- 2026-12-31: Mit `v0.114.2` auf Vega/Altair freigegeben (User), Lauf 52968342741 grün; beide Welten vorher 0.113.1, jetzt Server und Oberfläche 0.114.2, Protokoll 58, `/health` `ok`.
 
 ## Offene Punkte
-- v0.114.0 auf Vega und Altair bringen (`/promote`), wenn sie sich auf Prisma bewährt hat.
 - Wortlaut des neuen Absatzes im Datenschutztext („Online-Spiel und Konto“) vom User prüfen lassen (am 2026-12-28 auf später verschoben, Text ist mit v0.114.0 online).
 - Phase 2 (Backlog): Abzeichen am Namen und Sammelalbum am Konto.
