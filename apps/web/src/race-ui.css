@@ -30,13 +30,14 @@
 [data-ui-race='umbrite'] { --rui: var(--race-umbrite); }
 
 /* --- Dezent und Voll: Zierleiste, Emblem, aktiver Reiter --- */
-[data-ui-race] .panel:not(.collapsed) > .panel-head { position: relative; padding-bottom: 0.65rem; }
+[data-ui-race] .panel:not(.collapsed) > .panel-head:first-child { padding-bottom: 0.75rem; }
 [data-ui-race] .app-head .tabs { position: relative; border-bottom-color: transparent; padding-bottom: 0.7rem; }
 [data-ui-race] .panel:not(.collapsed) > .panel-head::after, [data-ui-race] .app-head .tabs::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; pointer-events: none; background: var(--rui); opacity: 0.8;
   -webkit-mask: var(--trim) left center / var(--trim-w) 8px no-repeat, var(--trim-line) var(--trim-w) center / 100% 1px no-repeat;
   mask: var(--trim) left center / var(--trim-w) 8px no-repeat, var(--trim-line) var(--trim-w) center / 100% 1px no-repeat;
 }
+[data-ui-race] .panel:not(.collapsed) > .panel-head::after { left: var(--panel-x); right: var(--panel-x); }
 /* Durchlaufendes Motiv (Nieten, Welle, Flammen), nach rechts ausgeblendet */
 :root:is([data-ui-race='korund'], [data-ui-race='sylph'], [data-ui-race='pyrarch']) .panel:not(.collapsed) > .panel-head::after, :root:is([data-ui-race='korund'], [data-ui-race='sylph'], [data-ui-race='pyrarch']) .app-head .tabs::after {
   -webkit-mask: var(--trim) left center / var(--trim-w) 8px repeat-x, linear-gradient(90deg, black 20%, transparent 92%); -webkit-mask-composite: source-in;

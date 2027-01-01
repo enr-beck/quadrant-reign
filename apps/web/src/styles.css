@@ -1,23 +1,23 @@
 :root {
   /* Standard-Theme „Retro-Sci-Fi Blau“ – muss mit THEMES.blue in theme/themes.ts übereinstimmen (Test) */
-  --bg: #070b14;
-  --bg-top: #0f1b33;
-  --bg-panel: #0d1424;
-  --bg-row: #101a2e;
-  --line: #1d2b45;
+  --bg: #0d1a28;
+  --bg-top: #1b4363;
+  --bg-panel: #152a40;
+  --bg-row: #193550;
+  --line: #315978;
   --text: #c9d6e8;
-  --dim: #7186a5;
+  --dim: #9cadc6;
   --accent: #5fd4ff;
   --accent-strong: #9be7ff;
   --good: #6fe3a1;
   --bad: #ff7a7a;
   --warn: #ffc46b;
-  --control-bg: #12203a;
-  --control-border: #2a4266;
-  --primary-bg: #134a6b;
-  --primary-text: #e6f8ff;
-  --active-bg: #16304f;
-  --highlight-row: #10253f;
+  --control-bg: #1b3f5f;
+  --control-border: #417ca3;
+  --primary-bg: #5fd4ff;
+  --primary-text: #070b14;
+  --active-bg: #2b6184;
+  --highlight-row: #162d43;
   --meter-bg: #0a1120;
   --meter-from: #2a8fc0;
   --glow: rgba(95, 212, 255, 0.5);
@@ -65,9 +65,14 @@
   /* Darstellungsgröße aus den Einstellungen (0.99.0), gesetzt in applySettings */
   font-size: calc(14px * var(--ui-scale, 1));
   line-height: 1.45;
-  background: radial-gradient(ellipse at top, var(--bg-top) 0%, var(--bg) 60%) fixed;
+  background: var(--bg) radial-gradient(ellipse 120% 560px at 50% 0, var(--bg-top), var(--bg)) fixed;
   color: var(--text);
 }
+
+/* Wie kräftig die Köpfe der Panels und der Grund der Zusatzgrafiken getönt sind (Phase 176); data-scheme setzt applyTheme */
+html { --head-tint: 26%; --art-tint: 52%; }
+html[data-scheme='light'] { --head-tint: 17%; --art-tint: 30%; }
+html[data-theme='contrast'] { --head-tint: 20%; --art-tint: 30%; }
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
@@ -118,7 +123,9 @@ select {
 }
 button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-strong); }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
-button.primary { background: var(--primary-bg); border-color: var(--accent); color: var(--primary-text); }
+button.primary, .tab-groups button.active { background: var(--primary-bg); border-color: var(--accent); color: var(--primary-text); }
+/* Auf der Akzentfläche bleibt die Schrift beim Zeigen, wie sie ist; der Schein hebt den Knopf hervor */
+button.primary:hover:not(:disabled), a.button.primary:hover, .tab-groups button.active:hover:not(:disabled) { color: var(--primary-text); border-color: var(--accent-strong); box-shadow: 0 0 14px var(--glow); }
 button.primary.big, a.button.primary.big { padding: 0.6rem 1.6rem; font-size: 1.05rem; margin-top: 1rem; }
 .start-title { margin: 1.4rem 0 1rem; }
 button.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
@@ -195,7 +202,7 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 /* Desktop: Statuszeile und Menü bleiben beim Scrollen oben (unter einem eventuellen Update-Banner).
    Der Hintergrund ist derselbe feste Verlauf wie die Seite, damit die Leiste nahtlos aussieht. */
 @media (min-width: 721px) and (min-height: 500px) {
-  .app-head { position: sticky; top: var(--banner-height, 0px); z-index: 15; background: radial-gradient(ellipse at top, var(--bg-top) 0%, var(--bg) 60%) fixed; }
+  .app-head { position: sticky; top: var(--banner-height, 0px); z-index: 15; background: radial-gradient(ellipse 120% 560px at 50% 0, var(--bg-top), var(--bg)) fixed; }
   /* Rassenmuster hinter der Kopfzeile (0.91.3): clip-path schneidet die fensterfeste Ebene auf die Kopfzeile zu */
   .app-head-backdrop { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: inset(0); }
   html { scroll-padding-top: calc(var(--app-head-height, 0px) + var(--banner-height, 0px) + 0.5rem); }
@@ -224,9 +231,13 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 
 /* Gemeinsame Oberfläche von Panels, Tooltips, Hinweisen und Update-Banner */
 .panel, .value-tip-pop, .toast, .update-banner { background: var(--bg-panel); color: var(--text); }
-.panel { border: 1px solid var(--line); border-radius: 4px; padding: 0.9rem 1rem; box-shadow: 0 0 0 1px var(--panel-ring), var(--float-shadow); overflow-x: auto; }
+.panel { border: 1px solid var(--line); border-radius: 4px; --panel-y: 0.9rem; --panel-x: 1rem; padding: var(--panel-y) var(--panel-x); box-shadow: 0 0 0 1px var(--panel-ring), var(--float-shadow); overflow-x: auto; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
-.panel.collapsed .panel-head { margin-bottom: 0; }
+/* Kopf als getöntes Band bis an den Rand des Panels (Phase 176), mit Rassen-Stil in der Rassenfarbe */
+.panel > .panel-head:first-child { --tint: var(--rui, var(--accent)); --dim: var(--head-dim); position: relative; margin: calc(-1 * var(--panel-y)) calc(-1 * var(--panel-x)) 0.7rem; padding: 0.75rem var(--panel-x) 0.6rem; background: linear-gradient(90deg, color-mix(in oklab, var(--tint) var(--head-tint), var(--bg-panel)), color-mix(in oklab, var(--tint) 7%, var(--bg-panel))); }
+.panel > .panel-head > h2 { color: var(--accent-strong); }
+.panel { --head-dim: color-mix(in oklab, var(--text) 78%, var(--dim)); }
+.panel.collapsed > .panel-head:first-child { margin-bottom: calc(-1 * var(--panel-y)); }
 /* Kurzfassung eingeklappter Panels (0.97.1): direkt hinter dem Titel, eine Zeile, auf schmalen Bildschirmen ausgeblendet */
 .panel-summary { flex: 1 1 0; min-width: 0; margin-left: -0.4rem; color: var(--dim); font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 720px) {
@@ -348,6 +359,8 @@ table.data td:has(> .count-input) { width: 1%; white-space: nowrap; }
 /* Rückfrage beim Entlassen von Schiffen: Text darf umbrechen, Knöpfe bleiben zusammen */
 .confirm-inline { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.35rem; white-space: normal; max-width: 22rem; }
 tr.highlight { background: var(--highlight-row); }
+/* Streifen in der Akzentfarbe: die Fläche allein hebt sich nur so weit ab, wie farbige Schrift darauf lesbar bleibt (Phase 176) */
+tr.highlight > td:first-child { box-shadow: inset 3px 0 var(--accent); }
 /* Mitglieder der eigenen Allianz in den Ranglisten: dezenter als das eigene Imperium, mit Streifen am Rand */
 tr.ally { background: color-mix(in srgb, var(--highlight-row) 50%, transparent); }
 tr.ally > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
@@ -439,8 +452,8 @@ tr.highlight .dim { color: color-mix(in srgb, var(--dim) 75%, var(--text)); }
 .filters { display: flex; gap: 0.25rem; }
 .intel { border-top: 1px solid var(--line); margin-top: 0.75rem; }
 
-.meter { display: inline-block; width: 8rem; height: 0.55rem; background: var(--meter-bg); border: 1px solid var(--line); vertical-align: middle; margin-left: 0.4rem; }
-.meter-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--meter-from), var(--accent)); }
+.meter { display: inline-block; width: 8rem; height: 0.7rem; background: var(--meter-bg); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; vertical-align: middle; margin-left: 0.4rem; }
+.meter-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--meter-from), var(--accent), var(--accent-strong)); }
 .meter-fill.over { background: var(--bad); }
 
 /* Neues Spiel */
@@ -489,7 +502,10 @@ tr.highlight .dim { color: color-mix(in srgb, var(--dim) 75%, var(--text)); }
 .research-master-effect { display: block; margin-top: 2px; }
 .building-art, .ship-art, .research-art {
   display: block; width: 96px; height: 64px; flex: none;
-  background: var(--bg); border: 1px solid var(--line); border-radius: 4px;
+  /* Farbiger Himmel (Phase 176): Rassenfarbe bei Schiffen, sonst die Farbe des Rassen-Stils oder der Akzent */
+  --tint: var(--race-color, var(--rui, var(--accent)));
+  background: radial-gradient(circle at 18% 75%, color-mix(in oklab, var(--tint) var(--art-tint), var(--bg-panel)), color-mix(in oklab, var(--tint) 20%, var(--bg-panel)));
+  border: 1px solid color-mix(in oklab, var(--tint) 60%, var(--line)); border-radius: 4px;
   stroke-linejoin: round; stroke-linecap: round;
 }
 .ba-star { fill: var(--dim); opacity: 0.7; }
@@ -513,11 +529,11 @@ tr.highlight .dim { color: color-mix(in srgb, var(--dim) 75%, var(--text)); }
 .ba-ghost { opacity: 0.55; }
 /* Flotte einer Rasse in Formation (Rassenauswahl, Hilfe) */
 .race-squadron { display: block; width: 100%; height: auto; stroke-linejoin: round; stroke-linecap: round; }
-.race-fleet { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 240 / 72; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; stroke-linejoin: round; stroke-linecap: round; }
-/* Auf der Karte der Rassenwahl (Phase 176): bis an den Rand, vor einem Himmel in der Rassenfarbe */
-.race .race-fleet { max-width: none; width: calc(100% + 1.6rem); margin: -0.8rem -0.8rem 0.3rem; border: 0; border-radius: 0; background: radial-gradient(circle at 10% 55%, color-mix(in oklab, var(--race-color) 75%, var(--bg-panel)), transparent 46%), linear-gradient(90deg, color-mix(in oklab, var(--race-color) 58%, var(--bg-panel)), color-mix(in oklab, var(--race-color) 24%, var(--bg-panel))); }
-.race .race-fleet .ba-body { fill: color-mix(in oklab, var(--race-color) 20%, var(--bg-panel)); stroke: color-mix(in oklab, var(--race-color) 45%, var(--text)); }
-.race .race-fleet .hw-planet { fill-opacity: 0.4; }
+.race-fleet { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 240 / 72; background: radial-gradient(circle at 10% 55%, color-mix(in oklab, var(--race-color) 75%, var(--bg-panel)), transparent 46%), linear-gradient(90deg, color-mix(in oklab, var(--race-color) 58%, var(--bg-panel)), color-mix(in oklab, var(--race-color) 24%, var(--bg-panel))); border: 1px solid var(--line); border-radius: 4px; stroke-linejoin: round; stroke-linecap: round; }
+/* Himmel in der Rassenfarbe (Phase 176), auf der Karte der Rassenwahl bis an den Rand */
+.race .race-fleet { max-width: none; width: calc(100% + 1.6rem); margin: -0.8rem -0.8rem 0.3rem; border: 0; border-radius: 0; }
+.race-fleet .ba-body, .ship-art .ba-body { fill: color-mix(in oklab, var(--race-color) 20%, var(--bg-panel)); stroke: color-mix(in oklab, var(--race-color) 45%, var(--text)); }
+.race-fleet .hw-planet { fill-opacity: 0.4; }
 /* Heimatwelt hinter der Flotte (HomeworldArt): Rassenfarbe, Glut über --warn/--bad, Nachtseite über --bg */
 .homeworld * { vector-effect: non-scaling-stroke; }
 .hw-planet { fill: var(--race-color); fill-opacity: 0.14; stroke: var(--race-color); stroke-opacity: 0.45; stroke-width: 1; }
@@ -981,7 +997,8 @@ table.hostile-log td { vertical-align: top; }
   .chat-help dt { min-width: 0; }
   .tabs .spacer { display: none; }
 
-  .panel { padding: 0.75rem 0.7rem; }
+  .panel { --panel-y: 0.75rem; --panel-x: 0.7rem; }
+  .panel > .panel-head:first-child { padding-top: 0.6rem; }
 
   /* Datentabellen als Karten: je Zeile eine Karte, Spaltenüberschrift aus data-label */
   table.data thead { display: none; }

@@ -6,10 +6,11 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.116.0': {
-    title: 'Hellerer Startbildschirm',
+    title: 'Hellere Oberfläche und neuer Startbildschirm',
     items: [
       changed('Der Startbildschirm ist heller: Die Weltraumszene mit Ringplanet, Mond und Flotte reicht jetzt über das ganze Fenster, in jedem Farbschema mit eigenem Himmel.'),
       changed('Bei der Rassenwahl leuchtet jede Karte in der Farbe ihrer Rasse, und die Flotten stehen vor einem farbigen Himmel.'),
+      changed('Auch im Spiel ist alles heller: Panels haben farbige Köpfe, der offene Menüpunkt und „Nächster Tick“ leuchten, und Schiffe, Einrichtungen und Forschungen stehen auf farbigem Grund. Das gilt in allen Farbschemas, „Hoher Kontrast“ bleibt fast schwarz.'),
       changed('Die Hilfe beschreibt jetzt auch die Erfolge und die Seite „Lizenzen“.'),
     ],
   },

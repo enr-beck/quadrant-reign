@@ -15,6 +15,8 @@ Beim Entwurf einer helleren Detailseite für softcapgames.com gefiel Enrico der 
 - **Startszene:** ein SVG hinter Menü und Schriftzug über die ganze Fensterbreite (`slice`), ohne Sterne hinter der Schrift. Auf schmalen Fenstern rücken Planet, Mond und Flotte per CSS über den Schriftzug.
 - **Rassenkarten:** Flächen per `color-mix` aus `--race-color` und `--bg-panel`, damit sie in jedem Theme stimmen. Nachteile stehen in gemischtem Rot, weil reines `--bad` auf den Karten unter 4,5:1 läge. Ein Browser-Test misst alle Texte in allen Themes.
 - **Ansichten im Spiel (zweiter Pull Request):** hellere Werte direkt in `THEMES`, nicht als CSS-Regel darüber, damit die Einstellung „Kontrast“ (Phase 164) weiter richtig rechnet. „Hoher Kontrast“ bleibt fast schwarz.
+- **Köpfe der Panels:** in der Rassenfarbe, wie in der freigegebenen Vorschau; ohne Rassen-Stil in der Akzentfarbe. Wie kräftig, steht je Helligkeit in `--head-tint` (`data-scheme` am `<html>`).
+- **Hervorgehobene Zeile:** Die Fläche hebt sich nur so weit ab, wie Rassennamen und Zustände darauf 4,5:1 erreichen; dazu kommt ein Streifen in der Akzentfarbe.
 - **Version:** 0.116.0 (0.115.0 ist veröffentlicht), beide Teile zusammen; Protokollversion bleibt.
 
 ## Arbeitspakete
@@ -23,12 +25,13 @@ Beim Entwurf einer helleren Detailseite für softcapgames.com gefiel Enrico der 
 - [x] Unit- und Browser-Tests, Desktop und Smartphone
 - [x] Fällige Prüfung von Hilfe und Anleitung ([docs-review.md](docs-review.md))
 - [x] Version 0.116.0, CHANGELOG, Neuigkeiten
-- [ ] Ansichten im Spiel: Flächen, Panel-Köpfe, aktiver Menüpunkt, Bilder auf farbigem Grund
-- [ ] Alle zehn Rassen, Rassen-Stil, Schneekappen, Allianz und Chat prüfen
+- [x] Ansichten im Spiel: Flächen, Panel-Köpfe, aktiver Menüpunkt, Bilder auf farbigem Grund
+- [x] Alle zehn Rassen, Rassen-Stil, Schneekappen, Allianz und Chat prüfen
 - [ ] Screenshots der Anleitung und `docs/website` auf dem Entwicklungsrechner neu erzeugen (beim Release)
 
 ## Statuslog
 - 2027-01-01: Phase angelegt, Startbildschirm und Rassenwahl umgesetzt. Typecheck, 2.155 Unit-Tests und Web-Build grün; Browser-Tests zu Start, Einstellungen, App, Bedienbarkeit und Beitritt lokal grün (`chromium`, `mobile`), `iphone` läuft auf GitHub.
+- 2027-01-01: PR #74 gemergt. Ansichten im Spiel umgesetzt; gesamte Browser-Suite lokal in `chromium` und `mobile` gelaufen, Fehler behoben (Kontrast der hervorgehobenen Zeile; Testdaten für das Season-Ende in PR #75).
 
 ## Offene Punkte
-- Köpfe der Panels: Rassenfarbe (wie in der Vorschau) oder Themefarbe in Sand, Bernstein und Imperial, wo die Rassenfarbe fremd wirken kann.
+- Screenshots beim Release (siehe Arbeitspakete).

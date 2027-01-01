@@ -193,8 +193,12 @@ describe('Themes', () => {
       expect(ratio(v['primary-text'], v['primary-bg']), `${id}: primary`).toBeGreaterThanOrEqual(4.5);
       expect(ratio(v.text, v['control-bg']), `${id}: control`).toBeGreaterThanOrEqual(7);
       for (const name of THEME_VARIABLES.filter((n) => n.startsWith('race-'))) {
-        expect(ratio(v[name], v['bg-panel']), `${id}: ${name}`).toBeGreaterThanOrEqual(3);
+        expect(ratio(v[name], v['bg-panel']), `${id}: ${name}`).toBeGreaterThanOrEqual(4.5);
+        // Hervorgehobene Zeile (eigenes Imperium, laufende Forschung): Rassennamen und Zustände (Phase 176)
+        expect(ratio(v[name], v['highlight-row']), `${id}: ${name} hervorgehoben`).toBeGreaterThanOrEqual(4.5);
       }
+      for (const name of ['text', 'dim', 'accent', 'good', 'bad', 'warn'] as const) expect(ratio(v[name], v['highlight-row']), `${id}: ${name} hervorgehoben`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(v['accent-strong'], v['active-bg']), `${id}: aktiver Knopf`).toBeGreaterThanOrEqual(4.5);
     }
   });
 

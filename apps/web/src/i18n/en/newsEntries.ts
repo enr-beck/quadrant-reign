@@ -4,10 +4,11 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.116.0': {
-    title: 'A brighter start screen',
+    title: 'A brighter look and a new start screen',
     items: [
       changed('The start screen is brighter: the space scene with ringed planet, moon and fleet now spans the whole window, with its own sky in every theme.'),
       changed('When you choose a race, every card glows in the color of its race, and the fleets fly in front of a colored sky.'),
+      changed('The game itself is brighter too: panels have colored heads, the open menu item and “Next tick” light up, and ships, facilities and research are drawn on a colored sky. This applies to every theme; “High contrast” stays nearly black.'),
       changed('The help now also describes the achievements and the “Licenses” page.'),
     ],
   },
