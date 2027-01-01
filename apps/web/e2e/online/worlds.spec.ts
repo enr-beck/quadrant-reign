@@ -1,4 +1,4 @@
-import { E2E_PASSWORD, registerOnline, routeWorlds, uniqueUsername } from '../online-helpers';
+import { E2E_PASSWORD, inDays, registerOnline, routeWorlds, uniqueUsername } from '../online-helpers';
 import { openMenu, openTab, resetStorage, startLocalGame } from '../nav';
 import { OVERVIEW_PATH, SOLO_PATH, WORLD_NAME, WORLD_PATH } from '../paths';
 import { expect, test } from '../test';
@@ -7,17 +7,18 @@ import { OPENING_TO_BE_ANNOUNCED } from '@quadrant-reign/game-core';
 // Phase 165: Übersicht unter /, Welten unter /w/<id>/, Einzelspiel unter /solo/; Wechsel als Seitenwechsel mit derselben Anmeldung.
 
 test('Online: Eine noch nicht eröffnete Welt zeigt ihren Termin (Phase 153)', async ({ page }) => {
-  await routeWorlds(page, { vegaOpensAt: new Date(2027, 0, 10, 18, 0).getTime() });
+  const opening = inDays(10);
+  await routeWorlds(page, { vegaOpensAt: opening.at });
   await page.goto('/');
   const vega = page.getByTestId('world-card').nth(0);
-  await expect(vega).toContainText('öffnet am 10.1.2027, 18:00');
+  await expect(vega).toContainText(`öffnet am ${opening.text}`);
   await expect(vega).not.toContainText('Spieler');
   // Vorgewählt ist die erste geöffnete Welt (0.110.1), Vega lässt sich trotzdem wählen
   await expect(page.getByTestId('world-card').nth(1)).toHaveClass(/selected/);
   await expect(page.getByRole('heading', { name: 'Season-Übersicht: Prisma' })).toBeVisible();
   await expect(page.getByTestId('world-not-open')).toHaveCount(0);
   await vega.click();
-  await expect(page.getByTestId('world-not-open')).toHaveText('Vega öffnet am 10.1.2027, 18:00. Bis dahin kannst du dort noch kein Imperium gründen.');
+  await expect(page.getByTestId('world-not-open')).toHaveText(`Vega öffnet am ${opening.text}. Bis dahin kannst du dort noch kein Imperium gründen.`);
   await page.getByTestId('world-card').nth(1).click();
   await expect(page.getByTestId('world-not-open')).toHaveCount(0);
 });

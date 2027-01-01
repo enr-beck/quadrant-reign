@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
-import { registerOnline, routeWorldOpening } from '../online-helpers';
+import { inDays, registerOnline, routeWorldOpening } from '../online-helpers';
 import { adminSection, empireTab, openMenu, openTab, resetStorage } from '../nav';
 import { expectMobileLayout, forEachWidth, WIDTHS } from './helpers';
 
@@ -150,10 +150,10 @@ test('Admin: Season-Ende ankündigen passt auf den Bildschirm (alle Breiten)', a
   await openTab(page, 'Admin', 'tap');
   await adminSection(page, 'Seasons').tap();
   // Phase 90: Ende ankündigen; Hinweis und Formular passen, danach wieder aufheben
-  await page.getByLabel('Ende (deine Ortszeit)').fill(`${new Date().getFullYear() + 1}-01-01T12:00`);
+  await page.getByLabel('Ende (deine Ortszeit)').fill(inDays(300).input);
   // Phase 125: Start der nächsten Season (Pause); das Feld hat Smartphone-Schriftgröße
   const nextStart = page.getByLabel('Start der nächsten Season (optional, deine Ortszeit)');
-  await nextStart.fill(`${new Date().getFullYear() + 1}-01-02T12:00`);
+  await nextStart.fill(inDays(301).input);
   expect(parseFloat(await nextStart.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
   await page.getByRole('button', { name: 'Ende ankündigen' }).tap();
   await expect(page.getByTestId('season-end-notice')).toContainText('Die nächste Season startet am');
@@ -169,7 +169,7 @@ test('Admin: Season-Ende ankündigen passt auf den Bildschirm (alle Breiten)', a
 test('Admin: Eröffnung der Welt mit „Termin folgt“ passt auf den Bildschirm (Phase 175, alle Breiten)', async ({ page, browserName }) => {
   const widths = WIDTHS[browserName as keyof typeof WIDTHS];
   await page.setViewportSize({ width: widths[0], height: 800 });
-  await routeWorldOpening(page, new Date(2027, 0, 10, 18, 0).getTime());
+  await routeWorldOpening(page, inDays(10).at);
   await resetStorage(page);
   await registerOnline(page, { empire: 'Termin folgt', server: 'ws://localhost:8789', touch: true });
   await openTab(page, 'Admin', 'tap');
