@@ -183,3 +183,16 @@ export async function routeWorldOpening(page: Page, opensAt: number): Promise<{ 
   });
   return { sent };
 }
+
+/**
+ * 18:00 Uhr Ortszeit in so vielen Tagen: als Zeitpunkt, für ein Feld `datetime-local` und so, wie die deutsche Oberfläche ihn zeigt.
+ * Feste Daten in Tests laufen irgendwann ab, und der Server nimmt höchstens 366 Tage im Voraus an (SEASON_END_MAX_DAYS).
+ */
+export function inDays(days: number): { at: number; input: string; text: string } {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  date.setHours(18, 0, 0, 0);
+  const [y, m, d] = [date.getFullYear(), date.getMonth() + 1, date.getDate()];
+  const two = (n: number) => String(n).padStart(2, '0');
+  return { at: date.getTime(), input: `${y}-${two(m)}-${two(d)}T18:00`, text: `${d}.${m}.${y}, 18:00` };
+}
