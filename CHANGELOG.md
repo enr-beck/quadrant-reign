@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.116.0] - 2027-01-01
+
+### Changed
+- Brighter start screen (phase 176): the space scene spans the whole window, with a brighter sky, a lit ringed planet, a moon and a fleet, and ends at a curved horizon. Every theme has its own sky (`sky-top`, `sky-bottom`, `sky-star`, `sky-title`, `planet-glow`, `planet-shade` in `themes.ts`).
+- Race selection: every card is tinted in the color of its race, with the fleet across its full width in front of a colored sky. Text keeps a contrast of at least 4.5:1 in all ten themes, checked by a browser test.
+- Help (all eight languages): describes the achievements and the licenses page; the guide mentions the licenses.
+
 ## [0.115.0] - 2026-12-31
 
 ### Added

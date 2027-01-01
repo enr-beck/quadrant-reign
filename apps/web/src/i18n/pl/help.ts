@@ -228,7 +228,8 @@ export const help: Messages['help'] = {
         'Wiele nagłówków ma obok „?”: otwiera on od razu pasujący temat tej pomocy. Wyszukiwarka na górze znajduje pojęcia we wszystkich tematach.',
         'W menu wybierasz też język i motyw oraz to, czy pojawiają się dodatkowe grafiki budowli i statków; w trybie automatycznym gra pokazuje je tylko na dużych ekranach. Wzór twojej rasy w tle możesz wyłączyć osobno w Ustawienia → Wyświetlanie; „Styl twojej rasy” nadaje tam menu, panelom i przyciskom wygląd twojej rasy w dwóch stopniach albo go wyłącza. Wyłączysz tam również efekty zimowe. Tam też ustawiasz rozmiar interfejsu, który zmniejsza lub powiększa tekst, odstępy i elementy sterujące całego interfejsu. „Kontrast” w tej samej sekcji mocniej wyróżnia tekst, a na życzenie także ramki, w każdym motywie. Na klawiaturze cyfry od 1 do 9 oraz 0 otwierają pierwsze dziesięć kart; wyłączysz to w Ustawienia → Gra. Tam ustawisz też czat: tagi sojuszu, godzinę i rozmiar tekstu.',
         'Ustawienia są podzielone na „Wyświetlanie”, „Powiadomienia”, „Gra” i „Aplikacja”; każda sekcja ma własny adres, np. #settings/notifications.',
-        'Polityka prywatności i nota prawna są podlinkowane na dole ekranu startowego i pod każdym widokiem w grze. Wyjaśniają, jakie dane gra przechowuje, w jakim celu i jak długo. Obok widać wersję gry, z której korzystasz.',
+        'W zakładce „Osiągnięcia” zbierasz odznaki za szczególne wyczyny, większość w brązie, srebrze, złocie i platynie. Online zostają na twoim koncie na zawsze, we wszystkich światach i sezonach; w grze jednoosobowej pamięta je twoja przeglądarka. Nie dają żadnej przewagi w grze.',
+        'Polityka prywatności i nota prawna są podlinkowane na dole ekranu startowego i pod każdym widokiem w grze. Wyjaśniają, jakie dane gra przechowuje, w jakim celu i jak długo. Obok widać wersję gry, z której korzystasz. Strona „Licencje” wymienia wolne biblioteki użyte w grze.',
       ],
     },
     races: {

@@ -198,6 +198,15 @@ describe('Themes', () => {
     }
   });
 
+  it('Schrift auf dem Himmel der Startszene bleibt lesbar (Phase 176)', () => {
+    for (const id of THEME_IDS) {
+      const v = THEMES[id].vars;
+      // Unterzeile und Überschrift stehen unten am Himmel, der große Schriftzug in der Mitte
+      for (const name of ['text', 'accent'] as const) expect(contrastRatio(v[name], v['sky-bottom']), `${id}: ${name}`).toBeGreaterThanOrEqual(4.5);
+      for (const sky of ['sky-top', 'sky-bottom'] as const) expect(contrastRatio(v['sky-title'], v[sky]), `${id}: ${sky}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('die drei Arten im Reiter Neuigkeiten haben je Theme klar verschiedene Farbtöne', () => {
     const hue = (hex: string) => {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];

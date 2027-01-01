@@ -149,8 +149,8 @@ export function NewGame({
 
   return (
     <main className="newgame">
-      {settingsMenu && <div className="newgame-settings">{settingsMenu}</div>}
       <StartHero />
+      {settingsMenu && <div className="newgame-settings">{settingsMenu}</div>}
       <h1 className="logo">
         <span className="hat-spot">
           <SantaHat />

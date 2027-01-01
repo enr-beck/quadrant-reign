@@ -38,6 +38,12 @@
   --race-umbrite: #a3aed0;
   --cushion-light: rgba(255, 255, 255, 0.45);
   --cushion-shadow: rgba(0, 0, 0, 0.55);
+  --sky-top: #112434;
+  --sky-bottom: #1f5878;
+  --sky-star: #c9d6e8;
+  --sky-title: #c9d6e8;
+  --planet-glow: #dcf5ff;
+  --planet-shade: #24485c;
   --news-added: #6fe3a1;
   --news-changed: #5fd4ff;
   --news-fixed: #ffc46b;
@@ -439,18 +445,43 @@ tr.highlight .dim { color: color-mix(in srgb, var(--dim) 75%, var(--text)); }
 
 /* Neues Spiel */
 .newgame { max-width: 980px; margin: 0 auto; padding: 3rem 1rem; text-align: center; }
-.newgame form { text-align: left; margin-top: 2rem; }
-.tagline { color: var(--dim); }
-/* Weltraum-Grafik im Startbildschirm (0.74.4): Farben nur aus dem Theme */
-.start-hero { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto 0.5rem; }
-.start-hero-star { fill: var(--text); }
-.start-hero-moon { fill: var(--dim); }
-.start-hero-planet { filter: drop-shadow(0 0 10px var(--glow)); stroke: var(--accent); stroke-opacity: 0.35; stroke-width: 1; }
+.newgame form { text-align: left; margin-top: 2.5rem; }
+.newgame > .logo { margin-top: 4.6rem; color: var(--sky-title); text-shadow: 0 0 18px var(--glow), 0 0 4px var(--sky-top); }
+.newgame > .tagline { color: var(--text); }
+/* Startszene (Phase 176): über die ganze Fensterbreite hinter Menü und Schriftzug, unten endet sie am Horizont. Ohne `top`,
+   damit sie unter dem Update-Hinweis bleibt; der Rand gleicht den Innenabstand von .newgame aus. Farben nur aus dem Theme */
+.start-hero { position: absolute; z-index: -1; left: 0; width: 100%; height: 27rem; margin-top: -3rem; pointer-events: none; }
+.start-hero-sky-top { stop-color: var(--sky-top); }
+.start-hero-sky-bottom { stop-color: var(--sky-bottom); }
+.start-hero-star { fill: var(--sky-star); }
+.start-hero-moon { fill: var(--planet-glow); transform: translate(910px, 95px); }
+.start-hero-world { transform: translate(1790px, 180px) rotate(-12deg); }
+.start-hero-planet-glow { stop-color: var(--planet-glow); }
 .start-hero-planet-light { stop-color: var(--accent); }
-.start-hero-planet-dark { stop-color: var(--bg-panel); }
-.start-hero-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0.6; }
-.start-hero-ship { fill: var(--text); }
-.start-hero-trail { stroke: var(--accent-strong); stroke-width: 2; stroke-linecap: round; opacity: 0.55; }
+.start-hero-planet-dark { stop-color: var(--planet-shade); }
+.start-hero-ring { fill: none; stroke: var(--accent-strong); stroke-width: 7; stroke-linecap: round; }
+.start-hero-ship { fill: var(--bg-panel); stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; }
+.start-hero-trail { stroke: var(--warn); stroke-width: 4; stroke-linecap: round; }
+.start-hero-horizon { fill: none; stroke: var(--accent-strong); stroke-width: 3; }
+/* Schmaler: erst rückt der Planet näher, dann Planet, Mond und Flotte über den Schriftzug */
+@media (max-width: 1240px) {
+  .start-hero-world { transform: translate(1655px, 190px) rotate(-12deg) scale(0.8); }
+  .start-hero-moon { transform: translate(830px, 80px); }
+}
+@media (max-width: 960px) {
+  .start-hero { height: 31.5rem; }
+  .newgame > .logo { margin-top: 8.5rem; }
+  .start-hero-world { transform: translate(1325px, 130px) rotate(-12deg) scale(0.64); }
+  .start-hero-moon { transform: translate(1115px, 40px) scale(0.8); }
+  .start-hero-fleet { transform: translate(515px, -60px) scale(0.7); }
+}
+/* Smartphone: Schriftzug und Knöpfe brauchen je zwei Zeilen */
+@media (max-width: 720px) {
+  .start-hero { height: 40.5rem; }
+  .start-hero-world { transform: translate(1318px, 108px) rotate(-12deg) scale(0.52); }
+  .start-hero-moon { transform: translate(1180px, 33px) scale(0.65); }
+  .start-hero-fleet { transform: translate(690px, -28px) scale(0.52); }
+}
 
 /* Zusatzgrafiken für Gebäude, Schiffe und Forschungen (BuildingArt.tsx, ShipArt.tsx, ResearchArt.tsx), abschaltbar in den Einstellungen */
 .art-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; }
@@ -483,6 +514,10 @@ tr.highlight .dim { color: color-mix(in srgb, var(--dim) 75%, var(--text)); }
 /* Flotte einer Rasse in Formation (Rassenauswahl, Hilfe) */
 .race-squadron { display: block; width: 100%; height: auto; stroke-linejoin: round; stroke-linecap: round; }
 .race-fleet { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 240 / 72; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; stroke-linejoin: round; stroke-linecap: round; }
+/* Auf der Karte der Rassenwahl (Phase 176): bis an den Rand, vor einem Himmel in der Rassenfarbe */
+.race .race-fleet { max-width: none; width: calc(100% + 1.6rem); margin: -0.8rem -0.8rem 0.3rem; border: 0; border-radius: 0; background: radial-gradient(circle at 10% 55%, color-mix(in oklab, var(--race-color) 75%, var(--bg-panel)), transparent 46%), linear-gradient(90deg, color-mix(in oklab, var(--race-color) 58%, var(--bg-panel)), color-mix(in oklab, var(--race-color) 24%, var(--bg-panel))); }
+.race .race-fleet .ba-body { fill: color-mix(in oklab, var(--race-color) 20%, var(--bg-panel)); stroke: color-mix(in oklab, var(--race-color) 45%, var(--text)); }
+.race .race-fleet .hw-planet { fill-opacity: 0.4; }
 /* Heimatwelt hinter der Flotte (HomeworldArt): Rassenfarbe, Glut über --warn/--bad, Nachtseite über --bg */
 .homeworld * { vector-effect: non-scaling-stroke; }
 .hw-planet { fill: var(--race-color); fill-opacity: 0.14; stroke: var(--race-color); stroke-opacity: 0.45; stroke-width: 1; }
@@ -533,8 +568,9 @@ tr.highlight .dim { color: color-mix(in srgb, var(--dim) 75%, var(--text)); }
 .row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
 .races { border: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(240px, calc((100% - 0.75rem) / 2)), 1fr)); gap: 0.75rem; } /* höchstens zwei Spalten: zehn Rassen als 5 × 2 */
 .races legend { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
-.race { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.8rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.3rem; }
-.race.selected { border-color: var(--accent); box-shadow: 0 0 12px var(--glow-soft); }
+/* Karte in der Farbe der Rasse (Phase 176) */
+.race { background: linear-gradient(165deg, color-mix(in oklab, var(--race-color) 24%, var(--bg-panel)), color-mix(in oklab, var(--race-color) 8%, var(--bg-panel))); border: 2px solid color-mix(in oklab, var(--race-color) 75%, var(--line)); border-radius: 10px; padding: 0.8rem; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; gap: 0.3rem; }
+.race.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 20px var(--glow); }
 /* Muster je Rasse auf den Karten der Rassenwahl (0.91.1): SVG-Kachel als Maske über der Rassenfarbe, nach unten ausgeblendet; nur mit Zusatzgrafiken */
 .races.with-patterns .race { position: relative; isolation: isolate; }
 .races.with-patterns .race::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--race-color); opacity: 0.12; -webkit-mask-image: var(--race-pattern), linear-gradient(to bottom, var(--bg), transparent 80%); mask-image: var(--race-pattern), linear-gradient(to bottom, var(--bg), transparent 80%); -webkit-mask-size: var(--race-pattern-size), 100% 100%; mask-size: var(--race-pattern-size), 100% 100%; -webkit-mask-repeat: repeat, no-repeat; mask-repeat: repeat, no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect; }
@@ -585,9 +621,9 @@ tr.highlight .dim { color: color-mix(in srgb, var(--dim) 75%, var(--text)); }
 .world-card strong { color: var(--world-color, var(--accent-strong)); font-size: 1.1rem; }
 .world-picker:disabled .world-card { cursor: default; opacity: 0.7; }
 .race strong { color: var(--accent-strong); }
-.race em { color: var(--dim); font-style: normal; font-size: 0.85rem; }
+.race em { color: var(--text); font-style: normal; font-size: 0.85rem; }
 .race ul { margin: 0.3rem 0 0; padding-left: 1rem; font-size: 0.85rem; }
-.race li.drawback { color: var(--bad); }
+.race li.drawback { color: color-mix(in oklab, var(--bad) 40%, var(--text)); }
 .race li.planned, .race-guide .planned { color: var(--dim); font-style: italic; }
 /* Imperiums-Wappen (Phase 67): Palette sind Spielerdaten im SVG, Rand und Auswahl in Themefarben */
 .emblem { display: inline-block; vertical-align: middle; flex: none; }
