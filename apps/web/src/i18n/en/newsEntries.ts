@@ -3,6 +3,14 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.116.0': {
+    title: 'A brighter start screen',
+    items: [
+      changed('The start screen is brighter: the space scene with ringed planet, moon and fleet now spans the whole window, with its own sky in every theme.'),
+      changed('When you choose a race, every card glows in the color of its race, and the fleets fly in front of a colored sky.'),
+      changed('The help now also describes the achievements and the “Licenses” page.'),
+    ],
+  },
   '0.115.0': {
     title: 'Worlds without a set opening date',
     items: [added('If a new world has no opening date yet, the start page shows “date to be announced”. The world rests until it opens, then everyone starts at the same time.')],

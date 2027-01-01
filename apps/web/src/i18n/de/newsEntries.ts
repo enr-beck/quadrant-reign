@@ -5,6 +5,14 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.116.0': {
+    title: 'Hellerer Startbildschirm',
+    items: [
+      changed('Der Startbildschirm ist heller: Die Weltraumszene mit Ringplanet, Mond und Flotte reicht jetzt über das ganze Fenster, in jedem Farbschema mit eigenem Himmel.'),
+      changed('Bei der Rassenwahl leuchtet jede Karte in der Farbe ihrer Rasse, und die Flotten stehen vor einem farbigen Himmel.'),
+      changed('Die Hilfe beschreibt jetzt auch die Erfolge und die Seite „Lizenzen“.'),
+    ],
+  },
   '0.115.0': {
     title: 'Welten ohne festen Eröffnungstermin',
     items: [added('Steht für eine neue Welt noch kein Eröffnungstermin fest, zeigt die Startseite „Termin folgt“. Bis zur Eröffnung ruht die Welt, danach starten alle gleichzeitig.')],

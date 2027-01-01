@@ -19,11 +19,11 @@ export function RacePicker({ race, onChange }: { race: RaceId; onChange: (race: 
       {RACE_IDS.map((id) => (
         <label key={id} className={`race race-${id}${id === race ? ' selected' : ''}`} data-testid="race-card">
           <input type="radio" name="race" value={id} checked={id === race} onChange={() => onChange(id)} />
+          {illustrations && <RaceFleet race={id} />}
           <span className="race-title">
             <RaceEmblem race={id} size={32} />
             <strong>{i18n.m.races[id].name}</strong>
           </span>
-          {illustrations && <RaceFleet race={id} />}
           <em>{i18n.m.races[id].description}</em>
           <ul>
             {raceBonuses(i18n, id).map((b) => (

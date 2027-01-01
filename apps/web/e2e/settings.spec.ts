@@ -110,7 +110,7 @@ test('Startbildschirm: Weltraum-Grafik dekorativ und in jedem Theme mit dessen F
       };
       return {
         star: getComputedStyle(document.querySelector('.start-hero-star')!).fill,
-        text: probe(root.getPropertyValue('--text').trim()),
+        skyStar: probe(root.getPropertyValue('--sky-star').trim()),
         planet: getComputedStyle(document.querySelector('.start-hero-planet-light')!).stopColor,
         accent: probe(root.getPropertyValue('--accent').trim()),
       };
@@ -121,9 +121,53 @@ test('Startbildschirm: Weltraum-Grafik dekorativ und in jedem Theme mit dessen F
     await page.getByLabel('Theme').selectOption(theme);
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const c = await colors();
-    expect(c.star, theme).toBe(c.text);
+    expect(c.star, theme).toBe(c.skyStar);
     expect(c.planet, theme).toBe(c.accent);
-    await hero.screenshot({ path: `e2e-screenshots/start-hero-${theme}.png` });
+    await page.screenshot({ path: `e2e-screenshots/start-hero-${theme}.png` });
+  }
+});
+
+test('Rassenwahl: Schrift auf den farbigen Karten ist in jedem Theme lesbar (Phase 176)', async ({ page }) => {
+  await resetStorage(page);
+  const themes = await page.getByLabel('Theme').locator('option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
+  for (const theme of themes) {
+    await page.getByLabel('Theme').selectOption(theme);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    // Schwächster Kontrast aller Texte einer Karte zu beiden Enden ihres Verlaufs; die Zeichenfläche rechnet color-mix in RGB um
+    const weakest = await page.evaluate(() => {
+      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const luminance = (color: string) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const results: { text: string; ratio: number }[] = [];
+      for (const card of document.querySelectorAll('fieldset.races label.race')) {
+        const stops = getComputedStyle(card).backgroundImage.match(/(?:oklab|color|rgba?)\([^)]*\)/g) ?? [];
+        if (stops.length !== 2) throw new Error(`Verlauf der Karte: ${getComputedStyle(card).backgroundImage}`);
+        for (const el of card.querySelectorAll('strong, em, li'))
+          for (const stop of stops) {
+            const [a, b] = [luminance(getComputedStyle(el).color), luminance(stop)];
+            results.push({ text: el.textContent!, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) });
+          }
+      }
+      return results.sort((a, b) => a.ratio - b.ratio)[0]!;
+    });
+    expect(weakest.ratio, `${theme}: ${weakest.text}`).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+test('Startszene reicht über die ganze Fensterbreite, ohne seitliches Scrollen (Phase 176)', async ({ page }) => {
+  for (const width of [1920, 1100, 800]) {
+    await page.setViewportSize({ width, height: 900 });
+    await resetStorage(page);
+    const box = (await page.getByTestId('start-hero').boundingBox())!;
+    const sizes = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+    expect(box.x, `${width} px`).toBe(0);
+    expect(box.y, `${width} px`).toBe(0);
+    expect(box.width, `${width} px`).toBe(sizes.client);
+    expect(sizes.scroll, `${width} px`).toBe(sizes.client);
   }
 });
 
