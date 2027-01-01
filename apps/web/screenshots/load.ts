@@ -103,6 +103,11 @@ export async function shoot(page: Page, path: string, target: Page | Locator = p
   await saveWebp(page, await (clip ? page.screenshot({ clip, style: SHOT_STYLE }) : target.screenshot({ style: SHOT_STYLE })), path);
 }
 
+/** Ausschnitt des Fensters mit durchsichtigem Grund (kleine Zeichnungen für die Website) */
+export async function shootTransparent(page: Page, path: string, clip: { x: number; y: number; width: number; height: number }) {
+  await saveWebp(page, await page.screenshot({ clip, omitBackground: true }), path);
+}
+
 /** Mehrere PNG-Aufnahmen als Raster in halber Größe in einem WebP (z. B. dieselbe Ansicht in mehreren Themes) */
 export async function shootGrid(page: Page, path: string, pngs: Buffer[], columns: number) {
   await saveWebp(page, pngs, path, columns);

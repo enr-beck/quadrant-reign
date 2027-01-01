@@ -1,10 +1,7 @@
 import { expect } from '@playwright/test';
+import { WEBSITE_THEMES } from '../build/website-texts';
 import { SETTINGS_KEY } from '../src/settings';
-import type { ThemeId } from '../src/theme/themes';
 import { LANGS, MESSAGES, openDemo, openTab, shoot, shootGrid, shootPage, shotsDir, SHOT_STYLE, test } from './load';
-
-/** Themes der Collage: drei dunkle mit verschiedenen Akzentfarben und das helle, damit die Unterschiede sichtbar sind */
-const COLLAGE_THEMES: readonly ThemeId[] = ['blue', 'imperial', 'terminal', 'light'];
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Fester Textanfang einer Meldung, z. B. „Angriff auf “ aus attackRepelled(name) */
@@ -35,9 +32,10 @@ for (const lang of LANGS) {
     await shoot(page, `${SHOTS}/15-emblem.webp`, page.locator('fieldset.emblem-editor'));
   });
 
+  // Dieselben Themes zeigt die Website, aus dieser Collage ausgeschnitten
   test(`Themes (${lang})`, async ({ page }) => {
     const pngs: Buffer[] = [];
-    for (const theme of COLLAGE_THEMES) {
+    for (const theme of WEBSITE_THEMES) {
       await openDemo(page, lang, theme);
       pngs.push(await page.screenshot({ style: SHOT_STYLE }));
     }

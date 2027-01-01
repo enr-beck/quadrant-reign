@@ -1,6 +1,6 @@
 /**
  * `npm run website`: legt nach dem Web-Build alles, was softcapgames.com über das Spiel zeigt, nach dist/website: Texte,
- * Bilder aus docs/screenshots und docs/website (Flotten der Rassen) und Höhepunkte aus den Neuigkeiten.
+ * Bilder aus docs/screenshots und docs/website (Startszene, Rassen, Symbole, Ausschnitte) und Höhepunkte aus den Neuigkeiten.
  * `deploy-web.yml` veröffentlicht es mit dem Spiel, die Website holt es jede Nacht ab. Das Format steht im README von softcapgames-website.
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,18 +8,24 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RACE_IDS, type RaceId } from '@quadrant-reign/game-core';
 import { DOCS_DIR } from './gameplayDocs';
-import { websiteTexts } from './website-texts';
-import { races as racesDe } from '../src/i18n/de/game';
+import { WEBSITE_THEMES, websiteTexts } from './website-texts';
+import { raceBonuses } from '../src/game/text';
+import { de as messagesDe } from '../src/i18n/de';
 import { newsEntries as de } from '../src/i18n/de/newsEntries';
-import { races as racesEn } from '../src/i18n/en/game';
+import { en as messagesEn } from '../src/i18n/en';
 import { newsEntries as en } from '../src/i18n/en/newsEntries';
-import { LANGUAGES, type ContentLanguage } from '../src/i18n/i18n';
+import { createI18n, LANGUAGES, registerMessages, type ContentLanguage } from '../src/i18n/i18n';
 import type { NewsItem } from '../src/i18n/newsItems';
 import { NEWS } from '../src/news';
 
 const HIGHLIGHTS = 3;
 const NEWS_ENTRIES = { de, en };
-const RACES = { de: racesDe, en: racesEn };
+const MESSAGES = { de: messagesDe, en: messagesEn };
+registerMessages('de', messagesDe);
+registerMessages('en', messagesEn);
+/** Auf einer Rassenkarte ist Platz für die ersten drei Boni mit kurzem Text, der Rest steht in der Hilfe */
+const CARD_BONUSES = 3;
+const CARD_BONUS_LENGTH = 40;
 /** Commit-Zeiten haben eine Zeitzone, die Website erwartet UTC auf die Minute genau: 2026-12-30T10:00Z. */
 const utc = (time: string) => `${new Date(time).toISOString().slice(0, 'YYYY-MM-DDTHH:MM'.length)}Z`;
 
@@ -31,24 +37,47 @@ export function webpSize(file: string): { width: number; height: number } {
 }
 
 const source = (lang: ContentLanguage, name: string) => join(DOCS_DIR, 'screenshots', lang, `${name}.webp`);
-/** Flotten der Rassen (`npm run screenshots`), außerhalb von docs/screenshots, damit sie nicht im Spiel landen */
-export const RACE_PICTURES_DIR = join(DOCS_DIR, 'website');
-export const racePicture = (race: RaceId) => join(RACE_PICTURES_DIR, `race-${race}.webp`);
+/** Bilder nur für die Website (`npm run screenshots`), außerhalb von docs/screenshots, damit sie nicht im Spiel landen */
+export const WEBSITE_PICTURES_DIR = join(DOCS_DIR, 'website');
+export const websitePicture = (name: string) => join(WEBSITE_PICTURES_DIR, `${name}.webp`);
+export const racePicture = (race: RaceId) => websitePicture(`race-${race}`);
 
 function pageOf(lang: ContentLanguage) {
-  const { alt, screens, gallery, ...rest } = websiteTexts[lang];
-  const picture = (name: string) => ({ file: `${name}-${lang}.webp`, ...webpSize(source(lang, name)) });
-  const withCaption = ([name, caption]: [string, string]) => ({ ...picture(name), alt: caption, caption });
+  const { alt, sceneAlt, features, screens, gallery, looks, ...rest } = websiteTexts[lang];
+  const { races, settings } = MESSAGES[lang];
+  const i18n = createI18n(lang);
+  const own = (name: string, text: string) => ({ file: basename(websitePicture(name)), ...webpSize(websitePicture(name)), alt: text });
   return {
     ...rest,
-    picture: { ...picture('01-start'), alt },
-    screens: screens.map(withCaption),
+    picture: { file: `01-start-${lang}.webp`, ...webpSize(source(lang, '01-start')), alt },
+    scene: own('scene', sceneAlt),
+    features: features.map(({ icon, ...feature }) => ({ ...feature, picture: own(`icon-${icon}`, feature.title) })),
+    screens: screens.map(([name, caption]) => ({ ...own(`${name}-${lang}`, caption), caption })),
     gallery: {
       title: gallery.title,
       text: gallery.text,
       pictures: RACE_IDS.map((race) => {
-        const { name, description } = RACES[lang][race];
-        return { file: basename(racePicture(race)), ...webpSize(racePicture(race)), alt: gallery.alt(name), caption: `${name}: ${description}` };
+        const { name, description } = races[race];
+        return {
+          ...own(`race-${race}`, gallery.alt(name)),
+          caption: `${name}: ${description}`,
+          title: name,
+          text: description,
+          colour: race,
+          emblem: own(`emblem-${race}`, name),
+          facts: raceBonuses(i18n, race)
+            .filter((bonus) => !bonus.drawback && bonus.text.length <= CARD_BONUS_LENGTH)
+            .slice(0, CARD_BONUSES)
+            .map((bonus) => bonus.text),
+        };
+      }),
+    },
+    looks: {
+      title: looks.title,
+      text: looks.text,
+      pictures: WEBSITE_THEMES.map((theme) => {
+        const name = settings.themes[theme];
+        return { ...own(`theme-${theme}-${lang}`, looks.alt(name)), caption: name };
       }),
     },
     highlights: NEWS.filter((release) => release.highlight)
@@ -74,10 +103,12 @@ export function writeWebsite(out: string) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const page = websitePage();
-  for (const race of RACE_IDS) cpSync(racePicture(race), join(out, basename(racePicture(race))));
-  for (const lang of ['de', 'en'] as const)
-    for (const { file } of [page[lang].picture, ...page[lang].screens])
-      cpSync(source(lang, file.slice(0, -`-${lang}.webp`.length)), join(out, file));
+  for (const lang of ['de', 'en'] as const) {
+    const { picture, scene, features, screens, gallery, looks } = page[lang];
+    cpSync(source(lang, '01-start'), join(out, picture.file));
+    const own = [scene, ...features.map((feature) => feature.picture), ...screens, ...gallery.pictures.flatMap((race) => [race, race.emblem]), ...looks.pictures];
+    for (const { file } of own) cpSync(join(WEBSITE_PICTURES_DIR, file), join(out, file));
+  }
   writeFileSync(join(out, 'page.json'), `${JSON.stringify(page, null, 2)}\n`);
   return page;
 }

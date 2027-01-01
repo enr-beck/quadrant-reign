@@ -3,6 +3,10 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.116.1': {
+    title: 'A new page on softcapgames.com',
+    items: [changed('Quadrant Reign gets a brighter page on softcapgames.com, with the start scene, every race and its bonuses, and a look at the game. Nothing changes in the game itself.')],
+  },
   '0.116.0': {
     title: 'A brighter look and a new start screen',
     items: [

@@ -53,7 +53,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 173 | Seite auf softcapgames.com: Rassen und Prüfung ✅ | [phase-173-website-races.md](phase-173-website-races.md) |
 | 174 | Erinnerung an die Website-Texte im Pull Request 🚧 | [phase-174-website-texts-check.md](phase-174-website-texts-check.md) |
 | 175 | Welt-Eröffnung ohne Datum: „Termin folgt“ ✅ (0.115.0) | [phase-175-opening-date-tba.md](phase-175-opening-date-tba.md) |
-| 176 | Hellerer Stil: Startbildschirm, Rassenwahl, Ansichten im Spiel 🚧 (0.116.0) | [phase-176-bright-look.md](phase-176-bright-look.md) |
+| 176 | Hellerer Stil: Startbildschirm, Rassenwahl, Ansichten im Spiel, Website ✅ (0.116.0, 0.116.1) | [phase-176-bright-look.md](phase-176-bright-look.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1153) verschieben (Überschrift dort mitziehen).
 

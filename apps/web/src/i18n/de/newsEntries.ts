@@ -5,6 +5,10 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.116.1': {
+    title: 'Neue Seite auf softcapgames.com',
+    items: [changed('Quadrant Reign bekommt auf softcapgames.com eine hellere Seite: mit der Startszene, allen Rassen samt Boni und Einblicken ins Spiel. Im Spiel selbst ändert sich nichts.')],
+  },
   '0.116.0': {
     title: 'Hellere Oberfläche und neuer Startbildschirm',
     items: [
