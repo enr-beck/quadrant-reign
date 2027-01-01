@@ -421,7 +421,7 @@ npm run docs         # regenerate the race and ship tables in docs/gameplay*.md 
 npm run website      # texts and pictures for the page on softcapgames.com, into apps/web/dist/website (after the web build)
 ```
 
-`deploy-web.yml` publishes the output of `npm run website` with the game, and [softcapgames.com](https://www.softcapgames.com/) fetches it every night. With the secret `WEBSITE_TOKEN`, the workflow also starts that right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games). The texts are in `apps/web/build/website-texts.ts`, the pictures of the fleets in `docs/website` (also from `npm run screenshots`).
+`deploy-web.yml` publishes the output of `npm run website` with the game, and [softcapgames.com](https://www.softcapgames.com/) fetches it every night. With the secret `WEBSITE_TOKEN`, the workflow also starts that right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games). The texts are in `apps/web/build/website-texts.ts`, the pictures made only for that page in `docs/website` (start scene, fleets and emblems of the races, icons, sections of the screenshots; also from `npm run screenshots`).
 
 On pull requests, [`.github/workflows/website-texts.yml`](.github/workflows/website-texts.yml) reminds you of these texts. If `CHANGELOG.md` gets a new entry under “Added”, either `website-texts.ts` changes too, or the description of the pull request says in a line of its own why the texts still hold. Read them before you write that line:
 

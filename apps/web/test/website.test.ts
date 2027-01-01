@@ -5,7 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RACE_IDS } from '@quadrant-reign/game-core';
 import { DOCS_DIR } from '../build/gameplayDocs';
 import { webpSize, websitePage, writeWebsite } from '../build/website';
-import { LANGUAGES } from '../src/i18n/i18n';
+import { raceBonuses } from '../src/game/text';
+import { createI18n, LANGUAGES } from '../src/i18n/i18n';
 import { NEWS } from '../src/news';
 
 type Page = ReturnType<typeof websitePage>;
@@ -20,7 +21,10 @@ const UTC_MINUTES = /^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/;
 describe('Seite auf softcapgames.com', () => {
   let out: string;
   let page: Page;
-  const picturesOf = (lang: (typeof LANGS)[number]) => [page[lang].picture, ...page[lang].screens, ...page[lang].gallery.pictures];
+  const picturesOf = (lang: (typeof LANGS)[number]) => {
+    const { picture, scene, features, screens, gallery, looks } = page[lang];
+    return [picture, scene, ...features.map((feature) => feature.picture), ...screens, ...gallery.pictures.flatMap((race) => [race, race.emblem]), ...looks.pictures];
+  };
 
   beforeAll(() => {
     out = mkdtempSync(join(tmpdir(), 'website-'));
@@ -39,15 +43,20 @@ describe('Seite auf softcapgames.com', () => {
   });
 
   it.each(LANGS)('hat alle Texte, ohne HTML und Markdown (%s)', (lang) => {
-    const { text, facts, features, picture, screens, gallery, highlights } = page[lang];
+    const { text, facts, features, titles, picture, scene, screens, gallery, looks, highlights } = page[lang];
     expect(facts.length).toBeGreaterThan(0);
     expect(features.length).toBeGreaterThan(0);
     const texts = [
       text,
       ...facts,
       ...features.flatMap((f) => [f.title, f.text]),
+      titles.screens,
       picture.alt,
-      ...[...screens, ...gallery.pictures].flatMap((p) => [p.alt, p.caption]),
+      scene.alt,
+      ...gallery.pictures.flatMap((race) => [race.title, race.text, ...race.facts]),
+      looks.title,
+      looks.text,
+      ...[...screens, ...gallery.pictures, ...looks.pictures].flatMap((p) => [p.alt, p.caption]),
       gallery.title,
       gallery.text,
       ...highlights.flatMap((h) => [h.title, h.text]),
@@ -63,6 +72,7 @@ describe('Seite auf softcapgames.com', () => {
   it('hat in beiden Sprachen gleich viele Abschnitte, Bilder und Höhepunkte', () => {
     for (const part of ['facts', 'features', 'screens', 'highlights'] as const) expect(page.en[part]).toHaveLength(page.de[part].length);
     for (const lang of LANGS) expect(page[lang].gallery.pictures).toHaveLength(RACE_IDS.length);
+    expect(page.en.looks.pictures).toHaveLength(page.de.looks.pictures.length);
     expect(page.de.highlights).toHaveLength(3);
   });
 
@@ -73,8 +83,25 @@ describe('Seite auf softcapgames.com', () => {
       expect(readFileSync(join(out, file)).length, file).toBeLessThanOrEqual(MAX_BYTES);
     }
     expect(page[lang].picture.width).toBeGreaterThan(page[lang].picture.height);
-    expect(page[lang].screens.length).toBeLessThanOrEqual(3);
-    for (const { file, width, height } of page[lang].screens) expect(height, file).toBeGreaterThan(width);
+    // Reicht auf breiten Fenstern über die ganze Seite
+    expect(page[lang].scene.width).toBeGreaterThan(page[lang].scene.height * 3);
+    // Drei nebeneinander, gleich groß
+    expect(page[lang].screens).toHaveLength(3);
+    expect(new Set(page[lang].screens.map(({ width, height }) => `${width}x${height}`)).size).toBe(1);
+  });
+
+  it.each(LANGS)('zeigt je Rasse Farbe, Emblem und zwei bis drei Boni, keine Nachteile (%s)', (lang) => {
+    const i18n = createI18n(lang);
+    page[lang].gallery.pictures.forEach(({ colour, emblem, facts }, i) => {
+      const race = RACE_IDS[i]!;
+      // Nach der ID färbt die Website die Karte
+      expect(colour).toBe(race);
+      expect(emblem.file).toBe(`emblem-${race}.webp`);
+      expect(facts.length, race).toBeGreaterThanOrEqual(2);
+      expect(facts.length, race).toBeLessThanOrEqual(3);
+      const bonuses = raceBonuses(i18n, race).filter((bonus) => !bonus.drawback);
+      expect(bonuses.map((bonus) => bonus.text)).toEqual(expect.arrayContaining(facts));
+    });
   });
 
   it('veröffentlicht keine Bilder, die niemand zeigt', () => {

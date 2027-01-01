@@ -1,6 +1,6 @@
 # Phase 176: Hellerer Stil
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Auftrag Enrico, 2027-01-01)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen mit 0.116.1 (Auftrag Enrico, 2027-01-01)
 
 ## Ausgangslage
 Beim Entwurf einer helleren Detailseite für softcapgames.com gefiel Enrico der hellere Stil so gut, dass er ins Spiel selbst soll. Die Oberfläche ist sehr dunkel, Bilder von Schiffen, Einrichtungen und Rassen heben sich kaum vom Hintergrund ab. Freigegeben sind Vorschauen von Startbildschirm, Rassenwahl und Ansichten im Spiel in allen zehn Themes.
@@ -18,6 +18,7 @@ Beim Entwurf einer helleren Detailseite für softcapgames.com gefiel Enrico der 
 - **Köpfe der Panels:** in der Rassenfarbe, wie in der freigegebenen Vorschau; ohne Rassen-Stil in der Akzentfarbe. Wie kräftig, steht je Helligkeit in `--head-tint` (`data-scheme` am `<html>`).
 - **Hervorgehobene Zeile:** Die Fläche hebt sich nur so weit ab, wie Rassennamen und Zustände darauf 4,5:1 erreichen; dazu kommt ein Streifen in der Akzentfarbe.
 - **Version:** 0.116.0 (0.115.0 ist veröffentlicht), beide Teile zusammen; Protokollversion bleibt.
+- **Website (0.116.1):** Inhalte und Bilder liefert das Spiel, das Aussehen macht softcapgames-website. Ausschnitte und Farbschemas werden aus den Screenshots der Anleitung geschnitten statt neu aufgenommen, damit Schrift und Inhalt gleich sind und die Bilder auch in der Cloud entstehen können.
 
 ## Arbeitspakete
 - [x] Startszene und Himmel je Theme
@@ -28,11 +29,14 @@ Beim Entwurf einer helleren Detailseite für softcapgames.com gefiel Enrico der 
 - [x] Ansichten im Spiel: Flächen, Panel-Köpfe, aktiver Menüpunkt, Bilder auf farbigem Grund
 - [x] Alle zehn Rassen, Rassen-Stil, Schneekappen, Allianz und Chat prüfen
 - [x] Screenshots der Anleitung auf dem Entwicklungsrechner erneuert, Bilder der Rassen für die Website (ohne Text, deshalb auch in der Cloud möglich) ohne Rand der Karte
+- [x] Nachtrag 0.116.1: Inhalte für die hellere Seite auf softcapgames.com (Startszene, Symbole, Embleme und Boni der Rassen, Ausschnitte, Farbschemas)
 
 ## Statuslog
 - 2027-01-01: Phase angelegt, Startbildschirm und Rassenwahl umgesetzt. Typecheck, 2.155 Unit-Tests und Web-Build grün; Browser-Tests zu Start, Einstellungen, App, Bedienbarkeit und Beitritt lokal grün (`chromium`, `mobile`), `iphone` läuft auf GitHub.
 - 2027-01-01: PR #74 gemergt. Ansichten im Spiel umgesetzt; gesamte Browser-Suite lokal in `chromium` und `mobile` gelaufen, Fehler behoben (Kontrast der hervorgehobenen Zeile; Testdaten für das Season-Ende in PR #75).
 - 2027-01-01: PR #75 und #76 gemergt, E2E-Lauf 53065481496 auf `18c7692` voll und grün (alle drei Projekte). Screenshots erneuert; `website.shots.ts` nimmt jede Flotte als Kopie in fester Größe auf, weil sonst Rahmen und Ecken der neuen Rassenkarten am Bildrand zu sehen waren.
+- 2027-01-01: PR #77 gemergt, `v0.116.0` getaggt: Übersicht, Einzelspiel und Prisma laufen damit, E2E-Lauf 53069351095 voll und grün. Enrico hat die Freigabe für Vega und Altair entschieden.
+- 2027-01-01: 0.116.1 mit den Inhalten für die Website, Entwurf von Enrico freigegeben.
 
 ## Offene Punkte
-- Nach dem Release: Detailseite und Karte auf softcapgames.com an den helleren Stil anpassen.
+- Seite und Karte selbst liegen in softcapgames-website (eigener Pull Request).

@@ -36,7 +36,7 @@ Targeted browser tests run inside `apps/web`: `npx playwright test e2e/game/app.
 
 ```sh
 npm run docs         # race and ship tables in docs/gameplay*.md from the constants (after balancing changes)
-npm run screenshots  # screenshots in docs/screenshots/{en,de} from a simulated game, fleets for softcapgames.com in docs/website
+npm run screenshots  # screenshots in docs/screenshots/{en,de} from a simulated game, pictures for softcapgames.com in docs/website
 npm run website      # texts, screenshots and news for the page on softcapgames.com, into apps/web/dist/website (after the web build)
 npm run icons -w apps/web   # app icons from the SVG source
 ```
