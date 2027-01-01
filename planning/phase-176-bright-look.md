@@ -27,11 +27,12 @@ Beim Entwurf einer helleren Detailseite für softcapgames.com gefiel Enrico der 
 - [x] Version 0.116.0, CHANGELOG, Neuigkeiten
 - [x] Ansichten im Spiel: Flächen, Panel-Köpfe, aktiver Menüpunkt, Bilder auf farbigem Grund
 - [x] Alle zehn Rassen, Rassen-Stil, Schneekappen, Allianz und Chat prüfen
-- [ ] Screenshots der Anleitung und `docs/website` auf dem Entwicklungsrechner neu erzeugen (beim Release)
+- [x] Screenshots der Anleitung auf dem Entwicklungsrechner erneuert, Bilder der Rassen für die Website (ohne Text, deshalb auch in der Cloud möglich) ohne Rand der Karte
 
 ## Statuslog
 - 2027-01-01: Phase angelegt, Startbildschirm und Rassenwahl umgesetzt. Typecheck, 2.155 Unit-Tests und Web-Build grün; Browser-Tests zu Start, Einstellungen, App, Bedienbarkeit und Beitritt lokal grün (`chromium`, `mobile`), `iphone` läuft auf GitHub.
 - 2027-01-01: PR #74 gemergt. Ansichten im Spiel umgesetzt; gesamte Browser-Suite lokal in `chromium` und `mobile` gelaufen, Fehler behoben (Kontrast der hervorgehobenen Zeile; Testdaten für das Season-Ende in PR #75).
+- 2027-01-01: PR #75 und #76 gemergt, E2E-Lauf 53065481496 auf `18c7692` voll und grün (alle drei Projekte). Screenshots erneuert; `website.shots.ts` nimmt jede Flotte als Kopie in fester Größe auf, weil sonst Rahmen und Ecken der neuen Rassenkarten am Bildrand zu sehen waren.
 
 ## Offene Punkte
-- Screenshots beim Release (siehe Arbeitspakete).
+- Nach dem Release: Detailseite und Karte auf softcapgames.com an den helleren Stil anpassen.
