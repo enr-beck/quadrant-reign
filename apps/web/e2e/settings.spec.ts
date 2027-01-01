@@ -1,3 +1,5 @@
+import { RACE_IDS } from '@quadrant-reign/game-core';
+import { SETTINGS_KEY } from '../src/settings';
 import { SOLO_PATH } from './paths';
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
@@ -75,7 +77,7 @@ test('Theme umschalten: Farben wechseln sofort und bleiben nach Reload', async (
   await resetStorage(page);
   const background = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'blue');
-  expect(await background()).toBe('#070b14');
+  expect(await background()).toBe('#0d1a28');
 
   // Auswahl nach Helligkeit gruppiert
   await expect(page.getByLabel('Theme').locator('optgroup')).toHaveCount(2);
@@ -83,7 +85,7 @@ test('Theme umschalten: Farben wechseln sofort und bleiben nach Reload', async (
 
   await page.getByLabel('Theme').selectOption('light');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  expect(await background()).toBe('#f1f1ef');
+  expect(await background()).toBe('#e9ebea');
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -158,6 +160,43 @@ test('Rassenwahl: Schrift auf den farbigen Karten ist in jedem Theme lesbar (Pha
   }
 });
 
+test('Köpfe der Panels: Überschrift und Nebentext sind in jedem Theme mit jeder Rasse lesbar (Phase 176)', async ({ page }) => {
+  await resetStorage(page);
+  const themes = await page.getByLabel('Theme').locator('option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
+  await startLocalGame(page);
+  for (const theme of themes) {
+    await page.evaluate(([key, value]) => localStorage.setItem(key!, JSON.stringify({ ...JSON.parse(localStorage.getItem(key!) ?? '{}'), theme: value })), [SETTINGS_KEY, theme] as const);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await expect(page.locator('.panel > .panel-head').first()).toBeVisible();
+    const weakest = await page.evaluate((races) => {
+      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const luminance = (color: string) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const head = document.querySelector('.panel > .panel-head')!;
+      const aside = head.appendChild(document.createElement('span'));
+      aside.style.color = 'var(--dim)';
+      const results: { race: string; ratio: number }[] = [];
+      for (const race of races) {
+        document.documentElement.dataset.uiRace = race;
+        const stops = getComputedStyle(head).backgroundImage.match(/(?:oklab|color|rgba?)\([^)]*\)/g) ?? [];
+        if (stops.length !== 2) throw new Error(`Verlauf des Kopfs: ${getComputedStyle(head).backgroundImage}`);
+        for (const el of [head.querySelector('h2')!, aside])
+          for (const stop of stops) {
+            const [a, b] = [luminance(getComputedStyle(el).color), luminance(stop)];
+            results.push({ race, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) });
+          }
+      }
+      return results.sort((a, b) => a.ratio - b.ratio)[0]!;
+    }, RACE_IDS);
+    expect(weakest.ratio, `${theme}: ${weakest.race}`).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
 test('Startszene reicht über die ganze Fensterbreite, ohne seitliches Scrollen (Phase 176)', async ({ page }) => {
   for (const width of [1920, 1100, 800]) {
     await page.setViewportSize({ width, height: 900 });
@@ -181,9 +220,9 @@ test('Installierbare App: Manifest, Symbole und Leistenfarbe passend zum Theme',
     expect(res.ok(), icon.src).toBe(true);
   }
   const themeColor = page.locator('meta[name="theme-color"]');
-  await expect(themeColor).toHaveAttribute('content', '#0f1b33');
+  await expect(themeColor).toHaveAttribute('content', '#1b4363');
   await page.getByLabel('Theme').selectOption('light');
-  await expect(themeColor).not.toHaveAttribute('content', '#0f1b33');
+  await expect(themeColor).not.toHaveAttribute('content', '#1b4363');
 });
 
 test('Manifest folgt der Sprache, mit Shortcuts in die Reiter', async ({ page, request }) => {
@@ -433,6 +472,7 @@ test('Kontrast: Schrift und Rahmen in jedem Theme stärker, bleibt nach dem Neul
 });
 
 test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galaxie', async ({ page }) => {
+  test.slow(); // dreißig ganzseitige Aufnahmen: unter Last über 30 s
   // Anfängerschutz vorbei (mit Ereignissen der ersten Ticks), damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
   await loadSession(page, unprotectedSession());
   // etwas Spielgeschehen für Aufträge

@@ -9,6 +9,8 @@ Larger changes and everything that affects the server (server code, protocol, sa
 ### Changed
 - Brighter start screen (phase 176): the space scene spans the whole window, with a brighter sky, a lit ringed planet, a moon and a fleet, and ends at a curved horizon. Every theme has its own sky (`sky-top`, `sky-bottom`, `sky-star`, `sky-title`, `planet-glow`, `planet-shade` in `themes.ts`).
 - Race selection: every card is tinted in the color of its race, with the fleet across its full width in front of a colored sky. Text keeps a contrast of at least 4.5:1 in all ten themes, checked by a browser test.
+- Brighter views in the game: every theme has brighter surfaces, lines and secondary text (“High contrast” keeps its near-black surfaces). The open menu group and primary buttons are filled with the accent color, panel heads are a tinted band in the accent color or, with the style of the race, in the color of the race. Ships, facilities and research are drawn on a colored sky, in the help as well. Highlighted rows have a stripe in the accent color. `applyTheme` also sets `data-scheme` (dark or light).
+- Race names reach a contrast of 4.5:1 on panels and highlighted rows in every theme, the heads of panels in every combination of theme and race.
 - Help (all eight languages): describes the achievements and the licenses page; the guide mentions the licenses.
 
 ## [0.115.0] - 2026-12-31
